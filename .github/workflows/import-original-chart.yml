@@ -1,0 +1,31 @@
+name: Import original Chemverse chart
+on:
+  push:
+    branches: [chemverse-original-chart]
+permissions:
+  contents: write
+jobs:
+  import-chart:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 -m pip install --quiet Pillow
+      - name: Fetch and verify the original image
+        run: |
+          curl --fail --location --retry 2 --max-time 60 'https://at.adobe.com/dtd5RiqxQpluVIay' -o /tmp/chart.png
+          python3 - <<'PY'
+          from PIL import Image
+          import hashlib
+          im=Image.open('/tmp/chart.png').convert('RGBA')
+          assert im.size==(660,660)
+          assert hashlib.sha256(im.tobytes()).hexdigest()=='6a04d9c4f7df5f8c626b14e0ce2e0dcf0f4060e42870dd8912bf5d1b37041464', 'Image pixels must exactly match the original slide asset'
+          im.save('public/nawi/test-02/roz-original.png')
+          print('PASS: identical pixels to the embedded PowerPoint image')
+          PY
+      - name: Commit verified original
+        run: |
+          git config user.name "studyverse-art-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add public/nawi/test-02/roz-original.png
+          git commit -m "Import original PowerPoint diagram without filtering"
+          git push origin HEAD:chemverse-original-chart
