@@ -1729,7 +1729,7 @@ async function main(){
   assert(!(await matTile.isDisabled()),'MathsVerse should be playable when its trainer is deployed');
   await subjectPage.close();
   // Every active subject shares the compact, viewport-bound test directory.
-  for(const [width,height] of [[390,740],[1365,768]]){
+  for(const [width,height] of [[320,568],[390,740],[1365,768],[1600,900]]){
    const ctx=await browser.newContext({viewport:{width,height}});
    const p=await ctx.newPage();
    await p.addInitScript(()=>localStorage.setItem('studyverse_import_prompt_seen_v1','1'));
@@ -1748,7 +1748,13 @@ async function main(){
     });
     assert(metrics.height>50&&metrics.bottom<=metrics.viewport+1&&metrics.outer<=metrics.viewport+1&&metrics.overflow==='auto'&&metrics.header<115&&metrics.scrollWidth<=metrics.vw+1,label+' must use a compact header and internal scrolling: '+JSON.stringify(metrics));
     assert(await list.locator('.test-row').count()>0);
-    if(label.includes('Chemie'))assert.equal(await list.locator('.test-row').count(),2);
+    if(label.includes('Chemie')){
+     assert.equal(await list.locator('.test-row').count(),2);
+     await list.evaluate(el=>{el.scrollTop=el.scrollHeight;window.scrollTo(0,1000)});
+     assert.equal(await p.evaluate(()=>window.scrollY),0,'Page cannot scroll even after scrolling the list');
+     assert(await list.locator('.test-row').last().isVisible());
+    }
+    console.log('PASS subject detail '+width+'x'+height+' '+label+' '+JSON.stringify(metrics));
     await p.locator('button.back').click();
    }
    await ctx.close();
