@@ -4,7 +4,7 @@
 (function(root){
   'use strict';
   const KEY='studyverse_shared_daily_v1';
-  const TRAINERS=[['chem','chemverse_niklas_v1'],['dsai','dsai_studyverse_v1']];
+  const TRAINERS=[['chem','chemverse_niklas_v1'],['chem2','chemverse_test02_v1'],['dsai','dsai_studyverse_v1']];
   function getJSON(k){try{return JSON.parse(localStorage.getItem(k)||'null')}catch{return null}}
   function today(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
   function get(){

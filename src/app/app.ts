@@ -16,7 +16,7 @@ import { CosmeticArtComponent } from './cosmetic-art.component';
 import { FitCosmeticTextDirective } from './fit-cosmetic-text.directive';
 import { SHOP_ITEMS, SHOP_DROPS, ShopItem, ShopRequirement } from './shop-items';
 import { LEGACY_OWNED_ITEMS } from './legacy-owned-items';
-import { TRAINERS, TrainerDef, achievementValue, mathsProgress } from './trainer-registry';
+import { TRAINERS, TrainerDef, achievementValue, mathsProgress, fossilQuizProgress } from './trainer-registry';
 import { StudyverseCloud, CloudSnapshot, PublicPlayer, PublicShowcase, PublicCourseProgress, AccountNotice, CLOUD_DAILY_KEY, CLOUD_SESSION_KEY, cloudError, isAllowedNickname } from './cloud';
 import { KENNY_SEASON, KENNY_THRESHOLDS, KENNY_ODDS, KENNY_ITEMS, KENNY_EVENT_ITEMS, KENNY_ZEBRA_SKIN, KENNY_BLUE_SKIN, KENNY_BLUE_AVATAR, KENNY_SKIN_AVATARS, DinoSeasonState, DinoDrop,
   freshDinoState, normalizeDinoState, dinoLevel, nextDinoLevel, isKennyActive, cashbackDue, kennyCountdown,
@@ -451,7 +451,7 @@ export class App implements OnInit,OnDestroy {
      banner:equipped['banner']||'default',font:equipped['font']||'standard',
      atm:equipped['atm']||'none',fx:equipped['fx']||'none'
    };
-   const totals:Record<string,number>={'nawi-test-01':13,'dsai-test-01':16,'pos-pa-01':20};
+   const totals:Record<string,number>={'nawi-test-01':13,'nawi-test-02':12,'dsai-test-01':16,'pos-pa-01':20};
    const courses:PublicCourseProgress[]=[];
    for(const trainer of TRAINERS){
      const total=totals[trainer.id];
@@ -914,6 +914,7 @@ export class App implements OnInit,OnDestroy {
  metricProgress(drop:string,metric:ShopRequirement['metric']):number{
    const trainer=TRAINERS.find(t=>t.id===drop);if(!trainer)return 0;
    const save=this.snapshot(trainer),solved=isObj(save['solved'])?save['solved']:{};
+   if(metric==='fossilQuiz')return drop==='nawi-test-02'?fossilQuizProgress(save):0;
    if(drop==='maths-sa-01'){
     // MathsVerse awards now use whole book exercises, original descriptors and lessons.
     if(metric==='academy'||metric==='book'||metric==='descriptor'||metric==='boss')return mathsProgress(save,metric);
@@ -935,7 +936,7 @@ export class App implements OnInit,OnDestroy {
    if(item.drop==='global')return 'Ab Profil-Level '+(item.level||1);
    const r=item.requirement;if(!r)return 'Drop noch nicht verfügbar';
    const value=this.metricProgress(item.drop,r.metric);
-   const captions={academy:'Lernlektionen',book:'vollständig gelöste Buchbeispiele',descriptor:'richtig gelöste Deskriptor-Aufgaben',quiz:'Quizfragen',draw:'Code- oder Zeichenaufgaben',reaction:'Reaktionsaufgaben',sorter:'Data-Sorter-Aufgaben',pipeline:'Prozess-Puzzles',forecast:'Festival-Prognosen',boss:'Boss-Ergebnis'};
+   const captions={academy:'Lernlektionen',book:'vollständig gelöste Buchbeispiele',descriptor:'richtig gelöste Deskriptor-Aufgaben',quiz:'Quizfragen',draw:'Code- oder Zeichenaufgaben',reaction:'Reaktionsaufgaben',sorter:'Data-Sorter-Aufgaben',pipeline:'Prozess-Puzzles',forecast:'Festival-Prognosen',fossilQuiz:'Erdöl-Quizfragen',boss:'Boss-Ergebnis'};
    const proof=r.metric==='boss'?'Boss: '+value+'% / '+r.value+'%':value+'/'+r.value+' '+captions[r.metric];
    return proof;
  }
@@ -1036,6 +1037,7 @@ export class App implements OnInit,OnDestroy {
    const labels:Record<string,string>={
      global:'STUDYVERSE GLOBAL',
      'nawi-test-01':'CHEMVERSE DROP',
+     'nawi-test-02':'CHEMVERSE · 2. TEST',
      'dsai-test-01':'DSAIVERSE DROP',
      'pos-pa-01':'SHARPVERSE DROP',
      'maths-sa-01':'MATHSVERSE DROP',
@@ -1045,7 +1047,7 @@ export class App implements OnInit,OnDestroy {
  }
  dropLabel(id:string){
    const names:Record<string,string>={
-     'nawi-test-01':'1. NAWI Test','dsai-test-01':'1. DSAI Test',
+     'nawi-test-01':'1. NAWI Test','nawi-test-02':'2. NAWI Test','dsai-test-01':'1. DSAI Test',
      'pos-pa-01':'1. POS PA',
      'christmas-2026':'Weihnachten 2026',
      [KENNY_SEASON.id]:`Dinoverse – Season ${KENNY_SEASON.season}`
@@ -1345,9 +1347,8 @@ export class App implements OnInit,OnDestroy {
   if(!isObj(this.profile.rewardSeen)){
    // Existing players may already have unlocked several cosmetics before
    // this feature was installed; they can still buy them in the shop.
-   this.profile.rewardSeen=Object.fromEntries(unlocked.map(i=>[i.id,true]));
+   this.profile.rewardSeen=Object.fromEntries(unlocked.filter(i=>i.cost!==0).map(i=>[i.id,true]));
    this.profile.rewardQueue=[];
-   this.save();return;
   }
   const seen=this.profile.rewardSeen;
   const queue=Array.isArray(this.profile.rewardQueue)?this.profile.rewardQueue.filter(id=>typeof id==='string'):[];
@@ -1405,7 +1406,10 @@ export class App implements OnInit,OnDestroy {
  }
  acceptReward(){
   const item=this.nextReward;
-  if(item)this.finishRewardItem(item.id);
+  if(item){
+   if(item.cost===0)this.profile.inventory=[...new Set([...this.profile.inventory,item.id])];
+   this.finishRewardItem(item.id);
+  }
  }
  buyAndEquipReward(){
   const item=this.nextReward;

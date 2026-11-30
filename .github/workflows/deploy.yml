@@ -34,7 +34,9 @@ jobs:
 
       - name: Test Chemverse quiz and daily Token economy
         if: ${{ !cancelled() && steps.dependencies.outcome == 'success' }}
-        run: node scripts/test-chemverse.cjs
+        run: |
+          node scripts/test-chemverse.cjs
+          node scripts/test-chemverse-02.cjs
 
       - name: Test DSAIVERSE lessons, mini-games and Boss
         if: ${{ !cancelled() && steps.dependencies.outcome == 'success' }}

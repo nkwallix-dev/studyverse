@@ -1,3 +1,9 @@
+/** Stable question IDs for the original Erdölaufbereitung PowerPoint. Later categories do not count. */
+export const FOSSIL_QUIZ_IDS = Array.from({length:37},(_,i)=>'q-erdoel-'+String(i+1).padStart(2,'0'));
+export function fossilQuizProgress(save:unknown):number{
+ const solved=object(object(save)['solved']);
+ return FOSSIL_QUIZ_IDS.filter(id=>solved[id]===true).length;
+}
 export interface AchievementDef {
   id: string; icon: string; title: string; description: string;
   metric: 'academy'|'book'|'descriptor'|'quiz'|'draw'|'reaction'|'flash'|'learn'|'combo'|'boss'|'purchase'|'sorter'|'pipeline'|'forecast';
@@ -44,6 +50,12 @@ export const TRAINERS: TrainerDef[] = [
       {id:'learn14',icon:'🎓',title:'Alles gesehen',description:'13 Pflichtkapitel abgeschlossen',metric:'learn',target:13,reward:700},
       {id:'boss',icon:'👑',title:'Boss zerlegt',description:'Mindestens 80 % im Bosskampf',metric:'boss',target:80,reward:1200}
     ]
+  },
+  {
+    id:'nawi-test-02',subjectId:'nawi',title:'Chemverse 2. Test',
+    subtitle:'Chemie · Fossile Rohstoffe · Lernakademie, Quiz, Oktanzahl-Labor und Stundenwiederholung',
+    path:'nawi/test-02/index.html',saveKey:'chemverse_test02_v1',
+    achievements:[]
   },
   {
     id:'dsai-test-01',subjectId:'dsai',title:'Dsaiverse 1. Test',

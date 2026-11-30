@@ -1,5 +1,5 @@
 /** Each trainer contributes a drop; the global catalog contains only general STUDYVERSE cosmetics. */
-export type ShopMetric = 'academy' | 'book' | 'descriptor' | 'quiz' | 'draw' | 'reaction' | 'boss' | 'sorter' | 'pipeline' | 'forecast';
+export type ShopMetric = 'academy' | 'book' | 'descriptor' | 'quiz' | 'draw' | 'reaction' | 'boss' | 'sorter' | 'pipeline' | 'forecast' | 'fossilQuiz';
 export interface ShopRequirement { metric: ShopMetric; value: number }
 export interface ShopDrop {id:string;icon:string;title:string;subtitle:string;description:string;status:'live'|'upcoming'}
 export interface ShopItem {
@@ -10,7 +10,7 @@ export interface ShopItem {
 type UnpricedItem=Omit<ShopItem,'cost'>;
 /** Shared price rules; adding a new Verse item needs no hand-picked TT amount. */
 export function itemPrice(item:UnpricedItem):number {
-  if(item.drop==='christmas-2026')return 0;
+  if(item.drop==='christmas-2026'||item.id==='chem_fossil_title')return 0;
   if(item.id==='cosmic')return 1000;
   if(item.drop==='global'){
     const base:Record<string,number>={theme:400,atm:200,frame:200,avatar:200,title:300,font:200,banner:300,fx:200};
@@ -26,11 +26,13 @@ export function itemPrice(item:UnpricedItem):number {
 export const SHOP_DROPS:ShopDrop[]=[
   {id:'global',icon:'🌐',title:'STUDYVERSE Essentials',subtitle:'Profil-Level',description:'Globale Cosmetics, freigeschaltet durch dein Profil-Level.',status:'live'},
   {id:'nawi-test-01',icon:'🧪',title:'Chemverse 1. Test',subtitle:'Lernfortschritt',description:'Chemverse-Cosmetics durch Lernziele freischalten.',status:'live'},
+  {id:'nawi-test-02',icon:'🛢️',title:'Chemverse 2. Test',subtitle:'Fossile Rohstoffe',description:'Themenbezogene Lernziel-Belohnungen.',status:'live'},
   {id:'dsai-test-01',icon:'🤖',title:'Dsaiverse · 1. Test',subtitle:'Lernfortschritt',description:'Dsaiverse-Cosmetics durch Lernziele freischalten.',status:'live'},
   {id:'pos-pa-01',icon:'♯',title:'Sharpverse · 1. PA',subtitle:'C# · Threads · WPF',description:'Sharpverse-Cosmetics durch Lernziele freischalten.',status:'live'},
   {id:'maths-sa-01',icon:'∫',title:'MathsVerse · 1. SA',subtitle:'AM · Ableitungen & Integrale',description:'MathsVerse-Cosmetics mit Mathematik statt Galaxy: grüne Designs und händische Aufgaben.',status:'live'}
 ];
 export const SHOP_ITEMS:ShopItem[]=([
+{id:'chem_fossil_title',kind:'title',icon:'🛢️',name:'Fossiler Chemiker',desc:'Beantworte alle Quizfragen der Erdölaufbereitung mindestens einmal richtig. Gratis.',group:'title',drop:'nawi-test-02',requirement:{metric:'fossilQuiz',value:37}},
 {id:'christmas_candy',kind:'theme',icon:'🍬',name:'Zuckerstange',desc:'Weihnachtsgeschenk 2026.',group:'theme',drop:'christmas-2026',bg:'linear-gradient(135deg,#a71930,#fff4ed)'},
 {id:'christmas_snowflakes',kind:'atm',icon:'❄️',name:'Weihnachtliche Flocken',desc:'Filigrane, langsam fallende Schneekristalle in Weiß und Eisblau. Weihnachtsgeschenk 2026.',group:'atm',drop:'christmas-2026'},
 {id:'christmas_gluhwein_title',kind:'title',icon:'☕',name:'Glühwein Enjoyer',desc:'Weihnachtsgeschenk 2026.',group:'title',drop:'christmas-2026'},

@@ -1,0 +1,22 @@
+'use strict';
+const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm'),ts=require('typescript');
+const read=p=>fs.readFileSync(p,'utf8');
+const sandbox={window:{}};vm.runInNewContext(read('public/nawi/test-02/content.js'),sandbox);
+const {questions,lessons,oral}=sandbox.window.CHEM2_CONTENT;
+assert.equal(lessons.length,12);assert.equal(questions.length,37);assert(oral.length>=10);
+assert.equal(new Set(questions.map(q=>q.id)).size,questions.length);
+for(const q of questions){assert.equal(q.category,'erdoelaufbereitung');assert.equal(q.choices.length,4);assert(q.choices[q.answer]&&q.explanation);assert(lessons[q.lesson-1]);}
+const mod={exports:{}};
+vm.runInNewContext(ts.transpileModule(read('src/app/trainer-registry.ts'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText,{exports:mod.exports,module:mod});
+const {FOSSIL_QUIZ_IDS,fossilQuizProgress}=mod.exports;
+assert.deepEqual(Array.from(FOSSIL_QUIZ_IDS),questions.map(q=>q.id));
+const solved=Object.fromEntries(questions.map(q=>[q.id,true]));
+assert.equal(fossilQuizProgress({solved}),questions.length);
+assert.equal(fossilQuizProgress({solved:{...solved,[questions[0].id]:false,'q-other-powerpoint-01':true}}),questions.length-1);
+assert.equal(fossilQuizProgress({solved:{'q-other-powerpoint-01':true}}),0);
+new Function(read('public/nawi/test-02/trainer.js'));
+assert(read('public/shared/cloud-progress.js').includes("'nawi-test-02':'chemverse_test02_v1'"));
+assert(read('public/shared/daily-rewards.js').includes("['chem2','chemverse_test02_v1']"));
+assert(read('src/app/shop-items.ts').includes("item.id==='chem_fossil_title'"));
+assert(read('public/shared/verse-cosmetics.js').includes("chem_fossil_title:'Fossiler Chemiker'"));
+console.log('PASS Chemverse 2: 12 lessons, '+questions.length+' unique questions, category-isolated free title, separate save and shared daily economy.');

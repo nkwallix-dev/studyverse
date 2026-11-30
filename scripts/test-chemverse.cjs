@@ -79,7 +79,9 @@ assert.deepEqual(seasonal.map(line=>line.match(/id:'([^']+)'/)[1]).sort(),["chri
 const maths=allItems.filter(line=>line.includes("drop:'maths-sa-01'"));
 assert.equal(maths.length,14);
 assert(maths.every(line=>line.includes(",requirement:")));
-const items=allItems.filter(line=>!seasonal.includes(line)&&!maths.includes(line));
+const chem2=allItems.filter(line=>line.includes("drop:'nawi-test-02'"));
+assert.equal(chem2.length,1);assert(chem2[0].includes("id:'chem_fossil_title'")&&chem2[0].includes("metric:'fossilQuiz',value:37"));
+const items=allItems.filter(line=>!seasonal.includes(line)&&!maths.includes(line)&&!chem2.includes(line));
 assert.equal(items.length,86,'Exactly six discontinued cosmetics are retired and three new Sharpverse cosmetics added');
 let global=0,chem=0,dsai=0,sharp=0;
 for(const item of items){
