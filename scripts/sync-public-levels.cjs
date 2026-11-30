@@ -12,7 +12,7 @@ const BASE='https://firestore.googleapis.com/v1/projects/'+PROJECT+'/databases/(
 const levelFor=xp=>1+Math.floor(Math.sqrt(xp/110));
 const validUid=uid=>/^[A-Za-z0-9_-]{6,160}$/.test(uid);
 const trainerKeys={
- 'nawi-test-01':'chemverse_niklas_v1',
+ 'nawi-test-01':'chemverse_niklas_v1','nawi-test-02':'chemverse_test02_v1',
  'dsai-test-01':'dsai_studyverse_v1',
  'pos-pa-01':'sharpverse_pa01_v1',
  'maths-hw-02':'mathsverse_hw02_v1'
@@ -50,7 +50,7 @@ function allowedName(v){
   .replace(/[1!|]/g,'i').replace(/0/g,'o').replace(/9/g,'g').replace(/[^a-z]/g,'');
  return !/n(?:i)?gg(?:a|e|er|ers)|^(?:admin|administrator|moderator|support|studyverse)$/.test(n);
 }
-const courseTotals={'nawi-test-01':13,'dsai-test-01':16,'pos-pa-01':20};
+const courseTotals={'nawi-test-01':13,'nawi-test-02':12,'dsai-test-01':16,'pos-pa-01':20};
 function showcaseFromDoc(doc,p){
  const defaults={theme:'base',frame:'none',banner:'default',font:'standard',atm:'none',fx:'none'};
  const equipped=p.equipped&&typeof p.equipped==='object'?p.equipped:{};

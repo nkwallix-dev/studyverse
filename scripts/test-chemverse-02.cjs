@@ -9,7 +9,7 @@ for(const q of questions){assert.equal(q.category,'erdoelaufbereitung');assert.e
 const mod={exports:{}};
 vm.runInNewContext(ts.transpileModule(read('src/app/trainer-registry.ts'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText,{exports:mod.exports,module:mod});
 const {FOSSIL_QUIZ_IDS,fossilQuizProgress}=mod.exports;
-assert.deepEqual(Array.from(FOSSIL_QUIZ_IDS),questions.map(q=>q.id));
+assert.deepEqual(Array.from(FOSSIL_QUIZ_IDS),Array.from(questions,q=>q.id));
 const solved=Object.fromEntries(questions.map(q=>[q.id,true]));
 assert.equal(fossilQuizProgress({solved}),questions.length);
 assert.equal(fossilQuizProgress({solved:{...solved,[questions[0].id]:false,'q-other-powerpoint-01':true}}),questions.length-1);

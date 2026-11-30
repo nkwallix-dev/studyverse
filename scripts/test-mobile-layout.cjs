@@ -77,6 +77,55 @@ async function main(){
   if(result.extra>3)console.log(JSON.stringify(result.candidates));
  };
  try{
+  // New Chemverse: test the actual final-question, shared daily and free-title flow.
+  for(const width of [390,1365]){
+   const context=await browser.newContext({viewport:{width,height:850}});
+   const p=await context.newPage();
+   const errors=[];p.on('pageerror',e=>errors.push(String(e)));
+   await p.addInitScript(()=>{
+    if(sessionStorage.getItem('chem2-seeded'))return;
+    sessionStorage.setItem('chem2-seeded','1');
+    localStorage.setItem('studyverse_import_prompt_seen_v1','1');
+    localStorage.setItem('studyverse_profile_v1',JSON.stringify({xp:0,tokens:1000,nickname:'FossilTester',inventory:[],equipped:{theme:'base',atm:'none',frame:'none',avatar:'🧪',font:'standard',banner:'default',title:'',fx:'none'},claimedLevels:{},activity:[],shopDropMigrationV1:true,rewardSeen:{},rewardQueue:[]}));
+    localStorage.setItem('chemverse_test02_v1',JSON.stringify({xp:0,coins:1000,solved:Object.fromEntries(Array.from({length:36},(_,i)=>['q-erdoel-'+String(i+1).padStart(2,'0'),true])),earned:{},courseDone:{},purchased:{}}));
+    localStorage.setItem('studyverse_trainer_launch_v2',JSON.stringify({id:'nawi-test-02',saveKey:'chemverse_test02_v1',xp:0}));
+   });
+   await p.goto(base+'nawi/test-02/',{waitUntil:'load'});
+   await p.locator('[data-page="academy"]').click();
+   await p.locator('[data-action="complete"]').click();
+   assert.equal(await p.evaluate(()=>JSON.parse(localStorage.getItem('chemverse_test02_v1')).xp),20);
+   await check(p,'Chemverse 2 academy '+width);
+   await p.locator('[data-page="graph"]').click();
+   await p.locator('.graph-img').evaluate(img=>img.decode());
+   await p.locator('#graph-point').selectOption('12');
+   await check(p,'Chemverse 2 original ROZ diagram '+width);
+   await p.locator('[data-page="oral"]').click();
+   await p.locator('#oral-count').selectOption('1');
+   await p.locator('[data-action="oral-start"]').click();
+   await p.locator('[data-action="oral-reveal"]').click();
+   await p.locator('[data-action="oral-mark:2"]').click();
+   assert(await p.getByText('Runde abgeschlossen',{exact:true}).isVisible());
+   await p.locator('[data-page="quiz"]').click();
+   await p.locator('[data-action="start:open"]').click();
+   await p.locator('[data-action="answer:1"]').click();
+   assert.equal(await p.evaluate(()=>JSON.parse(localStorage.getItem('chemverse_test02_v1')).solved['q-erdoel-37']),undefined);
+   await p.locator('[data-action="start:open"]').click();
+   await p.locator('[data-action="answer:0"]').click();
+   const save=await p.evaluate(()=>JSON.parse(localStorage.getItem('chemverse_test02_v1')));
+   assert.equal(save.solved['q-erdoel-37'],true);assert.equal(save.xp,35);assert.equal(save.coins,1010);
+   await p.locator('[data-action="next"]').click();
+   assert(await p.getByText('Alle Fragen gemeistert!',{exact:true}).isVisible());
+   await p.screenshot({path:path.join(screenshots,'chemverse-02-completion-'+width+'.png')});
+   await p.locator('.studyverse-profile-link').click();
+   await p.locator('.reward-unlock-modal').filter({hasText:'Fossiler Chemiker'}).waitFor({timeout:15000});
+   await p.locator('.reward-unlock-modal .btn.secondary').click();
+   const profile=await p.evaluate(()=>JSON.parse(localStorage.getItem('studyverse_profile_v1')));
+   assert(profile.inventory.includes('chem_fossil_title'));
+   assert.equal(profile.tokens,1010);
+   assert.equal(profile.xp,35);
+   assert.deepEqual(errors,[]);
+   await context.close();
+  }
   for(const width of [320,360,390,430,768]){
    const context=await browser.newContext({
     viewport:{width,height:800},deviceScaleFactor:1,isMobile:true,hasTouch:true
