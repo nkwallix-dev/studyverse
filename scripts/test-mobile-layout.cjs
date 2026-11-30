@@ -77,6 +77,50 @@ async function main(){
   if(result.extra>3)console.log(JSON.stringify(result.candidates));
  };
  try{
+  // Webverse: viewport-fixed shell, consistent work panels, and separately scrollable lesson cards.
+  for(const viewport of [{width:1365,height:850},{width:1920,height:1080},{width:390,height:844}]){
+   const context=await browser.newContext({viewport});
+   const p=await context.newPage();
+   const errors=[];p.on('pageerror',e=>errors.push(String(e)));
+   await p.addInitScript(()=>localStorage.setItem('studyverse_profile_v1',JSON.stringify({xp:0,tokens:0,nickname:'LayoutTest',inventory:[],equipped:{theme:'christmas_candy',title:'christmas_gluhwein_title',avatar:'web_avatar_bug'}})));
+   await p.goto(base+'wmc/pa-01/',{waitUntil:'load'});
+   await p.locator('#main .hero').waitFor();
+   assert.equal(await p.locator('.verse-endgame a').count(),0);
+   assert.equal(await p.locator('.top-actions .profile-link').count(),1);
+   const nav=async name=>{if(viewport.width<=640)await p.locator('#menu').click();await p.locator('[data-nav="'+name+'"]').click()};
+   const shell=async()=>p.evaluate(()=>{const main=document.querySelector('#main'),footer=document.querySelector('footer'),header=document.querySelector('.topbar');return {page:document.documentElement.scrollHeight,viewport:innerHeight,main:main.clientHeight,mainScroll:main.scrollHeight,overflow:getComputedStyle(main).overflowY,footer:footer.getBoundingClientRect().bottom,header:header.getBoundingClientRect().top}});
+   for(const name of ['academy','cheat','workshop','lab']){
+    await nav(name);
+    const fixed=await shell();
+    assert(fixed.page<=fixed.viewport+2&&fixed.mainScroll<=fixed.main+2&&fixed.overflow==='hidden'&&fixed.footer<=fixed.viewport+2&&fixed.header>=-1,'Webverse fixed shell '+name+': '+JSON.stringify(fixed));
+    await check(p,'Webverse '+name+' '+viewport.width);
+    if(viewport.width>850&&(name==='academy'||name==='cheat')){
+     const sel=name==='academy'?'.academy-examples':'.cheat-examples';
+     const scroll=await p.evaluate(sel=>{const el=document.querySelector(sel),head=document.querySelector('.page-head');const top=head.getBoundingClientRect().top;el.scrollTop=500;return {scroll:el.scrollTop,top,after:head.getBoundingClientRect().top}},sel);
+     assert(scroll.scroll>0&&scroll.top===scroll.after,'Only Webverse examples should scroll: '+name);
+    }
+    if(name==='workshop'&&viewport.width>850){
+     const sizes=[];
+     for(const group of ['Signals','Signal Forms','HTTP','Routing & Auth']){
+      await p.locator('.tabs button').filter({hasText:group}).click();
+      sizes.push(await p.locator('.editor-work > .card').evaluateAll(nodes=>nodes.map(el=>{const r=el.getBoundingClientRect();return [Math.round(r.width),Math.round(r.height)]})));
+     }
+     assert(sizes.every(size=>JSON.stringify(size)===JSON.stringify(sizes[0])),'Webverse workshop sizes must be independent of topic: '+JSON.stringify(sizes));
+    }
+    if(name==='lab'){
+     await p.locator('.tabs button').filter({hasText:'Signal Forms'}).click();
+     await p.locator('[data-lab="name"]').fill('Test');
+     await p.locator('[data-lab="email"]').fill('test@example.com');
+     await p.locator('[data-lab="privacy"]').check();
+     await p.locator('[data-item="0"]').fill('Kuchen');
+     await p.locator('[data-action="labSubmit"]').click();
+     assert((await p.locator('#registered').textContent()).includes('1 gültige'));
+     const fixedForm=await shell();assert(fixedForm.mainScroll<=fixedForm.main+2,'Signal form should not scroll the page');
+    }
+   }
+   assert.deepEqual(errors,[],'Webverse browser errors');
+   await context.close();
+  }
   // New Chemverse: test the actual final-question, shared daily and free-title flow.
   for(const width of [390,1365]){
    const context=await browser.newContext({viewport:{width,height:850}});
