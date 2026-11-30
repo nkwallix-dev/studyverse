@@ -1728,6 +1728,31 @@ async function main(){
   await matTile.waitFor({state:'visible',timeout:6000});
   assert(!(await matTile.isDisabled()),'MathsVerse should be playable when its trainer is deployed');
   await subjectPage.close();
+  // Every active subject shares the compact, viewport-bound test directory.
+  for(const [width,height] of [[390,740],[1365,768]]){
+   const ctx=await browser.newContext({viewport:{width,height}});
+   const p=await ctx.newPage();
+   await p.addInitScript(()=>localStorage.setItem('studyverse_import_prompt_seen_v1','1'));
+   await p.goto(base,{waitUntil:'load'});
+   await p.locator('.navigation button[aria-label="Lernwelten"]').first().click();
+   const tiles=p.locator('button.subject-card.detailed:not([disabled])');
+   const labels=await tiles.evaluateAll(nodes=>nodes.map(n=>n.getAttribute('aria-label')));
+   assert(labels.length>=4,'All active learning worlds must be tested');
+   for(const label of labels){
+    await p.getByRole('button',{name:label,exact:true}).click();
+    const list=p.locator('.subject-test-list');
+    await list.waitFor({state:'visible'});
+    const metrics=await list.evaluate(el=>{
+     const r=el.getBoundingClientRect(),h=document.querySelector('.subject-heading').getBoundingClientRect(),root=document.scrollingElement;
+     return {height:r.height,bottom:r.bottom,viewport:innerHeight,overflow:getComputedStyle(el).overflowY,header:h.height,outer:root.scrollHeight,scrollWidth:root.scrollWidth,vw:innerWidth};
+    });
+    assert(metrics.height>50&&metrics.bottom<=metrics.viewport+1&&metrics.outer<=metrics.viewport+1&&metrics.overflow==='auto'&&metrics.header<115&&metrics.scrollWidth<=metrics.vw+1,label+' must use a compact header and internal scrolling: '+JSON.stringify(metrics));
+    assert(await list.locator('.test-row').count()>0);
+    if(label.includes('Chemie'))assert.equal(await list.locator('.test-row').count(),2);
+    await p.locator('button.back').click();
+   }
+   await ctx.close();
+  }
   // Global equipment must actually render inside EACH standalone trainer, not
   // merely appear on the Studyverse dashboard where it was equipped.
   for(const [world,url] of [
