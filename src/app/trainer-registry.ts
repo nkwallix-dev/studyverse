@@ -16,6 +16,7 @@ export interface TrainerDef {
 }
 /** Add one entry for each new test. XP/coins are synced per trainer, not per subject. */
 export const TRAINERS: TrainerDef[] = [
+  {id:'wmc-pa-01',subjectId:'wmc',title:'Webverse · 1. PA',subtitle:'Angular · Signal Forms, Code-Werkstatt, Signal-Labor & PA-Simulation',path:'wmc/pa-01/index.html',saveKey:'webverse_trainer_unused_v1',examDate:'2026-12-02',achievements:[]},
   {
     id:'maths-sa-01',subjectId:'mat',title:'MathsVerse · 1. Schularbeit',
     subtitle:'AM · Differential- & Integralrechnung · 11 Lernlektionen, Buchbeispiele, 4. Deskriptor & Boss',

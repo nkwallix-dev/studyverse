@@ -71,6 +71,7 @@ const write=(k:string,v:string):void=>{try{localStorage.setItem(k,v)}catch{}};
 const parse=(s:string|null):unknown=>{try{return s?JSON.parse(s):null}catch{return null}};
 const levelFor=(xp:number)=>1+Math.floor(Math.sqrt(xp/110));
 export const SUBJECTS:Subject[]=[
+  {id:'wmc',short:'WMC',name:'Website Design & Mobile Computing',icon:'🌐',group:'Informatik',color:'#ffad66',desc:'Webverse · Angular, Signals, Signal Forms, HTTP und Routing.'},
   {id:'bwm',short:'BWM',name:'Betriebswirtschaft',icon:'📊',group:'Wirtschaft',color:'#ffd18d',desc:'Unternehmen, Märkte und wirtschaftliche Entscheidungen.'},
   {id:'ggp',short:'GGP',name:'Geschichte',icon:'🏛️',group:'Gesellschaft',color:'#ffbca9',desc:'Geschichte, Politik und Gesellschaft.'},
   {id:'pos',short:'POS',name:'C# Programmieren',icon:'💻',group:'Informatik',color:'#9dc3ff',desc:'C#, WPF, Algorithmen und Softwareentwicklung.'},
@@ -855,7 +856,7 @@ export class App implements OnInit,OnDestroy {
  // retain their intended positions; newly registered trainers become visible automatically.
  get orderedSubjects():Subject[]{
    const all=this.subjectsAll;
-   const pinned:Record<string,number>={nawi:0,dsai:1,pos:2,mat:3};
+   const pinned:Record<string,number>={nawi:0,dsai:1,pos:2,mat:3,wmc:4};
    const position=(s:Subject)=>pinned[s.id]??(100+all.indexOf(s));
    return [...all].sort((a,b)=>
      Number(this.subjectHasTrainer(b.id))-Number(this.subjectHasTrainer(a.id))
@@ -1283,7 +1284,7 @@ export class App implements OnInit,OnDestroy {
      }
    });
  }
- get achievementTests(){return TRAINERS.filter(t=>this.achievementSubject==='Alle'||t.subjectId===this.achievementSubject);}
+ get achievementTests(){return TRAINERS.filter(t=>t.id!=='wmc-pa-01'&&(this.achievementSubject==='Alle'||t.subjectId===this.achievementSubject));}
  get achievementGroups(){
    return this.achievementTests.filter(t=>this.achievementTest==='Alle'||t.id===this.achievementTest).map(trainer=>{
      const snapshot=this.snapshot(trainer);
@@ -1723,6 +1724,8 @@ export class App implements OnInit,OnDestroy {
  openChemverse(){this.openTrainer('nawi-test-01');}
  openTrainer(id:string,mode?:'quiz'|'boss'){
    const trainer=TRAINERS.find(t=>t.id===id);if(!trainer){this.alert('Diese Lernwelt ist noch nicht verfügbar.');return;}
+   // Webverse is deliberately independent of the XP, token and cosmetic bridge.
+   if(trainer.id==='wmc-pa-01'){const url=new URL(trainer.path,document.baseURI);if(mode)url.hash=mode;window.location.assign(url.href);return;}
    const oldRaw=parse(read(trainer.saveKey));
    const old:Record<string,unknown>=isObj(oldRaw)?{...oldRaw}:isObj(this.profile.trainerSaves?.[id])?{...this.profile.trainerSaves![id]}:id==='nawi-test-01'&&validChem(this.profile.chemverseSave)?{...this.profile.chemverseSave}:{xp:0,coins:0,purchased:{},earned:{},solved:{},learned:{}};
    const purchased=isObj(old['purchased'])?old['purchased']:{};
