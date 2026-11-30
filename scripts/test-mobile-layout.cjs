@@ -304,10 +304,11 @@ async function main(){
       imageOpacity:Number(getComputedStyle(node.querySelector('img')).opacity),
       stripe:getComputedStyle(node,'::after').webkitMaskImage
      })));
-     assert.equal(colors.length,5,'Every Dino Designer skin needs its own preview');
+     assert.equal(colors.length,6,'Every Dino Designer skin needs its own preview');
      assert(colors.every(c=>c.imageLoaded&&c.imageSrc?.endsWith('kenny_'+c.skin+'_avatar.png')),
       'Each skin must load its own dedicated real portrait PNG: '+JSON.stringify(colors));
-     assert.equal(new Set(colors.map(c=>c.imageSrc)).size,5,'All five previews need distinct assets');
+     assert.equal(new Set(colors.map(c=>c.imageSrc)).size,6,'All six previews need distinct assets');
+     assert.deepEqual(colors.map(c=>c.skin).sort(),['blue','green','pink','red','reindeer','zebra']);
      assert(colors.every(c=>c.imageFilter==='none'&&c.stripe==='none'),
       'Kenny must not use CSS color filters or zebra overlays: '+JSON.stringify(colors));
      assert(colors.every(c=>c.imageOpacity>.9),
@@ -321,10 +322,10 @@ async function main(){
        cardBottom:Math.max(...cards.map(x=>x.bottom)),skinBottom:Math.max(...skins.map(x=>x.bottom)),
        cardCount:cards.length,skinCount:skins.length};
      });
-     assert(designer.scroll<=designer.viewport+3&&designer.cardCount===3&&designer.skinCount===5&&
+     assert(designer.scroll<=designer.viewport+3&&designer.cardCount===3&&designer.skinCount===6&&
        designer.cardBottom<=designer.viewport-(width<=700?68:0)+3&&
        designer.skinBottom<=designer.viewport-(width<=700?68:0)+3&&designer.stageHeight>65,
-       'The complete Dino Designer including five skin buttons must fit at '+width+': '+JSON.stringify(designer));
+       'The complete Dino Designer including six skin buttons must fit at '+width+': '+JSON.stringify(designer));
      if(width===390)await page.screenshot({path:path.join(screenshots,'dino-designer-390.png'),fullPage:true});
      await designerNav.first().click();
      await page.locator('.kenny-feed-btn').waitFor({state:'visible'});
