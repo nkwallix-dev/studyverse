@@ -30,3 +30,15 @@ console.log('PASS '+catalog.theme.size+' themes, '+catalog.frame.size+' frames, 
 assert(shop.includes("if(item.drop==='christmas-2026')return 0"));
 assert(app.includes("'snow','christmas_candy','christmas_fireplace','christmas_icicles'"));
 assert(app.includes("Date.parse('2027-02-01T00:00:00+01:00')"));
+
+// Exercise the actual grant method without Angular or a live Firebase account.
+const grantBody=app.match(/private grantChristmasGifts\(\)\{([\s\S]*?)\n \}/)[1];
+const grant=new Function('Date',grantBody);
+const giftIds=['snow','christmas_candy','christmas_fireplace','christmas_icicles'];
+for(const [session,at,expected] of [[null,'2026-12-01T00:00:00+01:00',false],[{},'2026-11-23T23:59:59+01:00',false],[{},'2026-11-24T00:00:00+01:00',true],[{},'2027-01-31T23:59:59+01:00',true],[{},'2027-02-01T00:00:00+01:00',false]]){
+ const host={cloud:{session},profile:{inventory:['existing'],tokens:123}};
+ const clock={now:()=>Date.parse(at),parse:Date.parse};
+ grant.call(host,clock);grant.call(host,clock);
+ assert.deepEqual(host.profile.inventory,expected?['existing',...giftIds]:['existing']);
+ assert.equal(host.profile.tokens,123);
+}

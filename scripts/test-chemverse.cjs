@@ -73,7 +73,7 @@ console.log('CHEMVERSE tests passed: syntax, daily caps, Boss scoring, repeat ch
 
 // Drop gate regression: learning worlds must NEVER require global profile levels.
 const catalog=fs.readFileSync('src/app/shop-items.ts','utf8');
-const allItems=catalog.split('\n').map(line=>line.trim()).filter(line=>line.startsWith("{id:"));
+const allItems=catalog.split('\n').map(line=>line.trim()).filter(line=>line.startsWith("{id:")&&line.includes("group:"));
 const seasonal=allItems.filter(line=>line.includes("drop:'christmas-2026'"));
 assert.deepEqual(seasonal.map(line=>line.match(/id:'([^']+)'/)[1]).sort(),["christmas_candy","christmas_fireplace","christmas_icicles"]);
 const maths=allItems.filter(line=>line.includes("drop:'maths-sa-01'"));

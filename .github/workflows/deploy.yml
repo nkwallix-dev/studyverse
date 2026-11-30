@@ -29,31 +29,40 @@ jobs:
           cache: npm
 
       - name: Install dependencies
+        id: dependencies
         run: npm ci
 
       - name: Test Chemverse quiz and daily Token economy
+        if: ${{ !cancelled() && steps.dependencies.outcome == 'success' }}
         run: node scripts/test-chemverse.cjs
 
       - name: Test DSAIVERSE lessons, mini-games and Boss
+        if: ${{ !cancelled() && steps.dependencies.outcome == 'success' }}
         run: node scripts/test-dsaiverse.cjs
 
       - name: Test Sharpverse first PA, writing lab and threading simulations
+        if: ${{ !cancelled() && steps.dependencies.outcome == 'success' }}
         run: node scripts/test-sharpverse.cjs
       - name: Verify every Verse sidebar ends with Boss and Quellen
+        if: ${{ !cancelled() && steps.dependencies.outcome == 'success' }}
         run: node scripts/test-verse-endgame.cjs
 
       - name: Test Mathsverse homework revision, exact integrals and boss
+        if: ${{ !cancelled() && steps.dependencies.outcome == 'success' }}
         run: |
           node scripts/test-mathsverse.cjs
           node scripts/test-maths-rewards.cjs
 
       - name: Verify STUDYVERSE backup transfer (old and new saves)
+        if: ${{ !cancelled() && steps.dependencies.outcome == 'success' }}
         run: node scripts/test-save-transfer.cjs
 
       - name: Test live cosmetics preview and locked learning worlds
+        if: ${{ !cancelled() && steps.dependencies.outcome == 'success' }}
         run: node scripts/test-shop-preview.cjs
 
       - name: Test Kenny platformer course and checkpoint mechanics
+        if: ${{ !cancelled() && steps.dependencies.outcome == 'success' }}
         run: |
           node scripts/test-companion-equipment.cjs
           node scripts/test-stachelweide.cjs
@@ -61,22 +70,29 @@ jobs:
           node scripts/test-kenny-fusions.cjs
 
       - name: Test Kenny season economy, level gates and finale
+        if: ${{ !cancelled() && steps.dependencies.outcome == 'success' }}
         run: node scripts/test-dino-season.cjs
 
       - name: Verify cross-verse daily arena and shared TT caps
+        if: ${{ !cancelled() && steps.dependencies.outcome == 'success' }}
         run: node scripts/test-daily.cjs
 
       - name: Test account cloud mirror and session refresh
+        if: ${{ !cancelled() && steps.dependencies.outcome == 'success' }}
         run: node scripts/test-cloud-sync.cjs
 
       - name: Test public friends directory and responsive shop/profile UI
-        run: node scripts/test-public-profiles.cjs
+        if: ${{ !cancelled() && steps.dependencies.outcome == 'success' }}
+        run: |
+          node scripts/test-public-profiles.cjs
           node scripts/test-reward-carousel-and-ranks.cjs
 
       - name: Test account-specific fair-play warning and no automated bans
+        if: ${{ !cancelled() && steps.dependencies.outcome == 'success' }}
         run: node scripts/test-account-warning.cjs
 
       - name: Test Firebase web config injection
+        if: ${{ !cancelled() && steps.dependencies.outcome == 'success' }}
         run: node scripts/test-build-cloud-config.cjs
 
       - name: Build Angular for GitHub Pages
