@@ -44,7 +44,8 @@ export const KENNY_SKIN_AVATARS:ShopItem[]=[
   {id:'kenny_avatar_pink',kind:'avatar',icon:'🦖',name:'Kenny Pink',cost:0,desc:'Dein pinker Kenny-Avatar zum pinken Dino-Skin.',group:'avatar',drop:KENNY_SEASON.id},
   {id:'kenny_avatar_green',kind:'avatar',icon:'🦖',name:'Kenny Grün',cost:0,desc:'Dein grüner Kenny-Avatar zum grünen Dino-Skin.',group:'avatar',drop:KENNY_SEASON.id},
   {id:'kenny_avatar_red',kind:'avatar',icon:'🦖',name:'Kenny Rot',cost:0,desc:'Dein roter Kenny-Avatar zum roten Dino-Skin.',group:'avatar',drop:KENNY_SEASON.id},
-  {id:'kenny_avatar_zebra',kind:'avatar',icon:'🤍',name:'Kenny Weiß',cost:0,desc:'Dein exklusiver weißer Kenny-Avatar, getrennt vom weißen Skin.',group:'avatar',drop:KENNY_SEASON.id}
+  {id:'kenny_avatar_zebra',kind:'avatar',icon:'🤍',name:'Kenny Weiß',cost:0,desc:'Dein exklusiver weißer Kenny-Avatar, getrennt vom weißen Skin.',group:'avatar',drop:KENNY_SEASON.id},
+  {id:'kenny_avatar_reindeer',kind:'avatar',icon:'🦌',name:'Kenny Rentier',cost:0,desc:'Dein passender Rentier-Kenny-Avatar zum Weihnachtsskin.',group:'avatar',drop:KENNY_SEASON.id}
 ];
 export function kennyAvatarForSkin(id:string|undefined):ShopItem|undefined{
   return KENNY_SKIN_AVATARS.find(item=>id==='kenny_skin_'+item.id.slice('kenny_avatar_'.length));

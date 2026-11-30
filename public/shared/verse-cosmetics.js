@@ -28,6 +28,7 @@ const AVATAR_FILES = new Map(Object.entries({
   kenny_avatar_green: 'kenny_green_avatar.png',
   kenny_avatar_red: 'kenny_red_avatar.png',
   kenny_avatar_zebra: 'kenny_zebra_avatar.png',
+  kenny_avatar_reindeer: 'kenny_reindeer_avatar.png',
 }));
 const LEGACY_AVATARS = new Map(Object.entries({
   '🦊': 'maths_avatar_pi',

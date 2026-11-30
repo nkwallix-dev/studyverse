@@ -1452,7 +1452,7 @@ export class App implements OnInit,OnDestroy {
  get currentAvatar(){return this.profile.equipped['avatar'] || '🧪';}
  kennyAvatarSkin(value:string):ReturnType<typeof kennyAvatarSkin>{return kennyAvatarSkin(value);}
  kennyAvatarForSkin(id:string|undefined){return kennyAvatarForSkin(id);}
- kennyRewardSkin(id:string|undefined){return id===KENNY_BLUE_SKIN.id?'blue':kennyAvatarSkin(kennyAvatarForSkin(id)?.id||id||'');}
+ kennyRewardSkin(id:string|undefined){return id===KENNY_BLUE_SKIN.id?'blue':kennyAvatarSkin(id?.startsWith('kenny_skin_')?id.replace('kenny_skin_','kenny_avatar_'):id||'');}
  avatarEquipValue(item:ShopItem):string{return item.group==='avatar'?(kennyAvatarSkin(item.id)||item.id==='maths_avatar_pi'||item.id==='maths_owl'?item.id:item.icon):(item.equip||item.id);}
  avatarSelected(item:ShopItem):boolean{return item.group==='avatar'&&this.active(item);}
  get unlockedAvatars(){return this.ownedCatalogItems.filter(item=>item.group==='avatar');}
