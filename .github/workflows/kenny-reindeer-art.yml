@@ -1,0 +1,23 @@
+name: Build native-resolution Reindeer Kenny
+on:
+  push:
+    branches: [kenny-reindeer-hd]
+    paths:
+      - 'scripts/generate-kenny-reindeer.py'
+      - '.github/workflows/kenny-reindeer-art.yml'
+permissions:
+  contents: write
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 -m pip install --quiet Pillow numpy
+      - run: python3 scripts/generate-kenny-reindeer.py
+      - name: Save actual generated PNGs to the artwork branch
+        run: |
+          git config user.name "studyverse-art-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add src/assets/kenny/skins/kenny-reindeer-*-strip.png public/kenny/skins/kenny-reindeer-portrait.png public/cosmetics/avatars/kenny_reindeer_avatar.png
+          git commit -m "assets(kenny): native-resolution reindeer art"
+          git push origin HEAD:kenny-reindeer-hd

@@ -31,8 +31,8 @@ assert.equal(d.KENNY_BLUE_AVATAR.id,'kenny_avatar');
 assert.equal(d.KENNY_BLUE_SKIN.id,'kenny_skin_blue');
 assert(!pool.event.some(item=>item.id==='kenny_avatar'),'Blue Kenny must unlock at level 5, not by chance');
 assert(!pool.event.some(item=>item.id==='kenny_skin_blue'),'Blue skin accompanies the first colored skin, not a separate draw');
-assert.equal(d.KENNY_SKIN_AVATARS.length,4);
-for(const color of ['pink','green','red','zebra']){
+assert.equal(d.KENNY_SKIN_AVATARS.length,5);
+for(const color of ['pink','green','red','zebra','reindeer']){
  const avatar=d.kennyAvatarForSkin('kenny_skin_'+color);
  assert.equal(avatar.id,'kenny_avatar_'+color);
  assert.equal(d.kennyAvatarSkin(avatar.id),color);
@@ -133,3 +133,15 @@ assert(!css.includes('kenny-zebra-mask')&&!css.includes('.kenny-sprite[data-skin
 assert(css.includes('kenny-drone-flight')&&css.includes('kenny-meat-drop'),
  'Feeding drone and meat animation must keep working');
 console.log('PASS: Kenny odds, professor exclusions, unique items, levels, cashback and one-time finale.');
+
+for(const anim of ['idle','feed']){
+ const png=fs.readFileSync('src/assets/kenny/skins/kenny-reindeer-'+anim+'-strip.png');
+ const blue=fs.readFileSync('src/assets/kenny/skins/kenny-blue-'+anim+'-strip.png');
+ assert.equal(png.readUInt32BE(16),blue.readUInt32BE(16));
+ assert.equal(png.readUInt32BE(20),blue.readUInt32BE(20));
+ assert(png.length>100000,'Rentier sheet must be genuine high-resolution artwork');
+}
+const portrait=fs.readFileSync('public/kenny/skins/kenny-reindeer-portrait.png');
+const avatar=fs.readFileSync('public/cosmetics/avatars/kenny_reindeer_avatar.png');
+assert(portrait.readUInt32BE(16)>=540&&avatar.readUInt32BE(16)>=540);
+assert(!portrait.equals(avatar),'Avatar and stage portrait are separate renders');

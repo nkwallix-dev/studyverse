@@ -1099,6 +1099,41 @@ async function main(){
   await colorContext.close();
   console.log('PASS: color skin, matching profile avatar, then Dino Designer shortcut.');
 
+  // Reindeer has exactly the same three-step reveal as other color skins.
+  const deerContext=await browser.newContext({viewport:{width:390,height:800}});
+  const deerPage=await deerContext.newPage();
+  await deerPage.addInitScript(ids=>{
+   localStorage.setItem('studyverse_import_prompt_seen_v1','1');
+   localStorage.setItem('studyverse_profile_v1',JSON.stringify({xp:0,tokens:1000,nickname:'ReindeerTester',
+    inventory:ids,equipped:{theme:'base',atm:'none',frame:'none',avatar:'🧪',font:'standard',banner:'default',title:'',fx:'none'},
+    claimedLevels:{},activity:[],shopDropMigrationV1:true,rewardSeen:{},rewardQueue:[],
+    dinoSeasons:{'kenny-2026':{feeds:25,skin:'blue',overfeeds:0,overTokenWins:0,settled:false,settlement:0}}}));
+   const original=crypto.getRandomValues.bind(crypto);
+   crypto.getRandomValues=array=>{if(array instanceof Uint32Array){array[0]=0;return array;}return original(array);};
+  },[...allIds,'kenny_avatar'].filter(id=>!['kenny_skin_reindeer','kenny_avatar_reindeer','kenny_winter_banner'].includes(id)));
+  await deerPage.goto(base,{waitUntil:'load'});
+  await deerPage.locator('.navigation button[aria-label="Dino-Verse"]').click();
+  await deerPage.locator('.kenny-feed-btn').click();
+  const deerReveal=deerPage.getByRole('dialog',{name:/Neuer Skin für Kenny/});
+  await deerReveal.waitFor();
+  const deerImage=deerReveal.locator('.kenny-reveal-art img');
+  assert((await deerImage.getAttribute('src')).endsWith('kenny_reindeer_avatar.png'));
+  await deerImage.evaluate(img=>img.decode());
+  assert(await deerImage.evaluate(img=>img.naturalWidth>=540));
+  const deerSave=await deerPage.evaluate(()=>JSON.parse(localStorage.getItem('studyverse_profile_v1')));
+  for(const id of ['kenny_skin_reindeer','kenny_avatar_reindeer','kenny_winter_banner'])assert(deerSave.inventory.includes(id));
+  await deerReveal.getByRole('button',{name:'Weiter',exact:true}).click();
+  const deerAvatar=deerPage.getByRole('dialog',{name:/Dazu gibt’s einen Kenny-Avatar/});
+  await deerAvatar.waitFor();
+  assert((await deerAvatar.locator('.kenny-reveal-art img').getAttribute('src')).endsWith('kenny_reindeer_avatar.png'));
+  await deerAvatar.getByRole('button',{name:'Ausrüsten & Weiter'}).click();
+  assert.equal(await deerPage.evaluate(()=>JSON.parse(localStorage.getItem('studyverse_profile_v1')).equipped.avatar),'kenny_avatar_reindeer');
+  const deerDesigner=deerPage.getByRole('dialog',{name:/Kenny in neuem Look/});
+  await deerDesigner.getByRole('button',{name:"Zeig's mir"}).click();
+  await deerPage.locator('.dino-designer-skin-grid button').filter({hasText:'Kenny Rentier'}).click();
+  assert.equal(await deerPage.evaluate(()=>JSON.parse(localStorage.getItem('studyverse_profile_v1')).dinoSeasons['kenny-2026'].skin),'reindeer');
+  await deerContext.close();
+
   const botContext = await browser.newContext({ viewport: { width: 390, height: 800 } });
   const botPage = await botContext.newPage();
   await botPage.addInitScript((inventory) => {
