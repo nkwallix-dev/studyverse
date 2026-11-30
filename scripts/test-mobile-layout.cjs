@@ -851,7 +851,7 @@ async function main(){
   assert.equal(await dinoPage.locator('.dino-designer-locked').count(),2,
    'Two upcoming dinos must remain locked and silhouetted');
   const unlockedSkins=dinoProfile.inventory.filter(id=>id.startsWith('kenny_skin_')&&id!=='kenny_skin_blue').length;
-  assert.equal(await dinoPage.locator('.dino-designer-skin-grid button:disabled').count(),4-unlockedSkins,
+  assert.equal(await dinoPage.locator('.dino-designer-skin-grid button:disabled').count(),5-unlockedSkins,
    'Only owned skins may be selected, including the rare zebra skin');
   await dinoPage.locator('.dino-designer-heading-actions button').filter({hasText:'Meine Begleiter'}).tap();
   await dinoContext.close();
@@ -944,7 +944,7 @@ async function main(){
       sectionCount:rows.length,contentBottom:Math.max(...rows.map(r=>r.bottom)),
       listBottom:listRect.bottom,overflow:document.documentElement.scrollHeight-innerHeight};
    });
-   assert(modal.sectionCount===5&&modal.modalTop>=-1&&modal.modalBottom<=modal.viewport+2&&
+   assert(modal.sectionCount===6&&modal.modalTop>=-1&&modal.modalBottom<=modal.viewport+2&&
      modal.modalScroll<=modal.modalClient+3&&modal.listScroll<=modal.listClient+3&&
      modal.contentBottom<=modal.listBottom+3&&modal.overflow<=3,
      'The compact full-prize popup must fit the whole viewport without scrolling at '+width+': '+JSON.stringify(modal));
@@ -1034,7 +1034,7 @@ async function main(){
     claimedLevels:{},activity:[],shopDropMigrationV1:true,rewardSeen:{},rewardQueue:[]}));
    const original=crypto.getRandomValues.bind(crypto);
    crypto.getRandomValues=array=>{if(array instanceof Uint32Array){array[0]=0;return array;}return original(array);};
-  },[...allIds,'kenny_avatar'].filter(id=>!id.startsWith('kenny_skin_')&&id!=='kenny_avatar_pink'));
+  },[...allIds,'kenny_avatar'].filter(id=>(!id.startsWith('kenny_skin_')||id==='kenny_skin_reindeer')&&id!=='kenny_avatar_pink'));
   await colorPage.goto(base,{waitUntil:'load'});
   await colorPage.locator('.navigation button[aria-label="Begleiter"]').click();
   await colorPage.locator('.companion-actions button').filter({hasText:'Kenny füttern'}).click();
