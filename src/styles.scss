@@ -3112,3 +3112,17 @@ html:has(.universe.subject-detail-mode),body:has(.universe.subject-detail-mode){
  .universe.subject-detail-mode>.workspace>main.learning-worlds-view>.subject-heading h2{font-size:17px!important;line-height:20px!important}
  .universe.subject-detail-mode>.workspace>main.learning-worlds-view>.subject-heading p{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;font-size:11px!important;line-height:14px!important}
 }
+
+.universe[data-theme="web_theme"]{--bg:#141722;--sidebar:#201b22;--card:#292332;--card2:#201e2b;--border:#72503c;--text:#fff1df;--muted:#d0b8a5;--accent:#ffad66;--accent2:#8ce5cb;--glow:#d98246}
+.universe[data-theme="web_theme"]:is([data-banner="none"],[data-banner="default"]) .hero{background:linear-gradient(115deg,#231e2b,#754323)!important}
+.universe[data-atm="web_diff"]{background-image:url("cosmetics/backgrounds/web_diff.svg");background-size:380px 260px}
+.universe[data-frame="web_brackets"] :is(.stat,.subject-card,.item,.profile-panel,.test-row,.level-card,.activity-card,.loot-card,.profile-showcase-card,.profile-card,.shop-frame-card){border:1px solid #eea264!important;border-radius:7px!important;box-shadow:inset 3px 0 #f6a76699,inset -3px 0 #f6a76699}
+.friend-showcase.universe[data-frame="web_brackets"]{border:2px solid #ffad66}
+.universe[data-font="web_mono"],[data-font="web_mono"]{font-family:"Cascadia Code",Consolas,monospace!important}
+.universe[data-banner="web_pipeline"] .hero{background:linear-gradient(115deg,#151b28,#593c29)!important}
+.universe[data-banner="web_pipeline"] .scene-web-pipeline,.shop-live-stage.universe[data-banner="web_pipeline"] .scene-web-pipeline{display:block!important}
+.universe .scene-web-pipeline img{display:block;width:100%;height:100%;object-fit:cover;object-position:right center}
+.friend-showcase.universe[data-banner="web_pipeline"] .friend-showcase-cover{background:#1b222e url("cosmetics/banners/web_pipeline.svg") center/cover no-repeat}
+.universe[data-fx="web_signal_fx"] .shop-live-fx span{color:#ffcf88;text-shadow:0 0 9px #ff9a43;animation:web-signal-pulse 2s ease-in-out infinite alternate;animation-delay:calc(var(--particle-index) * -.17s)}
+@keyframes web-signal-pulse{from{opacity:.35;transform:translateY(5px)}to{opacity:1;transform:translateY(-8px)}}
+@media(prefers-reduced-motion:reduce){.universe[data-fx="web_signal_fx"] .shop-live-fx span{animation:none}}

@@ -67,3 +67,8 @@ assert(daily.includes('addTT(10,"Tagesquiz')&&daily.includes('addTT(100,"Tagesbo
 assert(chem.includes('DAILY_QUIZ_TOKENS=10, DAILY_BOSS_TOKENS=100'));
 assert(dsai.includes('s.coins+=10;store()')&&dsai.includes('s.coins+=100;store()'));
 console.log('Daily shared cap: 20 × 10 + 100 = 300 TT.');
+
+const webBox={window:{}};vm.runInNewContext(read('public/wmc/pa-01/data.js'),webBox);
+const web=webBox.window.WEBVERSE,webSource=read('public/wmc/pa-01/app.js');
+const webOnce=web.tasks.length*amount(webSource,/reward\("code:"\+t.id,24,([0-9]+)\)/)+web.lessons.length*amount(webSource,/reward\("lesson:"\+v,35,([0-9]+)\)/)+amount(webSource,/reward\("boss80",150,([0-9]+)\)/);
+assert.equal(webOnce+achievements['wmc-pa-01'],prices['wmc-pa-01'],'Webverse one-time earnings must buy its entire catalog');

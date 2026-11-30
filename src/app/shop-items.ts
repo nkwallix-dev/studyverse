@@ -25,6 +25,7 @@ export function itemPrice(item:UnpricedItem):number {
   return price[item.group]||300;
 }
 export const SHOP_DROPS:ShopDrop[]=[
+  {id:'wmc-pa-01',icon:'🌐',title:'Webverse · 1. PA',subtitle:'WMC · Angular',description:'Cosmetics für Signals, Code und die praktische Arbeit.',status:'live'},
   {id:'global',icon:'🌐',title:'STUDYVERSE Essentials',subtitle:'Profil-Level',description:'Globale Cosmetics, freigeschaltet durch dein Profil-Level.',status:'live'},
   {id:'nawi-test-01',icon:'🧪',title:'Chemverse 1. Test',subtitle:'Lernfortschritt',description:'Chemverse-Cosmetics durch Lernziele freischalten.',status:'live'},
   {id:'nawi-test-02',icon:'🛢️',title:'Chemverse 2. Test',subtitle:'Fossile Rohstoffe',description:'Themenbezogene Lernziel-Belohnungen.',status:'live'},
@@ -33,6 +34,14 @@ export const SHOP_DROPS:ShopDrop[]=[
   {id:'maths-sa-01',icon:'∫',title:'MathsVerse · 1. SA',subtitle:'AM · Ableitungen & Integrale',description:'MathsVerse-Cosmetics mit Mathematik statt Galaxy: grüne Designs und händische Aufgaben.',status:'live'}
 ];
 export const SHOP_ITEMS:ShopItem[]=([
+{"id":"web_avatar_bug","kind":"avatar","icon":"🐞","name":"Debug-Bug","desc":"Ein kleiner orangefarbener Marienkäfer mit Code-Augen und Kopfhörern.","group":"avatar","requirement":{"metric":"draw","value":1},"drop":"wmc-pa-01"},
+{"id":"web_theme","kind":"theme","icon":"⌘","name":"Amber Terminal","desc":"Dunkler Editor mit warmem Amber, korallroten und türkisen Syntax-Akzenten.","group":"theme","bg":"linear-gradient(130deg,#171822,#503123 70%,#df884d)","requirement":{"metric":"academy","value":3},"drop":"wmc-pa-01"},
+{"id":"web_diff","kind":"atm","icon":"±","name":"Git Diff","desc":"Dezente grüne und rote Diff-Zeilen mit Plus- und Minuszeichen.","group":"atm","requirement":{"metric":"draw","value":6},"drop":"wmc-pa-01","equip":"web_diff"},
+{"id":"web_brackets","kind":"frame","icon":"[ ]","name":"Code Brackets","desc":"Amberfarbene Editor-Klammern an den Ecken deiner Karten.","group":"frame","requirement":{"metric":"draw","value":12},"drop":"wmc-pa-01","equip":"web_brackets"},
+{"id":"web_mono","kind":"font","icon":"⌨","name":"Developer Mono","desc":"Monospace wie im Code-Editor.","group":"font","requirement":{"metric":"academy","value":2},"drop":"wmc-pa-01","equip":"web_mono"},
+{"id":"web_pipeline","kind":"banner","icon":"↗","name":"Deploy successful","desc":"Eine leuchtende Pipeline von Code über Build bis Deploy.","group":"banner","requirement":{"metric":"draw","value":25},"drop":"wmc-pa-01","equip":"web_pipeline"},
+{"id":"web_signal_fx","kind":"extra","icon":"⚡","name":"Signal Burst","desc":"Codezeichen und elektrische Impulse bei einer richtigen Lösung.","group":"fx","requirement":{"metric":"draw","value":18},"drop":"wmc-pa-01","equip":"web_signal_fx"},
+{"id":"web_title_pilhar","kind":"title","icon":"♛","name":"Professor Pilhar","desc":"100 % im Webverse-PA-Bosskampf.","group":"title","requirement":{"metric":"boss","value":100},"drop":"wmc-pa-01"},
 {id:'chem_fossil_title',kind:'title',icon:'🛢️',name:'Fossiler Chemiker',desc:'Beantworte alle Quizfragen der Erdölaufbereitung mindestens einmal richtig. Gratis.',group:'title',drop:'nawi-test-02',requirement:{metric:'fossilQuiz',value:37}},
 {id:'christmas_candy',kind:'theme',icon:'🍬',name:'Zuckerstange',desc:'Weihnachtsgeschenk 2026.',group:'theme',drop:'christmas-2026',bg:'linear-gradient(135deg,#a71930,#fff4ed)'},
 {id:'christmas_snowflakes',kind:'atm',icon:'❄️',name:'Weihnachtliche Flocken',desc:'Filigrane, langsam fallende Schneekristalle in Weiß und Eisblau. Weihnachtsgeschenk 2026.',group:'atm',drop:'christmas-2026'},

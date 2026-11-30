@@ -8,6 +8,7 @@ const SLOTS=Object.keys(DEFAULTS);
 const AVATAR_ROOT = new URL('../cosmetics/avatars/', document.currentScript.src);
 const AVATAR_FILES = new Map(Object.entries({
   default: 'default_avatar.png',
+  web_avatar_bug: 'web_debug_bug.svg',
   maths_avatar_pi: 'maths_pi_fox.svg',
   maths_owl: 'maths_euler_owl.svg',
   avatar_pizza: 'pizza_avatar.png',
@@ -56,6 +57,7 @@ const BANNERS={
  molecule:['⚛️','🔬','✦'],flow:['▣','→','▣'],curve:['📈','✦','📊'],
  cloud:['☁️','☁','☀️'],solitaire:['A♠','K♥','Q♦'],
  pink_paradise:['♥','💗','✦'],parallel_pulse:['♯','⚡','✧'],
+ web_pipeline:['</>','⚙','✓'],
  maths_curve:['f′(x)','∿','∂'],maths_integral:['∫','dx','∑']
 };
 const TITLES={
@@ -64,14 +66,17 @@ const TITLES={
  dsai_title_crisp:'CRISP-DM-Guru',dsai_title_weber:'Professorin Weber',
  dsai_title_boss:'Artificial Legend',sharp_title_thread:'Threadstarter',
  sharp_title_lock:'Lockpicker',sharp_title_spermann:'Professor Spermann',
+ web_title_pilhar:'Professor Pilhar',
  maths_title_integral:'Integral-Genie',maths_boss_title:'Professor Filipp',christmas_gluhwein_title:'Glühwein Enjoyer',chem_fossil_title:'Fossiler Chemiker'
 };
 const EFFECTS={
  effects:'🎊',effect_coinrain:'🪙',effect_discoin:'🪩',
  neural_spark:'✧',thread_sparks:'⚡',pulse_rings:'◯',
+ web_signal_fx:'⚡',
  maths_chalk_fx:'∂',maths_delta_fx:'Δ'
 };
 const MATHS_PARTICLES={
+ web_signal_fx:['⚡','{ }','↗','✦'],
  maths_chalk_fx:['∂','f′','∫','·','dx','∑'],
  maths_delta_fx:['Δ','∫','Δx','∂','π','∑']
 };

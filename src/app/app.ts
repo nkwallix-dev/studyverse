@@ -1042,6 +1042,7 @@ export class App implements OnInit,OnDestroy {
      'dsai-test-01':'DSAIVERSE DROP',
      'pos-pa-01':'SHARPVERSE DROP',
      'maths-sa-01':'MATHSVERSE DROP',
+     'wmc-pa-01':'WEBVERSE DROP',
      'christmas-2026':'WEIHNACHTSGESCHENK 2026'
    };
    return labels[id]||(this.dropLabel(id)+' DROP').toLocaleUpperCase('de');
@@ -1284,7 +1285,7 @@ export class App implements OnInit,OnDestroy {
      }
    });
  }
- get achievementTests(){return TRAINERS.filter(t=>t.id!=='wmc-pa-01'&&(this.achievementSubject==='Alle'||t.subjectId===this.achievementSubject));}
+ get achievementTests(){return TRAINERS.filter(t=>this.achievementSubject==='Alle'||t.subjectId===this.achievementSubject);}
  get achievementGroups(){
    return this.achievementTests.filter(t=>this.achievementTest==='Alle'||t.id===this.achievementTest).map(trainer=>{
      const snapshot=this.snapshot(trainer);
@@ -1444,6 +1445,7 @@ export class App implements OnInit,OnDestroy {
    return this.items.find((candidate) => candidate.group === 'fx' && candidate.equip === effect);
  }
  previewParticle(item:ShopItem,index=0):string{
+   if(item.id==='web_signal_fx')return ['⚡','{ }','↗','✦'][index%4];
    if(item.id==='maths_chalk_fx')return ['∂','f′','∫','·','dx','∑'][index%6];
    if(item.id==='maths_delta_fx')return ['Δ','∫','Δx','∂','π','∑'][index%6];
    if(item.id==='effect_coinrain')return '🪙';
@@ -1458,7 +1460,7 @@ export class App implements OnInit,OnDestroy {
  kennyAvatarSkin(value:string):ReturnType<typeof kennyAvatarSkin>{return kennyAvatarSkin(value);}
  kennyAvatarForSkin(id:string|undefined){return kennyAvatarForSkin(id);}
  kennyRewardSkin(id:string|undefined){return id===KENNY_BLUE_SKIN.id?'blue':kennyAvatarSkin(id?.startsWith('kenny_skin_')?id.replace('kenny_skin_','kenny_avatar_'):id||'');}
- avatarEquipValue(item:ShopItem):string{return item.group==='avatar'?(kennyAvatarSkin(item.id)||item.id==='maths_avatar_pi'||item.id==='maths_owl'?item.id:item.icon):(item.equip||item.id);}
+ avatarEquipValue(item:ShopItem):string{return item.group==='avatar'?(kennyAvatarSkin(item.id)||item.id==='maths_avatar_pi'||item.id==='maths_owl'||item.id==='web_avatar_bug'?item.id:item.icon):(item.equip||item.id);}
  avatarSelected(item:ShopItem):boolean{return item.group==='avatar'&&this.active(item);}
  get unlockedAvatars(){return this.ownedCatalogItems.filter(item=>item.group==='avatar');}
  get unlockedTitles(){return this.ownedCatalogItems.filter(item=>item.group==='title');}
@@ -1724,8 +1726,6 @@ export class App implements OnInit,OnDestroy {
  openChemverse(){this.openTrainer('nawi-test-01');}
  openTrainer(id:string,mode?:'quiz'|'boss'){
    const trainer=TRAINERS.find(t=>t.id===id);if(!trainer){this.alert('Diese Lernwelt ist noch nicht verfügbar.');return;}
-   // Webverse is deliberately independent of the XP, token and cosmetic bridge.
-   if(trainer.id==='wmc-pa-01'){const url=new URL(trainer.path,document.baseURI);if(mode)url.hash=mode;window.location.assign(url.href);return;}
    const oldRaw=parse(read(trainer.saveKey));
    const old:Record<string,unknown>=isObj(oldRaw)?{...oldRaw}:isObj(this.profile.trainerSaves?.[id])?{...this.profile.trainerSaves![id]}:id==='nawi-test-01'&&validChem(this.profile.chemverseSave)?{...this.profile.chemverseSave}:{xp:0,coins:0,purchased:{},earned:{},solved:{},learned:{}};
    const purchased=isObj(old['purchased'])?old['purchased']:{};

@@ -14,6 +14,7 @@ const BANNER_PREVIEWS = new Set([
   'kenny_volcano',
   'christmas_fireplace',
   'kenny_winter',
+  'web_pipeline',
   'maths_curve',
   'maths_integral',
 ]);
@@ -52,6 +53,6 @@ export class CosmeticBannerComponent {
 
   get source(): string {
     const key = this.banner && BANNER_PREVIEWS.has(this.banner) ? this.banner : 'default';
-    return 'cosmetics/banners/' + key + (key.startsWith('maths_') ? '.svg' : ['christmas_fireplace','kenny_winter'].includes(key) ? '.jpg' : '.webp');
+    return 'cosmetics/banners/' + key + ((key.startsWith('maths_') || key === 'web_pipeline') ? '.svg' : ['christmas_fireplace','kenny_winter'].includes(key) ? '.jpg' : '.webp');
   }
 }

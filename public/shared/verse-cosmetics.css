@@ -325,3 +325,12 @@ body[data-atm="christmas_snowflakes"] .verse-atmosphere{opacity:.63;background-i
 @media(prefers-reduced-motion:reduce){body[data-atm="christmas_snowflakes"] .verse-atmosphere{animation:none!important}}
 body.studyverse-cosmetics[data-theme="christmas_candy"] :is(.panel,.stat,.mode-card,.lesson-card,.question-card,.challenge-card,.boss-card,.lab-card,.tip-card,.writing-card,.info-card,.modal){background:linear-gradient(145deg,#702139,#36101f);border-color:var(--border)}
 body.studyverse-cosmetics[data-theme="christmas_candy"] :is(.profile-link,.nav-link.active,select){background:#591426;border-color:var(--border);color:var(--text)}
+
+body[data-theme="web_theme"]{--bg:#141722;--card:#292332;--card2:#201e2b;--border:#72503c;--ink:#fff1df;--muted:#d0b8a5;--accent:#ffad66;--mint:#8ce5cb}
+body[data-theme="web_theme"] .sidebar{background:#201b22}
+body[data-atm="web_diff"] .verse-atmosphere{background:url("../cosmetics/backgrounds/web_diff.svg") repeat;background-size:380px 260px;opacity:.65}
+body[data-frame="web_brackets"] :is(.card,.panel,.stat,.mode-card,.lesson-card,.hero){border:1px solid #eea264!important;box-shadow:inset 3px 0 #f6a76699,inset -3px 0 #f6a76699}
+body[data-font="web_mono"]{font-family:"Cascadia Code",Consolas,monospace!important}
+body.studyverse-cosmetics[data-banner="web_pipeline"] .hero .verse-banner{background:url("../cosmetics/banners/web_pipeline.svg") right center/cover no-repeat!important}
+body.studyverse-cosmetics[data-banner="web_pipeline"] .hero .verse-banner span{display:none!important}
+body[data-fx="web_signal_fx"] .verse-fx{color:#ffce80}
