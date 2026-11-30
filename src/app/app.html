@@ -513,7 +513,7 @@
         </ng-container>
       </ng-container>
     </main>
-    <footer>✦ STUDYVERSE <span>Made for learning, built for legends · {{cloudConfigured?'Cloud-Sync für angemeldete Accounts':'Lokale Speicherung'}}</span></footer>
+    <footer *ngIf="view!=='subjects' || !selectedSubject">✦ STUDYVERSE <span>Made for learning, built for legends · {{cloudConfigured?'Cloud-Sync für angemeldete Accounts':'Lokale Speicherung'}}</span></footer>
   </div>
 
 

@@ -1729,10 +1729,13 @@ async function main(){
   assert(!(await matTile.isDisabled()),'MathsVerse should be playable when its trainer is deployed');
   await subjectPage.close();
   // Every active subject shares the compact, viewport-bound test directory.
-  for(const [width,height] of [[320,568],[390,740],[1365,768],[1600,900]]){
+  for(const [width,height,theme] of [[320,568,'base'],[390,740,'base'],[1365,768,'base'],[1600,900,'base'],[320,568,'christmas_candy'],[1600,900,'christmas_candy']]){
    const ctx=await browser.newContext({viewport:{width,height}});
    const p=await ctx.newPage();
-   await p.addInitScript(()=>localStorage.setItem('studyverse_import_prompt_seen_v1','1'));
+   await p.addInitScript(theme=>{
+     localStorage.setItem('studyverse_import_prompt_seen_v1','1');
+     if(theme==='christmas_candy')localStorage.setItem('studyverse_profile_v1',JSON.stringify({xp:0,tokens:0,nickname:'LayoutTester',inventory:['christmas_candy','christmas_icicles'],equipped:{theme,frame:'christmas_icicles',atm:'none',avatar:'🧪',font:'standard',banner:'default',title:'',fx:'none'},claimedLevels:{},activity:[],shopDropMigrationV1:true,rewardSeen:{},rewardQueue:[]}));
+   },theme);
    await p.goto(base,{waitUntil:'load'});
    await p.locator('.navigation button[aria-label="Lernwelten"]').first().click();
    const tiles=p.locator('button.subject-card.detailed:not([disabled])');
@@ -1742,6 +1745,7 @@ async function main(){
     await p.getByRole('button',{name:label,exact:true}).click();
     const list=p.locator('.subject-test-list');
     await list.waitFor({state:'visible'});
+    assert.equal(await p.locator('.workspace>footer').count(),0,'No footer may exist on a selected subject page');
     const metrics=await list.evaluate(el=>{
      const r=el.getBoundingClientRect(),h=document.querySelector('.subject-heading').getBoundingClientRect(),root=document.scrollingElement;
      return {height:r.height,bottom:r.bottom,viewport:innerHeight,overflow:getComputedStyle(el).overflowY,header:h.height,outer:root.scrollHeight,scrollWidth:root.scrollWidth,vw:innerWidth};
@@ -1754,7 +1758,10 @@ async function main(){
      assert.equal(await p.evaluate(()=>window.scrollY),0,'Page cannot scroll even after scrolling the list');
      assert(await list.locator('.test-row').last().isVisible());
     }
-    console.log('PASS subject detail '+width+'x'+height+' '+label+' '+JSON.stringify(metrics));
+    await list.evaluate(el=>{el.scrollTop=el.scrollHeight;window.scrollTo(0,1000);document.body.scrollTop=1000;});
+    assert.equal(await p.evaluate(()=>window.scrollY),0,'Page scroll must stay at zero for every subject');
+    await p.screenshot({path:path.join(screenshots,'subject-detail-'+theme+'-'+width+'-'+labels.indexOf(label)+'.png')});
+    console.log('PASS subject detail '+width+'x'+height+' '+theme+' '+label+' '+JSON.stringify(metrics));
     await p.locator('button.back').click();
    }
    await ctx.close();
