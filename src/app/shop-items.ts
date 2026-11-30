@@ -10,7 +10,8 @@ export interface ShopItem {
 type UnpricedItem=Omit<ShopItem,'cost'>;
 /** Shared price rules; adding a new Verse item needs no hand-picked TT amount. */
 export function itemPrice(item:UnpricedItem):number {
-  if(item.drop==='christmas-2026'||item.id==='chem_fossil_title')return 0;
+  if(item.drop==='christmas-2026')return 0;
+  if(item.id==='chem_fossil_title')return 0;
   if(item.id==='cosmic')return 1000;
   if(item.drop==='global'){
     const base:Record<string,number>={theme:400,atm:200,frame:200,avatar:200,title:300,font:200,banner:300,fx:200};
