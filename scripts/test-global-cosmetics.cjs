@@ -28,21 +28,33 @@ assert(app.includes('EQUIP_PENDING')&&app.includes('confirmEquipmentSave')&&app.
 console.log('PASS '+catalog.theme.size+' themes, '+catalog.frame.size+' frames, four worlds, Cloud and navigation');
 
 assert(shop.includes("if(item.drop==='christmas-2026')return 0"));
-assert(app.includes("'snow','christmas_candy','christmas_fireplace','christmas_icicles'"));
+assert(app.includes("'christmas_candy','christmas_snowflakes','christmas_icicles','christmas_fireplace','christmas_gluhwein_title'"));
 assert(app.includes("Date.parse('2027-02-01T00:00:00+01:00')"));
 
 // Exercise the actual grant method without Angular or a live Firebase account.
 const grantBody=app.match(/private grantChristmasGifts\(\)\{([\s\S]*?)\n \}/)[1];
 const grant=new Function('Date',grantBody);
-const giftIds=['snow','christmas_candy','christmas_fireplace','christmas_icicles'];
+const giftIds=['christmas_candy','christmas_snowflakes','christmas_icicles','christmas_fireplace','christmas_gluhwein_title'];
 for(const [session,at,expected] of [[null,'2026-12-01T00:00:00+01:00',false],[{},'2026-11-23T23:59:59+01:00',false],[{},'2026-11-24T00:00:00+01:00',true],[{},'2027-01-31T23:59:59+01:00',true],[{},'2027-02-01T00:00:00+01:00',false]]){
  const host={cloud:{session},profile:{inventory:['existing'],tokens:123}};
  const clock={now:()=>Date.parse(at),parse:Date.parse};
  grant.call(host,clock);grant.call(host,clock);
  assert.deepEqual(host.profile.inventory,expected?['existing',...giftIds]:['existing']);
  assert.equal(host.profile.tokens,123);
+ assert.equal(host.profile.christmas2026Granted,expected?true:undefined);
+ assert.equal(host.profile.christmas2026PopupSeen,undefined);
 }
 
 assert(html.includes('*ngIf="showChristmasGift"')&&html.includes('acknowledgeChristmasGift()'));
-assert(app.includes('this.profile.christmasGiftAcknowledged2026=true'));
+assert(app.includes('this.profile.christmas2026PopupSeen=true'));
 assert(app.includes("if(this.cloud.session&&this.cloudMaySave&&this.cloudStatus==='✓ Online gespeichert'){\n       this.queueCloudSave();"));
+
+assert(shop.includes("id:'snow'")&&shop.includes("name:'Chemie-Schnee'"));
+assert(home.includes('data-atm="christmas_snowflakes"')&&css.includes('data-atm="christmas_snowflakes"'));
+assert(fs.existsSync('public/cosmetics/atmospheres/christmas_snowflakes.svg'));
+const old={cloud:{session:{}},profile:{inventory:['snow','christmas_candy','christmas_fireplace','christmas_icicles'],christmasGiftAcknowledged2026:true,tokens:777}};
+grant.call(old,{now:()=>Date.parse('2026-12-01T00:00:00+01:00'),parse:Date.parse});
+assert(old.profile.inventory.includes('snow')&&giftIds.every(id=>old.profile.inventory.includes(id)));
+assert.equal(old.profile.christmas2026PopupSeen,undefined);
+assert(app.includes('this.profile.christmas2026Granted===true&&!this.profile.christmas2026PopupSeen'));
+assert(read('public/shared/verse-cosmetics.js').includes("christmas_gluhwein_title:'Glühwein Enjoyer'"));

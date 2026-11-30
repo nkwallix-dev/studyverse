@@ -46,7 +46,7 @@ interface Profile {
   chemverseSave?:Record<string,unknown>; claimedLevels:Record<string,boolean>;
   activity:Activity[]; customSubjects?:{id:string;name:string;emoji:string}[];
   trainerSaves?:Record<string,Record<string,unknown>>; shopDropMigrationV1?:boolean; achievementTokenClaims?:Record<string,boolean>;
- christmasGiftAcknowledged2026?:boolean;
+ christmas2026Granted?:boolean; christmas2026PopupSeen?:boolean;
  rewardSeen?:Record<string,boolean>; rewardQueue?:string[]; rewardBatchTotal?:number; rewardBatchPosition?:number;
  dinoSeasons?:Record<string,DinoSeasonState>; kennyWonItems?:Record<string,boolean>;
  kennySharpRefundedIds?:Record<string,boolean>;
@@ -1332,7 +1332,8 @@ export class App implements OnInit,OnDestroy {
   * catalog without generating a wall of retroactive popups on first upgrade. */
  private grantChristmasGifts(){
    if(!this.cloud.session || Date.now()<Date.parse('2026-11-24T00:00:00+01:00') || Date.now()>=Date.parse('2027-02-01T00:00:00+01:00'))return;
-   this.profile.inventory=[...new Set([...this.profile.inventory,'snow','christmas_candy','christmas_fireplace','christmas_icicles'])];
+   this.profile.inventory=[...new Set([...this.profile.inventory,'christmas_candy','christmas_snowflakes','christmas_icicles','christmas_fireplace','christmas_gluhwein_title'])];
+   this.profile.christmas2026Granted=true;
  }
  private checkRewardUnlocks(){
    this.grantChristmasGifts();
@@ -1370,18 +1371,18 @@ export class App implements OnInit,OnDestroy {
   this.save();this.changeDetector.markForCheck();
  }
  get christmasGiftItems():ShopItem[]{
-   return ['christmas_candy','snow','christmas_icicles','christmas_fireplace']
+   return ['christmas_candy','christmas_snowflakes','christmas_icicles','christmas_fireplace','christmas_gluhwein_title']
      .map(id=>this.items.find(item=>item.id===id)).filter((item):item is ShopItem=>!!item);
  }
  get showChristmasGift():boolean{
    return this.cloudReady&&!!this.cloud.session&&this.cloudMaySave&&!this.cloudBusy&&!this.cloudHydrating
-     &&!this.moderationNotice&&!this.noticePreview&&!this.profile.christmasGiftAcknowledged2026
+     &&!this.moderationNotice&&!this.noticePreview&&this.profile.christmas2026Granted===true&&!this.profile.christmas2026PopupSeen
      &&Date.now()>=Date.parse('2026-11-24T00:00:00+01:00')&&Date.now()<Date.parse('2027-02-01T00:00:00+01:00')
-     &&this.christmasGiftItems.length===4&&this.christmasGiftItems.every(item=>this.owns(item));
+     &&this.christmasGiftItems.length===5&&this.christmasGiftItems.every(item=>this.owns(item));
  }
  acknowledgeChristmasGift(){
    if(!this.showChristmasGift)return;
-   this.profile.christmasGiftAcknowledged2026=true;
+   this.profile.christmas2026PopupSeen=true;
    this.save();
    this.changeDetector.markForCheck();
  }

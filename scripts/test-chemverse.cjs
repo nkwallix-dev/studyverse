@@ -75,7 +75,7 @@ console.log('CHEMVERSE tests passed: syntax, daily caps, Boss scoring, repeat ch
 const catalog=fs.readFileSync('src/app/shop-items.ts','utf8');
 const allItems=catalog.split('\n').map(line=>line.trim()).filter(line=>line.startsWith("{id:")&&line.includes("group:"));
 const seasonal=allItems.filter(line=>line.includes("drop:'christmas-2026'"));
-assert.deepEqual(seasonal.map(line=>line.match(/id:'([^']+)'/)[1]).sort(),["christmas_candy","christmas_fireplace","christmas_icicles"]);
+assert.deepEqual(seasonal.map(line=>line.match(/id:'([^']+)'/)[1]).sort(),["christmas_candy","christmas_fireplace","christmas_gluhwein_title","christmas_icicles","christmas_snowflakes"]);
 const maths=allItems.filter(line=>line.includes("drop:'maths-sa-01'"));
 assert.equal(maths.length,14);
 assert(maths.every(line=>line.includes(",requirement:")));

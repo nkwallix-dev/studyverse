@@ -32,6 +32,8 @@ export const SHOP_DROPS:ShopDrop[]=[
 ];
 export const SHOP_ITEMS:ShopItem[]=([
 {id:'christmas_candy',kind:'theme',icon:'🍬',name:'Zuckerstange',desc:'Weihnachtsgeschenk 2026.',group:'theme',drop:'christmas-2026',bg:'linear-gradient(135deg,#a71930,#fff4ed)'},
+{id:'christmas_snowflakes',kind:'atm',icon:'❄️',name:'Weihnachtliche Flocken',desc:'Filigrane, langsam fallende Schneekristalle in Weiß und Eisblau. Weihnachtsgeschenk 2026.',group:'atm',drop:'christmas-2026'},
+{id:'christmas_gluhwein_title',kind:'title',icon:'☕',name:'Glühwein Enjoyer',desc:'Weihnachtsgeschenk 2026.',group:'title',drop:'christmas-2026'},
 {id:'christmas_icicles',kind:'frame',icon:'❄️',name:'Eiszapfen',desc:'Frostiger Rahmen mit kleinen herabhängenden Eiszapfen. Weihnachtsgeschenk 2026.',group:'frame',drop:'christmas-2026'},
 {id:'christmas_fireplace',kind:'banner',icon:'🎄',name:'Weihnachtskamin',desc:'Weihnachtsgeschenk 2026.',group:'banner',equip:'christmas_fireplace',drop:'christmas-2026'},
 {id:'neon',kind:'theme',icon:'🟢',name:'Toxic Neon',desc:'Elektrischer Farbverlauf von sattem Violett bis leuchtendem Giftgrün.',group:'theme',bg:'linear-gradient(120deg,#43126b 0%,#59219a 38%,#1b7450 66%,#9cff43 100%)',drop:'nawi-test-01',requirement:{metric:'academy',value:3}},
