@@ -28,7 +28,7 @@
   </div>
   <div class="kenny-loot-subhead">
     <strong>KENNY-EXKLUSIV</strong>
-    <span>6 exklusive Drops</span>
+    <span>{{ kennyEventItems.length }} exklusive Drops</span>
   </div>
   <div class="kenny-exclusives">
     <div *ngFor="let item of kennyEventItems" [class.collected]="isOwned(item)">

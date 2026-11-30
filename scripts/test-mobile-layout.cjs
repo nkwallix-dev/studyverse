@@ -229,8 +229,8 @@ async function main(){
       await prizesDialog.waitFor({ state: 'hidden' });
      } else {
       assert(await page.locator('.kenny-loot').isVisible()&&
-       await page.locator('.kenny-exclusives>div').count()===6,
-       'All six Kenny-exclusive drops must be visible');
+       await page.locator('.kenny-exclusives>div').count()===7,
+       'All seven Kenny-exclusive drops must be visible');
       assert.equal(await page.locator('.kenny-tiers').count(),0,'No duplicated tier summary');
       const prizes=await page.locator('.kenny-exclusives').evaluate(el=>{
         const parent=el.getBoundingClientRect();
