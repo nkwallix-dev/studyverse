@@ -115,6 +115,11 @@ for anim in ("idle","feed"):
     for i,pose in enumerate(POSES[anim]):
         frame=source.crop((i*541,0,(i+1)*541,727))
         frame=dress(recolor(frame),pose)
+        # The original sheet contains faint antialias pixels at the cell edges.
+        # Keep a uniform safety margin around the whole cell, with the baseline fixed.
+        inset=Image.new("RGBA",(541,727))
+        inset.alpha_composite(frame.resize((529,711),Image.Resampling.LANCZOS),(6,12))
+        frame=inset
         bbox=frame.getchannel("A").getbbox()
         assert bbox and bbox[0]>0 and bbox[2]<541 and bbox[3]<727,(anim,i,bbox)
         frames.append(frame)
