@@ -863,10 +863,10 @@ async function main(){
 
   // A nearly complete Kenny collection should see the ENTIRE prize dialog
   // on one screen, not a tiny scroll box below redundant help text.
-  for(const width of [390,1365]){
+  for(const [width,theme] of [[390,'base'],[1365,'base'],[390,'christmas_candy'],[1640,'christmas_candy']]){
    const poolContext=await browser.newContext({viewport:{width,height:800},deviceScaleFactor:1});
    const poolPage=await poolContext.newPage();
-   await poolPage.addInitScript(owned=>{
+   await poolPage.addInitScript(({owned,theme})=>{
     const collected = sessionStorage.getItem('studyverse_test_zebra_owned') === '1'
       ? [...owned, 'kenny_skin_zebra'] : owned;
     const inventory = collected.filter(id => sessionStorage.getItem('studyverse_test_missing_green') !== '1' ||
@@ -874,11 +874,11 @@ async function main(){
     localStorage.setItem('studyverse_import_prompt_seen_v1','1');
     localStorage.setItem('studyverse_profile_v1',JSON.stringify({
      xp:0,tokens:900,nickname:'PrizePreview',
-     inventory,equipped:{theme:'base',atm:'none',frame:'none',avatar:'🧪',font:'standard',banner:'default',title:'',fx:'none'},
+     inventory,equipped:{theme,atm:'none',frame:'none',avatar:'🧪',font:'standard',banner:'default',title:'',fx:'none'},
      claimedLevels:{},activity:[],shopDropMigrationV1:true,rewardSeen:{},rewardQueue:[],
      dinoSeasons:{'kenny-2026':{feeds:25,skin:'blue',overfeeds:0,overTokenWins:0,settled:false,settlement:0}}
     }));
-   },allIds.filter(id=>id!=='kenny_skin_zebra'));
+   },{owned:allIds.filter(id=>id!=='kenny_skin_zebra'),theme});
    await poolPage.goto(base,{waitUntil:'load'});
    await poolPage.locator('.navigation button[aria-label="Dino-Verse"]').click();
    await poolPage.locator('.kenny-page').waitFor({state:'visible'});
@@ -908,8 +908,23 @@ async function main(){
         poolButtonFit.button.bottom<=poolButtonFit.navigation.top+2)),
     'The collector prize button must stay above the single-row mobile navigation: '+
      JSON.stringify(poolButtonFit));
+   const before=await poolPage.locator('.kenny-stage').boundingBox();
    await poolPage.locator(prizeSelector).click();
    await poolPage.locator('.kenny-pool-dialog').waitFor({state:'visible'});
+   const after=await poolPage.locator('.kenny-stage').boundingBox();
+   assert(before&&after&&['x','y','width','height'].every(k=>Math.abs(before[k]-after[k])<=1),
+     'Opening the prize popup must never resize or move Kenny: '+JSON.stringify({before,after,width,theme}));
+   const overlay=await poolPage.locator('.kenny-dialog-veil').evaluate(el=>{
+     const r=el.getBoundingClientRect(),m=el.querySelector('.kenny-pool-dialog').getBoundingClientRect(),s=getComputedStyle(el);
+     return {position:s.position,x:r.x,y:r.y,w:r.width,h:r.height,vw:innerWidth,vh:innerHeight,
+       mx:m.x,my:m.y,mw:m.width,mh:m.height,bg:s.backgroundColor,
+       covers:el.contains(document.elementFromPoint(2,2))};
+   });
+   assert(overlay.position==='fixed'&&Math.abs(overlay.x)<=1&&Math.abs(overlay.y)<=1&&
+     Math.abs(overlay.w-overlay.vw)<=1&&Math.abs(overlay.h-overlay.vh)<=1&&
+     Math.abs(overlay.mx+overlay.mw/2-overlay.vw/2)<=2&&Math.abs(overlay.my+overlay.mh/2-overlay.vh/2)<=2&&
+     overlay.mw<=overlay.vw-8&&overlay.mh<=overlay.vh-8&&overlay.covers&&overlay.bg!=='rgba(0, 0, 0, 0)',
+     'Prize popup must be centered in a full-screen overlay: '+JSON.stringify({overlay,width,theme}));
    const exclusiveSection=poolPage.locator('.kenny-pool-section').filter({hasText:'Saisonexklusiv'}).first();
    assert.equal(await exclusiveSection.locator('.kenny-pool-items > span').count(), 1,
      'A completed regular collection must leave only the missing white skin in the prize pool');
@@ -950,7 +965,7 @@ async function main(){
      'The compact full-prize popup must fit the whole viewport without scrolling at '+width+': '+JSON.stringify(modal));
    assert.equal(await poolPage.locator('.kenny-pool-dialog > p').count(),0,
     'Redundant explanation paragraphs must not use modal height');
-   await poolPage.screenshot({path:path.join(screenshots,'kenny-prize-modal-'+width+'.png')});
+   await poolPage.screenshot({path:path.join(screenshots,'kenny-prize-modal-'+theme+'-'+width+'.png')});
    // addInitScript reseeds localStorage on every reload. Pass the collected
    // state via sessionStorage so the next document loads Zebra as owned.
    await poolPage.evaluate(()=>sessionStorage.setItem('studyverse_test_zebra_owned','1'));
@@ -966,7 +981,7 @@ async function main(){
    assert.equal(await completeSection.locator('.kenny-pool-items > span').count(), 0);
    assert.equal(await completeSection.locator('.kenny-pool-zebra-divider').count(), 0);
    if (width === 390) {
-     await poolPage.screenshot({ path: path.join(screenshots, 'kenny-prizes-complete-390.png') });
+     await poolPage.screenshot({ path: path.join(screenshots, 'kenny-prizes-complete-'+theme+'-390.png') });
    }
    await poolPage.evaluate(() => sessionStorage.setItem('studyverse_test_missing_green', '1'));
    await poolPage.reload({ waitUntil: 'load' });

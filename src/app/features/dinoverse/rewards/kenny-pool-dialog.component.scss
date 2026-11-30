@@ -2,8 +2,54 @@
   display: contents;
 }
 
-// Keep the modal's existing global selectors and override order until the
-// dedicated stylesheet migration has its own responsive browser comparison.
+/* This component owns its overlay: Angular's App styles do not cross
+   the component boundary. Never let the veil become a flex/grid sibling. */
+.kenny-dialog-veil {
+  position: fixed;
+  inset: 0;
+  box-sizing: border-box;
+  display: grid;
+  place-items: center;
+  padding: clamp(8px, 2vw, 22px);
+  background: #02040bdc;
+  backdrop-filter: blur(10px);
+  overflow: hidden;
+  z-index: 100;
+}
+
+.kenny-dialog-veil .kenny-pool-dialog {
+  box-sizing: border-box;
+  width: min(920px, 100%);
+  height: auto;
+  max-height: 100%;
+  min-width: 0;
+  min-height: 0;
+  border: 1px solid var(--border, #7160ac77);
+  border-radius: 22px;
+  color: var(--text, #f6f1ff);
+  background: linear-gradient(155deg, #28233b, #14223a);
+  box-shadow: 0 35px 90px #0009;
+  position: relative;
+  text-align: left;
+}
+
+.kenny-pool-dialog .kenny-pool-scroll {
+  flex: 0 1 auto;
+  grid-template-rows: auto;
+  grid-auto-rows: max-content;
+  align-content: start;
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+}
+
+.kenny-pool-dialog .kenny-dialog-close {
+  cursor: pointer;
+  background: var(--card2, #1b2339);
+  color: var(--text, #fff);
+  border-color: var(--border, #ffffff58);
+  z-index: 1;
+}
 
 .prize-banner {
   flex: 0 0 auto;
