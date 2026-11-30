@@ -441,7 +441,7 @@
             <div class="friends-loading" *ngIf="friendsLoading">⏳ Spielerliste wird geladen …</div>
             <div class="friends-message" *ngIf="friendsError && !friendsLoading">{{friendsError}}</div>
             <div class="friends-list" *ngIf="!friendsLoading && !friendsError && publicPlayers.length">
-              <article class="friend-card" *ngFor="let player of displayedPlayers; let i = index" [class.friend-self]="isOwnPlayer(player)">
+              <article class="friend-card" *ngFor="let player of displayedPlayers; let i = index" [class.friend-self]="isOwnPlayer(player)" [attr.data-frame]="isOwnPlayer(player) ? previewSlot('frame') : player.showcase.frame">
                 <div class="friend-rank" [class.friend-rank-podium]="i < 3">#{{i+1}}</div>
                 <div class="friend-monogram friend-character" [attr.aria-label]="'Character: '+(player.avatar || '🧪')"><app-cosmetic-icon [id]="player.avatar" [avatar]="true" [fallback]="player.avatar || '🧪'" label="Avatar" [decorative]="false" [lazy]="false" class="avatar-icon"/></div>
                 <div class="friend-name"><strong>{{player.nickname}}</strong><span class="friend-equipped-title">🏅 {{player.title || 'Weltenentdecker'}}</span><small *ngIf="isOwnPlayer(player)">Das bist du ✦</small></div>

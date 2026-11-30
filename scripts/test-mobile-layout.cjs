@@ -91,6 +91,10 @@ async function main(){
     localStorage.setItem('studyverse_trainer_launch_v2',JSON.stringify({id:'nawi-test-02',saveKey:'chemverse_test02_v1',xp:0}));
    });
    await p.goto(base+'nawi/test-02/',{waitUntil:'load'});
+   assert.equal(await p.locator('.topbar .pill').count(),0);
+   assert.deepEqual(await p.locator('#verseEndgame button').allTextContents(),['👹Bosskampf','📚Quellen']);
+   await p.locator('[data-page="boss"]').click();
+   assert(await p.getByText('🔒 Coming soon',{exact:true}).isVisible());
    await p.locator('[data-page="academy"]').click();
    await p.locator('[data-action="complete"]').click();
    assert.equal(await p.evaluate(()=>JSON.parse(localStorage.getItem('chemverse_test02_v1')).xp),20);
@@ -116,7 +120,7 @@ async function main(){
    await p.locator('[data-action="next"]').click();
    assert(await p.getByText('Alle Fragen gemeistert!',{exact:true}).isVisible());
    await p.screenshot({path:path.join(screenshots,'chemverse-02-completion-'+width+'.png')});
-   await p.locator('.studyverse-profile-link').click();
+   await p.locator('.studyverse-return').click();
    await p.locator('.reward-unlock-modal').filter({hasText:'Fossiler Chemiker'}).waitFor({timeout:15000});
    await p.locator('.reward-unlock-modal .btn.secondary').click();
    const profile=await p.evaluate(()=>JSON.parse(localStorage.getItem('studyverse_profile_v1')));

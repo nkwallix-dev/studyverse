@@ -37,3 +37,6 @@ assert(!sharp.includes('<div class="nav-bottom">')&&!sharp.includes('<small>DEIN
 assert(css.includes('.verse-endgame-button.active')&&css.includes('margin-top:auto'),
  'All verses share styled, bottom-pinned Endgame controls');
 console.log('PASS: Chemverse, Dsaiverse and Sharpverse end in Boss → Quellen, with no redundant sidebar status block.');
+
+const chem2=fs.readFileSync('public/nawi/test-02/index.html','utf8');
+assert(chem2.includes('../../shared/verse-endgame.css')&&/<\/nav>\s*<div class="verse-endgame"[\s\S]*?data-page="boss"[\s\S]*?data-page="sources"[\s\S]*?<\/div>\s*<\/aside>/.test(chem2));
