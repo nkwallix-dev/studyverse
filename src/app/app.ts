@@ -1327,7 +1327,7 @@ export class App implements OnInit,OnDestroy {
   * catalog without generating a wall of retroactive popups on first upgrade. */
  private grantChristmasGifts(){
    if(!this.cloud.session || Date.now()<Date.parse('2026-11-24T00:00:00+01:00') || Date.now()>=Date.parse('2027-02-01T00:00:00+01:00'))return;
-   this.profile.inventory=[...new Set([...this.profile.inventory,'snow','christmas_candy','christmas_fireplace'])];
+   this.profile.inventory=[...new Set([...this.profile.inventory,'snow','christmas_candy','christmas_fireplace','christmas_icicles'])];
  }
  private checkRewardUnlocks(){
    this.grantChristmasGifts();

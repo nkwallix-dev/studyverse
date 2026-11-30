@@ -26,3 +26,7 @@ assert(html.includes('(click)="go(\'subjects\')" [style.--tilecolor]="s.color"')
 assert(html.includes('(click)="openTrainer(trainer.id)">Spielen'),'Subject Play button missing');
 assert(app.includes('EQUIP_PENDING')&&app.includes('confirmEquipmentSave')&&app.includes('rememberEquipment(key)'),'Unsaved equipment protection missing');
 console.log('PASS '+catalog.theme.size+' themes, '+catalog.frame.size+' frames, four worlds, Cloud and navigation');
+
+assert(shop.includes("if(item.drop==='christmas-2026')return 0"));
+assert(app.includes("'snow','christmas_candy','christmas_fireplace','christmas_icicles'"));
+assert(app.includes("Date.parse('2027-02-01T00:00:00+01:00')"));

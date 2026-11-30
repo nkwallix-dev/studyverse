@@ -10,6 +10,7 @@ export interface ShopItem {
 type UnpricedItem=Omit<ShopItem,'cost'>;
 /** Shared price rules; adding a new Verse item needs no hand-picked TT amount. */
 export function itemPrice(item:UnpricedItem):number {
+  if(item.drop==='christmas-2026')return 0;
   if(item.id==='cosmic')return 1000;
   if(item.drop==='global'){
     const base:Record<string,number>={theme:400,atm:200,frame:200,avatar:200,title:300,font:200,banner:300,fx:200};
@@ -31,6 +32,7 @@ export const SHOP_DROPS:ShopDrop[]=[
 ];
 export const SHOP_ITEMS:ShopItem[]=([
 {id:'christmas_candy',kind:'theme',icon:'🍬',name:'Zuckerstange',desc:'Weihnachtsgeschenk 2026.',group:'theme',drop:'christmas-2026',bg:'linear-gradient(135deg,#a71930,#fff4ed)'},
+{id:'christmas_icicles',kind:'frame',icon:'❄️',name:'Eiszapfen',desc:'Frostiger Rahmen mit kleinen herabhängenden Eiszapfen. Weihnachtsgeschenk 2026.',group:'frame',drop:'christmas-2026'},
 {id:'christmas_fireplace',kind:'banner',icon:'🎄',name:'Weihnachtskamin',desc:'Weihnachtsgeschenk 2026.',group:'banner',equip:'christmas_fireplace',drop:'christmas-2026'},
 {id:'neon',kind:'theme',icon:'🟢',name:'Toxic Neon',desc:'Elektrischer Farbverlauf von sattem Violett bis leuchtendem Giftgrün.',group:'theme',bg:'linear-gradient(120deg,#43126b 0%,#59219a 38%,#1b7450 66%,#9cff43 100%)',drop:'nawi-test-01',requirement:{metric:'academy',value:3}},
 {id:'pizza',kind:'theme',icon:'🍕',name:'Lehrer-Pizza',desc:'Goldgelbe Cheeseboard-Hölle. Wer bestellt den Stoff?',group:'theme',bg:'linear-gradient(125deg,#773420,#ffc778)',drop:'nawi-test-01',requirement:{metric:'academy',value:4}},
