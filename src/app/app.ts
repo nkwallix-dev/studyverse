@@ -46,6 +46,7 @@ interface Profile {
   chemverseSave?:Record<string,unknown>; claimedLevels:Record<string,boolean>;
   activity:Activity[]; customSubjects?:{id:string;name:string;emoji:string}[];
   trainerSaves?:Record<string,Record<string,unknown>>; shopDropMigrationV1?:boolean; achievementTokenClaims?:Record<string,boolean>;
+ christmasGiftAcknowledged2026?:boolean;
  rewardSeen?:Record<string,boolean>; rewardQueue?:string[]; rewardBatchTotal?:number; rewardBatchPosition?:number;
  dinoSeasons?:Record<string,DinoSeasonState>; kennyWonItems?:Record<string,boolean>;
  kennySharpRefundedIds?:Record<string,boolean>;
@@ -815,8 +816,10 @@ export class App implements OnInit,OnDestroy {
      // Successful registration and login both create/repair the owner's
      // public social card after the private save finished hydrating.
      // Never publish client-editable XP/TT or overwrite legacy levels.
-     if(this.cloud.session&&this.cloudMaySave&&this.cloudStatus==='✓ Online gespeichert')
+     if(this.cloud.session&&this.cloudMaySave&&this.cloudStatus==='✓ Online gespeichert'){
+       this.queueCloudSave();
        void this.refreshExclusiveTitle().then(()=>this.publishFriendCard());
+     }
      // Angular's zoneless change detection needs an explicit notification after fetch promises.
      // Notify it when cloud data is loaded, so the login modal closes without an extra click.
      this.changeDetector.markForCheck();
@@ -1366,7 +1369,24 @@ export class App implements OnInit,OnDestroy {
   }
   this.save();this.changeDetector.markForCheck();
  }
+ get christmasGiftItems():ShopItem[]{
+   return ['christmas_candy','snow','christmas_icicles','christmas_fireplace']
+     .map(id=>this.items.find(item=>item.id===id)).filter((item):item is ShopItem=>!!item);
+ }
+ get showChristmasGift():boolean{
+   return this.cloudReady&&!!this.cloud.session&&this.cloudMaySave&&!this.cloudBusy&&!this.cloudHydrating
+     &&!this.moderationNotice&&!this.noticePreview&&!this.profile.christmasGiftAcknowledged2026
+     &&Date.now()>=Date.parse('2026-11-24T00:00:00+01:00')&&Date.now()<Date.parse('2027-02-01T00:00:00+01:00')
+     &&this.christmasGiftItems.length===4&&this.christmasGiftItems.every(item=>this.owns(item));
+ }
+ acknowledgeChristmasGift(){
+   if(!this.showChristmasGift)return;
+   this.profile.christmasGiftAcknowledged2026=true;
+   this.save();
+   this.changeDetector.markForCheck();
+ }
  get nextReward():ShopItem|null{
+  if(this.showChristmasGift)return null;
   const id=this.profile.rewardQueue?.[0];
   return this.items.find(i=>i.id===id&&!this.owns(i)&&this.isUnlocked(i))||null;
  }

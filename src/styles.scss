@@ -2972,3 +2972,16 @@ html,body{margin:0;min-height:100%;background:#080d1c}body{font-family:Inter,"Se
 /* Seven seasonal prizes share four rows without changing the card typography. */
 .universe.kenny-mode:not(.designer-mode) .kenny-exclusives>div{padding:clamp(3px,.55vh,7px);gap:clamp(4px,.5vw,7px)}
 .universe.kenny-mode:not(.designer-mode) .kenny-exclusives span{font-size:clamp(18px,1.8vw,27px)}
+
+/* Once-per-account seasonal gift reveal. */
+.christmas-gift-veil{z-index:60}
+.christmas-gift-modal.modal{box-sizing:border-box;width:min(560px,100%);max-height:calc(100dvh - 28px);overflow:auto;padding:clamp(16px,4vw,30px);border:2px solid #ffc5c8;background:radial-gradient(ellipse at top,#a81f3b,#490f24 60%,#250d1a);box-shadow:0 20px 70px #000b;text-align:center;color:#fff7f2}
+.christmas-gift-heading{font-size:clamp(11px,3vw,16px);font-weight:900;letter-spacing:1px;color:#ffe1dc}
+.christmas-gift-modal h2{color:#fff7f2;margin:7px 0;font-size:clamp(25px,6vw,36px)}
+.christmas-gift-modal p{color:#ffd9df;margin:0 0 12px;font-size:12px}
+.christmas-gift-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.christmas-gift-card{min-width:0;border:1px solid #ffd1d177;border-radius:12px;padding:6px;background:#ffffff12;display:grid;gap:4px}
+.christmas-gift-card .item-art{height:clamp(64px,15vh,112px);min-height:0}
+.christmas-gift-card strong{font-size:13px;overflow-wrap:anywhere}
+.christmas-gift-card small{font-size:10px;font-weight:850;color:#b8ffd8}
+.christmas-gift-modal .btn.primary{background:linear-gradient(110deg,#fff1ed,#ffc5cb);color:#61172a;margin-top:12px}

@@ -850,6 +850,21 @@
       <small>Ein Studyverse-Backup ersetzt den bestehenden Stand nach Rückfrage. Vorher wird eine lokale Rückfallkopie angelegt. Alte Chemverse-Daten lassen sich einmalig übernehmen.</small>
     </div>
   </div>
+  <div class="veil christmas-gift-veil" *ngIf="showChristmasGift" role="dialog" aria-modal="true" aria-labelledby="christmas-gift-title">
+    <section class="modal christmas-gift-modal">
+      <div class="christmas-gift-heading">🎁 <span>CHRISTMASVERSE 2026</span> ❄️</div>
+      <h2 id="christmas-gift-title">Frohe Weihnachten!</h2>
+      <p>Vier Geschenke für dich! Sie sind bereits in deinem Inventar und bleiben dauerhaft bei dir.</p>
+      <div class="christmas-gift-grid">
+        <article class="christmas-gift-card" *ngFor="let gift of christmasGiftItems">
+          <app-cosmetic-art [item]="gift"/>
+          <strong>{{gift.name}}</strong>
+          <small>{{groupLabel(gift.group)}} · GRATIS</small>
+        </article>
+      </div>
+      <button type="button" class="btn primary full" (click)="acknowledgeChristmasGift()">🎄 Geschenke annehmen</button>
+    </section>
+  </div>
   <div class="veil reward-unlock-veil" *ngIf="nextReward as reward" role="dialog" aria-modal="true" aria-labelledby="reward-unlock-title" (keydown.escape)="$event.preventDefault()" (keydown.enter)="$event.preventDefault()">
     <div class="modal reward-unlock-modal">
       <span class="eyebrow">🏆 NEUE LERNZIEL-BELOHNUNGEN</span>

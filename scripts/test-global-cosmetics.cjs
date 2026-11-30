@@ -42,3 +42,7 @@ for(const [session,at,expected] of [[null,'2026-12-01T00:00:00+01:00',false],[{}
  assert.deepEqual(host.profile.inventory,expected?['existing',...giftIds]:['existing']);
  assert.equal(host.profile.tokens,123);
 }
+
+assert(html.includes('*ngIf="showChristmasGift"')&&html.includes('acknowledgeChristmasGift()'));
+assert(app.includes('this.profile.christmasGiftAcknowledged2026=true'));
+assert(app.includes("if(this.cloud.session&&this.cloudMaySave&&this.cloudStatus==='✓ Online gespeichert'){\n       this.queueCloudSave();"));
