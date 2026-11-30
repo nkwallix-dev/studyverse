@@ -20,6 +20,9 @@ const ordinary=[{id:'small',drop:'nawi-test-01',group:'avatar',cost:200},{id:'me
 const pool=d.eligibleDinoItems([...professors,...ordinary],new Set());
 assert.equal(pool.event.length,5);
 assert.equal(pool.zebra.length,1);
+assert.equal(pool.reindeer.length,1);
+assert.equal(pool.reindeer[0].id,'kenny_skin_reindeer');
+assert.deepEqual(Array.from(d.KENNY_ODDS,x=>x.reindeer),[1.5,1.5,1.5,5,5]);
 assert.equal(d.KENNY_ZEBRA_SKIN.id,'kenny_skin_zebra');
 assert.equal(d.KENNY_ODDS[4].zebra,0.5,'Level 5 zebra chance must be 0.5%');
 assert.deepEqual(Array.from(d.KENNY_ODDS,x=>x.zebra),[0,0,0,0.5,0.5],
@@ -47,10 +50,10 @@ assert.equal(d.actualDinoOdds(5,noSmall).token1000,2,'Removing owned items must 
 const rich=d.eligibleDinoItems([...ordinary,...Array.from({length:24},(_,i)=>({id:'extra_'+i,drop:'dsai-test-01',group:'avatar',cost:200}))],new Set());
 assert.equal(rich.small.length,25);
 assert.equal(d.actualDinoOdds(5,rich).event,9,'More than 20 ordinary rewards must not raise the level-five exclusive chance');
-assert.equal(d.actualDinoOdds(5,noSmall).token100,48.5,'Empty small-item tier shifts to 100 TT, not the remaining cosmetics');
+assert.equal(d.actualDinoOdds(5,noSmall).token100,43.5,'Empty small-item tier shifts to 100 TT, not the remaining cosmetics');
 const sparse=d.eligibleDinoItems([{id:'sharp_only',drop:'pos-pa-01',group:'avatar',cost:200,requirement:{metric:'boss',value:99}}],new Set());
 assert.equal(sparse.small.length,0,'Kenny must never drop Sharpverse cosmetics');
-assert(Math.abs(d.actualDinoOdds(2,sparse).token100-91)<1e-8,'Empty regular tiers shift their chance to 100 TT');
+assert(Math.abs(d.actualDinoOdds(2,sparse).token100-89.5)<1e-8,'Empty regular tiers shift their chance to 100 TT');
 const empty=d.eligibleDinoItems([...professors,...ordinary],new Set([
  ...professors.map(item=>item.id),...ordinary.map(item=>item.id),...d.KENNY_EVENT_ITEMS.map(item=>item.id)
 ]));

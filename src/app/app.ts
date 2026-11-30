@@ -1035,7 +1035,8 @@ export class App implements OnInit,OnDestroy {
      'nawi-test-01':'CHEMVERSE DROP',
      'dsai-test-01':'DSAIVERSE DROP',
      'pos-pa-01':'SHARPVERSE DROP',
-     'maths-sa-01':'MATHSVERSE DROP'
+     'maths-sa-01':'MATHSVERSE DROP',
+     'christmas-2026':'WEIHNACHTSGESCHENK 2026'
    };
    return labels[id]||(this.dropLabel(id)+' DROP').toLocaleUpperCase('de');
  }
@@ -1043,6 +1044,7 @@ export class App implements OnInit,OnDestroy {
    const names:Record<string,string>={
      'nawi-test-01':'1. NAWI Test','dsai-test-01':'1. DSAI Test',
      'pos-pa-01':'1. POS PA',
+     'christmas-2026':'Weihnachten 2026',
      [KENNY_SEASON.id]:`Dinoverse – Season ${KENNY_SEASON.season}`
    };
    return names[id]||this.drops.find(drop=>drop.id===id)?.title||

@@ -73,7 +73,13 @@ console.log('CHEMVERSE tests passed: syntax, daily caps, Boss scoring, repeat ch
 
 // Drop gate regression: learning worlds must NEVER require global profile levels.
 const catalog=fs.readFileSync('src/app/shop-items.ts','utf8');
-const items=catalog.split('\n').filter(line=>line.startsWith("{id:"));
+const allItems=catalog.split('\n').map(line=>line.trim()).filter(line=>line.startsWith("{id:"));
+const seasonal=allItems.filter(line=>line.includes("drop:'christmas-2026'"));
+assert.deepEqual(seasonal.map(line=>line.match(/id:'([^']+)'/)[1]).sort(),["christmas_candy","christmas_fireplace","christmas_icicles"]);
+const maths=allItems.filter(line=>line.includes("drop:'maths-sa-01'"));
+assert.equal(maths.length,14);
+assert(maths.every(line=>line.includes(",requirement:")));
+const items=allItems.filter(line=>!seasonal.includes(line)&&!maths.includes(line));
 assert.equal(items.length,86,'Exactly six discontinued cosmetics are retired and three new Sharpverse cosmetics added');
 let global=0,chem=0,dsai=0,sharp=0;
 for(const item of items){

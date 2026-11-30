@@ -10,7 +10,7 @@ for(const key of ['maths_curve','maths_integral']){
  assert(svg.includes('<svg ')&&svg.includes('</svg>')&&svg.includes('<path ')&&svg.length>2500,key+' not a complete SVG');
  const scene=key.replace('_','-');
  assert.equal(html.split('class="banner-scene scene-'+scene+'"').length-1,3,key+' scene absent in home, profile, or preview');
- assert(preview.includes("'"+key+"'")&&preview.includes("key.startsWith('maths_') ? '.svg' : '.webp'"),key+' thumbnail would fall back');
+ assert(preview.includes("'"+key+"'")&&preview.includes("key.startsWith('maths_') ? '.svg'"),key+' thumbnail would fall back');
  assert(styles.includes('data-banner="'+key+'"')&&sharedCSS.includes('data-banner="'+key+'"'),key+' missing from a world');
  assert(catalog.includes("equip:'"+key+"'"),key+' shop ID changed');
 }
