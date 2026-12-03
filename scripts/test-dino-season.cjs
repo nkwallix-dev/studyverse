@@ -136,9 +136,9 @@ console.log('PASS: Kenny odds, professor exclusions, unique items, levels, cashb
 
 for(const anim of ['idle','feed']){
  const png=fs.readFileSync('src/assets/kenny/skins/kenny-reindeer-'+anim+'-strip.png');
- const blue=fs.readFileSync('src/assets/kenny/skins/kenny-blue-'+anim+'-strip.png');
- assert.equal(png.readUInt32BE(16),blue.readUInt32BE(16));
- assert.equal(png.readUInt32BE(20),blue.readUInt32BE(20));
+ // Independent eight-frame reindeer atlas, not the four-frame blue atlas.
+ assert.equal(png.readUInt32BE(16),4096,'Eight 512px wide frames');
+ assert.equal(png.readUInt32BE(20),688,'Matching frame height');
  assert(png.length>100000,'Rentier sheet must be genuine high-resolution artwork');
 }
 const portrait=fs.readFileSync('public/kenny/skins/kenny-reindeer-portrait.png');
