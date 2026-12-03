@@ -253,8 +253,10 @@
         <ng-container *ngSwitchCase="'shop'">
           <h1 class="page-title" *ngIf="shopTab==='catalog'">Der <span>Item-Shop.</span></h1>
           <h1 class="page-title" *ngIf="shopTab==='inventory'">Dein <span>Spind.</span></h1>
-          <h1 class="page-title" *ngIf="shopTab==='kenny'">Kenny <span>{{kennyActive?'füttern.':'begleitet dich.'}}</span></h1>
-          <div class="companion-kenny-back" *ngIf="shopTab==='kenny'"><button type="button" (click)="openCompanions()">Meine Begleiter</button><button type="button" (click)="openKennyVerse()" aria-label="Kennyverse betreten"><span class="kennyverse-action-full">Kennyverse betreten ↗</span><span class="kennyverse-action-compact">Kennyverse ↗</span></button></div>
+          <header class="kenny-page-heading" *ngIf="shopTab==='kenny'">
+            <h1 class="page-title">Kenny <span>{{kennyActive?'füttern.':'begleitet dich.'}}</span></h1>
+            <div class="companion-kenny-back"><button type="button" (click)="openCompanions()">Meine Begleiter</button><button type="button" (click)="openKennyVerse()" aria-label="Kennyverse betreten"><span class="kennyverse-action-full">Kennyverse betreten ↗</span><span class="kennyverse-action-compact">Kennyverse ↗</span></button></div>
+          </header>
           
           
 
