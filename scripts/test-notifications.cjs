@@ -15,5 +15,11 @@ const many=Array.from({length:300},(_,i)=>({...event,id:'event:'+i,date:new Date
 assert.equal(n.merge(many).length,n.LIMIT);
 const snapshot={profile:{tokens:1000,inventory:['x'],notifications:many},trainers:{}};
 n.fit(snapshot,1200);assert.equal(snapshot.profile.tokens,1000);assert.deepEqual(snapshot.profile.inventory,['x']);assert(JSON.stringify(snapshot).length<=1200);
+const history=n.backfill(n.mark(first,null),[event,{...event,id:'item:old',item:'old',target:'locker',detail:'Old item'}]);
+assert.equal(history.length,2);assert(history.find(e=>e.id===event.id).read);
+assert(history.find(e=>e.id==='item:old').detail.startsWith('Nachgetragen'));
+assert.deepEqual(n.backfill(history,[event,{...event,id:'item:old',item:'old',target:'locker'}]),history);
+const bought=n.add([],{...event,id:'purchase:old',item:'old',target:'locker'});
+assert.equal(n.backfill(bought,[{...event,id:'item:old',item:'old',target:'locker'}]).length,1);
 const rules=fs.readFileSync('firestore.rules','utf8');assert(rules.includes('request.auth.uid == userId'));
 console.log('PASS: stable IDs, read union, ordering, operation separation, size budget, private owner rule.');
