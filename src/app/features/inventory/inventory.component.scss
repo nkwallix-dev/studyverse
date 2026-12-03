@@ -20,7 +20,8 @@ button:disabled{opacity:.55;cursor:default}
 .locker-slot:hover,.locker-slot.selected{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,var(--card2))}
 .locker-slot.equipped{border-color:color-mix(in srgb,var(--accent),var(--border) 45%)}
 .slot-art{display:grid;place-items:center;min-width:0;height:clamp(52px,9vh,94px);overflow:hidden;background:color-mix(in srgb,var(--bg),transparent 25%);border-radius:7px}
-:host ::ng-deep .slot-art .item-art{width:100%;height:100%;min-height:0;margin:0}
+:host ::ng-deep .slot-art .item-art{box-sizing:border-box;width:100%;height:100%!important;min-height:0!important;max-height:100%;aspect-ratio:auto;margin:0}
+.slot-art{grid-template-rows:minmax(0,1fr);grid-template-columns:minmax(0,1fr);align-items:stretch;justify-items:stretch}
 :host ::ng-deep .slot-art .art-icon{max-height:100%;max-width:100%}
 .slot-empty{font-size:25px;color:var(--muted);opacity:.8;text-align:center}
 .locker-slot strong,.locker-slot small{display:block;overflow-wrap:anywhere;line-height:1.2}

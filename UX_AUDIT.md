@@ -38,3 +38,5 @@ Die Arbeitsumgebung hatte Zugriff auf GitHub-Dateien und CI-Protokolle, aber kei
 ### Deployment-Stabilisierung
 
 - CI 47079343460: Build und Funktionsprüfungen erfolgreich, Spind-Rückkehrtest bestanden. Nächster Fehler: Cashback-Text unmittelbar nach Fütterung noch nicht aktualisiert, obwohl 6020 TT, 47 Fütterungen, 22 Extra-Fütterungen und der Drop im Save korrekt waren. Browser-Test wartet jetzt auf Start und Ende der Animation und den tatsächlichen 3300-TT-Text. Dieselben fachlichen Assertions bleiben bestehen. Designer-Rückkehr und Inbox prüfen explizit abgeschlossene UI-Zustände. Keine Spielregeln geändert, keine Testschritte deaktiviert. Neue CI-Abnahme offen.
+
+- CI 47080389836 failed at an earlier intermittent avatar thumbnail measurement. Require the four expected owned thumbnails to be visible before measuring, retain equality assertion (with nonzero geometry), constrain thumbnail grid tracks and artwork height to their fixed slot. Also await committed equip/source states. No skipped test, no economy change. Full CI still required.

@@ -950,8 +950,10 @@ async function main(){
   await maxPage.locator('.profile-style-link').click();
   await maxPage.locator('.locker-grid').waitFor();
   await maxPage.locator('.locker-grid [data-slot="avatar"]').click();
+  await maxPage.locator('.locker-choice[data-category="avatar"] .item-art').nth(3).waitFor({state:'visible'});
+  await maxPage.waitForFunction(()=>{const arts=[...document.querySelectorAll('.locker-choice[data-category="avatar"] .item-art')];const h=arts.map(el=>el.getBoundingClientRect().height);return h.length>=4&&h[0]>0&&h.every(v=>Math.abs(v-h[0])<=1);});
   const lockerArtHeights=await maxPage.locator('.locker-choice .item-art').evaluateAll(elements=>elements.map(el=>el.getBoundingClientRect().height));
-  assert(lockerArtHeights.length>=4&&lockerArtHeights.every(height=>Math.abs(height-lockerArtHeights[0])<=1),'Equal avatar thumbnail sizes');
+  assert(lockerArtHeights.length>=4&&lockerArtHeights[0]>0&&lockerArtHeights.every(height=>Math.abs(height-lockerArtHeights[0])<=1),'Equal avatar thumbnail sizes: '+JSON.stringify(lockerArtHeights));
   const lockerPanda=maxPage.locator('.locker-choice').filter({hasText:'Panda'});
   await lockerPanda.click();
   await lockerPanda.and(maxPage.locator('.selected')).waitFor();
@@ -961,6 +963,7 @@ async function main(){
   assert.equal(await lockerEquip.innerText(),'Ausrüsten');
   await lockerEquip.click();
   await lockerEquip.filter({hasText:'Ablegen'}).waitFor();
+  await lockerPanda.locator('.equipped-status').waitFor({state:'visible'});
   assert(await lockerPanda.locator('.equipped-status').isVisible());
   const lockerAfter=await maxPage.evaluate(()=>JSON.parse(localStorage.getItem('studyverse_profile_v1')));
   assert.deepEqual(lockerAfter.inventory,lockerBefore.inventory);assert.equal(lockerAfter.tokens,lockerBefore.tokens);
@@ -973,6 +976,7 @@ async function main(){
   assert(await lockerThumb.evaluate(async el=>{await el.decode();return el.naturalWidth>el.naturalHeight;}),'Real banner asset');
   await maxPage.locator('.locker-choice').filter({hasText:'Molekül-Matrix'}).click();
   await maxPage.locator('.locker-choice.selected').filter({hasText:'Molekül-Matrix'}).waitFor();
+  await maxPage.locator('.locker-source').filter({hasText:'Durch Kenny, den Raptor freigeschaltet'}).waitFor();
   assert((await maxPage.locator('.locker-source').innerText()).includes('Durch Kenny, den Raptor freigeschaltet'));
   await maxPage.locator('.locker-heading button').click();
   await maxPage.locator('.locker-grid .locker-slot').first().waitFor({state:'visible'});
