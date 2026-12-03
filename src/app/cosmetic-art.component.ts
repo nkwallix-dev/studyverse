@@ -58,7 +58,7 @@ import { FitCosmeticTextDirective } from './fit-cosmetic-text.directive';
           class="cosmetic-text"
           [fitCosmeticText]="21"
           [attr.data-font]="item.group === 'font' ? item.equip || item.id : equippedFont"
-          >{{ item.group === 'title' ? item.name : equippedTitle }}</span
+          >{{ item.group === 'title' ? item.name : 'Schriftart' }}</span
         >
       } @else {
         <app-cosmetic-banner
