@@ -404,7 +404,8 @@ export class App implements OnInit,OnDestroy {
    this.profile.notificationOwner=uid;
  }
  private backfillNotices(){
-   if(this.profile.noticeBackfillV1||!notices.backfill)return;
+   if(!notices.backfill)return;
+   if(this.profile.noticeBackfillV1){this.restoreNoticeDates();return;}
    this.mergeLocalNotices();
    const events:NoticeInput[]=[];
    const add=(id:string,title:string,detail:string,target:NoticeInput['target'],icon:string,item?:string)=>events.push({id,title,detail,target,icon,item,importance:'normal'});
@@ -421,7 +422,13 @@ export class App implements OnInit,OnDestroy {
    if(state.settled&&state.settlement>0)add('season:'+KENNY_SEASON.id+':refund','Season-Rückerstattung','+'+state.settlement+' TT','season','🪙');
    this.profile.notifications=notices.backfill(this.profile.notifications,events);
    this.profile.noticeBackfillV1=true;
+   this.restoreNoticeDates();
    this.save();
+ }
+ private restoreNoticeDates(){
+   const current=this.profile.notifications;
+   const restored=notices.restoreDates?.(current,this.profile.activity);
+   if(restored&&JSON.stringify(current)!==JSON.stringify(restored)){this.profile.notifications=restored;this.save();}
  }
  private recordNotice(event:NoticeInput){
    try{this.mergeLocalNotices();this.profile.notifications=notices.add(this.profile.notifications,{...event,group:event.group||this.noticeGroup||event.id});}catch{}
