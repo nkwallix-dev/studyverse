@@ -77,3 +77,5 @@ Der erste Lauf hat den fehlenden Scroll-Helper im isolierten Trainer-Testkontext
 - Einstellungen: Wie möchte ich Studyverse verwenden? Vorhandene Account- und Datenfunktionen als Profil-Unteransicht.
 - Begonnene Tests werden aus vorhandenen Trainer-Snapshots (XP, gelöste Aufgaben, Lernlektionen, Boss) abgeleitet; Reihenfolge nutzt vorhandene Lernrunden-Zeitpunkte, sonst Katalogreihenfolge. Keine neuen Speicherdaten.
 - Browser-Test prüft Abwesenheit redundanter Dashboard-Kacheln, direkte Fachnavigation und Desktop-Viewport. Der vorherige Profil-Browsertest scheiterte am mehrdeutigen Button-Locator im Leerzustand; jetzt wird der tatsächliche Alle-Achievements-Button eindeutig gewählt.
+
+- Dashboard-Regressionstests prüfen jetzt den direkten Einstieg in das Fachverzeichnis und den separaten Weiterlernen-Einstieg statt des bisherigen allgemeinen Lernwelten-Links.

@@ -102,10 +102,11 @@ console.log('PASS: clean item art; statuses next to titles; inventory-only owner
 const newShop=fs.readFileSync('src/app/shop-items.ts','utf8');
 assert(!h.includes('class="sidebar-live-courses"')&&!h.includes('sidebar-live-label'),
  'Home sidebar must not duplicate the Lernwelten navigation with LIVE shortcuts');
-assert(h.includes('(click)="go(\'subjects\')" [style.--tilecolor]="s.color"'),
- 'Dashboard must open Lernwelten, never jump directly into a playable trainer');
+assert(h.includes('(click)="choose(s.id)" [style.--tilecolor]="s.color"'),
+ 'Dashboard subject tiles must open their subject directory');
 assert(h.includes('(click)="openTrainer(trainer.id)">Spielen'),
- 'Only the selected subject detail offers a Spielen button');
+ 'Selected subject detail keeps its Spielen button');
+assert(h.includes('(click)="openTrainer(entry.trainer.id)"')&&t.includes('get dashboardResume()'), 'Only the resume section directly opens saved learning activities');
 const bannerCount=(h.match(/class="banner-scenery"/g)||[]).length;
 assert.equal(bannerCount,3,'Home, shop preview, and public player showcase need full scene-based banners');
 for(const banner of ['gold','warning','galaxy','molecule','flow','curve','cloud','solitaire','pink_paradise','parallel_pulse']){

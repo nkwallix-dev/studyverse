@@ -22,7 +22,7 @@ for(const path of ['nawi/test-01','dsai/test-01','pos/pa-01','maths/sa-01']){
  assert(index.includes('../../shared/verse-cosmetics.js'),path+' missing shared JS');
 }
 assert(!html.includes('sidebar-live-course'),'LIVE shortcut remains');
-assert(html.includes('(click)="go(\'subjects\')" [style.--tilecolor]="s.color"'),'Dashboard shortcut remains');
+assert(html.includes('(click)="choose(s.id)" [style.--tilecolor]="s.color"'),'Dashboard shortcut remains');
 assert(html.includes('(click)="openTrainer(trainer.id)">Spielen'),'Subject Play button missing');
 assert(app.includes('EQUIP_PENDING')&&app.includes('confirmEquipmentSave')&&app.includes('rememberEquipment(key)'),'Unsaved equipment protection missing');
 console.log('PASS '+catalog.theme.size+' themes, '+catalog.frame.size+' frames, four worlds, Cloud and navigation');
