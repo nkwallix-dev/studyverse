@@ -97,7 +97,7 @@ const newShop=fs.readFileSync('src/app/shop-items.ts','utf8');
 assert(!h.includes('class="sidebar-live-courses"')&&!h.includes('sidebar-live-label'),
  'Home sidebar must not duplicate the Lernwelten navigation with LIVE shortcuts');
 assert(h.includes('(click)="choose(s.id)" [style.--tilecolor]="s.color"'),
- 'Dashboard subject tiles must open their subject directory');
+ 'Subject tiles must open their subject directory');
 assert(h.includes('(click)="openTrainer(trainer.id)">Spielen'),
  'Selected subject detail keeps its Spielen button');
 assert(h.includes('(click)="openTrainer(entry.trainer.id)"')&&t.includes('get dashboardResume()'), 'Only the resume section directly opens saved learning activities');
@@ -136,8 +136,7 @@ assert(t.includes("const pinned:Record<string,number>={nawi:0,dsai:1,pos:2,mat:3
  'Pinned world priority: Chemverse, Dsaiverse, Sharpverse, then MathsVerse and Webverse');
 assert(t.includes('Number(this.subjectHasTrainer(b.id))-Number(this.subjectHasTrainer(a.id))'),
  'Playable worlds must appear ahead of all locked worlds');
-assert(h.includes('*ngFor="let s of activeSubjects"'),
- 'Dashboard must show only playable subjects');
+assert(!h.includes('*ngFor="let s of activeSubjects"')&&h.includes("(click)=\"go('subjects')\">Welten entdecken"), 'Dashboard links to Lernwelten without repeating its tiles');
 assert(h.includes('*ngFor="let s of filteredSubjects"'),
  'Full Lernwelten page must preserve locked subjects');
 assert(!h.includes('Dein nächster Boss'),
