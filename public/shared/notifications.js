@@ -31,7 +31,19 @@
    while(events.length&&JSON.stringify(snapshot).length>max)events.pop();
    return snapshot;
  }
- const api={merge,add,mark,fit,LIMIT};
+ // Backfilled entries describe proven save state, never pay rewards or invent dates.
+ function backfill(list,candidates){
+   const existing=merge(list),ids=new Set(existing.map(e=>e.id));
+   const owned=new Set(existing.filter(e=>e.item&&(e.target==='locker'||e.target==='designer')).map(e=>e.item));
+   const date=new Date().toISOString(),historical=[];
+   for(const e of candidates){
+     if(ids.has(e.id)||(e.id.startsWith('item:')&&owned.has(e.item)))continue;
+     ids.add(e.id);
+     historical.push({...e,date,detail:'Nachgetragen · '+(e.detail||''),group:'history:backfill-v1',read:false});
+   }
+   return merge(existing,historical);
+ }
+ const api={merge,add,mark,fit,backfill,LIMIT};
  if(typeof module!=='undefined'&&module.exports)module.exports=api;
  else root.STUDYVERSE_NOTIFICATIONS=api;
 })(typeof window==='undefined'?globalThis:window);
