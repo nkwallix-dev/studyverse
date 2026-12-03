@@ -88,6 +88,7 @@ jobs:
         run: |
           node scripts/test-public-profiles.cjs
           node scripts/test-reward-carousel-and-ranks.cjs
+          node scripts/test-notifications.cjs
 
       - name: Test account-specific fair-play warning and no automated bans
         if: ${{ !cancelled() && steps.dependencies.outcome == 'success' }}
