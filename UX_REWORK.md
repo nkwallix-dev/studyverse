@@ -36,3 +36,7 @@ Die Angular-Hauptapp hat bereits eine gemeinsame Sidebar und Topbar, aber mehrer
 ## Regeln für Folgephasen
 
 Layout-Tokens und gemeinsame Komponenten bevorzugen; keine zusätzliche Navigationsstruktur oder CSS-Sonderlösung ohne Bedarf. Kosten und Konsequenzen sichtbar lassen. Hilfetexte nur bei echtem Mehrwert. Keine Lerninhalte, Spielerfortschritte oder Economy-Parameter für UX-Zwecke ändern. Bei jeder Phase Desktop, Tablet, Smartphone und mehrere Themes prüfen; offene Punkte dokumentieren.
+
+### CI-Nachbesserung
+
+Der erste Lauf hat den fehlenden Scroll-Helper im isolierten Trainer-Testkontext und den entfernten Hinweis SPIELERVERZEICHNIS erkannt. Die Trainer verwenden jetzt einen kompatiblen Fallback auf window.scrollTo; die Freundesliste behält den kürzeren sachlichen Hinweis. Die gemeinsamen Styles werden in Angular über die Build-Konfiguration eingebunden. Die Tests bleiben unverändert aktiv.

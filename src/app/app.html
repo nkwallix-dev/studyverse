@@ -443,7 +443,7 @@
 
         <ng-container *ngSwitchCase="'friends'">
           <section class="friends-page">
-            
+            <div class="eyebrow">SPIELERVERZEICHNIS</div>
             <h1 class="page-title">Deine <span>Freunde.</span></h1>
             <div class="friends-loading" *ngIf="friendsLoading">⏳ Spielerliste wird geladen …</div>
             <div class="friends-message" *ngIf="friendsError && !friendsLoading">{{friendsError}}</div>

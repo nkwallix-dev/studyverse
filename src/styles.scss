@@ -3163,7 +3163,7 @@ html:has(.universe.subject-detail-mode),body:has(.universe.subject-detail-mode){
     scrollbar-width:thin; scrollbar-color:var(--border) transparent
   }
   .universe.ux-shell > .workspace > footer { flex:0 0 auto; padding-block:6px; min-height:0 }
-  .universe.ux-shell:not(.shop-mode):not(.kenny-mode):not(.friends-mode):not(.companions-mode):not(.subject-detail-mode) > .workspace > main { overflow-y:auto; overflow-x:hidden }
+  .universe.ux-shell:where(:not(.shop-mode):not(.kenny-mode):not(.friends-mode):not(.companions-mode):not(.subject-detail-mode)) > .workspace > main { overflow-y:auto; overflow-x:hidden }
   .universe.ux-shell > .workspace > main:is(.learning-worlds-view,.achievements-view),
   .universe.ux-shell > .workspace > main:has(> .profile-view) {
     display:flex; flex-direction:column; overflow:hidden
