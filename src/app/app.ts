@@ -1054,16 +1054,6 @@ export class App implements OnInit,OnDestroy {
    const proof=r.metric==='boss'?'Boss: '+value+'% / '+r.value+'%':value+'/'+r.value+' '+captions[r.metric];
    return proof;
  }
- get dropDescription(){return this.shopDrop==='global'?'Freischaltungen durchs globale Profil-Level':'Freischaltungen durch echten Fortschritt im jeweiligen Test';}
- get shopAchievementStatus(){
-   // This shows ONLY rewards that can still be earned, not the lifetime reward pool.
-   const trainer=TRAINERS.find(t=>t.id===this.shopDrop) || TRAINERS[0];
-   const save=this.snapshot(trainer);
-   const open=trainer.achievements.filter(a=>achievementValue(a,save)<a.target);
-   return {trainer:trainer.title,total:trainer.achievements.length,
-     done:trainer.achievements.length-open.length,remaining:open.length,
-     reward:open.reduce((sum,a)=>sum+a.reward,0)};
- }
  get dailyChem(){
    // Global daily budget: 20 quiz payouts and one boss payout shared by all Ver(s)es.
    // Include earlier per-trainer payouts when migrating from the original single-subject daily system.
