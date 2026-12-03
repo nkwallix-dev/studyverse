@@ -285,3 +285,5 @@
 .ux-help-dialog h2{margin:0;font-size:22px;line-height:1.2}
 .ux-help-dialog .ux-help-close{border:1px solid var(--border);border-radius:9px;background:var(--card2);color:var(--text);width:34px;height:34px;flex:none;cursor:pointer}
 .ux-help-dialog .ux-help-content{max-width:none;padding:0;line-height:1.6;font-size:14px}
+
+.ux-shell .dashboard-view>.dashboard-grid{min-height:1px}
