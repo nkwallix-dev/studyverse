@@ -1013,7 +1013,7 @@ export class App implements OnInit,OnDestroy {
    ).sort((a,b)=>Number(this.active(b))-Number(this.active(a))||a.name.localeCompare(b.name,'de'));
  }
  get inventoryCards(): InventoryCard[] {
-   return this.inventoryItems.map((item) => ({
+   return this.ownedCatalogItems.slice().sort((a,b)=>Number(this.active(b))-Number(this.active(a))||a.name.localeCompare(b.name,'de')).map((item) => ({
      item,
      equipped: this.active(item),
      collection: this.dropLabel(item.drop),
@@ -1035,6 +1035,9 @@ export class App implements OnInit,OnDestroy {
      label: value === 'Alle' ? 'Alle Kategorien' : this.groupLabel(value),
    }));
  }
+ get lockerDefaults(){return defaultEquip();}
+ get lockerCompanionItems(){return COMPANION_ITEMS.filter(item=>countItem(this.companionState,item.id)>=50);}
+ equipLockerCosmetic(item:ShopItem){if(this.owns(item))this.buyOrEquip(item);}
  get inventoryEquippedCount(){return this.ownedCatalogItems.filter(item=>this.active(item)).length;}
  previewDropLabel(id:string):string {
    const labels:Record<string,string>={
@@ -1062,6 +1065,7 @@ export class App implements OnInit,OnDestroy {
  changeInventoryDrop(id:string){this.inventoryDrop=id;this.inventoryGroup='Alle';}
  setShopTab(tab:'catalog'|'inventory'|'kenny'|'designer'){
    this.shopTab=tab;this.previewed=null;this.kennyClock=Date.now();
+   if(tab==='inventory'){this.inventoryGroup='Alle';this.inventorySearch='';}
    if(tab==='kenny')this.settleKennyIfExpired();
    window.scrollTo({top:0,behavior:'instant'});
  }
@@ -1170,8 +1174,8 @@ export class App implements OnInit,OnDestroy {
    this.kennyReveals = [];
    this.openInventory();
    this.inventoryDrop = 'Alle';
-   this.inventoryGroup = 'Alle';
-   this.inventorySearch = prize.name;
+   this.inventoryGroup = prize.group;
+   this.inventorySearch = prize.id;
  }
  setKennySkin(skin:string){
    if(!['blue','pink','green','red','zebra','reindeer'].includes(skin)||

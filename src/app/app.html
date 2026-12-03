@@ -41,7 +41,7 @@
       <button [class.active]="view==='subjects'" [attr.aria-current]="(view==='subjects') ? 'page' : null" (click)="go('subjects')" aria-label="Lernwelten"><span>▦</span> Lernwelten <small class="mobile-nav-label">Welten</small><em>{{subjectsAll.length}}</em></button>
       <button [class.active]="view==='achievements'" [attr.aria-current]="(view==='achievements') ? 'page' : null" (click)="go('achievements')" aria-label="Achievements"><span>🏆</span> Achievements <small class="mobile-nav-label">Erfolge</small><em>{{achievementTotals.done}}/{{achievementTotals.total}}</em></button>
       <button [class.active]="view==='shop'&&shopTab==='catalog'" [attr.aria-current]="(view==='shop'&&shopTab==='catalog') ? 'page' : null" (click)="go('shop')" aria-label="Item-Shop"><span>◇</span> Item-Shop <small class="mobile-nav-label">Shop</small><em>{{items.length}}</em></button>
-      <button class="sidebar-inventory-link" [class.active]="view==='shop'&&shopTab==='inventory'" [attr.aria-current]="(view==='shop'&&shopTab==='inventory') ? 'page' : null" (click)="openInventory()" aria-label="Inventar"><span>🎒</span> Inventar <small class="mobile-nav-label">Inventar</small><em>{{ownedCatalogItems.length}}</em></button>
+      <button class="sidebar-inventory-link" [class.active]="view==='shop'&&shopTab==='inventory'" [attr.aria-current]="(view==='shop'&&shopTab==='inventory') ? 'page' : null" (click)="openInventory()" aria-label="Spind"><span aria-hidden="true"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M10 6a2 2 0 1 1 3 1.7c-.7.4-1 1-1 2.3l9 5.5a1.4 1.4 0 0 1-.7 2.5H3.7a1.4 1.4 0 0 1-.7-2.5L12 10"/></svg></span> Spind <small class="mobile-nav-label">Spind</small></button>
       <button class="sidebar-dino-link" [class.active]="view==='shop'&&shopTab==='kenny'" [attr.aria-current]="(view==='shop'&&shopTab==='kenny') ? 'page' : null" (click)="openDinoVerse()" aria-label="Dino-Verse"><span>🌋</span> Dino-Verse <small class="mobile-nav-label">Dino</small><b>↗</b></button>
       <button [class.active]="view==='companions'||view==='companion-equipment'||(view==='shop'&&shopTab==='designer')" [attr.aria-current]="(view==='companions'||view==='companion-equipment'||(view==='shop'&&shopTab==='designer')) ? 'page' : null" (click)="openCompanions()" aria-label="Begleiter"><span>🦖</span> Begleiter <small class="mobile-nav-label">Begleiter</small><b>↗</b></button>
     </nav>
@@ -52,7 +52,7 @@
     <header class="topbar">
       <div class="topbar-left">
         <div class="breadcrumbs"><span>✧</span><span class="top-brand-name">STUDYVERSE</span><span class="slash">/</span>
-          <strong>{{view==='dashboard'?'Dashboard':view==='subjects'?'Lernwelten':view==='shop'?(shopTab==='inventory'?'Inventar':shopTab==='kenny'?'Kenny':shopTab==='designer'?'Dino-Designer':'Item-Shop'):view==='achievements'?'Achievements':view==='companions'?'Begleiter':view==='companion-equipment'?'Begleiter-Skillbaum':view==='friends'?'Freunde':'Mein Profil'}}</strong>
+          <strong>{{view==='dashboard'?'Dashboard':view==='subjects'?'Lernwelten':view==='shop'?(shopTab==='inventory'?'Spind':shopTab==='kenny'?'Kenny':shopTab==='designer'?'Dino-Designer':'Item-Shop'):view==='achievements'?'Achievements':view==='companions'?'Begleiter':view==='companion-equipment'?'Begleiter-Skillbaum':view==='friends'?'Freunde':'Mein Profil'}}</strong>
         </div>
       </div>
       <div class="top-pills">
@@ -192,7 +192,7 @@
                 <div class="companion-mystery"><img src="kenny/kenny-avatar.png" alt="" aria-hidden="true"><strong>?</strong></div>
                 <span class="companion-status">✦ NÄCHSTE SEASON</span>
                 <h2>Ein neuer Dino <span>wartet.</span></h2>
-                <p>Kenny ist ohne Level 5 nach seiner Season weitergezogen. Seine erspielten Cosmetics bleiben in deinem Inventar.</p>
+                <p>Kenny ist ohne Level 5 nach seiner Season weitergezogen. Seine erspielten Cosmetics bleiben in deinem Spind.</p>
                 <small>🔒 SEASON 02 IN VORBEREITUNG</small>
               </article>
               <article class="companion-card companion-future" *ngFor="let slot of [2,3]">
@@ -291,14 +291,14 @@
         </ng-container>
 
         <ng-container *ngSwitchCase="'shop'">
-          <div class="shop-view-tabs" *ngIf="shopTab==='catalog'||shopTab==='inventory'||shopTab==='designer'" role="tablist" aria-label="Item-Shop, Inventar und Dino-Designer">
+          <div class="shop-view-tabs" *ngIf="shopTab==='catalog'||shopTab==='inventory'||shopTab==='designer'" role="tablist" aria-label="Item-Shop, Spind und Dino-Designer">
             <button type="button" role="tab" [attr.aria-selected]="shopTab==='catalog'" [class.selected]="shopTab==='catalog'" (click)="setShopTab('catalog')">◇ Item-Shop</button>
-            <button type="button" role="tab" [attr.aria-selected]="shopTab==='inventory'" [class.selected]="shopTab==='inventory'" (click)="setShopTab('inventory')">🎒 Inventar <span>{{ownedCatalogItems.length}}</span></button>
+            <button type="button" role="tab" [attr.aria-selected]="shopTab==='inventory'" [class.selected]="shopTab==='inventory'" (click)="setShopTab('inventory')">Spind <span>{{ownedCatalogItems.length}}</span></button>
             <button type="button" role="tab" [attr.aria-selected]="shopTab==='designer'" [class.selected]="shopTab==='designer'" (click)="openDinoDesigner()">🎨 Designe deinen Dino</button>
           </div>
-          <div class="eyebrow" *ngIf="shopTab!=='designer'">{{shopTab==='kenny'?'DINO-VERSE · DEINE BEGLEITER':'STUDYVERSE COSMETICS'}}</div>
+          <div class="eyebrow" *ngIf="shopTab!=='designer'&&shopTab!=='inventory'">{{shopTab==='kenny'?'DINO-VERSE · DEINE BEGLEITER':'STUDYVERSE COSMETICS'}}</div>
           <h1 class="page-title" *ngIf="shopTab==='catalog'">Der <span>Item-Shop.</span></h1>
-          <h1 class="page-title" *ngIf="shopTab==='inventory'">Dein <span>Inventar.</span></h1>
+          <h1 class="page-title" *ngIf="shopTab==='inventory'">Dein <span>Spind.</span></h1>
           <h1 class="page-title" *ngIf="shopTab==='kenny'">Kenny <span>{{kennyActive?'füttern.':'begleitet dich.'}}</span></h1>
           <div class="companion-kenny-back" *ngIf="shopTab==='kenny'"><button type="button" (click)="openCompanions()">Meine Begleiter</button><button type="button" (click)="openKennyVerse()" aria-label="Kennyverse betreten"><span class="kennyverse-action-full">Kennyverse betreten ↗</span><span class="kennyverse-action-compact">Kennyverse ↗</span></button></div>
           
@@ -309,7 +309,7 @@
           <div class="section-heading lower shop-items-heading shop-filter-start">
             <div class="shop-items-heading-main">
               <h2>Alle Items <span>✦</span></h2>
-              <app-context-help label="Kauf &amp; Freischaltung">Essentials sind über dein Profil-Level kaufbar. Test-Items werden durch Lernziele freigeschaltet und danach mit TastyTokens gekauft. Bereits gekaufte Items findest du im Inventar.</app-context-help>
+              <app-context-help label="Kauf &amp; Freischaltung">Essentials sind über dein Profil-Level kaufbar. Test-Items werden durch Lernziele freigeschaltet und danach mit TastyTokens gekauft. Bereits gekaufte Items findest du im Spind.</app-context-help>
             </div>
             <label class="shop-drop-picker">
               <span>Kollektion auswählen</span>
@@ -336,7 +336,7 @@
           <ng-container *ngIf="selectedDrop.status==='live'">
 
             <p class="shop-owned-empty" *ngIf="filteredItems.length===0 && !selectedCategoryHasItems">✧ In {{selectedDrop.title}} gibt es aktuell keine {{groupLabel(shopGroup)}}. Du kannst die Kategorie trotzdem in einem anderen Test auswählen.</p>
-            <p class="shop-owned-empty" *ngIf="filteredItems.length===0 && selectedCategoryHasItems">🎒 Hier ist alles bereits eingesammelt! Deine Cosmetics findest du im Inventar.</p>
+            <p class="shop-owned-empty" *ngIf="filteredItems.length===0 && selectedCategoryHasItems">🎒 Hier ist alles bereits eingesammelt! Deine Cosmetics findest du im Spind.</p>
 
             <div class="item-grid drop-item-grid" [class.few-items]="filteredItems.length<=6">
               <article class="item drop-item" *ngFor="let item of filteredItems" [attr.data-category]="item.group" [class.locked]="!isUnlocked(item)" [class.reward-spotlight]="spotlightRewardId===item.id">
@@ -365,19 +365,22 @@
           <app-inventory
             *ngIf="shopTab === 'inventory'"
             [cards]="inventoryCards"
-            [ownedItemCount]="ownedCatalogItems.length"
-            [dropOptions]="inventoryDropOptions"
-            [categoryOptions]="inventoryCategoryOptions"
-            [selectedDrop]="inventoryDrop"
-            [selectedCategory]="inventoryGroup"
-            [search]="inventorySearch"
+            [initialCategory]="inventoryGroup"
+            [initialItem]="inventorySearch"
+            [equipment]="profile.equipped"
+            [defaults]="lockerDefaults"
             [equippedTitle]="title"
-            [equippedFont]="previewSlot('font')"
-            (dropChanged)="changeInventoryDrop($event)"
-            (categoryChanged)="inventoryGroup = $event"
-            (searchChanged)="inventorySearch = $event"
-            (previewRequested)="preview($event)"
-            (equipmentRequested)="buyOrEquip($event)"
+            [nickname]="profile.nickname"
+            [kennyPresent]="kennyPresent"
+            [kennySkin]="kennySkin"
+            [skins]="kennySkins"
+            [companionItems]="lockerCompanionItems"
+            [companionSlots]="companionState.equippedSlots"
+            (equipmentRequested)="equipLockerCosmetic($event)"
+            (skinRequested)="setKennySkin($event)"
+            (companionRequested)="equipCompanionItem($event)"
+            (designerRequested)="openDinoDesigner()"
+            (companionsRequested)="openCompanions()"
             (shopRequested)="setShopTab('catalog')"
           />
           <section class="kenny-page" *ngIf="shopTab==='kenny'" aria-label="Kennys Dino-Season">
@@ -412,7 +415,7 @@
                   </span>
                 </p>
                 <p class="kenny-hint" *ngIf="!kennyActive && kennyPermanent">✦ Kenny bleibt für immer bei dir! Sein Kennyverse ist weiterhin über „Begleiter“ spielbar.</p>
-                <p class="kenny-hint" *ngIf="!kennyActive && !kennyPermanent">Kennys Season ist vorbei. Erhaltene Items bleiben in deinem Inventar.</p>
+                <p class="kenny-hint" *ngIf="!kennyActive && !kennyPermanent">Kennys Season ist vorbei. Erhaltene Items bleiben in deinem Spind.</p>
                 <p class="kenny-hint" *ngIf="kennyPoolEmpty && kennyActive">Alle Items eingesammelt! Du kannst Kenny weiterfüttern und bekommst jetzt ausschließlich TastyTokens als Drop.</p>
                 <p class="kenny-error" *ngIf="kennyError">{{kennyError}}</p>
               </div>
@@ -691,7 +694,7 @@
           <h2 id="kenny-reveal-title">Dazu gibt’s einen <span>Kenny-Avatar!</span></h2>
           <p>
             {{ reward?.name }} passt zu deinem neuen Skin. Du kannst den Avatar jetzt ausrüsten oder
-            später im Inventar auswählen.
+            später im Spind auswählen.
           </p>
         }
         @case ('skinDesigner') {
@@ -705,12 +708,12 @@
             </h2>
             @if (reward.group === 'avatar') {
               <p>
-                Du kannst deinen neuen Avatar jetzt ausrüsten oder später im Inventar auswählen.
+                Du kannst deinen neuen Avatar jetzt ausrüsten oder später im Spind auswählen.
               </p>
             } @else {
               <p class="kenny-reveal-flavor">{{ reveal.line }}</p>
               <p class="kenny-reveal-description">
-                {{ reward.desc }} Das Item liegt jetzt in deinem Inventar.
+                {{ reward.desc }} Das Item liegt jetzt in deinem Spind.
               </p>
             }
           } @else {
@@ -727,7 +730,7 @@
           @if (reveal.level === 5) {
             <p>
               Max-Level! 🦖 Kenny ist jetzt für immer dein Begleiter und Kennyverse bleibt auch nach
-              Saisonende für dich spielbar. Kenny Blau liegt als Avatar im Inventar. Für jede
+              Saisonende für dich spielbar. Kenny Blau liegt als Avatar im Spind. Für jede
               weitere Fütterung bekommst du am Saisonende 150 TT zurück.
             </p>
           } @else {
@@ -783,7 +786,7 @@
             class="btn kenny-inventory-btn"
             (click)="openKennyRewardInventory()"
           >
-            🎒 Im Inventar ansehen
+            🎒 Im Spind ansehen
           </button>
         }
       </div>
@@ -862,7 +865,7 @@
     <section class="modal christmas-gift-modal">
       <div class="christmas-gift-heading">🎁 <span>CHRISTMASVERSE 2026</span> ❄️</div>
       <h2 id="christmas-gift-title">Frohe Weihnachten!</h2>
-      <p>Fünf Geschenke für dich! Sie sind bereits in deinem Inventar und bleiben dauerhaft bei dir.</p>
+      <p>Fünf Geschenke für dich! Sie sind bereits in deinem Spind und bleiben dauerhaft bei dir.</p>
       <div class="christmas-gift-grid">
         <article class="christmas-gift-card" *ngFor="let gift of christmasGiftItems">
           <app-cosmetic-art [item]="gift"/>
@@ -893,7 +896,7 @@
       <p>Du hast in <strong>{{dropLabel(reward.drop)}}</strong> dein Lernziel erreicht: {{requirementLabel(reward)}}.</p>
       <div class="reward-wallet"><app-cosmetic-icon id="tasty_token" fallback="🪙" class="token-icon"/> Deine TastyTokens: <strong>{{profile.tokens | number}} TT</strong></div>
       <p class="reward-price-text">Preis: <strong><app-cosmetic-icon id="tasty_token" fallback="🪙" class="token-icon"/> {{reward.cost | number}} TT</strong></p>
-      <p class="reward-help">{{reward.cost===0?'Dieser Gegenstand ist gratis. Mit Annehmen landet er direkt in deinem Inventar.':'Du musst den Gegenstand nicht sofort kaufen. Er bleibt später im Item-Shop für dich freigeschaltet.'}}</p>
+      <p class="reward-help">{{reward.cost===0?'Dieser Gegenstand ist gratis. Mit Annehmen landet er direkt in deinem Spind.':'Du musst den Gegenstand nicht sofort kaufen. Er bleibt später im Item-Shop für dich freigeschaltet.'}}</p>
       <div class="reward-unlock-actions">
         <button type="button" class="btn primary" [disabled]="profile.tokens<reward.cost" (click)="buyAndEquipReward()">🛒 Kaufen &amp; Ausrüsten · <app-cosmetic-icon id="tasty_token" fallback="🪙" class="token-icon"/> {{reward.cost | number}} TT</button>
         <button type="button" class="btn secondary" (click)="acceptReward()">{{rewardStep===rewardTotal?'Annehmen':'Weiter →'}}</button>

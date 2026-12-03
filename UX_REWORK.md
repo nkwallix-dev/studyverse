@@ -5,7 +5,7 @@
 ## Roadmap
 
 1. Globales UI-Fundament (Implementierung begonnen; Abnahme nach Browser-/CI-Prüfung)
-2. Fortnite-inspiriertes Inventar-/Spind-Rework (geplant)
+2. Fortnite-inspiriertes Inventar-/Spind-Rework (Implementierung begonnen; Abnahme offen)
 3. Mein Profil und Integration der Achievements (geplant)
 4. Item-Shop-Rework (geplant)
 5. Kenny und Begleiter-Integration (geplant)
@@ -31,7 +31,7 @@ Die Angular-Hauptapp hat bereits eine gemeinsame Sidebar und Topbar, aber mehrer
 - Vorhandene Tablet-/Smartphone-Tests bleiben bestehen.
 - Bei alten Trainern ist der Inhaltsbereich die Scrollgrenze; nicht alle lokalen Reiter sind bereits als eigener sticky Header zusammengefasst. Fach- und Spielworkspaces werden nicht pauschal umgebaut.
 - Visuelle Einzelabnahme aller Unterseiten, Themes und Cosmetics sowie Prüfung auf abgeschnittene Inhalte stehen aus; ein erfolgreicher Build allein ist keine UX-Abnahme.
-- Phase 2 bleibt ausdrücklich unbegonnen.
+- Phase 2 wird separat umgesetzt.
 
 ## Regeln für Folgephasen
 
@@ -40,3 +40,9 @@ Layout-Tokens und gemeinsame Komponenten bevorzugen; keine zusätzliche Navigati
 ### CI-Nachbesserung
 
 Der erste Lauf hat den fehlenden Scroll-Helper im isolierten Trainer-Testkontext und den entfernten Hinweis SPIELERVERZEICHNIS erkannt. Die Trainer verwenden jetzt einen kompatiblen Fallback auf window.scrollTo; die Freundesliste behält den kürzeren sachlichen Hinweis. Die gemeinsamen Styles werden auch in Angular als statische Ressource eingebunden. Der Versuch einer Bündelung überschritt das bestehende Initial-Bundle-Limit um 3,01 kB; das Limit bleibt unverändert. Die Tests bleiben unverändert aktiv.
+
+## Phase 2 – Spind
+
+- Bestehende Inventory-Route und Sidebar bleiben technisch erhalten; sichtbare Bezeichnung ist Spind. Desktop-Loadout mit acht festen Slots, separate kategoriebezogene Auswahl und Inline-Vorschau. Mobile behält den Zugang über die Shop-Reiter.
+- Cosmetics werden ausschließlich aus dem vorhandenen Besitzkatalog angezeigt; Equip/Ablegen verwendet bestehende Methoden und Save-Logik. Skin und Begleiter-Slots verwenden bestehende Besitzprüfungen und Ausrüstung. Dino-Designer bleibt erreichbar.
+- Keine Änderung an Kaufpreisen, Drops, Speicherschema oder Lerninhalten. Browser- und Build-Abnahme offen.
