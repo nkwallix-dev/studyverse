@@ -410,3 +410,23 @@
  .universe.ux-shell.kenny-mode:not(.designer-mode) .kenny-play>.kenny-stage.kenny-feeding>.kenny-sprite{animation-name:kenny-feed-frames,kenny-meal-step}
  .universe.ux-shell.kenny-mode:not(.designer-mode) .kenny-play>.kenny-stage.kenny-feeding>.kenny-meat{animation-name:kenny-meal-drop}
 }
+
+
+/* Chemverse uses #pages as its desktop scroll viewport. Keep the topbar
+   full-width and put gutters INSIDE the scrollport, so frames, focus rings
+   and shadows have room on both sides instead of being clipped. */
+@media(min-width:1001px){
+ body.ux-verse:not(.source-screen) .app:has(>.verse-chem-sidebar)>.main{
+  max-width:none;width:auto;margin:0;padding-inline:0;
+ }
+ body.ux-verse:not(.source-screen) .app:has(>.verse-chem-sidebar)>.main>.topbar{
+  width:100%;padding-inline:var(--ux-gutter);
+ }
+ body.ux-verse:not(.source-screen) .app:has(>.verse-chem-sidebar)>.main>#pages{
+  box-sizing:border-box;padding:var(--ux-gap) var(--ux-gutter) 16px;
+  scrollbar-gutter:stable;
+ }
+ body.ux-verse:not(.source-screen) .app:has(>.verse-chem-sidebar)>.main>footer{
+  padding-inline:var(--ux-gutter);
+ }
+}
