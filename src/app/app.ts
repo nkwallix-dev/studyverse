@@ -190,7 +190,7 @@ export class App implements OnInit,OnDestroy {
    for(const kind of ['idle','feed'] as const){
      const atlas=new Image();
      atlas.onload=()=>{
-       const eightFrames=atlas.naturalWidth===4328&&atlas.naturalHeight===727;
+       const eightFrames=(atlas.naturalWidth===4328&&atlas.naturalHeight===727)||(atlas.naturalWidth===2048&&atlas.naturalHeight===344);
        document.documentElement.toggleAttribute('data-reindeer-'+kind+'-8',eightFrames);
      };
      atlas.src='assets/kenny/skins/kenny-reindeer-'+kind+'-strip.png';
