@@ -118,16 +118,7 @@
 </div><div class="planet-stage"><div class="planet-glow"></div><div class="planet-orbit orbit-1"></div><div class="planet-orbit orbit-2"></div><div class="planet"><span>✦</span></div><div class="orbit-spark s1">✧</div><div class="orbit-spark s2">✦</div></div>
           </div>
           <div class="dashboard-grid">
-            <section>
-              <div class="section-heading"><div><h2>Deine Lernwelten <span>✦</span></h2></div><button class="text-link" (click)="go('subjects')">Alle Fächer ansehen →</button></div>
-              <div class="tiles">
-                <button class="subject-card" *ngFor="let s of activeSubjects" (click)="choose(s.id)" [style.--tilecolor]="s.color" [attr.aria-label]="'Zu Lernwelten – '+s.name">
-                  <span class="subject-icon">{{s.icon}}</span><span class="card-arrow">↗</span><small>{{s.short}}</small><strong>{{s.name}}</strong><span class="tile-bottom">{{subjectCountLabel(s.id)}} →</span>
-                </button>
-              </div>
-              <p class="dashboard-no-active" *ngIf="activeSubjects.length===0">Noch keine Lernwelt verfügbar. Schau unter „Lernwelten“ nach neuen Tests.</p>
-            </section>
-            <aside class="right-rail dashboard-actions">
+            <aside class="dashboard-actions">
               <section class="activity-card dashboard-resume" *ngIf="dashboardResume.length">
                 <h2>Weiterlernen</h2>
                 <button type="button" class="dashboard-resume-row" *ngFor="let entry of dashboardResume; trackBy: trackDashboardTrainer" (click)="openTrainer(entry.trainer.id)">
@@ -295,8 +286,9 @@
                   </ng-container>
                 </div>
               </div>
+              <div class="store-placeholder" *ngIf="!previewed"><span aria-hidden="true">◇</span><p>Wähle ein Item für die Vorschau.</p></div>
   <aside class="store-detail shop-preview-modal" *ngIf="previewed as item" [attr.data-category]="item.group" aria-label="Item-Details">
-      <button type="button" class="btn secondary full store-back" (click)="closePreview()">← Zur Auswahl</button>
+      <button type="button" class="btn secondary store-back" (click)="closePreview()" aria-label="Item-Details schließen">✕ <span>Zur Auswahl</span></button>
       @let compare = item.group !== 'fx' && item.group !== 'atm' && item.group !== 'avatar' && item.group !== 'title';
       <div
         class="preview-comparison"
