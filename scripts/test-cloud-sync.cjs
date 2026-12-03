@@ -18,12 +18,18 @@ async function exercise(expired){
   set('mathsverse_sa01_v1',{xp:84,coins:505,solved:{q1:true,n1:true},courseDone:{derivative:true},bestBoss:80});
   set('studyverse_trainer_launch_v2',{id:'nawi-test-01',saveKey:'chemverse_niklas_v1',xp:0});
   set('studyverse_shared_daily_v1',{today:'2026-11-09',bossPaid:true});
-  let scheduled=null;const calls=[];
+  let scheduled=null;const calls=[];let remote=null,revision=1;
   const fetch=async(url,opts)=>{
     calls.push({url:String(url),options:opts});
     if(String(url).endsWith('cloud-config.json'))return {ok:true,json:async()=>({apiKey:'example-web-key-for-test-only',projectId:'studyverse-test'})};
     if(String(url).startsWith('https://securetoken.googleapis.com'))return {ok:true,json:async()=>({id_token:'refreshed-access',refresh_token:'refreshed-secret',expires_in:'3600'})};
-    if(String(url).startsWith('https://firestore.googleapis.com'))return {ok:true,json:async()=>({})};
+    if(String(url).startsWith('https://firestore.googleapis.com')){
+      if(opts.method==='PATCH'){
+        remote=JSON.parse(JSON.parse(opts.body).fields.profile.stringValue);revision++;
+        return {ok:true,status:200,json:async()=>({})};
+      }
+      return remote?{ok:true,status:200,json:async()=>({updateTime:'rev'+revision,fields:{profile:{stringValue:JSON.stringify(remote)}}})}:{ok:false,status:404,json:async()=>({})};
+    }
     throw new Error('Unexpected URL '+url);
   };
   const storage={getItem:k=>values.get(k)||null,setItem:(k,v)=>values.set(k,v),removeItem:k=>values.delete(k)};
@@ -51,6 +57,20 @@ async function exercise(expired){
   assert.equal(snapshot.bridge.xp,0);
   assert.equal(snapshot.daily.bossPaid,true);
   assert.ok(!payload.fields.profile.stringValue.includes('refresh-123'),'Tokens must stay out of Firestore');
+  const model=browser.window.STUDYVERSE_NOTIFICATIONS;
+  const event=model.add([],{id:'daily-boss:2026-12-03',title:'Boss abgeschlossen',date:'2026-12-03T08:00:00Z',importance:'special',target:'companions'})[0];
+  remote.profile.notifications=[event];remote.profile.notificationOwner='firebase-user-123';remote.profile.tokens=987;
+  set('studyverse_profile_v1',{...profile,notificationOwner:'firebase-user-123',notifications:[]});
+  const loaded=await browser.window.studyverseCloudNoticeSync();
+  assert.equal(loaded[0].id,event.id);
+  const local=JSON.parse(values.get('studyverse_profile_v1'));
+  set('studyverse_profile_v1',{...local,notifications:model.mark(loaded,event.id)});
+  const before=JSON.parse(JSON.stringify(remote));
+  await browser.window.studyverseCloudNoticeSync(true);
+  assert.deepEqual(remote,{...before,profile:{...before.profile,notifications:[{...event,read:true}]}},'Standalone read update preserves remote economy and trainer data');
+  set('studyverse_profile_v1',{...local,notificationOwner:'other-user',notifications:[{...event,id:'foreign'}]});
+  await assert.rejects(()=>browser.window.studyverseCloudNoticeSync(true),/Konto nicht abgeglichen/);
+  assert(!remote.profile.notifications.some(e=>e.id==='foreign'));
   if(expired){
     assert.ok(calls.some(x=>x.url.startsWith('https://securetoken.googleapis.com')),'Expired session must be refreshed');
     assert.equal(JSON.parse(values.get('studyverse_cloud_session_v1')).idToken,'refreshed-access');

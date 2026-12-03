@@ -185,6 +185,16 @@ console.log(
     assert.equal(m.countItem(remote.profile.companions, item), 3);
     assert.equal(m.amberTotal(remote.profile.companions), 2);
     assert.equal(writes, 2, 'Precondition conflict retries against latest remote state');
+    const notices=global.STUDYVERSE_NOTIFICATIONS;
+    const event=notices.add([],{id:'level:2',title:'Level 2',date:'2026-12-03T08:00:00Z',importance:'special',target:'profile'})[0];
+    remote.profile.notifications=[event];
+    remote.profile.notificationOwner='test-user';
+    const before=JSON.parse(JSON.stringify(remote));
+    await cloud.save({version:1,profile:{tokens:0,xp:0,inventory:[],notificationOwner:'test-user',notifications:notices.mark([event],event.id)},trainers:{}},false,undefined,true);
+    assert.deepEqual(remote,{...before,profile:{...before.profile,notifications:[{...event,read:true}]}},'Marking read preserves every remote game field');
+    await cloud.save({version:1,profile:{notificationOwner:'other-user',notifications:[{...event,id:'private-other-event'}]},trainers:{}},false,undefined,true);
+    assert(!remote.profile.notifications.some(e=>e.id==='private-other-event'),'Foreign local history is not uploaded');
+    assert.equal(remote.profile.notifications[0].read,true,'Read status is monotonic across devices');
     console.log(
       'Companion cloud: conflict retry, merged pickups and unchanged remote wallet/trainers passed.',
     );
