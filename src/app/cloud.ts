@@ -246,7 +246,7 @@ export class StudyverseCloud{
       const remote = parseJson<CloudSnapshot>(document?.fields?.profile?.stringValue || null);
       const companions = mergeCompanions(remote?.profile?.['companions'], snapshot.profile['companions']);
       const base = (companionOnly || skin !== undefined) && remote ? remote : snapshot;
-      const outgoing = { ...base, profile: { ...base.profile, companions } };
+      const outgoing:CloudSnapshot = { ...base, profile: { ...base.profile, companions } };
       if(skin !== undefined){
         // Skin-only patch over the latest remote snapshot. No daily, currency or run data is replaced.
         if(!remote||!['blue','pink','green','red','zebra','reindeer'].includes(skin)||

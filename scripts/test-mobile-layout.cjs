@@ -1114,6 +1114,7 @@ async function main(){
   const verseContext=await browser.newContext({viewport:{width:390,height:800},deviceScaleFactor:1});
   const versePage=await verseContext.newPage();
   await versePage.addInitScript(()=>{
+   if(window!==window.top)return;
    localStorage.setItem('studyverse_profile_v1',JSON.stringify({
     xp:0,tokens:0,nickname:'VerseTester',
     inventory:['kenny_skin_red','kenny_skin_pink'],equipped:{dinoSkin:'red'},activity:[],
@@ -1179,6 +1180,23 @@ async function main(){
   await versePage.locator('.choice').first().click();
   await versePage.locator('.kenny-next-row button').waitFor({state:'visible'});
   await assertVerseFits(390,'Quiz feedback');
+  await versePage.locator('#kennyDesignerOpen').click();
+  const designerFrame=versePage.frameLocator('#kennyDesignerHost iframe');
+  await designerFrame.locator('.dino-designer-skin-grid button').filter({hasText:'Kenny Pink'}).waitFor();
+  await designerFrame.locator('.dino-designer-skin-grid button').filter({hasText:'Kenny Pink'}).click();
+  assert.equal(await versePage.evaluate(()=>JSON.parse(localStorage.getItem('studyverse_profile_v1')).dinoSeasons['kenny-2026'].skin),'red');
+  await designerFrame.locator('.designer-back').click();
+  await versePage.locator('.kenny-next-row button').waitFor();
+  assert.equal(await versePage.locator('.question').innerText(),firstQuestion,'Leaving preview must retain the quiz');
+  await versePage.locator('#kennyDesignerOpen').click();
+  await designerFrame.locator('.dino-designer-skin-grid button').filter({hasText:'Kenny Pink'}).click();
+  await designerFrame.locator('.designer-equip').click();
+  await designerFrame.locator('.designer-equip').filter({hasText:'Ausgerüstet'}).waitFor();
+  await designerFrame.locator('.designer-back').click();
+  await versePage.locator('.kenny-next-row button').waitFor();
+  assert.equal(await versePage.locator('.question').innerText(),firstQuestion,'Skin equip must retain the quiz');
+  assert.equal(await versePage.evaluate(()=>JSON.parse(localStorage.getItem('studyverse_profile_v1')).dinoSeasons['kenny-2026'].skin),'pink');
+  assert.equal(await versePage.locator('html').getAttribute('data-kenny-skin'),'pink');
   await versePage.locator('.kenny-mobile-nav [data-kenny-nav="overview"]').click();
   await versePage.locator('.hero h1').waitFor({state:'visible'});
   await assertVerseFits(390,'Home from Quiz');

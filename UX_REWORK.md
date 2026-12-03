@@ -98,3 +98,5 @@ Der erste Lauf hat den fehlenden Scroll-Helper im isolierten Trainer-Testkontext
 - Phase 4 Browserlauf scheiterte am ausgeblendeten mobilen Spind-Button; die alte komponentenspezifische display:none-Regel wurde korrigiert. Designer-Regressionen auf explizites Equip und Rückkehr angepasst. Weitere Browser-/Cloud-Abnahme offen. Phase 6 nicht begonnen.
 
 - CI-Nachbesserung: alte UI-Assertions für Platzhalterkarten und permanenten Gewinnpool durch Prüfungen der einzelnen Begleiter-Karte, kontextbezogenen Rückkehr und weiterhin erreichbaren Gewinnübersicht ersetzt. Build und vollständiger Browserlauf noch offen.
+
+- CI: Der Build meldete TS2353 beim neuen Skin-only-Patch. Der vorhandene CloudSnapshot-Typ wird nun explizit verwendet. Zusätzlicher Kennyverse-Browsertest öffnet den gemeinsamen Designer aus einer beantworteten Quizfrage, prüft Vorschau ohne Speicherung, Ausrüsten, Rückkehr zur selben Frage und aktualisierte Skin-Darstellung.
