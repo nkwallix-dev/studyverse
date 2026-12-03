@@ -1326,6 +1326,53 @@ async function main(){
   assert.equal(migratedAgain.tokens,777);assert.equal(migratedAgain.notifications.length,oldHistory.notifications.length);
   assert(migratedAgain.notifications.every(e=>e.read));
   await legacyContext.close();
+  // A full history has readable rows and only its list scrolls. Bell toggles without marking.
+  const historyContext=await browser.newContext({viewport:{width:1366,height:768}});
+  const historyPage=await historyContext.newPage();
+  await historyPage.addInitScript(()=>{
+    if(localStorage.getItem('studyverse_profile_v1'))return;
+    localStorage.setItem('studyverse_import_prompt_seen_v1','1');
+    localStorage.setItem('studyverse_profile_v1',JSON.stringify({
+      xp:0,tokens:0,nickname:'HistoryLayout',inventory:[],claimedLevels:{},activity:[],shopDropMigrationV1:true,noticeBackfillV1:true,
+      notifications:Array.from({length:35},(_,i)=>({id:'history:'+i,date:new Date(1800000000000-i*1000).toISOString(),title:'Achievement freigeschaltet',detail:'Ein längerer Achievement-Name für die Layoutprüfung',importance:'normal',target:'profile',icon:'🏆',read:i!==0}))
+    }));
+  });
+  async function checkHistoryLayout(p){
+    const bell=p.locator('.notification-bell');
+    await bell.click();await p.locator('.notification-panel').waitFor();
+    await p.locator('.notification-entry').first().waitFor();
+    assert.equal(await bell.getAttribute('aria-expanded'),'true');
+    const size=await p.locator('.notification-list').evaluate(list=>({
+      height:list.clientHeight,scroll:list.scrollHeight,rows:[...list.querySelectorAll('.notification-entry')].map(row=>({height:row.getBoundingClientRect().height,scroll:row.scrollHeight,client:row.clientHeight})),
+      bottom:list.closest('.notification-panel').getBoundingClientRect().bottom
+    }));
+    assert(size.scroll>size.height&&size.rows.length===20&&size.rows.every(row=>row.height>=65&&row.scroll<=row.client+2),'Notification cards must retain natural height: '+JSON.stringify(size));
+    assert(size.bottom<=await p.evaluate(()=>innerHeight)+2,'Notification panel stays inside viewport');
+    await p.getByRole('button',{name:'Ältere laden',exact:true}).click();
+    await p.waitForFunction(()=>document.querySelectorAll('.notification-entry').length===35);
+    await bell.click();await p.locator('.notification-panel').waitFor({state:'hidden'});
+    assert.equal(await bell.getAttribute('aria-expanded'),'false');
+    assert(await bell.getAttribute('aria-label').then(label=>label.includes('1 ungelesen')));
+  }
+  await historyPage.goto(base,{waitUntil:'load'});
+  await checkHistoryLayout(historyPage);
+  await historyPage.setViewportSize({width:390,height:800});
+  await checkHistoryLayout(historyPage);
+  await historyPage.goto(base+'wmc/pa-01/',{waitUntil:'load'});
+  await checkHistoryLayout(historyPage);
+  await historyContext.close();
+  // Fixed branding must not use a player's equipped Kenny avatar.
+  const brandingContext=await browser.newContext({viewport:{width:1366,height:768}});
+  await brandingContext.addInitScript(()=>localStorage.setItem('studyverse_profile_v1',JSON.stringify({equipped:{avatar:'kenny_avatar_zebra'}})));
+  const brandingPage=await brandingContext.newPage();
+  for(const [url,file] of [['nawi/test-01/','chem_flask_avatar.png'],['nawi/test-02/','chem_flask_avatar.png'],['dsai/test-01/','dsai_bot_avatar.png'],['pos/pa-01/','sharp_sheep_avatar.png'],['maths/sa-01/','maths_pi_fox.svg'],['wmc/pa-01/','web_debug_bug.svg']]){
+    await brandingPage.goto(base+url,{waitUntil:'load'});
+    const logo=brandingPage.locator('.brand .studyverse-verse-brand');
+    await logo.waitFor({state:'visible'});
+    assert(await logo.evaluate(async (img,file)=>{await img.decode();return img.naturalWidth>0&&img.src.endsWith('/'+file)},file),'Dedicated world logo '+url);
+    assert.equal(await brandingPage.locator('.brand .studyverse-verse-avatar').count(),0);
+  }
+  await brandingContext.close();
   // Real Dsaiverse return regression: six lessons must reveal ALL four
   // rewards in one 1-of-4 sequence, not across separate page visits.
   const rewardContext=await browser.newContext({viewport:{width:430,height:800},deviceScaleFactor:1});
