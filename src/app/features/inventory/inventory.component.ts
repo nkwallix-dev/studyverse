@@ -35,6 +35,7 @@ export class InventoryComponent implements OnChanges {
   @Input() defaults: Record<string, string> = {};
   @Input() equippedTitle = 'Weltenentdecker';
   @Input() nickname = '';
+  @Input() level = 1;
   @Input() kennyPresent = false;
   @Input() kennySkin = 'blue';
 
@@ -91,6 +92,17 @@ export class InventoryComponent implements OnChanges {
     this.category = group;
     this.selectedId = group === 'skin' ? this.kennySkin : this.equipped(group)?.item.id || '';
     if (group === 'offense' || group === 'defense') this.selectedId = this.companionSlots[group] || '';
+  }
+  choose(card: InventoryCard): void {
+    this.selectedId = card.equipped ? '' : card.item.id;
+    this.equipmentRequested.emit(card.item);
+  }
+  chooseCompanion(item: CompanionItem): void {
+    const slot = this.companionCategory;
+    if (!slot) return;
+    const equipped = this.companionSlots[slot.id] === item.id;
+    this.selectedId = equipped ? '' : item.id;
+    this.companionRequested.emit({ item: equipped ? null : item.id, slot: slot.id });
   }
   back(): void { this.category = ''; this.selectedId = ''; }
   value(group: string): string {
