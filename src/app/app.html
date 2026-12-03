@@ -44,7 +44,6 @@
     <nav class="navigation" aria-label="Hauptnavigation">
       <button [class.active]="view==='dashboard'" [attr.aria-current]="(view==='dashboard') ? 'page' : null" (click)="go('dashboard')" aria-label="Dashboard"><span>◈</span> Dashboard <small class="mobile-nav-label">Home</small><b>↗</b></button>
       <button [class.active]="view==='subjects'" [attr.aria-current]="(view==='subjects') ? 'page' : null" (click)="go('subjects')" aria-label="Lernwelten"><span>▦</span> Lernwelten <small class="mobile-nav-label">Welten</small><em>{{subjectsAll.length}}</em></button>
-      <button [class.active]="view==='profile'" [attr.aria-current]="view==='profile' ? 'page' : null" (click)="go('profile')" aria-label="Mein Profil"><span>♙</span> Mein Profil <small class="mobile-nav-label">Profil</small></button>
       <button [class.active]="view==='shop'&&shopTab==='catalog'" [attr.aria-current]="(view==='shop'&&shopTab==='catalog') ? 'page' : null" (click)="go('shop')" aria-label="Item-Shop"><span>◇</span> Item-Shop <small class="mobile-nav-label">Shop</small> </button>
       <button class="sidebar-inventory-link" [class.active]="view==='shop'&&shopTab==='inventory'" [attr.aria-current]="(view==='shop'&&shopTab==='inventory') ? 'page' : null" (click)="openInventory()" aria-label="Spind"><span aria-hidden="true"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M10 6a2 2 0 1 1 3 1.7c-.7.4-1 1-1 2.3l9 5.5a1.4 1.4 0 0 1-.7 2.5H3.7a1.4 1.4 0 0 1-.7-2.5L12 10"/></svg></span> Spind <small class="mobile-nav-label">Spind</small></button>
       <button class="sidebar-dino-link" [class.active]="view==='shop'&&shopTab==='kenny'" [attr.aria-current]="(view==='shop'&&shopTab==='kenny') ? 'page' : null" (click)="openDinoVerse()" aria-label="Dino-Verse"><span>🌋</span> Dino-Verse <small class="mobile-nav-label">Dino</small><b>↗</b></button>
@@ -166,6 +165,12 @@
                   <p class="companion-retain-hint" *ngIf="kennyActive && !kennyPermanent">Noch {{25-kennyState.feeds}} Fütterungen bis Level 5 – dann bleibt Kenny nach der Season bei dir.</p>
                   <p class="companion-retain-hint" *ngIf="kennyPermanent">Kenny ist dauerhaft dein Begleiter. Sein Verse bleibt auch nach der Season spielbar.</p>
                 </div>
+              </article>
+              <article class="companion-card companion-future" aria-label="Nicht entdeckter Begleiter">
+                <div class="companion-mystery"><img src="kenny/kenny-avatar.png" alt="" aria-hidden="true"><strong aria-hidden="true">?</strong></div>
+                <span class="companion-status">✦ NÄCHSTE SEASON</span>
+                <h2>Nicht <span>entdeckt.</span></h2>
+                <small>🔒 COMING SOON</small>
               </article>
               <p class="companion-empty" *ngIf="kennyMovedOn">Kenny ist nach seiner Season weitergezogen. Deine erspielten Cosmetics bleiben im Spind.</p>
             </div>
