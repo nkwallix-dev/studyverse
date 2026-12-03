@@ -39,4 +39,4 @@ Layout-Tokens und gemeinsame Komponenten bevorzugen; keine zusätzliche Navigati
 
 ### CI-Nachbesserung
 
-Der erste Lauf hat den fehlenden Scroll-Helper im isolierten Trainer-Testkontext und den entfernten Hinweis SPIELERVERZEICHNIS erkannt. Die Trainer verwenden jetzt einen kompatiblen Fallback auf window.scrollTo; die Freundesliste behält den kürzeren sachlichen Hinweis. Die gemeinsamen Styles werden in Angular über die Build-Konfiguration eingebunden. Die Tests bleiben unverändert aktiv.
+Der erste Lauf hat den fehlenden Scroll-Helper im isolierten Trainer-Testkontext und den entfernten Hinweis SPIELERVERZEICHNIS erkannt. Die Trainer verwenden jetzt einen kompatiblen Fallback auf window.scrollTo; die Freundesliste behält den kürzeren sachlichen Hinweis. Die gemeinsamen Styles werden auch in Angular als statische Ressource eingebunden. Der Versuch einer Bündelung überschritt das bestehende Initial-Bundle-Limit um 3,01 kB; das Limit bleibt unverändert. Die Tests bleiben unverändert aktiv.

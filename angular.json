@@ -31,7 +31,6 @@
               }
             ],
             "styles": [
-              "public/shared/ux-foundation.css",
               "src/styles.scss"
             ]
           },
