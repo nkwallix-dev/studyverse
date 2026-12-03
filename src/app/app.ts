@@ -871,6 +871,18 @@ export class App implements OnInit,OnDestroy {
      ||position(a)-position(b));
  }
  get activeSubjects(){return this.orderedSubjects.filter(s=>this.subjectHasTrainer(s.id));}
+ get dashboardResume(){
+   return TRAINERS.map(trainer=>{
+     const save=this.snapshot(trainer);
+     const lessons=this.metricProgress(trainer.id,'academy'),boss=this.metricProgress(trainer.id,'boss');
+     const solved=isObj(save['solved'])?Object.values(save['solved']).some(Boolean):false;
+     const date=this.profile.activity.find(a=>a.label===trainer.title+' · Lernrunde')?.date||'';
+     return {trainer,lessons,boss,started:lessons>0||boss>0||solved||safe(save['xp'])>0,date};
+   }).filter(e=>e.started).sort((a,b)=>(Date.parse(b.date)||0)-(Date.parse(a.date)||0)).slice(0,3);
+ }
+ trackDashboardTrainer(_index:number,entry:{trainer:TrainerDef}){return entry.trainer.id;}
+ get dashboardLearningActivity(){return this.profile.activity.filter(a=>TRAINERS.some(t=>a.label===t.title+' · Lernrunde')).slice(0,2);}
+
  get filteredSubjects(){return this.orderedSubjects.filter(s=>(this.group==='Alle'||s.group===this.group)&&
  (s.name+' '+s.short+' '+s.desc).toLowerCase().includes(this.search.toLowerCase().trim()));}
  /** Hide a test collection after every item has been bought. */

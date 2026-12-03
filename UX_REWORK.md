@@ -66,3 +66,14 @@ Der erste Lauf hat den fehlenden Scroll-Helper im isolierten Trainer-Testkontext
 - Keine Änderung an Achievement-IDs, Bedingungen, Belohnungen, Besitzdaten, Firestore oder Popup-Logik. Phase 4 bleibt unbegonnen.
 
 - CI-Nachbesserung: Die optionale bestehende Achievement-Sortierung bleibt in einem aufklappbaren Bereich verfügbar, nur der Statusfilter ist dauerhaft sichtbar. Tests auf den Profilpfad und den neuen gemeinsamen Kenny-Statusfilter angepasst; die vorherige unspezifische Textprüfung für das Hauptprofil prüft jetzt die tatsächliche Player Card und die Achievement-Vorschau.
+
+### Phase 3 – Dashboard und klare Seitenzuständigkeiten (Abschnitt 19)
+
+- Dashboard: Was kann ich jetzt machen? Lernwelten direkt öffnen, tatsächlich begonnene Tests fortsetzen, abgeschlossene Lernlektionen und vorhandene Boss-Ergebnisse sehen, relevante Kenny-Season/Daily-Aktion und letzte echte Lernrunden. Kein zweites Profil: Level-Strip, XP/TT/Item-/Fach-Statistikreihe, Spind- und Achievement-Kachel entfernt. Freie Fläche wird nicht künstlich gefüllt. Bestehende Banner-Identität bleibt.
+- Mein Profil: Was habe ich erreicht? Player Card, XP und kompakte Achievement-Übersicht, vollständige Erfolge als Unteransicht.
+- Spind: Wie möchte ich aussehen? Cosmetics und bestehendes Begleiter-Loadout.
+- Item-Shop: Was kann ich erwerben? Vorhandener Shop bleibt unverändert.
+- Lernwelten: Was möchte ich lernen? Fach- und Testauswahl, eigentliche Lernaktivitäten.
+- Einstellungen: Wie möchte ich Studyverse verwenden? Vorhandene Account- und Datenfunktionen als Profil-Unteransicht.
+- Begonnene Tests werden aus vorhandenen Trainer-Snapshots (XP, gelöste Aufgaben, Lernlektionen, Boss) abgeleitet; Reihenfolge nutzt vorhandene Lernrunden-Zeitpunkte, sonst Katalogreihenfolge. Keine neuen Speicherdaten.
+- Browser-Test prüft Abwesenheit redundanter Dashboard-Kacheln, direkte Fachnavigation und Desktop-Viewport. Der vorherige Profil-Browsertest scheiterte am mehrdeutigen Button-Locator im Leerzustand; jetzt wird der tatsächliche Alle-Achievements-Button eindeutig gewählt.

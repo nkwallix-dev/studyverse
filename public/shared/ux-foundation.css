@@ -139,3 +139,34 @@
 .ux-shell main.achievements-view .achievement-details{grid-column:1/-1;min-width:0}
 .ux-shell .profile-view .own-player-card{padding:0 14px 14px}
 .ux-shell .profile-view .own-profile-banner{margin:0 -14px 8px}
+
+/* Phase 3: dashboard is a starting point, not a second profile. */
+.ux-shell .dashboard-view>.hero{margin:8px 0 12px}
+.ux-shell .dashboard-actions{display:grid;grid-template-columns:minmax(0,1fr);align-content:start;gap:12px}
+.ux-shell .dashboard-actions>.activity-card{height:auto;grid-column:auto;padding:12px;gap:8px}
+.ux-shell .dashboard-actions h2{font-size:var(--ux-section-size,20px);line-height:1.2;margin:0}
+.ux-shell .dashboard-actions p{margin:0;color:var(--muted);font-size:12px;overflow-wrap:anywhere}
+.ux-shell .dashboard-resume-row{display:flex;justify-content:space-between;align-items:center;text-align:left;gap:8px;width:100%;min-width:0;background:var(--card2);border:1px solid var(--border);border-radius:var(--ux-radius,12px);color:var(--text);padding:8px;cursor:pointer}
+.ux-shell .dashboard-resume-row:hover{border-color:var(--accent)}
+.ux-shell .dashboard-resume-row span:first-child{min-width:0}
+.ux-shell .dashboard-resume-row strong,.ux-shell .dashboard-resume-row small{display:block;overflow-wrap:anywhere}
+.ux-shell .dashboard-resume-row small,.ux-shell .dashboard-season-top small{font-size:10px;color:var(--muted)}
+.ux-shell .dashboard-season-top{display:flex;gap:10px;align-items:center}
+.ux-shell .dashboard-season-top img{width:46px;height:46px;object-fit:contain;flex:none}
+.ux-shell .dashboard-actions .activity{font-size:12px;padding:5px 0;overflow-wrap:anywhere}
+.ux-shell .dashboard-actions .btn{min-height:36px;font-size:12px;padding:7px 10px}
+@media(min-width:1001px){
+ .universe.ux-shell .dashboard-view>.dashboard-grid{grid-template-columns:minmax(0,1.8fr) minmax(225px,1fr);align-items:start;gap:var(--ux-gap,12px)}
+ .universe.ux-shell .dashboard-view .tiles{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+ .universe.ux-shell .dashboard-view .subject-card{min-height:100px;padding:12px}
+ .universe.ux-shell .dashboard-view .section-heading{margin:0 0 10px}
+ .universe.ux-shell .dashboard-view .hero{min-height:0}
+ .universe.ux-shell .dashboard-view .hero h1{margin:4px 0 8px}
+}
+@media(min-width:1001px) and (max-height:780px){
+ .universe.ux-shell .dashboard-view .hero{padding-block:14px}
+ .universe.ux-shell .dashboard-view .subject-card{min-height:90px;padding:9px}
+ .ux-shell .dashboard-actions>.activity-card{padding:9px;gap:5px}
+ .ux-shell .dashboard-resume-row{padding:5px 8px}
+}
+@media(max-width:1000px){.ux-shell .dashboard-actions{grid-template-columns:minmax(0,1fr)}}

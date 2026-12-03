@@ -214,32 +214,16 @@ async function main(){
    await page.goto(base,{waitUntil:'load'});
    await page.locator('.dashboard-grid').waitFor({timeout:12000});
    await check(page,'Studyverse Dashboard '+width);
-   const cardLayout=await page.evaluate(()=>{
-    const bounds=selector=>document.querySelector(selector).getBoundingClientRect();
-    const rail=bounds('.dashboard-grid .right-rail');
-    const level=bounds('.dashboard-level');
-    const hero=bounds('main .hero');
-    const stats=bounds('main .stats');
-    const inventory=bounds('.dashboard-grid .right-rail>.loot-card');
-    const achievements=bounds('.dashboard-grid .right-rail>.achievements-preview');
-    const activity=bounds('.dashboard-grid .right-rail>.activity-card:last-child');
-    return {railWidth:rail.width,levelWidth:level.width,statsWidth:stats.width,
-      heroBottom:hero.bottom,levelTop:level.top,levelBottom:level.bottom,statsTop:stats.top,levelHeight:level.height,
-      inventoryTop:inventory.top,achievementsTop:achievements.top,
-      activityWidth:activity.width};
-   });
-   assert(Math.abs(cardLayout.levelWidth-cardLayout.statsWidth)<=4,
-    'Level XP bar should match the statistics row width at '+width+'px');
-   assert(cardLayout.levelTop>=cardLayout.heroBottom && cardLayout.levelBottom<=cardLayout.statsTop,
-    'Level XP bar should sit between the hero and statistics at '+width+'px');
-   assert(cardLayout.levelHeight<=160,
-    'Level XP bar should remain compact at '+width+'px');
-   assert(cardLayout.activityWidth >= cardLayout.railWidth-4,
-    'Activity history should fill both dashboard info-grid columns at '+width+'px');
-   if(width>=360){
-    assert(Math.abs(cardLayout.inventoryTop-cardLayout.achievementsTop)<=6,
-     'Inventory and achievements should be side by side at '+width+'px');
+   assert.equal(await page.locator('.dashboard-view .dashboard-level,.dashboard-view .stats,.dashboard-view .loot-card,.dashboard-view .achievements-preview').count(),0,'Dashboard must not repeat profile or topbar statistics');
+   assert(await page.locator('.dashboard-grid .subject-card').count()>=4,'Active learning worlds remain available');
+   if(width>=1001){
+    const geometry=await page.evaluate(()=>({page:document.documentElement.scrollHeight,viewport:innerHeight,grid:document.querySelector('.dashboard-grid').getBoundingClientRect().bottom}));
+    assert(geometry.page<=geometry.viewport+3&&geometry.grid<=geometry.viewport+3,'Desktop dashboard fits viewport '+JSON.stringify(geometry));
    }
+   await page.locator('.dashboard-grid .subject-card').first().click();
+   await page.locator('.subject-test-list').waitFor();
+   await page.locator('.navigation button[aria-label="Dashboard"]').click();
+   await page.locator('.dashboard-grid').waitFor();
    if(width===390)await page.screenshot({path:path.join(screenshots,'studyverse-dashboard-390.png'),fullPage:true});
    let shopFilterTop=null;
    for(const [label,nav] of [
@@ -251,7 +235,7 @@ async function main(){
      :page.locator('.navigation button[aria-label="'+nav+'"]');
     await button.waitFor({state:'visible',timeout:5000});
     await button.click();
-    if(label==='Achievements')await page.locator('.profile-achievements-preview button').click();
+    if(label==='Achievements')await page.getByRole('button',{name:'Alle Achievements ↗',exact:true}).click();
     await page.waitForTimeout(100);
     await check(page,'Studyverse '+label+' '+width);
     if(['Item-Shop','Spind'].includes(label)){

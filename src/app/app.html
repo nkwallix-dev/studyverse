@@ -76,13 +76,9 @@
           <div class="eyebrow">Willkommen zurück, {{profile.nickname}} <span>✧</span></div>
           <div class="hero">
             <div class="hero-copy">
-              <span class="hero-badge">✦ YOUR PERSONAL LEARNING UNIVERSE</span>
               <h1>Deine Noten.<br><span>Dein Universum.</span></h1>
-              <p>Sammle XP, entdecke Lernwelten und verdiene neue Designs.</p>
               <div class="hero-actions">
                 <button class="btn primary" (click)="go('subjects')">Welten entdecken <span>↗</span></button>
-                <button class="btn secondary" (click)="go('shop');setShopTab('catalog')">Item-Shop ansehen</button>
-                <button class="btn secondary" (click)="openCompanions()">Meine Begleiter 🦖</button>
               </div>
             </div>
             <div class="banner-scenery" aria-hidden="true">
@@ -110,35 +106,30 @@
   <div class="banner-scene scene-maths-integral"><img src="cosmetics/banners/maths_integral.svg" alt="" loading="eager" /></div>
 </div><div class="planet-stage"><div class="planet-glow"></div><div class="planet-orbit orbit-1"></div><div class="planet-orbit orbit-2"></div><div class="planet"><span>✦</span></div><div class="orbit-spark s1">✧</div><div class="orbit-spark s2">✦</div></div>
           </div>
-          <section class="level-card dashboard-level" aria-label="Dein Level-Fortschritt">
-            <div class="level-summary"><strong>LEVEL <span>{{level}}</span></strong><small>{{title}}</small></div>
-            <div class="level-meter">
-              <div class="progress-caption"><span>{{profile.xp-levelBegin}} / {{levelEnd-levelBegin}} XP</span><b>{{levelProgress}}%</b></div>
-              <div class="progress-track" role="progressbar" aria-label="Fortschritt zum nächsten Level" [attr.aria-valuenow]="levelProgress" aria-valuemin="0" aria-valuemax="100"><i [style.width.%]="levelProgress"></i></div>
-              <small>Noch {{levelEnd-profile.xp}} XP bis Level {{level+1}}</small>
-            </div>
-            <button class="rail-button" (click)="go('profile')">Deinen Fortschritt ansehen ↗</button>
-          </section>
-          <section class="stats">
-            <div class="stat"><div class="stat-icon purple">⚡</div><div><small>GESAMTE ERFAHRUNG</small><strong>{{profile.xp | number}} <span>XP</span></strong><p>Level {{level}} Explorer</p></div></div>
-            <div class="stat"><div class="stat-icon gold"><app-cosmetic-icon id="tasty_token" fallback="◉" class="token-icon"/></div><div><small>DEINE TOKENS</small><strong>{{profile.tokens | number}}</strong><p>Im Item-Shop ausgeben ↗</p></div></div>
-            <div class="stat"><div class="stat-icon cyan">▦</div><div><small>AKTIVE LERNWELTEN</small><strong>{{activeSubjects.length}}</strong><p>{{activeSubjects.length===1?'1 Lernwelt spielbereit':activeSubjects.length+' Lernwelten spielbereit'}}</p></div></div>
-            <div class="stat"><div class="stat-icon pink">✦</div><div><small>FREIGESCHALTETE ITEMS</small><strong>{{claimed}}</strong><p>Customise dein Universum</p></div></div>
-          </section>
           <div class="dashboard-grid">
             <section>
               <div class="section-heading"><div><h2>Deine Lernwelten <span>✦</span></h2></div><button class="text-link" (click)="go('subjects')">Alle Fächer ansehen →</button></div>
               <div class="tiles">
-                <button class="subject-card" *ngFor="let s of activeSubjects" (click)="go('subjects')" [style.--tilecolor]="s.color" [attr.aria-label]="'Zu Lernwelten – '+s.name">
+                <button class="subject-card" *ngFor="let s of activeSubjects" (click)="choose(s.id)" [style.--tilecolor]="s.color" [attr.aria-label]="'Zu Lernwelten – '+s.name">
                   <span class="subject-icon">{{s.icon}}</span><span class="card-arrow">↗</span><small>{{s.short}}</small><strong>{{s.name}}</strong><span class="tile-bottom">{{subjectCountLabel(s.id)}} →</span>
                 </button>
               </div>
               <p class="dashboard-no-active" *ngIf="activeSubjects.length===0">Noch keine Lernwelt verfügbar. Schau unter „Lernwelten“ nach neuen Tests.</p>
             </section>
-            <aside class="right-rail">
-              <div class="loot-card"><span>🎁</span><div class="eyebrow">DEIN SPIND</div><h3>{{claimed}} Cosmetics</h3><button (click)="openInventory()">Spind öffnen ↗</button></div>
-              <div class="activity-card achievements-preview"><div class="eyebrow">🏆 ACHIEVEMENTS</div><h3>{{achievementTotals.done}} / {{achievementTotals.total}} gemeistert</h3><button class="rail-button" (click)="go('achievements')">Alle Achievements ↗</button></div>
-              <div class="activity-card"><div class="eyebrow">LETZTE AKTIVITÄTEN</div><div class="activity" *ngFor="let a of profile.activity.slice(0,3)"><span>✦</span>{{a.label}} <b>{{a.amount&&a.amount>0?'+':''}}{{a.amount||''}}</b></div><p *ngIf="!profile.activity.length">Noch keine Aktivität. Erkunde deine erste Lernwelt!</p></div>
+            <aside class="right-rail dashboard-actions">
+              <section class="activity-card dashboard-resume" *ngIf="dashboardResume.length">
+                <h2>Weiterlernen</h2>
+                <button type="button" class="dashboard-resume-row" *ngFor="let entry of dashboardResume; trackBy: trackDashboardTrainer" (click)="openTrainer(entry.trainer.id)">
+                  <span><strong>{{entry.trainer.title}}</strong><small>{{entry.lessons}} abgeschlossene Lernlektionen<ng-container *ngIf="entry.boss"> · Boss: {{entry.boss}}%</ng-container></small></span><span aria-hidden="true">↗</span>
+                </button>
+              </section>
+              <section class="activity-card dashboard-season" *ngIf="kennyActive || kennyPermanent">
+                <div class="dashboard-season-top"><img [src]="'kenny/skins/kenny-'+kennySkin+'-portrait.png'" alt="" /><div><small>{{kennyActive?'AKTIVE SEASON':'DAILY-VERSE'}}</small><h2>Kenny der Raptor</h2></div></div>
+                <p *ngIf="kennyActive">Season 01 · {{kennyCountdown}}</p>
+                <p *ngIf="kennyPermanent">{{dailyChem.questions}}/20 Tagesfragen · {{dailyChem.boss?'Daily Boss erledigt':'Daily Boss offen'}}</p>
+                <button type="button" class="btn secondary" (click)="kennyPermanent?openKennyVerse():openDinoVerse()">{{kennyPermanent?'Kennyverse betreten':'Zur aktuellen Season'}} ↗</button>
+              </section>
+              <section class="activity-card dashboard-recent" *ngIf="dashboardLearningActivity.length"><h2>Letzte Lernaktivitäten</h2><div class="activity" *ngFor="let a of dashboardLearningActivity"><span>✦</span>{{a.label}}</div></section>
             </aside>
           </div>
         </ng-container>
