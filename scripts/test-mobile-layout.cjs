@@ -90,7 +90,7 @@ async function main(){
     return {top:b.top,height:b.height,left:b.left,sideWidth:s.width,sideTop:s.top,pageHeight:document.documentElement.scrollHeight,viewport:innerHeight};
    });
    const baseline=await geometry();
-   for(const name of ['Lernwelten','Achievements','Item-Shop','Inventar','Dino-Verse','Begleiter']){
+   for(const name of ['Lernwelten','Achievements','Item-Shop','Spind','Dino-Verse','Begleiter']){
     await page.locator('.navigation button[aria-label="'+name+'"]').click();
     const actual=await geometry();
     assert(Math.abs(actual.top-baseline.top)<=1&&Math.abs(actual.height-baseline.height)<=1&&Math.abs(actual.left-baseline.left)<=1&&Math.abs(actual.sideWidth-baseline.sideWidth)<=1&&Math.abs(actual.sideTop-baseline.sideTop)<=1,'Phase 1 shell geometry '+name+': '+JSON.stringify(actual));
@@ -244,16 +244,16 @@ async function main(){
    let shopFilterTop=null;
    for(const [label,nav] of [
     ['Lernwelten','Lernwelten'],['Achievements','Achievements'],['Item-Shop','Item-Shop'],
-    ['Inventar','Inventar'],['Dino-Verse','Dino-Verse'],['Begleiter','Begleiter']]){
+    ['Spind','Spind'],['Dino-Verse','Dino-Verse'],['Begleiter','Begleiter']]){
     // Inventory stays inside the Shop; companions are a full destination.
-    const button=width<=700&&label==='Inventar'
-     ?page.locator('.shop-view-tabs button').filter({hasText:'Inventar'})
+    const button=width<=700&&label==='Spind'
+     ?page.locator('.shop-view-tabs button').filter({hasText:'Spind'})
      :page.locator('.navigation button[aria-label="'+nav+'"]');
     await button.waitFor({state:'visible',timeout:5000});
     await button.click();
     await page.waitForTimeout(100);
     await check(page,'Studyverse '+label+' '+width);
-    if(['Item-Shop','Inventar'].includes(label)){
+    if(['Item-Shop','Spind'].includes(label)){
      const layout=await page.evaluate(()=>({viewport:innerHeight,page:document.documentElement.scrollHeight,
       mainBottom:document.querySelector('main').getBoundingClientRect().bottom}));
      assert(layout.page<=layout.viewport+3&&layout.mainBottom<=layout.viewport+3,
@@ -332,13 +332,18 @@ async function main(){
        'Begleiter cards, actions and footer must fit without scrolling at '+width+': '+JSON.stringify(companionLayout));
      if(width===390)await page.screenshot({path:path.join(screenshots,'begleiter-390.png'),fullPage:true});
     }
-    if(label==='Inventar'){
-     assert.equal(await page.locator('.inventory-summary').count(),0,
-      'Remove the cosmetics summary');
-     assert.equal(await page.locator('.shop-view-tabs button').count(),3);
-     const filterTop=await page.locator('.inventory-filter-bar.shop-filter-start').evaluate(el=>el.getBoundingClientRect().top);
-     assert(shopFilterTop!==null&&Math.abs(shopFilterTop-filterTop)<10,
-       'Catalog and Inventory filters must start at the same height: '+JSON.stringify({shopFilterTop,filterTop}));
+    if(label==='Spind'){
+     await page.locator('.locker-grid').waitFor();
+     assert.equal(await page.locator('.locker-grid .locker-slot').count(),8);
+     assert.deepEqual(await page.locator('.locker-grid .locker-slot').evaluateAll(nodes=>nodes.map(n=>n.dataset.slot)),['avatar','title','theme','banner','atm','fx','frame','font']);
+     assert.equal(await page.locator('.inventory-filter-bar').count(),0);
+     assert.equal(await page.locator('.locker-choices').count(),0,'Only equipped items shown on entry');
+     await page.locator('.locker-grid [data-slot="avatar"]').click();
+     await page.locator('.locker-picker').waitFor();
+     assert.equal(await page.locator('.locker-preview').count(),1);
+     await page.locator('.locker-heading button').click();
+     assert.equal(await page.locator('.locker-grid .locker-slot').count(),8);
+     if(width===390)await page.screenshot({path:path.join(screenshots,'spind-390.png')});
     }
     if(label==='Dino-Verse'){
      await page.locator('.kenny-page').waitFor({state:'visible'});
@@ -605,201 +610,32 @@ async function main(){
     const notice = comparisonPage.locator('.notice button');
     if (await notice.isVisible()) await notice.click();
     await comparisonPage.locator('.navigation button[aria-label="Item-Shop"]').click();
-    await comparisonPage.locator('.shop-view-tabs button').filter({ hasText: 'Inventar' }).click();
-    await comparisonPage.locator('.inventory-item').first().waitFor();
-    const baseline = await comparisonPage.evaluate(() =>
-      JSON.parse(localStorage.getItem('studyverse_profile_v1')));
-    const category = comparisonPage.locator('.inventory-filter-bar select').nth(1);
-    async function assertReadableText(text) {
-      const element = await text.elementHandle();
-      await comparisonPage.waitForFunction((element) => {
-        const parent = element.parentElement;
-        const box = parent.getBoundingClientRect();
-        const style = getComputedStyle(parent);
-        const range = document.createRange();
-        range.selectNodeContents(element);
-        const lines = Array.from(range.getClientRects());
-        return lines.length > 0 && lines.every((line) =>
-          line.top >= box.top + parseFloat(style.paddingTop) - 1 &&
-          line.bottom <= box.bottom - parseFloat(style.paddingBottom) + 1 &&
-          line.left >= box.left + parseFloat(style.paddingLeft) - 1 &&
-          line.right <= box.right - parseFloat(style.paddingRight) + 1);
-      }, element);
-    }
-    for (const group of ['title', 'font']) {
-      await category.selectOption(group);
-      const equippedCard = comparisonPage.locator('.inventory-item.equipped[data-category="' + group + '"]');
-      await equippedCard.scrollIntoViewIfNeeded();
-      assert.equal((await equippedCard.locator('.cosmetic-text').innerText()), 'Hat Pangea überlebt');
-      assert.equal(await equippedCard.locator('.item-art app-cosmetic-icon').count(), 0);
-      const text = equippedCard.locator('.cosmetic-text');
-      await assertReadableText(text);
-      for (const content of [
-        'Hat Pangea überlebt und die gesamte Urzeit erforscht '.repeat(4),
-        'Pangea'.repeat(35),
-      ]) {
-        await text.evaluate((element, content) => { element.textContent = content; }, content);
-        await assertReadableText(text);
-        assert(await text.evaluate((element) => parseFloat(getComputedStyle(element).fontSize) < 21),
-          'Long text must shrink to fit the thumbnail');
+    await comparisonPage.locator('.shop-view-tabs button').filter({ hasText: 'Spind' }).click();
+    await comparisonPage.locator('.locker-grid').waitFor();
+    const baseline = await comparisonPage.evaluate(() => JSON.parse(localStorage.getItem('studyverse_profile_v1')));
+    for (const group of ['avatar','title','theme','banner','atm','fx','frame','font']) {
+      await comparisonPage.locator('.locker-grid [data-slot="'+group+'"]').click();
+      const cards=comparisonPage.locator('.locker-choices .inventory-item');
+      assert(await cards.count()>0,'Owned category must contain choices: '+group);
+      assert((await cards.evaluateAll(nodes=>nodes.map(n=>n.dataset.category))).every(id=>id===group),'No unrelated categories');
+      const card=cards.filter({hasNot:comparisonPage.locator('.equipped-status')}).first();
+      await card.click();
+      assert.equal(await comparisonPage.locator('.shop-preview-modal').count(),0,'Spind uses inline preview');
+      const stage=comparisonPage.locator('.locker-stage');
+      await stage.waitFor();
+      if(['theme','atm','frame','font','banner','fx'].includes(group)) {
+        const after=await stage.evaluate(el=>Object.fromEntries(['theme','atm','frame','font','banner','fx'].map(key=>[key,el.dataset[key]])));
+        for(const key of Object.keys(after)) if(key!==group)assert.equal(after[key],baseline.equipped[key],'Preview preserves '+key);
+        assert.notEqual(after[group],baseline.equipped[group]);
       }
-      await text.evaluate((element) => { element.textContent = 'Hat Pangea überlebt'; });
-      await assertReadableText(text);
-
-      const badgeFits = await equippedCard.locator('.equipped-status').evaluate((badge) => {
-        const box = badge.getBoundingClientRect();
-        const detail = badge.closest('.inventory-item-detail').getBoundingClientRect();
-        return box.top >= detail.top && box.bottom <= detail.bottom && box.width > 0;
-      });
-      assert(badgeFits, group + ' equipped status must be fully visible at ' + width);
-      assert((await equippedCard.locator('.cosmetic-text').evaluate((text) =>
-        getComputedStyle(text).fontFamily)).includes('Unbounded'));
-      if (width === 390) {
-        await comparisonPage.screenshot({ path: path.join(screenshots, 'inventory-' + group + '-text-390.png') });
-      }
-    }
-    if (width === 390 || width === 1365) {
-      const inspector = await comparisonContext.newCDPSession(comparisonPage);
-      await inspector.send('DOM.enable');
-      await inspector.send('CSS.enable');
-      for (const [name, isVelvet] of [['Compact UI', false], ['Velvet Voltage', true]]) {
-        await comparisonPage.locator('.inventory-item').filter({ hasText: name })
-          .locator('.drop-preview-btn').click();
-        const sample = comparisonPage.locator('.preview-after .cosmetic-text');
-        await sample.waitFor();
-        await comparisonPage.evaluate(() => document.fonts.ready);
-        const family = await sample.evaluate((text) => getComputedStyle(text).fontFamily);
-        assert(family.includes(isVelvet ? 'Unbounded' : 'Arial'), name + ' must select its own font family');
-        const { root } = await inspector.send('DOM.getDocument');
-        const { nodeId } = await inspector.send('DOM.querySelector', {
-          nodeId: root.nodeId, selector: '.preview-after .cosmetic-text',
-        });
-        const { fonts } = await inspector.send('CSS.getPlatformFontsForNode', { nodeId });
-        assert(fonts.some((font) => font.glyphCount > 0), 'The sample must render actual text glyphs');
-        assert.equal(fonts.some((font) => font.isCustomFont && font.familyName.includes('Unbounded')),
-          isVelvet, name + ' must render its intended font with external font requests blocked');
-        await assertReadableText(sample);
-        if (width === 390) {
-          await comparisonPage.screenshot({
-            path: path.join(screenshots, isVelvet ? 'font-velvet-native-390.png' : 'font-compact-native-390.png'),
-          });
-        }
-        await comparisonPage.getByRole('button', { name: 'Vorschau schließen' }).click();
-      }
-      await inspector.detach();
-    }
-    for (const group of ['theme', 'atm', 'frame', 'font', 'banner', 'fx', 'avatar', 'title']) {
-      await category.selectOption(group);
-      const card = comparisonPage.locator('.inventory-item:not(.equipped)[data-category="' + group + '"]').first();
-      const candidateName = await card.locator('.item-name').innerText();
-      const candidateText = await card.locator('.cosmetic-text').allTextContents();
-      await card.locator('.drop-preview-btn').click();
-      const slider = comparisonPage.getByRole('slider', { name: 'Vorher / Nachher' });
-      if (group === 'fx' || group === 'atm') {
-        const stage = comparisonPage.locator('.preview-after .shop-live-stage[data-preview-group="' + group + '"]');
-        await stage.waitFor();
-        assert.equal(await slider.count(), 0, 'Effects and backgrounds have no comparison slider');
-        assert.equal(await comparisonPage.locator('.preview-before').count(), 0);
-        assert.equal(await comparisonPage.locator('.preview-divider').count(), 0);
-        assert.equal(await stage.locator('.cosmetic-text').count(), 0);
-        await comparisonPage.getByRole('button', { name: 'Vorschau schließen' }).click();
-        const saved = await comparisonPage.evaluate(() =>
-          JSON.parse(localStorage.getItem('studyverse_profile_v1')));
-        assert.deepEqual(saved.equipped, baseline.equipped);
-        assert.equal(saved.tokens, baseline.tokens);
-        continue;
-      }
-      if (group === 'avatar' || group === 'title') {
-        assert.equal(await slider.count(), 0, group + ' must show only the new item without a slider');
-        assert.equal(await comparisonPage.locator('.preview-before').count(), 0);
-        assert.equal(await comparisonPage.locator('.preview-divider').count(), 0);
-        const after = comparisonPage.locator('.preview-after');
-        await after.waitFor();
-        if (group === 'title') {
-          assert.equal((await after.locator('.cosmetic-text').innerText()).trim(), candidateText[0].trim());
-          await assertReadableText(after.locator('.cosmetic-text'));
-        } else {
-          assert.equal(await after.locator('app-cosmetic-icon.avatar-icon').count(), 1,
-            'Avatar must show the candidate portrait only');
-        }
-        const geometry = await comparisonPage.locator('.shop-preview-modal').evaluate(modal=>({
-          height:modal.clientHeight,content:modal.scrollHeight,bottom:modal.getBoundingClientRect().bottom
-        }));
-        assert(geometry.content <= geometry.height + 2 && geometry.bottom <= 801,
-          group + ' single-item preview must fit at ' + width + ': ' + JSON.stringify(geometry));
-        if (width === 390) {
-          await comparisonPage.screenshot({path:path.join(screenshots,'single-'+group+'-390.png')});
-        }
-        await comparisonPage.getByRole('button', {name:'Vorschau schließen'}).click();
-        const saved=await comparisonPage.evaluate(()=>JSON.parse(localStorage.getItem('studyverse_profile_v1')));
-        assert.deepEqual(saved.equipped,baseline.equipped);
-        assert.deepEqual(saved.inventory,baseline.inventory);
-        assert.equal(saved.tokens,baseline.tokens);
-        continue;
-      }
-      await slider.waitFor();
-      assert.equal(await slider.inputValue(), '100', 'Each preview starts at After');
-      const before = comparisonPage.locator('.preview-before');
-      const after = comparisonPage.locator('.preview-after');
-      if (group === 'title') {
-        assert.equal(await before.locator('.cosmetic-text').innerText(), 'Hat Pangea überlebt');
-        assert.equal(await after.locator('.cosmetic-text').innerText(), candidateText[0]);
-      } else if (group !== 'avatar') {
-        const beforeEquipment = await before.locator('.shop-live-stage').evaluate((stage) => {
-          return Object.fromEntries(['theme', 'atm', 'frame', 'font', 'banner', 'fx']
-            .map((slot) => [slot, stage.dataset[slot]]));
-        });
-        const afterEquipment = await after.locator('.shop-live-stage').evaluate((stage) => {
-          return Object.fromEntries(['theme', 'atm', 'frame', 'font', 'banner', 'fx']
-            .map((slot) => [slot, stage.dataset[slot]]));
-        });
-        for (const slot of Object.keys(beforeEquipment)) {
-          assert.equal(beforeEquipment[slot], baseline.equipped[slot], 'Before must show saved ' + slot);
-          if (slot !== group) {
-            assert.equal(afterEquipment[slot], beforeEquipment[slot], 'Preview must preserve other slots');
-          }
-        }
-        assert.notEqual(afterEquipment[group], beforeEquipment[group], candidateName + ' must change its slot');
-        if (group === 'font') {
-          assert.equal(await after.locator('.cosmetic-text').innerText(), 'Hat Pangea überlebt');
-          assert.notEqual(
-            await before.locator('.cosmetic-text').evaluate((text) => getComputedStyle(text).fontFamily),
-            await after.locator('.cosmetic-text').evaluate((text) => getComputedStyle(text).fontFamily),
-          );
-        }
-      }
-      for (const text of await after.locator('.cosmetic-text').all()) {
-        await assertReadableText(text);
-      }
-      await slider.focus();
-      await slider.press('Home');
-      assert.equal(await slider.inputValue(), '0');
-      await comparisonPage.waitForFunction(() =>
-        document.querySelector('.preview-after').getAttribute('aria-hidden') === 'true');
-      await slider.press('End');
-      assert.equal(await slider.inputValue(), '100');
-      await comparisonPage.waitForFunction(() =>
-        document.querySelector('.preview-before').getAttribute('aria-hidden') === 'true');
-      await slider.evaluate((input) => {
-        input.stepDown(50);
-        input.dispatchEvent(new Event('input', { bubbles: true }));
-      });
-      await comparisonPage.waitForFunction(() =>
-        getComputedStyle(document.querySelector('.preview-after')).clipPath === 'inset(0px 50% 0px 0px)');
-      const geometry = await comparisonPage.locator('.shop-preview-modal').evaluate((modal) => ({
-        height: modal.clientHeight, content: modal.scrollHeight, bottom: modal.getBoundingClientRect().bottom,
-      }));
-      assert(geometry.content <= geometry.height + 2 && geometry.bottom <= 801,
-        group + ' comparison and controls must fit at ' + width + ': ' + JSON.stringify(geometry));
-      if (width === 390 && ['font', 'title'].includes(group)) {
-        await comparisonPage.screenshot({ path: path.join(screenshots, 'compare-' + group + '-390.png') });
-      }
-      await comparisonPage.getByRole('button', { name: 'Vorschau schließen' }).click();
-      const saved = await comparisonPage.evaluate(() =>
-        JSON.parse(localStorage.getItem('studyverse_profile_v1')));
-      assert.deepEqual(saved.equipped, baseline.equipped);
-      assert.deepEqual(saved.inventory, baseline.inventory);
-      assert.equal(saved.tokens, baseline.tokens);
+      if(group==='avatar')assert(await stage.locator('.locker-profile app-cosmetic-icon img').count()>0);
+      if(group==='title')assert.equal((await stage.locator('.cosmetic-text').innerText()).trim(),(await card.locator('.item-name').innerText()).trim());
+      const saved=await comparisonPage.evaluate(()=>JSON.parse(localStorage.getItem('studyverse_profile_v1')));
+      assert.deepEqual(saved.equipped,baseline.equipped,'Preview must not equip');
+      assert.deepEqual(saved.inventory,baseline.inventory);
+      assert.equal(saved.tokens,baseline.tokens);
+      if(width===390)await comparisonPage.screenshot({path:path.join(screenshots,'spind-'+group+'-390.png')});
+      await comparisonPage.locator('.locker-heading button').click();
     }
     await check(comparisonPage, 'Velvet Voltage inventory ' + width);
     await comparisonContext.close();
@@ -861,11 +697,13 @@ async function main(){
     await bannerPage.locator('.shop-preview-modal .btn.primary').click();
     await bannerNotice.click();
   }
-  await bannerPage.locator('.shop-view-tabs button').filter({ hasText: 'Inventar' }).click();
+  await bannerPage.locator('.shop-view-tabs button').filter({ hasText: 'Spind' }).click();
+  await bannerPage.locator('.locker-grid [data-slot="banner"]').click();
   for (const banner of specialBanners) {
     const card = bannerPage.locator('.inventory-item[data-category="banner"]').filter({ hasText: banner.name });
-    await openBannerPreview(card, banner);
-    await bannerPage.getByRole('button', { name: 'Vorschau schließen' }).click();
+    await card.click();
+    const img=bannerPage.locator('.locker-banner img');
+    assert(await img.evaluate(async el=>{await el.decode();return el.naturalWidth>el.naturalHeight;}),'Actual banner asset in inline preview');
   }
   await bannerContext.close();
   console.log('PASS: Pink Paradise, Solitaire Cascade, and Parallel Pulse show their Shop and Inventory previews.');
@@ -1162,8 +1000,8 @@ async function main(){
   assert.equal(await avatarPage.locator('.inventory-item[data-category="avatar"]').count(),1,
    'The reward inventory shortcut should include the newly won blue avatar');
   assert((await avatarPage.locator('.inventory-item[data-category="avatar"]').innerText()).includes('Kenny Blau'));
-  await avatarPage.locator('.inventory-item[data-category="avatar"] .drop-preview-btn').click();
-  assert((await avatarPage.locator('.preview-requirement').innerText()).includes('Durch Kenny, den Raptor freigeschaltet'));
+  await avatarPage.locator('.inventory-item[data-category="avatar"]').click();
+  assert((await avatarPage.locator('.locker-source').innerText()).includes('Durch Kenny, den Raptor freigeschaltet'));
   await avatarContext.close();
   console.log('PASS: level 5 grants blue Kenny avatar, full-body reveal and direct inventory shortcut.');
   const colorContext=await browser.newContext({viewport:{width:390,height:800},deviceScaleFactor:1});
@@ -1216,12 +1054,14 @@ async function main(){
    'Zeig\'s mir must open the skin selector with the new color unlocked');
   await colorPage.locator('.dino-designer-heading-actions button').filter({hasText:'Meine Begleiter'}).click();
   await colorPage.locator('.navigation button[aria-label="Item-Shop"]').click();
-  await colorPage.locator('.shop-view-tabs button').filter({hasText:'Inventar'}).click();
-  await colorPage.locator('.inventory-search-label input').fill('Kenny Pink');
+  await colorPage.locator('.shop-view-tabs button').filter({hasText:'Spind'}).click();
+  await colorPage.locator('.locker-grid [data-slot="avatar"]').click();
   await colorPage.locator('.inventory-item').first().waitFor({state:'visible'});
-  assert.equal(await colorPage.locator('.inventory-item').count(),1,
-   'The avatar stays in Inventory while Dino skins are exclusive to Dino Designer');
-  assert((await colorPage.locator('.inventory-item').allTextContents()).every(text=>text.includes('Kenny Pink')));
+  assert.equal(await colorPage.locator('.inventory-item').filter({hasText:'Kenny Pink'}).count(),1,'The matching avatar remains in the avatar slot');
+  assert.equal(await colorPage.locator('.inventory-item[data-category="dinoSkin"]').count(),0,'Dino skins use their own companion slot');
+  await colorPage.locator('.locker-heading button').click();
+  await colorPage.locator('.locker-companions [data-slot="skin"]').click();
+  assert(await colorPage.locator('.locker-choices button').filter({hasText:'Kenny Pink'}).isVisible());
   await colorContext.close();
   console.log('PASS: color skin, matching profile avatar, then Dino Designer shortcut.');
 
@@ -1362,89 +1202,37 @@ async function main(){
   await maxPage.screenshot({path:path.join(screenshots,'kenny-avatar-picker-390.png')});
   await maxPage.locator('.avatar-picker-modal .btn.secondary').click();
   await maxPage.locator('.navigation button[aria-label="Item-Shop"]').click();
-  await maxPage.locator('.shop-view-tabs button').filter({hasText:'Inventar'}).click();
-  await maxPage.locator('.inventory-item .item-art').first().waitFor({state:'visible'});
-  const artHeights=await maxPage.locator('.inventory-item .item-art').evaluateAll(elements=>
-   elements.map(element=>({name:element.closest('.inventory-item').querySelector('.item-name').textContent,
-    height:element.getBoundingClientRect().height})));
-  assert(artHeights.length>=4&&artHeights.every(art=>Math.abs(art.height-artHeights[0].height)<=1),
-   'Panda and sheep avatar panels should match the other inventory art: '+JSON.stringify(artHeights));
-  const inventoryGrid = maxPage.locator('.inventory-item-grid');
-  for (const width of [320, 390]) {
-    await maxPage.setViewportSize({ width, height: 800 });
-    assert.equal(await inventoryGrid.evaluate((grid) =>
-      getComputedStyle(grid).gridTemplateColumns.split(' ').length,
-    ), 3, 'Phone inventory uses the same three columns as the shop');
+  await maxPage.locator('.shop-view-tabs button').filter({hasText:'Spind'}).click();
+  await maxPage.locator('.locker-grid [data-slot="avatar"]').click();
+  const lockerArtHeights=await maxPage.locator('.inventory-item .item-art').evaluateAll(elements=>elements.map(el=>el.getBoundingClientRect().height));
+  assert(lockerArtHeights.length>=4&&lockerArtHeights.every(height=>Math.abs(height-lockerArtHeights[0])<=1),'Equal avatar thumbnail sizes');
+  const lockerPanda=maxPage.locator('.inventory-item').filter({hasText:'Panda'});
+  await lockerPanda.click();
+  const lockerBefore=await maxPage.evaluate(()=>JSON.parse(localStorage.getItem('studyverse_profile_v1')));
+  const lockerEquip=maxPage.locator('.locker-preview .locker-action.primary');
+  assert.equal(await lockerEquip.innerText(),'Ausrüsten');
+  await lockerEquip.click();
+  await lockerEquip.filter({hasText:'Ablegen'}).waitFor();
+  assert(await lockerPanda.locator('.equipped-status').isVisible());
+  const lockerAfter=await maxPage.evaluate(()=>JSON.parse(localStorage.getItem('studyverse_profile_v1')));
+  assert.deepEqual(lockerAfter.inventory,lockerBefore.inventory);assert.equal(lockerAfter.tokens,lockerBefore.tokens);
+  assert.notEqual(lockerAfter.equipped.avatar,lockerBefore.equipped.avatar);
+  await lockerEquip.click();
+  await lockerEquip.filter({hasText:'Ausrüsten'}).waitFor();
+  await maxPage.locator('.locker-heading button').click();
+  await maxPage.locator('.locker-grid [data-slot="banner"]').click();
+  const lockerThumb=maxPage.locator('.inventory-item[data-category="banner"] app-cosmetic-banner img').first();
+  assert(await lockerThumb.evaluate(async el=>{await el.decode();return el.naturalWidth>el.naturalHeight;}),'Real banner asset');
+  await maxPage.locator('.inventory-item').filter({hasText:'Molekül-Matrix'}).click();
+  assert((await maxPage.locator('.locker-source').innerText()).includes('Durch Kenny, den Raptor freigeschaltet'));
+  await maxPage.locator('.locker-heading button').click();
+  for(const width of [320,390]) {
+    await maxPage.setViewportSize({width,height:475});
+    assert.equal(await maxPage.locator('.locker-grid .locker-slot').count(),8);
+    await maxPage.locator('.locker-preview').scrollIntoViewIfNeeded();
+    assert(await maxPage.locator('.locker-preview').isVisible());
   }
-  const bannerThumbnail = maxPage.locator('.inventory-item[data-category="banner"] app-cosmetic-banner img');
-  await bannerThumbnail.scrollIntoViewIfNeeded();
-  assert(await bannerThumbnail.evaluate(async (image) => {
-    await image.decode();
-    return image.src.endsWith('/cosmetics/banners/molecule.webp') &&
-      image.naturalWidth > image.naturalHeight;
-  }), 'The inventory must display the actual equipped-banner scene as a thumbnail');
-  await maxPage.setViewportSize({ width: 390, height: 475 });
-  const inventoryScroll = await inventoryGrid.evaluate((grid) => ({
-    height: grid.clientHeight,
-    content: grid.scrollHeight,
-  }));
-  assert(inventoryScroll.content > inventoryScroll.height,
-    'The item grid must scroll when owned items exceed the available phone height');
-  await maxPage.setViewportSize({ width: 390, height: 800 });
-  const ownedAvatar=maxPage.locator('.inventory-item[data-category="avatar"]').first();
-  assert(await ownedAvatar.count()>0,'Kenny must have a real avatar in inventory at level five');
-  await ownedAvatar.locator('.drop-preview-btn').click();
-  const avatarPreview=maxPage.locator('.shop-preview-modal[data-category="avatar"] .preview-after .preview-visual');
-  await avatarPreview.waitFor({state:'visible'});
-  await maxPage.waitForFunction(()=>{
-    const img=document.querySelector('.shop-preview-modal[data-category="avatar"] .preview-after .preview-visual img');
-    return img&&img.complete&&img.naturalWidth>0;
-  });
-  const avatarPreviewGeometry=await avatarPreview.evaluate(el=>{
-    const art=el.querySelector('img').getBoundingClientRect(), frame=el.getBoundingClientRect();
-    return {frame:frame.toJSON(),image:art.toJSON(),fit:getComputedStyle(el.querySelector('img')).objectFit};
-  });
-  assert(avatarPreviewGeometry.fit==='contain'&&
-    avatarPreviewGeometry.image.top>=avatarPreviewGeometry.frame.top-1&&
-    avatarPreviewGeometry.image.bottom<=avatarPreviewGeometry.frame.bottom+1&&
-    avatarPreviewGeometry.image.left>=avatarPreviewGeometry.frame.left-1&&
-    avatarPreviewGeometry.image.right<=avatarPreviewGeometry.frame.right+1,
-    'Avatar PNG must remain completely inside the preview box: '+JSON.stringify(avatarPreviewGeometry));
-  await maxPage.locator('.shop-preview-modal .btn.secondary').click();
-  await maxPage.locator('.inventory-item').filter({hasText:'Molekül-Matrix'}).locator('.drop-preview-btn').click();
-  assert((await maxPage.locator('.preview-requirement').innerText()).includes('Durch Kenny, den Raptor freigeschaltet'),
-   'Already owned cosmetics with an incomplete learning goal must not claim it was fulfilled');
-  await maxPage.locator('.shop-preview-modal .btn.secondary').click();
-  const inventoryFilters = maxPage.locator('.inventory-filter-bar');
-  const collectionFilter = inventoryFilters.getByLabel('Kollektion');
-  const categoryFilter = inventoryFilters.getByLabel('Kategorie');
-  await collectionFilter.selectOption('dsai-test-01');
-  await categoryFilter.selectOption('avatar');
-
-  const panda = maxPage.locator('.inventory-item').filter({ hasText: 'Panda' });
-  const equipmentButton = panda.locator('.drop-buy-btn');
-  const originalButton = await equipmentButton.elementHandle();
-  assert.equal(await equipmentButton.innerText(), 'Ausrüsten');
-  assert(await equipmentButton.evaluate((button) => {
-    const control = getComputedStyle(button);
-    const card = getComputedStyle(button.closest('.inventory-item'));
-    return control.fontFamily === card.fontFamily && Number.parseFloat(control.fontSize) <= 12;
-  }), 'Mobile inventory actions use the same compact type scale as shop actions');
-  await equipmentButton.click();
-  await equipmentButton.filter({ hasText: 'Ablegen' }).waitFor({ state: 'visible', timeout: 5000 });
-  assert(await panda.locator('.equipped-status').isVisible());
-  assert(await equipmentButton.evaluate((button, original) => button === original, originalButton),
-    'Sorting the equipped avatar first must reuse its inventory card');
-  await originalButton.dispose();
-
-  await equipmentButton.click();
-  await equipmentButton.filter({ hasText: 'Ausrüsten' }).waitFor({ state: 'visible', timeout: 5000 });
-  await collectionFilter.selectOption('Alle');
-  await maxPage.waitForFunction(() => {
-    const filters = document.querySelectorAll('.inventory-filter-bar select');
-    return filters[1]?.value === 'Alle';
-  });
-
+  await maxPage.setViewportSize({width:390,height:800});
   await maxPage.setViewportSize({width:1200,height:850});
   const sidebarAlignment=await maxPage.locator('.navigation button').evaluateAll(buttons=>
    buttons.map(button=>({name:button.getAttribute('aria-label'),left:button.getBoundingClientRect().left})))

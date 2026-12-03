@@ -200,6 +200,9 @@ export class App implements OnInit,OnDestroy {
      this.kennyAutoTutorial = window.location.hash === '#kenny-platformer-tutorial';
      this.view = 'platformer';
    }
+   if(['#inventory','#inventar','#spind','#locker'].includes(window.location.hash.toLowerCase())){
+     this.view='shop';this.shopTab='inventory';
+   }
    if(window.location.hash==='#profile'||window.location.hash==='#companions'){
      this.view=window.location.hash==='#profile'?'profile':'companions';
      window.history.replaceState(null,'',window.location.pathname+window.location.search);
@@ -1019,6 +1022,7 @@ export class App implements OnInit,OnDestroy {
      collection: this.dropLabel(item.drop),
      category: this.groupLabel(item.group),
      nameSuffix: this.itemNameSuffix(item),
+     sourceLabel: this.isKennyReward(item) ? 'Durch Kenny, den Raptor freigeschaltet' : '',
    }));
  }
 

@@ -12,6 +12,7 @@ export interface InventoryCard {
   collection: string;
   category: string;
   nameSuffix: string;
+  sourceLabel?: string;
 }
 
 export interface InventoryOption {
@@ -64,8 +65,13 @@ export class InventoryComponent implements OnChanges {
   selectedId = '';
   ngOnChanges(changes: SimpleChanges): void {
     if (changes['initialCategory'] || changes['initialItem']) {
-      this.category = this.slots.some(slot => slot.id === this.initialCategory) ? this.initialCategory : '';
-      this.selectedId = this.initialItem;
+      const group = this.initialCategory === 'dinoSkin' ? 'skin' : this.initialCategory;
+      if (this.slots.some(slot => slot.id === group) || ['skin', 'offense', 'defense'].includes(group)) {
+        this.open(group);
+        if (this.initialItem) this.selectedId = group === 'skin' ? this.initialItem.replace(/^kenny_skin_/, '') : this.initialItem;
+      } else {
+        this.back();
+      }
     }
   }
 
@@ -73,6 +79,7 @@ export class InventoryComponent implements OnChanges {
   get categoryCards() { return this.cards.filter(card => card.item.group === this.category); }
   get candidate() { return this.categoryCards.find(card => card.item.id === this.selectedId); }
   equipped(group: string) { return this.cards.find(card => card.item.group === group && card.equipped); }
+  get currentSkinName() { return this.skins.find(skin => skin.id === this.kennySkin)?.name || 'Kenny'; }
   get selectedSkin() { return this.skins.find(skin => skin.id === this.selectedId && skin.owned); }
   get ownedSkins() { return this.skins.filter(skin => skin.owned); }
   get companionCategory() { return this.companionCategories.find(slot => slot.id === this.category); }

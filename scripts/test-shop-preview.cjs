@@ -81,14 +81,14 @@ console.log('PASS: scoped live previews and locked unavailable learning worlds.'
 
 const catalog=h.slice(h.indexOf('<div class="item-grid drop-item-grid"'),h.indexOf('<app-inventory'));
 const inventoryTemplate=fs.readFileSync('src/app/features/inventory/inventory.component.html','utf8');
-const inventory=inventoryTemplate.slice(inventoryTemplate.indexOf('class="item-grid drop-item-grid inventory-item-grid"'),inventoryTemplate.indexOf('class="empty-tests inventory-empty"'));
+const inventory=inventoryTemplate;
 assert(catalog.includes('class="item-title-row"'),'Shop badges must be adjacent to product title');
-assert(inventory.includes('class="item-title-row"'),'Inventory equipped badge must be adjacent to product title');
+assert(inventory.includes('class="inventory-item-detail"')&&inventory.includes('class="item-name"'),'Spind equipped badge remains next to item title');
 assert(catalog.includes('class="item-inline-status unlocked-status"')&&catalog.includes('class="item-inline-status locked-status"'),'Catalog must label unlocked and locked, never owned');
 assert(!catalog.includes('✓ OWNED'),'Shop must not show owned cosmetics');
 assert(!catalog.includes('item-top-badge'),'No status overlays on catalog item art');
 assert(!inventory.includes('inventory-equipped-badge'),'No status overlays on inventory art');
-assert(inventory.includes('class="item-inline-status equipped-status"'),'Equipped state should be a small badge beside inventory title');
+assert(inventory.includes('class="equipped-status"'),'Equipped state should be a small label beside the title');
 assert(!inventory.includes('✓ OWNED')&&!inventory.includes('IM INVENTAR'),'Inventory already means owned: no redundant ownership badges');
 assert(/<app-cosmetic-art\s+\[item\]="item"/.test(catalog)&&/<app-cosmetic-art\s+\[item\]="card\.item"/.test(inventory),
  'Catalog and inventory must use the same thumbnail renderer');

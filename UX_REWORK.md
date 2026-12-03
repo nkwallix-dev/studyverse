@@ -46,3 +46,10 @@ Der erste Lauf hat den fehlenden Scroll-Helper im isolierten Trainer-Testkontext
 - Bestehende Inventory-Route und Sidebar bleiben technisch erhalten; sichtbare Bezeichnung ist Spind. Desktop-Loadout mit acht festen Slots, separate kategoriebezogene Auswahl und Inline-Vorschau. Mobile behält den Zugang über die Shop-Reiter.
 - Cosmetics werden ausschließlich aus dem vorhandenen Besitzkatalog angezeigt; Equip/Ablegen verwendet bestehende Methoden und Save-Logik. Skin und Begleiter-Slots verwenden bestehende Besitzprüfungen und Ausrüstung. Dino-Designer bleibt erreichbar.
 - Keine Änderung an Kaufpreisen, Drops, Speicherschema oder Lerninhalten. Browser- und Build-Abnahme offen.
+
+### Phase 2 – Nachbesserung
+
+- Erster Spind-Stand auf main vorgefunden; keine parallelen Änderungen überschrieben. Spind erhält flexible Desktop-Panels und bei kleinen Bildschirmen einen erreichbaren Inhalts-Scroll. Dashboard verlinkt direkt zum Spind. Alte Hash-Aliasse `#inventory`, `#inventar`, `#locker` und `#spind` führen zum selben bestehenden Inventory-State.
+- Standardavatar und -banner verwenden vorhandene Assets; leere Slots bleiben neutral. Die Inline-Vorschau zeigt den ausgewählten Kandidaten mit unveränderten übrigen Ausrüstungswerten, ohne den Spielstand zu speichern. Kenny-Herkunft bleibt sichtbar. Equip/Ablegen bleibt an die Besitzprüfung und vorhandene Save-Logik gebunden.
+- Spind-Komponente wird erst beim Öffnen geladen, um das bestehende Initial-Bundle-Limit zu erhalten. Vorhandene Shop-Reiter bleiben als kompatible Verlinkung, speziell auf Smartphones.
+- Alte Inventar-UI-Tests auf das neue Slot-Konzept angepasst: Reihenfolge, nur besessene Kategorie, Inline-Vorschau, unveränderte Tokens/Inventar bei Vorschau/Ausrüstung, echtes Banner, Kenny-Skins, mobiles Scrollen. Der Shop behält sein Vergleichsmodal. CI und visuelle Abnahme offen.

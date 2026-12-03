@@ -1,13 +1,17 @@
-<div class="locker">
+<div class="locker" [class.is-picking]="!!category">
   <div class="locker-main">
     @if (!category) {
-      <h2>Cosmetics</h2>
-      <div class="locker-grid">
+      <h2>Cosmetics-Loadout</h2>
+      <div class="locker-grid" role="group" aria-label="Cosmetics-Ausrüstung">
         @for (slot of slots; track slot.id) {
           <button type="button" class="locker-slot" [attr.data-slot]="slot.id" (click)="open(slot.id)">
             <span class="slot-art">
               @if (equipped(slot.id); as card) {
                 <app-cosmetic-art [item]="card.item" [equippedTitle]="equippedTitle" [equippedFont]="value('font')" />
+              } @else if (slot.id === 'avatar') {
+                <app-cosmetic-icon [id]="value('avatar')" [avatar]="true" fallback="♙" class="art-icon" />
+              } @else if (slot.id === 'banner') {
+                <app-cosmetic-banner [banner]="value('banner')" />
               } @else {
                 <span class="slot-empty" aria-hidden="true">{{ slot.icon }}</span>
               }
@@ -17,13 +21,13 @@
           </button>
         }
       </div>
-      <h2>Begleiter</h2>
+      <h2>Begleiter-Loadout</h2>
       @if (kennyPresent) {
         <div class="locker-companions">
           <button type="button" class="locker-slot companion-slot" data-slot="skin" (click)="open('skin')">
             <img [src]="portrait(kennySkin)" alt="" />
             <strong>Kenny · Skin</strong>
-            <small>{{ kennySkin }}</small>
+            <small>{{ currentSkinName }}</small>
           </button>
           @for (slot of companionCategories; track slot.id) {
             <button type="button" class="locker-slot companion-slot" [attr.data-slot]="slot.id" (click)="open(slot.id)">
@@ -43,14 +47,14 @@
       }
     } @else {
       <div class="locker-heading">
-        <button type="button" class="locker-action" (click)="back()">← Spind</button>
+        <button type="button" class="locker-action" (click)="back()">← Zum Spind</button>
         <h2>{{ selectedSlot?.label || companionCategory?.label || 'Kenny · Skins' }}</h2>
       </div>
-      <div class="locker-picker">
+      <div class="locker-picker" role="region" aria-label="Besessene Items" tabindex="0">
         @if (selectedSlot) {
           <div class="locker-choices" *ngIf="categoryCards.length; else empty">
             @for (card of categoryCards; track card.item.id) {
-              <button type="button" class="inventory-item locker-slot" [class.equipped]="card.equipped" [class.selected]="selectedId === card.item.id" [attr.aria-pressed]="selectedId === card.item.id" [attr.data-category]="card.item.group" (click)="selectedId = card.item.id">
+              <button type="button" class="locker-choice inventory-item locker-slot" [class.equipped]="card.equipped" [class.selected]="selectedId === card.item.id" [attr.aria-pressed]="selectedId === card.item.id" [attr.data-category]="card.item.group" (click)="selectedId = card.item.id">
                 <span class="slot-art"><app-cosmetic-art [item]="card.item" [equippedTitle]="equippedTitle" [equippedFont]="equipment['font'] || 'standard'" /></span>
                 <span class="inventory-item-detail"><strong class="item-name">{{ card.item.name }}</strong>
                   <small class="equipped-status" *ngIf="card.equipped">✓ Ausgerüstet</small></span>
@@ -103,7 +107,7 @@
       }
     } @else {
       <div class="universe shop-live-stage locker-stage" [attr.data-theme]="value('theme')" [attr.data-atm]="value('atm')" [attr.data-frame]="value('frame')" [attr.data-font]="value('font')" [attr.data-banner]="value('banner')" [attr.data-fx]="value('fx')">
-        <div class="locker-banner"><app-cosmetic-banner [banner]="value('banner')" /></div>
+        <div class="locker-banner"><app-cosmetic-banner [banner]="value('banner')" [loading]="'eager'" /></div>
         <div class="stat shop-frame-card locker-profile">
           <app-cosmetic-icon [id]="previewAvatar" [avatar]="true" [fallback]="avatarFallback" class="avatar-icon" />
           <strong>{{ nickname }}</strong><span class="cosmetic-text" [attr.data-font]="value('font')">{{ previewTitle }}</span>
@@ -114,6 +118,7 @@
       </div>
       @if (candidate; as card) {
         <strong>{{ card.item.name }}</strong><p>{{ card.item.desc }}</p>
+        <small *ngIf="card.sourceLabel" class="locker-source">{{ card.sourceLabel }}</small>
         <button type="button" class="locker-action primary" (click)="equipmentRequested.emit(card.item)">{{ card.equipped ? 'Ablegen' : 'Ausrüsten' }}</button>
       } @else {
         <small>{{ category ? 'Wähle ein Item aus.' : 'Dein aktuelles Loadout' }}</small>
