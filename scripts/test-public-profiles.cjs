@@ -46,7 +46,7 @@ assert(html.includes('player.avatar')&&html.includes('player.title')&&html.inclu
  'Friends cards keep the avatar, title and name');
 assert(html.includes('SPIELERVERZEICHNIS')&&html.includes('alphabetisch')===false,
  'Friends list must no longer falsely claim to be a verified leaderboard');
-assert(html.includes("Nur")===true,'Main app page still renders');
+assert(html.includes('class="profile-panel own-player-card"')&&html.includes('profile-achievements-preview'),'Own profile retains its player card and achievement preview');
 assert(!html.includes('VERIFIZIERTE SPIELER'),'The social directory must not claim verified scores');
 assert(!html.includes('No backend available'),'No placeholder error instead of working directory');
 assert(html.includes('id="shop-drop-select"')&&html.includes('(ngModelChange)="chooseDrop($event)"'),

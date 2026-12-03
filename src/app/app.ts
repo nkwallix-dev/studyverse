@@ -131,7 +131,7 @@ export class App implements OnInit,OnDestroy {
  moderationNotice:AccountNotice|null=null;
  noticePreview=false;noticeSaving=false;noticeError='';
  private noticeCheckId=0;
- achievementStatus:'all'|'done'|'open'='all';
+ achievementStatus:'all'|'done'|'open'='all';achievementSort:'open'|'done'|'progress'|'reward'|'title'='open';
  profile:Profile=this.load(); public today=new Date();
  private onReturn=()=>{
   // A returning Cloud player must hydrate the latest remote profile FIRST;
@@ -1297,8 +1297,17 @@ export class App implements OnInit,OnDestroy {
  }
  get achievementTotals(){const gs=this.achievementGroups;const extra=this.companionAchievementCards;return {total:gs.reduce((n,g)=>n+g.items.length,0)+extra.length,done:gs.reduce((n,g)=>n+g.items.filter(a=>a.done).length,0)+extra.filter(a=>a.done).length};}
  private visibleAchievement(done:boolean){return this.achievementStatus==='all'||(this.achievementStatus==='done')===done;}
- get visibleAchievementGroups(){return this.achievementGroups.map(g=>({...g,items:g.items.filter(a=>this.visibleAchievement(a.done)).sort((a,b)=>Number(a.done)-Number(b.done)||b.percent-a.percent)})).filter(g=>g.items.length);}
- get visibleCompanionAchievements(){return this.companionAchievementCards.filter(a=>this.visibleAchievement(a.done)).sort((a,b)=>Number(a.done)-Number(b.done)||b.percent-a.percent);}
+ private sortAchievements(a:{done:boolean;percent:number;reward:number;title:string},b:{done:boolean;percent:number;reward:number;title:string}):number{
+   switch(this.achievementSort){
+     case 'done':return Number(b.done)-Number(a.done)||b.percent-a.percent;
+     case 'progress':return b.percent-a.percent;
+     case 'reward':return b.reward-a.reward;
+     case 'title':return a.title.localeCompare(b.title,'de');
+     default:return Number(a.done)-Number(b.done)||b.percent-a.percent;
+   }
+ }
+ get visibleAchievementGroups(){return this.achievementGroups.map(g=>({...g,items:g.items.filter(a=>this.visibleAchievement(a.done)).sort((a,b)=>this.sortAchievements(a,b))})).filter(g=>g.items.length);}
+ get visibleCompanionAchievements(){return this.companionAchievementCards.filter(a=>this.visibleAchievement(a.done)).sort((a,b)=>this.sortAchievements(a,b));}
  get recentProfileAchievements(){
    const dated=this.achievementGroups.flatMap(g=>g.items.filter(a=>a.done).map(a=>({
      title:a.title,icon:a.icon,asset:'',date:this.profile.activity.find(e=>e.label==='🏆 '+a.title+' · '+g.trainer.title)?.date||''

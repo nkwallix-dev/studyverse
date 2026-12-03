@@ -64,3 +64,5 @@ Der erste Lauf hat den fehlenden Scroll-Helper im isolierten Trainer-Testkontext
 - Kompakte Vorschau maximal vier erreichte Erfolge: vorhandene Aktivitätseinträge liefern bekannte Zeitpunkte, danach bestehende Katalogreihenfolge. Keine neuen Zeitstempel oder DB-Felder. Freunde werden nicht gezählt, da die vorhandene Liste ein öffentliches Spielerverzeichnis und keine bestätigte Freundesliste ist.
 - Phase 2 unverändert übernommen. Vorheriger Browserlauf scheiterte beim sofortigen Auslesen nach Rückkehr aus dem Spind-Picker; Test wartet nun auf sichtbares Grid. Build und vollständiger Browserlauf müssen erneut geprüft werden.
 - Keine Änderung an Achievement-IDs, Bedingungen, Belohnungen, Besitzdaten, Firestore oder Popup-Logik. Phase 4 bleibt unbegonnen.
+
+- CI-Nachbesserung: Die optionale bestehende Achievement-Sortierung bleibt in einem aufklappbaren Bereich verfügbar, nur der Statusfilter ist dauerhaft sichtbar. Tests auf den Profilpfad und den neuen gemeinsamen Kenny-Statusfilter angepasst; die vorherige unspezifische Textprüfung für das Hauptprofil prüft jetzt die tatsächliche Player Card und die Achievement-Vorschau.

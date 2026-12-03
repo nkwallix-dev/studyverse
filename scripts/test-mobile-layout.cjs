@@ -280,7 +280,10 @@ async function main(){
     if(label==='Achievements'){
      await page.locator('.achievement-results').waitFor();
      assert.equal(await page.locator('.navigation button[aria-label="Achievements"]').count(),0);
-     assert.equal(await page.locator('.achievement-filters select').count(),1);
+     assert.equal(await page.locator('.achievement-filters select:visible').count(),1);
+     await page.locator('.achievement-sort summary').click();
+     await page.getByLabel('Achievements sortieren').selectOption('title');
+     await page.locator('.achievement-sort summary').click();
      const details=page.locator('.achievement-details summary').first();
      await details.click();
      assert(await page.locator('.achievement-details[open]').first().isVisible());

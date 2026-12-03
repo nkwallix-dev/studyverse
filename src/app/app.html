@@ -246,6 +246,7 @@
             <label>Status<select [(ngModel)]="achievementStatus" aria-label="Achievements filtern">
               <option value="all">Alle</option><option value="done">Freigeschaltet</option><option value="open">Offen</option>
             </select></label>
+            <details class="achievement-sort"><summary>Sortierung</summary><label>Sortieren nach<select [(ngModel)]="achievementSort" aria-label="Achievements sortieren"><option value="open">Offene zuerst</option><option value="done">Freigeschaltete zuerst</option><option value="progress">Fortschritt</option><option value="reward">TT-Belohnung</option><option value="title">Name (A–Z)</option></select></label></details>
           </div>
           <div class="ux-content-scroll achievement-results" role="region" aria-label="Achievements" tabindex="0">
           <section *ngFor="let group of visibleAchievementGroups" class="achievements-section">
