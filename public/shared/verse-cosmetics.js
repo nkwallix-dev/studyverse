@@ -31,6 +31,21 @@ const AVATAR_FILES = new Map(Object.entries({
   kenny_avatar_zebra: 'kenny_zebra_avatar.png',
   kenny_avatar_reindeer: 'kenny_reindeer_avatar.png',
 }));
+// Fixed world branding; the account avatar belongs in the profile/topbar only.
+const WORLD_BRANDS={
+ nawi:'chem_flask',dsai:'dsai_bot',pos:'sharp_sheep',maths:'maths_avatar_pi',wmc:'web_avatar_bug'
+};
+const worldPath=new URL('../',document.currentScript.src).pathname;
+const world=location.pathname.startsWith(worldPath)?location.pathname.slice(worldPath.length).split('/')[0]:'';
+function renderWorldBrand(){
+ const file=AVATAR_FILES.get(WORLD_BRANDS[world]);if(!file)return;
+ const source=new URL(file,AVATAR_ROOT).href;
+ for(const element of document.querySelectorAll('.brand #brandAvatar,.brand .brand-symbol,.brand .brand-icon,.brand .logo')){
+   if(element.firstElementChild?.classList.contains('studyverse-verse-brand')&&element.firstElementChild.src===source)continue;
+   const image=document.createElement('img');image.className='studyverse-verse-brand';image.src=source;image.alt='';
+   element.replaceChildren(image);
+ }
+}
 const LEGACY_AVATARS = new Map(Object.entries({
   '🦊': 'maths_avatar_pi',
   '🦉': 'maths_owl',
@@ -189,6 +204,7 @@ function applyEquipment(){
  document.body.classList.add('studyverse-cosmetics');
  const profile=readProfile();
  const equip=profile&&profile.equipped&&typeof profile.equipped==='object'?profile.equipped:{};
+ renderWorldBrand();
  for(const slot of SLOTS){
   const value=typeof equip[slot]==='string'&&equip[slot].length>0&&equip[slot].length<80?equip[slot]:DEFAULTS[slot];
   if(document.body.dataset[slot]!==value)document.body.dataset[slot]=value;
@@ -198,8 +214,8 @@ function applyEquipment(){
  decorateHeroes(banner);
  const avatar=typeof equip.avatar==='string'&&equip.avatar?equip.avatar:null;
  if(avatar){
-  for(const sel of ['#levelAvatar','#brandAvatar','#avatar','.profile-link .avatar']){
-   document.querySelectorAll(sel).forEach((element) => renderAvatar(element, avatar));
+  for(const sel of ['#levelAvatar','#avatar','.profile-link .avatar']){
+   document.querySelectorAll(sel).forEach((element) => {if(!element.closest('.brand'))renderAvatar(element, avatar);});
   }
  }
  const title=typeof equip.title==='string'?TITLES[equip.title]:null;
