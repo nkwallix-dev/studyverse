@@ -570,7 +570,7 @@
           }
           <section class="kenny-page" *ngIf="shopTab==='kenny'" aria-label="Kennys Dino-Season">
             <div class="kenny-play">
-              <div class="kenny-stage" [class.kenny-feeding]="kennyFeeding">
+              <div class="kenny-stage" [class.kenny-feeding]="kennyFeeding" [style.--kenny-scale]="1+(kennyVisualLevel-1)*0.07">
                 <div class="kenny-sun"></div><div class="kenny-mountain left"></div><div class="kenny-mountain right"></div>
                 <div class="kenny-volcano"><i></i></div><div class="kenny-lava"></div>
                 <div class="kenny-ground"></div><div class="kenny-fern fern-left">🌿</div><div class="kenny-fern fern-right">🌿</div>
@@ -578,7 +578,7 @@
                 <div class="kenny-landing-pad" aria-hidden="true"></div>
                 <div class="kenny-drone" aria-hidden="true"><span class="kenny-drone-rotor left"></span><span class="kenny-drone-rotor right"></span><span class="kenny-drone-body">✦</span><span class="kenny-drone-crate">🥩</span></div>
                 <span class="kenny-meat" aria-hidden="true">🥩</span>
-                <div class="kenny-sprite" role="img" aria-label="Kenny, der blaue Raptor" [attr.data-skin]="kennySkin" [style.--kenny-scale]="1+(kennyVisualLevel-1)*0.07"></div>
+                <div class="kenny-sprite" role="img" aria-label="Kenny, der blaue Raptor" [attr.data-skin]="kennySkin"></div>
                 <div class="kenny-level-medal"><small>LEVEL</small><strong>{{kennyVisualLevel}}</strong><span>/ 5</span></div>
               </div>
               <div class="kenny-controls">
