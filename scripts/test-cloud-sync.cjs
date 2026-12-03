@@ -27,7 +27,7 @@ async function exercise(expired){
     throw new Error('Unexpected URL '+url);
   };
   const storage={getItem:k=>values.get(k)||null,setItem:(k,v)=>values.set(k,v),removeItem:k=>values.delete(k)};
-  const browser={window:{},document:{currentScript:{src:'https://example.com/studyverse/shared/cloud-progress.js'},addEventListener(){}},
+  const browser={window:{STUDYVERSE_NOTIFICATIONS:require('../public/shared/notifications.js')},document:{currentScript:{src:'https://example.com/studyverse/shared/cloud-progress.js'},addEventListener(){}},
     localStorage:storage,fetch,URL,URLSearchParams,Date,JSON,Promise,
     setTimeout:fn=>{scheduled=fn;return 123},clearTimeout:()=>{scheduled=null},console};
   vm.runInNewContext(source,browser);
@@ -37,7 +37,7 @@ async function exercise(expired){
   scheduled();
   // Let the mocked asynchronous config and Firestore calls settle.
   for(let i=0;i<10;i++)await new Promise(resolve=>setTimeout(resolve,1));
-  const upload=calls.find(x=>x.url.startsWith('https://firestore.googleapis.com'));
+  const upload=calls.find(x=>x.url.startsWith('https://firestore.googleapis.com')&&x.options.method==='PATCH');
   assert.ok(upload,'Firestore upload must be invoked');
   assert.ok(upload.url.includes('/users/firebase-user-123'));
   const payload=JSON.parse(upload.options.body);

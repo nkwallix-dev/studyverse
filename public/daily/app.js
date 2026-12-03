@@ -101,6 +101,9 @@ function addTT(amount,label){
  const profile=read(PROFILE);
  if(!profile||typeof profile!=="object"){toast("Bitte öffne erst die STUDYVERSE-Homepage und erstelle dein Profil.");return}
  profile.tokens=Math.max(0,Number(profile.tokens)||0)+amount;
+ if(amount===100&&label.includes('Expeditionsboss')&&window.STUDYVERSE_NOTIFICATIONS){
+   profile.notifications=window.STUDYVERSE_NOTIFICATIONS.add(profile.notifications,{id:'daily-boss:'+DAILY.today(),title:'Expeditionsboss abgeschlossen',detail:'+100 TT',importance:'special',target:'companions',icon:'🏆'});
+ }
  profile.activity=[{label:label,date:new Date().toISOString(),amount},...(Array.isArray(profile.activity)?profile.activity:[])].slice(0,30);
  write(PROFILE,profile);
  toast("🪙 +"+amount+" TastyTokens auf deinem STUDYVERSE-Profil!");

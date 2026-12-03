@@ -49,16 +49,29 @@
     const authenticated=await authToken(config);
     if(!authenticated)return;
     const data=snapshot();if(!data)return;
-    const body=JSON.stringify(data);
-    if(body.length>700000)throw Error('Cloud snapshot over size limit');
-    const url='https://firestore.googleapis.com/v1/projects/'+encodeURIComponent(config.projectId)
-      +'/databases/(default)/documents/users/'+encodeURIComponent(authenticated.session.uid)
-      +'?updateMask.fieldPaths=profile&updateMask.fieldPaths=updatedAt';
-    const reply=await fetch(url,{
-      method:'PATCH',headers:{'Content-Type':'application/json',Authorization:'Bearer '+authenticated.token},
-      body:JSON.stringify({fields:{profile:{stringValue:body},updatedAt:{timestampValue:new Date().toISOString()}}})
-    });
-    if(!reply.ok)throw Error('Cloud upload failed: '+reply.status);
+    const endpoint='https://firestore.googleapis.com/v1/projects/'+encodeURIComponent(config.projectId)
+      +'/databases/(default)/documents/users/'+encodeURIComponent(authenticated.session.uid);
+    for(let attempt=0;attempt<4;attempt++){
+      const current=await fetch(endpoint,{headers:{Authorization:'Bearer '+authenticated.token}});
+      if(!current.ok&&current.status!==404)throw Error('Cloud read failed: '+current.status);
+      const doc=current.ok?await current.json():null;
+      let remote=null;try{remote=JSON.parse(doc?.fields?.profile?.stringValue||'null')}catch{}
+      const model=window.STUDYVERSE_NOTIFICATIONS;
+      if(model){data.profile.notifications=model.merge(remote?.profile?.notifications,data.profile.notificationOwner===authenticated.session.uid?data.profile.notifications:[]);data.profile.notificationOwner=authenticated.session.uid;model.fit(data);}
+      else if(remote?.profile?.notifications)data.profile.notifications=remote.profile.notifications;
+      const body=JSON.stringify(data);
+      if(body.length>700000)throw Error('Cloud snapshot over size limit');
+      const condition=doc?.updateTime?'&currentDocument.updateTime='+encodeURIComponent(doc.updateTime):'&currentDocument.exists=false';
+      if(parse(SESSION)?.uid!==authenticated.session.uid)return;
+      const reply=await fetch(endpoint+'?updateMask.fieldPaths=profile&updateMask.fieldPaths=updatedAt'+condition,{
+        method:'PATCH',headers:{'Content-Type':'application/json',Authorization:'Bearer '+authenticated.token},
+        body:JSON.stringify({fields:{profile:{stringValue:body},updatedAt:{timestampValue:new Date().toISOString()}}})
+      });
+      if(reply.status===409||reply.status===412)continue;
+      if(!reply.ok)throw Error('Cloud upload failed: '+reply.status);
+      return;
+    }
+    throw Error('Concurrent cloud update');
   }
   function flush(){
     if(timer!==null){clearTimeout(timer);timer=null;}
