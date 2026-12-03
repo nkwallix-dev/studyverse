@@ -464,6 +464,13 @@ async function main(){
       await cards.first().waitFor();
       assert(await cards.count()>0,'Owned category must contain choices: '+group);
       assert((await cards.evaluateAll(nodes=>nodes.map(n=>n.dataset.category))).every(id=>id===group),'No unrelated categories');
+      if(group==='title'){
+        await comparisonPage.waitForFunction(()=>{
+          const grid=document.querySelector('.locker-choices'),cards=[...grid.querySelectorAll('.locker-choice')];
+          const labels=cards.flatMap(card=>[card.querySelector('.slot-art .cosmetic-text'),card.querySelector('.item-name')]);
+          return cards.length>1&&getComputedStyle(grid).gridTemplateColumns.split(' ').length===2&&labels.every(el=>el&&getComputedStyle(el).whiteSpace==='nowrap'&&el.scrollWidth<=el.clientWidth+1&&el.clientWidth>0);
+        },null,{timeout:5000});
+      }
       const card=cards.filter({hasNot:comparisonPage.locator('.equipped-status')}).first();
       await card.click();
       await card.and(comparisonPage.locator('.selected')).waitFor();
