@@ -474,7 +474,9 @@ async function main(){
         },null,{timeout:5000});
       }
       const beforeEquip=await comparisonPage.evaluate(()=>JSON.parse(localStorage.getItem('studyverse_profile_v1')));
-      const card=cards.filter({hasNot:comparisonPage.locator('.equipped-status')}).first();
+      const itemId=await cards.filter({hasNot:comparisonPage.locator('.equipped-status')}).first().getAttribute('data-item');
+      assert(itemId,'Unequipped cosmetic must have a stable ID');
+      const card=cards.and(comparisonPage.locator('[data-item="'+itemId+'"]'));
       await card.click();
       await card.and(comparisonPage.locator('.selected')).waitFor();
       await card.locator('.equipped-status').waitFor();
