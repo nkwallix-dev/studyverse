@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { Component, EventEmitter, Input, Output, OnChanges, SimpleChanges } from '@angular/core';
 import { DinoSeasonState, kennyPortrait } from '../../../dino-season';
 import { KennyRigPreviewComponent } from './kenny-rig-preview.component';
 
@@ -18,17 +18,19 @@ interface SkinChoice {
   templateUrl: './dino-designer.component.html',
   styleUrl: './dino-designer.component.scss',
 })
-export class DinoDesignerComponent {
+export class DinoDesignerComponent implements OnChanges {
   @Input({ required: true }) kennySkin!: DinoSeasonState['skin'];
   @Input({ required: true }) kennyLevel!: number;
-  @Input({ required: true }) kennyActive!: boolean;
-  @Input({ required: true }) kennyAllSkinsOwned!: boolean;
+  @Input() busy = false;
   @Input({ required: true }) kennySkins: ReadonlyArray<SkinChoice> = [];
 
-  @Output() readonly feedRequested = new EventEmitter<void>();
-  @Output() readonly companionsRequested = new EventEmitter<void>();
+  @Output() readonly closeRequested = new EventEmitter<void>();
   @Output() readonly skinSelected = new EventEmitter<string>();
 
   readonly kennyPortrait = kennyPortrait;
   view: 'designer' | 'test' = 'designer';
+  selected = '';
+  get ownedSkins() { return this.kennySkins.filter(skin => skin.owned); }
+  get selectedSkin() { return this.ownedSkins.find(skin => skin.id === this.selected); }
+  ngOnChanges(changes: SimpleChanges) { if(changes['kennySkin'] || !this.selected) this.selected=this.kennySkin; }
 }

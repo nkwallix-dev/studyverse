@@ -8,6 +8,7 @@ if(!DATA.length||!DAILY||!ACCESS){ROOT.textContent="Kennys Forschungsfragen konn
 if(!ACCESS.available()){
  document.getElementById("quizTab").disabled=true;
  document.getElementById("bossTab").disabled=true;
+ const skinButton=document.getElementById("kennyDesignerOpen");if(skinButton)skinButton.hidden=true;
  ROOT.innerHTML='<section class="card kenny-locked">'+KENNY_PORTRAIT+'<div class="eyebrow">🔒 KENNYVERSE · SEASON 01</div><h1>Kenny ist <span>weitergezogen.</span></h1><p>Solange seine Season aktiv ist, kannst du mit Kenny täglich forschen. Ab Level 5 bleibt er nach Saisonende für immer bei dir. Deine gesammelten Items bleiben erhalten.</p><a class="btn" href="../#companions">← Zurück zu Begleiter</a></section>';
  return;
 }
@@ -44,7 +45,29 @@ function shuffledOptions(q){
 let mode=(new URLSearchParams(location.search).get("mode")==="boss"?"boss":"quiz");
 const requestedScreen=new URLSearchParams(location.search).get("mode");
 let session=null,screen=["inventory","labor"].includes(requestedScreen)?requestedScreen:"overview";
-let collectionFrame=null;
+let collectionFrame=null,designerFrame=null;
+const designerHost=document.getElementById("kennyDesignerHost");
+const designerOpen=document.getElementById("kennyDesignerOpen");
+designerOpen?.addEventListener("click",()=>{
+ if(designerFrame||!designerHost)return;
+ designerFrame=document.createElement("iframe");
+ designerFrame.title="Kenny-Designer";
+ designerFrame.src="../?kenny-panel=designer";
+ designerHost.append(designerFrame);
+ designerHost.hidden=false;
+ ROOT.hidden=true;
+ const collection=document.getElementById("kennyCollection");if(collection)collection.hidden=true;
+ designerOpen.disabled=true;
+});
+function closeDesigner(){
+ if(!designerFrame)return;
+ designerFrame.remove();designerFrame=null;designerHost.hidden=true;designerOpen.disabled=false;
+ render();window.STUDYVERSE_KENNY_STYLE?.apply();
+}
+window.addEventListener("message",event=>{
+ if(event.origin!==location.origin||event.source!==designerFrame?.contentWindow||event.data?.type!=="studyverse-kenny-designer-close")return;
+ closeDesigner();
+});
 function showCollection(tab){
  if(tab!=="inventory")return;
  screen=tab;
@@ -165,6 +188,7 @@ function laborScreen(){
     '</section></div></div>';
 }
 function render(){
+ if(designerFrame)return;
  const collection=screen==="inventory";
  const nav=screen==="inventory"||screen==="labor"?screen:screen==="overview"?"overview":mode;
  ROOT.hidden=collection;
@@ -214,11 +238,12 @@ ROOT.addEventListener("click",e=>{
  if(action==="overview"){goHome()}
 });
 document.querySelectorAll('[data-kenny-nav]').forEach(button=>button.addEventListener("click",()=>{
+ if(designerFrame)return;
  if(button.dataset.kennyNav==="overview")goHome();
  else if(button.dataset.kennyNav==="inventory")showCollection("inventory");
  else if(button.dataset.kennyNav==="labor"){screen="labor";history.replaceState(null,"","?mode=labor");render();}
  else begin(button.dataset.kennyNav);
 }));
-document.getElementById("topHome").addEventListener("click",goHome);
+document.getElementById("topHome").addEventListener("click",()=>{if(!designerFrame)goHome();});
 render();
 })();

@@ -8,7 +8,7 @@
 2. Fortnite-inspiriertes Inventar-/Spind-Rework (Implementierung begonnen; Abnahme offen)
 3. Mein Profil und Integration der Achievements (implementiert; Abnahme offen)
 4. Item-Shop-Rework (implementiert; Abnahme offen)
-5. Kenny und Begleiter-Integration (geplant)
+5. Kenny und Begleiter-Integration (Implementierung; Abnahme offen)
 6. Benachrichtigungs- und Belohnungssystem (geplant)
 7. Abschließender globaler UX-Audit (geplant)
 
@@ -88,3 +88,11 @@ Der erste Lauf hat den fehlenden Scroll-Helper im isolierten Trainer-Testkontext
 - Phase 3 letzter Browserlauf scheiterte am unmittelbaren Auslesen der Spind-Kategorieauswahl; Test wartet auf erste Karte. Phase 4 Tests auf neues Konzept aktualisiert. Visuelle Abnahme offen; Auftrag endet mitten in Abschnitt 13, Phase 5 nicht begonnen.
 
 - CI: Der erste Phase-4-Build und die Funktionstests waren erfolgreich. Browserprüfung auf tatsächliches Rendering nach Ansichtswechsel umgestellt. Alte Drop-Card-Klasse entfernt, damit keine großen Legacy-Kartenmaße eingreifen; mobile Navigation auf sieben Ziele angepasst. Ergänzter Kauf-Browsertest prüft fehlende TT, einmaligen Abzug bei Doppelklick, unveränderte Ausrüstung und gekauften Banner im Spind.
+
+## Phase 5 – Kenny und Begleiter
+
+- Gemeinsamer Angular-DinoDesigner: besessene Skins, vorhandener Idle-Sprite und Portraits, temporäre Auswahl, explizites Ausrüsten. Rig-Test bleibt als optionale Unteransicht. Spind-Skin-Slot, Begleiter und Season öffnen denselben Designer mit kontextbezogener Rückkehr. Altes Skin-Modal und Spind-Skin-Picker entfernt.
+- Kennyverse ist eine eigenständige HTML-Anwendung. Der bestehende same-origin Angular-Panel-Mechanismus wird für den Designer wiederverwendet; das Quiz-/Boss-Session-Objekt und die aktuelle Seite bleiben erhalten. Während der separaten Pangea-Expedition gibt es keinen Skin-Wechsel. Cloud-Skinänderungen im eingebetteten Panel verwenden die vorhandene bedingte Firestore-Schreiblogik mit einem Skin-only Patch auf den aktuellen Remote-Stand statt einem vollständigen veralteten Profil. Kein neues Speicherschema.
+- Spind-Slots Skin, Verteidigung, Angriff: dauerhaft freigeschaltete Startausrüstung (50 Funde pro Einzelitem, Kombinations-Kits weiterhin im Skillbaum). Temporäre Run-Fusionen bleiben im Platformer, dessen Mechanik unverändert ist. Keine neuen Items oder Fusionsregeln.
+- Begleiter-Übersicht auf Kenny und relevante Aktionen reduziert; keine zukünftigen Platzhalterkarten. Season zeigt Fortschritt, Fütterungskosten, Frist und permanenten Begleiter; zusätzliche Regeln und Gewinnpool kontextbezogen. Bernstein-Labor ist im tatsächlichen Stand eine Konzeptansicht ohne aktive Forschung, Kosten oder Belohnungen. Keine erfundenen Aktionen. Gameplay, Atlas, Animation, Balance und Belohnungspopups unverändert.
+- Phase 4 Browserlauf scheiterte am ausgeblendeten mobilen Spind-Button; die alte komponentenspezifische display:none-Regel wurde korrigiert. Designer-Regressionen auf explizites Equip und Rückkehr angepasst. Weitere Browser-/Cloud-Abnahme offen. Phase 6 nicht begonnen.

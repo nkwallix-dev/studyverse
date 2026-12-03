@@ -1,11 +1,18 @@
 <ng-container *ngIf="kennyPanel; else fullStudyverse">
   <main class="kenny-collection-panel">
-    <h1>{{ kennyPanel === 'inventory' ? 'Begleiter-Skillbaum' : 'Begleiter-Achievements' }}</h1>
+    <h1 *ngIf="kennyPanel!=='designer'">{{ kennyPanel === 'inventory' ? 'Begleiter-Skillbaum' : 'Begleiter-Achievements' }}</h1>
     <p *ngIf="!cloudReady" role="status">Deine Sammlung wird geladen …</p>
     <p *ngIf="cloudMessage" role="alert">{{ cloudMessage }}</p>
+    @if (kennyPanel==='designer') {
+      @defer (when cloudReady) {
+        <app-dino-designer *ngIf="kennyPresent" [kennySkin]="kennySkin" [kennyLevel]="kennyLevel" [kennySkins]="kennySkins" [busy]="kennySkinSaving" (closeRequested)="closeDinoDesigner()" (skinSelected)="setKennySkin($event)" />
+        <button *ngIf="!kennyPresent" (click)="closeDinoDesigner()">Zurück</button>
+      }
+    } @else {
     <app-companion-equipment *ngIf="cloudReady" [showNavigation]="false" [tab]="kennyPanel" [state]="companionState" [skin]="kennySkin"
       (kitRequested)="equipCompanionKit($event)" (equipRequested)="equipCompanionItem($event)" (seenRequested)="acknowledgeCompanion($event)"
       (inventoryRequested)="openKennyCollectionTab('inventory')" />
+    }
     <p *ngIf="cloud.session" role="status">{{ cloudStatus }}</p>
   </main>
 </ng-container>
@@ -141,15 +148,7 @@
         </ng-container>
         <ng-container *ngSwitchCase="'companions'">
           <section class="companions-page" [class.has-kenny]="kennyPresent">
-            <div class="eyebrow">✦ DINO-VERSE · DEINE BEGLEITER</div>
-            <h1 class="page-title">Deine <span>Begleiter.</span></h1>
-            <ng-template #companionIntro>
-              Jeder Dino bringt eigene Missionen, Skins und ein Daily-Verse mit. Erreiche Level 5,
-              damit er nach seiner Season bei dir bleibt.
-            </ng-template>
-            <p class="page-subtitle">
-              <ng-container *ngTemplateOutlet="companionIntro" />
-            </p>
+            <h1 class="page-title">Meine <span>Begleiter.</span></h1>
             <div class="companions-grid">
               <article class="companion-card companion-kenny" *ngIf="kennyPresent">
                 <div class="kenny-stage companion-stage">
@@ -162,37 +161,18 @@
                 <div class="companion-card-body">
                   <span class="companion-status">{{kennyPermanent?'✦ BLEIBT FÜR IMMER':'⏳ AKTUELLE SEASON'}}</span>
                   <h2>Kenny <span>der Raptor.</span></h2>
-                  <p class="companion-mobile-description">
-                    <ng-container *ngTemplateOutlet="companionIntro" />
-                  </p>
-                  <p>Entdecke mit Kenny Chemie und Data Science. Sein eigenes Kennyverse bietet tägliche Quizmissionen und einen Bosskampf.</p>
-                  <div class="companion-daily">
-                    <span><b>{{dailyChem.questions}}/20</b> Tagesfragen</span>
-                    <span><b>{{dailyChem.boss?'✓ Erledigt':'100 TT'}}</b> Daily Boss</span>
-                  </div>
+                  <p>Level {{kennyLevel}} / 5 · {{kennyPermanent?'Dauerhafter Begleiter':'Season-Begleiter'}}</p>
                   <button type="button" class="companion-enter" (click)="openKennyVerse()">⚡ Kennyverse betreten ↗</button>
                   <div class="companion-actions">
-                    <button type="button" (click)="openDinoVerse()">{{kennyActive?'🥩 Kenny füttern':'🦖 Kenny ansehen'}}</button>
+                    <button type="button" (click)="openDinoDesigner()">🖌 Anpassen</button>
+                    <button *ngIf="kennyActive" type="button" (click)="openDinoVerse()">🥩 Kenny füttern</button>
 
                   </div>
                   <p class="companion-retain-hint" *ngIf="kennyActive && !kennyPermanent">Noch {{25-kennyState.feeds}} Fütterungen bis Level 5 – dann bleibt Kenny nach der Season bei dir.</p>
                   <p class="companion-retain-hint" *ngIf="kennyPermanent">Kenny ist dauerhaft dein Begleiter. Sein Verse bleibt auch nach der Season spielbar.</p>
                 </div>
               </article>
-              <article class="companion-card companion-future" *ngIf="kennyMovedOn">
-                <div class="companion-mystery"><img src="kenny/kenny-avatar.png" alt="" aria-hidden="true"><strong>?</strong></div>
-                <span class="companion-status">✦ NÄCHSTE SEASON</span>
-                <h2>Ein neuer Dino <span>wartet.</span></h2>
-                <p>Kenny ist ohne Level 5 nach seiner Season weitergezogen. Seine erspielten Cosmetics bleiben in deinem Spind.</p>
-                <small>🔒 SEASON 02 IN VORBEREITUNG</small>
-              </article>
-              <article class="companion-card companion-future" *ngFor="let slot of [2,3]">
-                <div class="companion-mystery"><img src="kenny/kenny-avatar.png" alt="" aria-hidden="true"><strong>?</strong></div>
-                <span class="companion-status">✦ WEITERER BEGLEITER</span>
-                <h2>Unbekannter <span>Dino.</span></h2>
-                <p>Eine kommende Dino-Season wird hier eine neue Lernwelt und eigene Daily-Missionen freischalten.</p>
-                <small>🔒 COMING SOON</small>
-              </article>
+              <p class="companion-empty" *ngIf="kennyMovedOn">Kenny ist nach seiner Season weitergezogen. Deine erspielten Cosmetics bleiben im Spind.</p>
             </div>
 
           </section>
@@ -573,11 +553,9 @@
             [nickname]="profile.nickname"
             [kennyPresent]="kennyPresent"
             [kennySkin]="kennySkin"
-            [skins]="kennySkins"
             [companionItems]="lockerCompanionItems"
             [companionSlots]="companionState.equippedSlots"
             (equipmentRequested)="equipLockerCosmetic($event)"
-            (skinRequested)="setKennySkin($event)"
             (companionRequested)="equipCompanionItem($event)"
             (designerRequested)="openDinoDesigner()"
             (companionsRequested)="openCompanions()"
@@ -605,11 +583,10 @@
                 <div class="kenny-progress-top"><span>{{kennyLevel===5?'MAX-LEVEL ERREICHT':'NÄCHSTES LEVEL'}}</span><strong>{{kennyLevel===5?'∞ WEITERFÜTTERN':kennyRemainingFeeds===1?'NOCH 1× → LEVEL '+(kennyLevel+1):kennyRemainingFeeds+' FÜTTERUNGEN FEHLEN'}}</strong></div>
                 <div class="kenny-progress-track" role="progressbar" [attr.aria-valuenow]="kennyProgress" aria-valuemin="0" aria-valuemax="100" aria-label="Kenny-Level-Fortschritt"><i [style.width.%]="kennyProgress"></i></div>
                 <div class="kenny-action-row">
-                  <div class="kenny-wallet"><small>DEIN GUTHABEN</small><strong><app-cosmetic-icon id="tasty_token" fallback="◉" class="token-icon"/> {{profile.tokens | number}} TT</strong></div>
                   <button type="button" class="kenny-feed-btn" [disabled]="!kennyCanFeed" (click)="feedKenny()"><ng-container *ngIf="kennyActive && !kennyBusy;else feedInactive"><app-cosmetic-icon id="kenny_feed_button" fallback="🥩" class="feed-icon"/> <span>Füttern · <app-cosmetic-icon id="tasty_token" fallback="🪙" class="token-icon"/> 300 TT</span></ng-container><ng-template #feedInactive>{{kennyBusy?'Kenny mampft …':'Season beendet'}}</ng-template></button>
                   <button type="button" class="kenny-style-btn" (click)="openDinoDesigner()" aria-label="Designe deinen Dino" title="Designe deinen Dino">🖌️</button>
                 </div>
-                <p class="kenny-last-feed" *ngIf="kennyRemainingFeeds===1 && kennyLevel<5 && !kennyFeeding">Bravo! Noch einmal füttern, dann ist Kenny Level {{kennyLevel+1}}.</p>
+                <p class="kenny-last-feed" *ngIf="kennyLevel<5">Level 5: Kenny bleibt dauerhaft bei dir.</p>
                 <p class="kenny-hint kenny-cashback-hint" *ngIf="kennyLevel === 5 && kennyActive">
                   <span>✦ Max-Level! Pro weiterer Fütterung bekommst du am Saisonende 150 TT zurück.</span>
                   <span class="kenny-cashback-status">
@@ -624,9 +601,12 @@
                 <p class="kenny-error" *ngIf="kennyError">{{kennyError}}</p>
               </div>
             </div>
-            <app-kenny-reward-overview [kennyLevel]="kennyLevel" [kennyOdds]="kennyOdds"
-              [kennyEventItems]="kennyEventItems" [ownedEventIds]="kennyOwnedEventIds"
-              (prizesRequested)="kennyPoolOpen=true"/>
+            <aside class="kenny-season-summary">
+              <h2>Season 01</h2><p>{{kennyCountdown}}</p>
+              <p *ngIf="kennyActive&&!kennyPermanent">Noch {{25-kennyState.feeds}} Fütterungen bis zum permanenten Begleiter.</p>
+              <app-context-help label="Season-Regeln">Eine Fütterung kostet 300 TT. Ab Level 5 bleibt Kenny dauerhaft. Jede weitere Fütterung bringt am Season-Ende 150 TT Rückerstattung. Alle bestehenden Drop-Chancen und exklusiven Gewinne findest du in der Gewinnübersicht.</app-context-help>
+              <button type="button" class="btn secondary kenny-pool-button" (click)="kennyPoolOpen=true">Mögliche Gewinne ↗</button>
+            </aside>
             <div class="kenny-season-foot">
               <span>✦ LEVEL 5: KENNY BLEIBT ALS BEGLEITER · SAISONENDE: URZEIT-FOSSILRAHMEN</span>
               <span>{{ kennyPermanent && !kennyActive ? '✦ DEIN DAUERHAFTER BEGLEITER' : '⏳ ' + kennyCountdown }}</span>
@@ -643,10 +623,8 @@
           @if (shopTab === 'designer') {
             @defer (when shopTab === 'designer') {
           <app-dino-designer
-            [kennySkin]="kennySkin" [kennyLevel]="kennyLevel" [kennyActive]="kennyActive"
-            [kennyAllSkinsOwned]="kennyAllSkinsOwned" [kennySkins]="kennySkins"
-            (feedRequested)="openDinoVerse()" (companionsRequested)="openCompanions()"
-            (skinSelected)="setKennySkin($event)"/>
+            [kennySkin]="kennySkin" [kennyLevel]="kennyLevel" [kennySkins]="kennySkins" [busy]="kennySkinSaving"
+            (closeRequested)="closeDinoDesigner()" (skinSelected)="setKennySkin($event)"/>
             } @placeholder {
               <p role="status">Dino-Designer wird geladen …</p>
             }
@@ -1004,19 +982,6 @@
             🎒 Im Spind ansehen
           </button>
         }
-      </div>
-    </div>
-  </div>
-
-  <div class="veil kenny-dialog-veil" *ngIf="kennyCustomizeOpen" role="dialog" aria-modal="true" aria-label="Kenny personalisieren" (click)="kennyCustomizeOpen=false">
-    <div class="modal kenny-dialog" (click)="$event.stopPropagation()">
-      <button type="button" class="kenny-dialog-close" (click)="kennyCustomizeOpen=false" aria-label="Schließen">✕</button>
-      <span class="eyebrow">🎨 DINO-PERSONALISIERUNG</span><h2>Kennys <span>Skins.</span></h2>
-      <p>Deine Farben aus Kennys Season. Gesperrte Skins kannst du beim Füttern finden.</p>
-      <div class="kenny-skin-grid">
-        <button type="button" *ngFor="let skin of kennySkins" [disabled]="!skin.owned" [class.selected]="kennySkin===skin.id" (click)="setKennySkin(skin.id)">
-          <span class="kenny-skin-preview" [attr.data-skin]="skin.id" ><img [src]="kennyPortrait(skin.id)" [alt]="skin.name"></span><strong>{{skin.name}}</strong><small>{{skin.owned?(kennySkin===skin.id?'✓ Ausgewählt':'Ausrüsten'):'🔒 Gesperrt'}}</small>
-        </button>
       </div>
     </div>
   </div>

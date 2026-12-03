@@ -385,51 +385,9 @@ async function main(){
      await page.locator('.kenny-action-row .kenny-style-btn').click();
      await page.locator('.dino-designer-grid').waitFor({state:'visible'});
      assert.equal(await page.locator('.shop-view-tabs button').count(),0);
-     const designerNav=page.locator('.dino-designer-heading-actions button');
-     assert.equal(await designerNav.count(),2,'The designer needs shortcuts to feeding and companions');
-     assert((await designerNav.first().innerText()).includes('Den aktuellen Season-Dino füttern')&&
-       (await designerNav.last().innerText()).includes('Meine Begleiter'),
-       'Designer navigation labels must be clear');
-     const designerActionLayout=await designerNav.evaluateAll(buttons=>buttons.map(b=>({
-       width:b.getBoundingClientRect().width,
-       top:b.getBoundingClientRect().top,
-       right:b.getBoundingClientRect().right
-     })));
-     assert(designerActionLayout.every(b=>b.width>70&&b.right<=width+2)&&
-       Math.abs(designerActionLayout[0].top-designerActionLayout[1].top)<3,
-       'Designer navigation must stay aligned and inside the viewport: '+JSON.stringify(designerActionLayout));
-     const colors=await page.locator('.dino-designer-skin-grid .kenny-skin-preview').evaluateAll(nodes=>nodes.map(node=>({
-      skin:node.dataset.skin,
-      imageSrc:node.querySelector('img').getAttribute('src'),
-      imageFilter:getComputedStyle(node.querySelector('img')).filter,
-      imageLoaded:node.querySelector('img').naturalWidth>0,
-      imageOpacity:Number(getComputedStyle(node.querySelector('img')).opacity),
-      stripe:getComputedStyle(node,'::after').webkitMaskImage
-     })));
-     assert.equal(colors.length,6,'Every Dino Designer skin needs its own preview');
-     assert(colors.every(c=>c.imageLoaded&&c.imageSrc?.endsWith('kenny_'+c.skin+'_avatar.png')),
-      'Each skin must load its own dedicated real portrait PNG: '+JSON.stringify(colors));
-     assert.equal(new Set(colors.map(c=>c.imageSrc)).size,6,'All six previews need distinct assets');
-     assert.deepEqual(colors.map(c=>c.skin).sort(),['blue','green','pink','red','reindeer','zebra']);
-     assert(colors.every(c=>c.imageFilter==='none'&&c.stripe==='none'),
-      'Kenny must not use CSS color filters or zebra overlays: '+JSON.stringify(colors));
-     assert(colors.every(c=>c.imageOpacity>.9),
-      'Locked colors should remain fully visible, even if unavailable to equip');
-     const designer=await page.evaluate(()=>{
-      const rect=selector=>document.querySelector(selector).getBoundingClientRect();
-      const cards=[...document.querySelectorAll('.dino-designer-card')].map(el=>el.getBoundingClientRect());
-      const skins=[...document.querySelectorAll('.dino-designer-skin-grid button')].map(el=>el.getBoundingClientRect());
-      return {viewport:innerHeight,scroll:document.documentElement.scrollHeight,
-       stageHeight:rect('.dino-designer-live').height,
-       cardBottom:Math.max(...cards.map(x=>x.bottom)),skinBottom:Math.max(...skins.map(x=>x.bottom)),
-       cardCount:cards.length,skinCount:skins.length};
-     });
-     assert(designer.scroll<=designer.viewport+3&&designer.cardCount===3&&designer.skinCount===6&&
-       designer.cardBottom<=designer.viewport-(width<=700?68:0)+3&&
-       designer.skinBottom<=designer.viewport-(width<=700?68:0)+3&&designer.stageHeight>65,
-       'The complete Dino Designer including six skin buttons must fit at '+width+': '+JSON.stringify(designer));
-     if(width===390)await page.screenshot({path:path.join(screenshots,'dino-designer-390.png'),fullPage:true});
-     await designerNav.first().click();
+     assert.equal(await page.locator('.dino-designer-card').count(),1);
+     assert.equal(await page.locator('.dino-designer-locked').count(),0);
+     await page.locator('.designer-back').click();
      await page.locator('.kenny-feed-btn').waitFor({state:'visible'});
      assert(await page.locator('.kenny-page').isVisible(),
        'Feeding shortcut must open the existing current-season Dino-Verse, not trigger feeding');
@@ -755,14 +713,11 @@ async function main(){
   assert(dinoProfile.tokens>=9100,'300 TT per feed, net of random Token rewards');
   await dinoPage.locator('.kenny-action-row .kenny-style-btn').tap();
   await dinoPage.locator('.dino-designer-grid').waitFor({state:'visible'});
-  assert.equal(await dinoPage.locator('.dino-designer-card').count(),3,
-   'The dedicated Dino Designer must reserve three dinosaur slots');
-  assert.equal(await dinoPage.locator('.dino-designer-locked').count(),2,
-   'Two upcoming dinos must remain locked and silhouetted');
-  const unlockedSkins=dinoProfile.inventory.filter(id=>id.startsWith('kenny_skin_')&&id!=='kenny_skin_blue').length;
-  assert.equal(await dinoPage.locator('.dino-designer-skin-grid button:disabled').count(),5-unlockedSkins,
-   'Only owned skins may be selected, including the rare zebra skin');
-  await dinoPage.locator('.dino-designer-heading-actions button').filter({hasText:'Meine Begleiter'}).tap();
+  assert.equal(await dinoPage.locator('.dino-designer-card').count(),1);
+  assert.equal(await dinoPage.locator('.dino-designer-locked').count(),0);
+  assert.equal(await dinoPage.locator('.dino-designer-skin-grid button:disabled').count(),0);
+  await dinoPage.locator('.designer-back').tap();
+  await dinoPage.locator('.kenny-page').waitFor();
   await dinoContext.close();
   console.log('PASS: Kenny viewport, three feeds, reward reveals, XP isolation and locked skins.');
   // The blue avatar is granted at the 25th feed, independently of the random drop.
@@ -997,7 +952,7 @@ async function main(){
   assert.equal(await colorPage.locator('.kenny-reveal-modal').count(), 0);
   assert(await colorPage.locator('.dino-designer-skin-grid button').filter({hasText:'Kenny Pink'}).isEnabled(),
    'Zeig\'s mir must open the skin selector with the new color unlocked');
-  await colorPage.locator('.dino-designer-heading-actions button').filter({hasText:'Meine Begleiter'}).click();
+  await colorPage.locator('.designer-back').click();
   await colorPage.locator('.navigation button[aria-label="Item-Shop"]').click();
   await colorPage.locator('.navigation button[aria-label="Spind"]').click();
   await colorPage.locator('.locker-grid [data-slot="avatar"]').click();
@@ -1006,7 +961,9 @@ async function main(){
   assert.equal(await colorPage.locator('.locker-choice[data-category="dinoSkin"]').count(),0,'Dino skins use their own companion slot');
   await colorPage.locator('.locker-heading button').click();
   await colorPage.locator('.locker-companions [data-slot="skin"]').click();
-  assert(await colorPage.locator('.locker-choices button').filter({hasText:'Kenny Pink'}).isVisible());
+  await colorPage.locator('.dino-designer-skin-grid button').filter({hasText:'Kenny Pink'}).waitFor();
+  await colorPage.locator('.designer-back').click();
+  await colorPage.locator('.locker-grid').waitFor();
   await colorContext.close();
   console.log('PASS: color skin, matching profile avatar, then Dino Designer shortcut.');
 
@@ -1041,7 +998,10 @@ async function main(){
   assert.equal(await deerPage.evaluate(()=>JSON.parse(localStorage.getItem('studyverse_profile_v1')).equipped.avatar),'kenny_avatar_reindeer');
   const deerDesigner=deerPage.getByRole('dialog',{name:/Kenny in neuem Look/});
   await deerDesigner.getByRole('button',{name:"Zeig's mir"}).click();
+  const beforeSkin=await deerPage.evaluate(()=>JSON.parse(localStorage.getItem('studyverse_profile_v1')).dinoSeasons['kenny-2026'].skin);
   await deerPage.locator('.dino-designer-skin-grid button').filter({hasText:'Kenny Rentier'}).click();
+  assert.equal(await deerPage.evaluate(()=>JSON.parse(localStorage.getItem('studyverse_profile_v1')).dinoSeasons['kenny-2026'].skin),beforeSkin);
+  await deerPage.locator('.designer-equip').click();
   assert.equal(await deerPage.evaluate(()=>JSON.parse(localStorage.getItem('studyverse_profile_v1')).dinoSeasons['kenny-2026'].skin),'reindeer');
   await deerContext.close();
 

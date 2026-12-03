@@ -235,7 +235,7 @@ export class StudyverseCloud{
       throw Error('Der gespeicherte Cloud-Spielstand ist ungültig.');
     return snapshot;
   }
-  async save(snapshot:CloudSnapshot, companionOnly = false):Promise<void>{
+  async save(snapshot:CloudSnapshot, companionOnly = false, skin?: string):Promise<void>{
     // Read/merge/conditional write prevents concurrent devices losing companion pickups.
     // The existing profile envelope and owner-only rules remain unchanged.
     for (let attempt = 0; attempt < 4; attempt++) {
@@ -245,8 +245,15 @@ export class StudyverseCloud{
       const document = current.ok ? await current.json() as FirestoreDocument : null;
       const remote = parseJson<CloudSnapshot>(document?.fields?.profile?.stringValue || null);
       const companions = mergeCompanions(remote?.profile?.['companions'], snapshot.profile['companions']);
-      const base = companionOnly && remote ? remote : snapshot;
+      const base = (companionOnly || skin !== undefined) && remote ? remote : snapshot;
       const outgoing = { ...base, profile: { ...base.profile, companions } };
+      if(skin !== undefined){
+        // Skin-only patch over the latest remote snapshot. No daily, currency or run data is replaced.
+        if(!remote||!['blue','pink','green','red','zebra','reindeer'].includes(skin)||
+          (skin!=='blue'&&(!Array.isArray(remote.profile['inventory'])||!remote.profile['inventory'].includes('kenny_skin_'+skin))))throw Error('Skin nicht freigeschaltet.');
+        const seasons=(remote.profile['dinoSeasons']||{}) as Record<string,Record<string,unknown>>;
+        outgoing.profile={...remote.profile,dinoSeasons:{...seasons,'kenny-2026':{...(seasons['kenny-2026']||{}),skin}},equipped:{...(remote.profile['equipped'] as Record<string,string>||{}),dinoSkin:skin}};
+      }
       const text = JSON.stringify(outgoing);
       if (text.length > 700000) throw Error('Cloud-Spielstand zu groß. Exportiere zuerst ein JSON-Backup.');
       const precondition = document?.updateTime

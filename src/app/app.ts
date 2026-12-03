@@ -113,7 +113,7 @@ export class App implements OnInit,OnDestroy {
  view:View='dashboard'; selected:string|null=null; search=''; group='Alle'; shopGroup='Alle';
  shopDrop='Alle'; shopMode:'buyable'|'discover'='buyable'; shopSort='default'; spotlightRewardId=''; shopTab:'catalog'|'inventory'|'kenny'|'designer'='catalog'; inventoryDrop='Alle'; inventoryGroup='Alle'; inventorySearch=''; previewed:ShopItem|null=null; profileTab:'overview'|'achievements'|'settings'='overview';
  kennyAutoTutorial = false;
-  kennyClock=Date.now();kennyBusy=false;kennyFeeding=false;kennyVisibleFeeds:number|null=null;kennyError='';kennyCustomizeOpen=false;kennyPoolOpen=false;
+  kennyClock=Date.now();kennyBusy=false;kennyFeeding=false;kennyVisibleFeeds:number|null=null;kennyError='';kennyDesignerReturn:'inventory'|'companions'|'kenny'='companions';kennySkinSaving=false;kennyPoolOpen=false;
  kennyReveals: KennyReveal[] = [];
  private kennyTimer:ReturnType<typeof setInterval>|null=null;
  intro=!read(INTRO); importOpen=false; info=''; nicknameEdit='';
@@ -140,9 +140,9 @@ export class App implements OnInit,OnDestroy {
   if(read(CLOUD_SESSION_KEY)&&(!this.cloudReady||this.cloudHydrating))return;
   this.syncChemverse();this.grantAchievementTokens();this.checkRewardUnlocks();this.queueCloudSave();
  };
- kennyPanel: 'inventory' | 'achievements' | null = (() => {
+ kennyPanel: 'inventory' | 'achievements' | 'designer' | null = (() => {
    const panel = new URLSearchParams(window.location.search).get('kenny-panel');
-   return panel === 'inventory' || panel === 'achievements' ? panel : null;
+   return panel === 'inventory' || panel === 'achievements' || panel === 'designer' ? panel : null;
  })();
  private readonly onKennyTab = (event: MessageEvent) => {
    if (event.origin !== window.location.origin || event.source !== window.parent ||
@@ -165,6 +165,13 @@ export class App implements OnInit,OnDestroy {
        const remote = await this.cloud.load();
        if (this.cloud.session?.uid !== uid) return;
        this.profile = this.load();
+       if(this.kennyPanel==='designer'){
+         if(!remote||!validStudyverse(remote.profile))throw Error('Cloud-Spielstand nicht verfügbar.');
+         const remoteProfile=remote.profile as unknown as Profile;
+         // Read authoritative skin/ownership for this panel; do not overwrite local daily progress.
+         this.profile={...this.profile,inventory:remoteProfile.inventory,dinoSeasons:remoteProfile.dinoSeasons,equipped:{...this.profile.equipped,dinoSkin:remoteProfile.equipped?.['dinoSkin']||'blue'}};
+         this.cloudMaySave=true;this.cloudStatus='✓ Online geladen';return;
+       }
        const ownLocal = this.profile['companionOwnerUid'] === uid ? this.profile['companions'] : null;
        this.profile['companions'] = mergeCompanions(ownLocal, remote?.profile['companions']);
        this.profile['companionOwnerUid'] = uid;
@@ -1104,7 +1111,20 @@ export class App implements OnInit,OnDestroy {
  openDinoDesigner(){
    this.kennyClock=Date.now();
    if(!this.kennyPresent){this.openCompanions();return;}
-   this.go('shop');this.setShopTab('designer');this.kennyCustomizeOpen=false;
+   if(this.view==='shop'&&this.shopTab==='designer')return;
+   this.kennyDesignerReturn=this.view==='shop'&&this.shopTab==='inventory'?'inventory':this.view==='shop'&&this.shopTab==='kenny'?'kenny':'companions';
+   this.go('shop');this.setShopTab('designer');
+ }
+ closeDinoDesigner(){
+   if(this.kennySkinSaving)return;
+   if(this.kennyPanel==='designer'){
+     if(window.parent!==window)window.parent.postMessage({type:'studyverse-kenny-designer-close'},window.location.origin);
+     else window.location.assign('kennyverse/index.html');
+     return;
+   }
+   if(this.kennyDesignerReturn==='inventory')this.openInventory();
+   else if(this.kennyDesignerReturn==='kenny')this.openDinoVerse();
+   else this.openCompanions();
  }
  get kennySeason(){return KENNY_SEASON;}
  readonly kennyEventItems=KENNY_EVENT_ITEMS;
@@ -1198,11 +1218,31 @@ export class App implements OnInit,OnDestroy {
    this.inventoryGroup = prize.group;
    this.inventorySearch = prize.id;
  }
- setKennySkin(skin:string){
-   if(!['blue','pink','green','red','zebra','reindeer'].includes(skin)||
+ async setKennySkin(skin:string){
+   if(this.kennySkinSaving||!this.kennyPresent||!this.cloudReady||(this.cloud.session&&!this.cloudMaySave)||
+     !['blue','pink','green','red','zebra','reindeer'].includes(skin)||
      skin!=='blue'&&!this.profile.inventory.includes('kenny_skin_'+skin))return;
+   const selected=skin as DinoSeasonState['skin'];
+   if(this.kennyPanel==='designer'){
+     this.kennySkinSaving=true;this.cloudMessage='';
+     try{
+       if(this.cloud.session)await this.cloud.save(this.cloudSnapshot(),false,selected);
+       // The host can have advanced daily progress: re-read only when committing the skin.
+       const local=this.load();
+       const state=normalizeDinoState(local.dinoSeasons?.[KENNY_SEASON.id]);
+       local.dinoSeasons={...(local.dinoSeasons||{}),[KENNY_SEASON.id]:{...state,skin:selected}};
+       local.equipped={...local.equipped,dinoSkin:selected};
+       write(KEY,JSON.stringify(local));
+       const panelState=this.kennyState;
+       this.profile.dinoSeasons={...(this.profile.dinoSeasons||{}),[KENNY_SEASON.id]:{...panelState,skin:selected}};
+       this.profile.equipped['dinoSkin']=selected;
+       this.cloudStatus=this.cloud.session?'✓ Online gespeichert':'Lokal gespeichert';
+     }catch(error){this.cloudMessage=cloudError(error);}
+     finally{this.kennySkinSaving=false;this.changeDetector.markForCheck();}
+     return;
+   }
    const state=this.kennyState;
-   state.skin=skin as DinoSeasonState['skin'];
+   state.skin=selected;
    this.profile.dinoSeasons={...(this.profile.dinoSeasons||{}),[KENNY_SEASON.id]:state};
    this.profile.equipped['dinoSkin']=skin;
    this.save();this.changeDetector.markForCheck();

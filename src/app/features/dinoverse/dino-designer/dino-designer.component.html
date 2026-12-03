@@ -1,99 +1,28 @@
-<section class="dino-designer-page" aria-label="Dino-Designer">
+<section class="dino-designer-page" aria-label="Kenny-Designer">
   <header class="dino-designer-heading">
-    <div>
-      <span class="eyebrow">🎨 DINO-VERSE · DEINE BEGLEITER</span>
-      <h1 class="page-title">Designe deinen <span>Dino.</span></h1>
-      <p>Live animiert · Wähle einen Skin und gestalte deinen Dino.</p>
-    </div>
-    <div class="dino-designer-heading-actions">
-      <button type="button" class="btn secondary" (click)="feedRequested.emit()">
-        🥩 Den aktuellen Season-Dino füttern
-      </button>
-      <button type="button" class="btn secondary" (click)="companionsRequested.emit()">
-        Meine Begleiter
-      </button>
-    </div>
+    <button type="button" class="btn secondary designer-back" [disabled]="busy" (click)="closeRequested.emit()">← Zurück</button>
+    <h1 class="page-title">Kenny <span>gestalten.</span></h1>
+    <button type="button" class="btn secondary" (click)="view=view==='designer'?'test':'designer'">{{view==='designer'?'Rig testen':'Skin-Auswahl'}}</button>
   </header>
-  <nav class="kenny-designer-mode" aria-label="Dino-Designer Ansichten">
-    <button
-      type="button"
-      [class.active]="view === 'designer'"
-      [attr.aria-pressed]="view === 'designer'"
-      (click)="view = 'designer'"
-    >
-      🎨 Dino-Designer
-    </button>
-    <button
-      type="button"
-      [class.active]="view === 'test'"
-      [attr.aria-pressed]="view === 'test'"
-      (click)="view = 'test'"
-    >
-      🦴 Test · Kenny-Rig
-    </button>
-  </nav>
-  <ng-container *ngIf="view === 'designer'">
-    <div class="dino-designer-grid">
-      <article class="dino-designer-card">
-        <div class="kenny-stage dino-designer-live">
-          <div class="kenny-sun"></div>
-          <div class="kenny-mountain left"></div>
-          <div class="kenny-mountain right"></div>
-          <div class="kenny-volcano">
-            <i></i>
-          </div>
-          <div class="kenny-ground"></div>
-          <span class="kenny-stage-label">✦ DEIN DINO</span>
-          <div
-            class="kenny-sprite"
-            role="img"
-            aria-label="Kenny mit dem gewählten Skin"
-            [attr.data-skin]="kennySkin"
-            [style.--kenny-scale]="1 + (kennyLevel - 1) * 0.07"
-          ></div>
-          <div class="kenny-stage-name">
-            <strong>KENNY</strong>
-            <span>Level {{ kennyLevel }}</span>
-          </div>
+  <div class="dino-designer-grid" *ngIf="view==='designer'">
+    <article class="dino-designer-card">
+      <div class="kenny-stage dino-designer-live">
+        <div class="kenny-sun"></div><div class="kenny-mountain left"></div><div class="kenny-mountain right"></div>
+        <div class="kenny-volcano"><i></i></div><div class="kenny-ground"></div>
+        <div class="kenny-sprite" role="img" aria-label="Kenny Vorschau" [attr.data-skin]="selected" [style.--kenny-scale]="1 + (kennyLevel - 1) * 0.07"></div>
+        <div class="kenny-stage-name"><strong>{{selectedSkin?.name || 'Kenny'}}</strong><span>Level {{kennyLevel}}</span></div>
+      </div>
+      <div class="dino-designer-skins">
+        <strong>Deine Skins</strong>
+        <div class="dino-designer-skin-grid">
+          <button type="button" *ngFor="let skin of ownedSkins" [class.selected]="selected===skin.id" [attr.aria-pressed]="selected===skin.id" [disabled]="busy" (click)="selected=skin.id">
+            <span class="kenny-skin-preview" [attr.data-skin]="skin.id"><img [src]="kennyPortrait(skin.id)" [alt]="skin.name" /></span>
+            <strong>{{skin.name}}</strong><small *ngIf="kennySkin===skin.id">✓ Ausgerüstet</small>
+          </button>
         </div>
-        <div class="dino-designer-skins">
-          <strong>KENNYS SKINS</strong>
-          <p>
-            {{
-              kennyAllSkinsOwned || !kennyActive
-                ? 'Alle freigeschalteten Farben'
-                : 'Alle freischaltbaren Farben'
-            }}
-          </p>
-          <div class="dino-designer-skin-grid">
-            <button
-              type="button"
-              *ngFor="let skin of kennySkins"
-              [disabled]="!skin.owned"
-              [class.selected]="kennySkin === skin.id"
-              (click)="skinSelected.emit(skin.id)"
-            >
-              <span class="kenny-skin-preview" [attr.data-skin]="skin.id">
-                <img [src]="kennyPortrait(skin.id)" [alt]="skin.name" />
-              </span>
-              <strong>{{ skin.name }}</strong>
-              <small>{{
-                skin.owned ? (kennySkin === skin.id ? '✓ Aktiv' : 'Ausrüsten') : '🔒 Gesperrt'
-              }}</small>
-            </button>
-          </div>
-        </div>
-      </article>
-      <article *ngFor="let slot of [2, 3]" class="dino-designer-card dino-designer-locked">
-        <div class="dino-mystery">
-          <img src="kenny/kenny-avatar.png" alt="" aria-hidden="true" />
-          <b>?</b>
-        </div>
-        <h3>Unbekannter Dino</h3>
-        <p>Hier könnte bald ein weiterer Begleiter leben.</p>
-        <small>🔒 COMING SOON</small>
-      </article>
-    </div>
-  </ng-container>
-  <app-kenny-rig-preview *ngIf="view === 'test'" [skin]="kennySkin"></app-kenny-rig-preview>
+        <button type="button" class="btn secondary designer-equip" [disabled]="busy||!selectedSkin||selected===kennySkin" (click)="skinSelected.emit(selected)">{{busy?'Speichern …':selected===kennySkin?'Ausgerüstet':'Ausrüsten'}}</button>
+      </div>
+    </article>
+  </div>
+  <app-kenny-rig-preview *ngIf="view==='test'" [skin]="kennySkin"></app-kenny-rig-preview>
 </section>

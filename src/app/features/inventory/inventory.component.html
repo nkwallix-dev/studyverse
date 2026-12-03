@@ -24,7 +24,7 @@
       <h2>Begleiter-Loadout</h2>
       @if (kennyPresent) {
         <div class="locker-companions">
-          <button type="button" class="locker-slot companion-slot" data-slot="skin" (click)="open('skin')">
+          <button type="button" class="locker-slot companion-slot" data-slot="skin" (click)="designerRequested.emit()">
             <img [src]="portrait(kennySkin)" alt="" />
             <strong>Kenny · Skin</strong>
             <small>{{ currentSkinName }}</small>
@@ -40,7 +40,6 @@
               <small>{{ companion(slot.id)?.name || 'Nicht ausgerüstet' }}</small>
             </button>
           }
-          <button type="button" class="locker-action designer-link" (click)="designerRequested.emit()">Dino-Designer ↗</button>
         </div>
       } @else {
         <button type="button" class="locker-action" (click)="companionsRequested.emit()">Keine aktiven Begleiter · Begleiter ansehen ↗</button>
@@ -65,15 +64,6 @@
             <p>Du besitzt noch keine Items in dieser Kategorie.</p>
             <button type="button" class="locker-action" (click)="shopRequested.emit()">Zum Item-Shop ↗</button>
           </ng-template>
-        } @else if (category === 'skin') {
-          <div class="locker-choices">
-            @for (skin of ownedSkins; track skin.id) {
-              <button type="button" class="locker-slot" [class.selected]="selectedId === skin.id" [attr.aria-pressed]="selectedId === skin.id" (click)="selectedId = skin.id">
-                <img [src]="portrait(skin.id)" alt="" /><strong>{{ skin.name }}</strong>
-                <small *ngIf="kennySkin === skin.id">✓ Ausgerüstet</small>
-              </button>
-            }
-          </div>
         } @else {
           <div class="locker-choices">
             @for (item of companionChoices; track item.id) {
@@ -91,14 +81,11 @@
   </div>
   <aside class="locker-preview" aria-label="Live-Vorschau">
     <h2>Live-Vorschau</h2>
-    @if (category === 'skin' || companionCategory) {
+    @if (companionCategory) {
       <div class="locker-companion-preview">
-        <img [src]="selectedCompanion ? companionArt(selectedCompanion.id) : portrait(selectedSkin?.id || kennySkin)" alt="" />
+        <img [src]="selectedCompanion ? companionArt(selectedCompanion.id) : portrait(kennySkin)" alt="" />
       </div>
-      @if (selectedSkin; as skin) {
-        <strong>{{ skin.name }}</strong>
-        <button class="locker-action primary" type="button" [disabled]="skin.id === kennySkin" (click)="skinRequested.emit(skin.id)">{{ skin.id === kennySkin ? 'Ausgerüstet' : 'Ausrüsten' }}</button>
-      }
+      <p>Startausrüstung für neue Expeditionen. Run-Drops und verlorene Schilde werden im Spiel verwaltet. Einzelitems benötigen 50 Funde; Kombinations-Kits bleiben im Skillbaum verfügbar.</p>
       @if (selectedCompanion; as item) {
         @if (companionCategory; as slot) {
           <strong>{{ item.name }}</strong><p>{{ item.description }}</p>

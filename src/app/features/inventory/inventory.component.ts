@@ -37,11 +37,11 @@ export class InventoryComponent implements OnChanges {
   @Input() nickname = '';
   @Input() kennyPresent = false;
   @Input() kennySkin = 'blue';
-  @Input() skins: ReadonlyArray<{ id: string; name: string; owned: boolean }> = [];
+
   @Input() companionItems: ReadonlyArray<CompanionItem> = [];
   @Input() companionSlots: EquipmentSlots = { offense: null, defense: null };
   @Output() readonly equipmentRequested = new EventEmitter<ShopItem>();
-  @Output() readonly skinRequested = new EventEmitter<string>();
+
   @Output() readonly companionRequested = new EventEmitter<{ item: ItemId | null; slot: ItemSlot }>();
   @Output() readonly designerRequested = new EventEmitter<void>();
   @Output() readonly companionsRequested = new EventEmitter<void>();
@@ -58,8 +58,8 @@ export class InventoryComponent implements OnChanges {
     { id: 'font', label: 'Schriften', icon: 'Aa', empty: 'Standardschrift' },
   ];
   readonly companionCategories = [
-    { id: 'offense' as const, label: 'Angriff' },
     { id: 'defense' as const, label: 'Verteidigung' },
+    { id: 'offense' as const, label: 'Angriff' },
   ];
   category = '';
   selectedId = '';
@@ -79,9 +79,7 @@ export class InventoryComponent implements OnChanges {
   get categoryCards() { return this.cards.filter(card => card.item.group === this.category); }
   get candidate() { return this.categoryCards.find(card => card.item.id === this.selectedId); }
   equipped(group: string) { return this.cards.find(card => card.item.group === group && card.equipped); }
-  get currentSkinName() { return this.skins.find(skin => skin.id === this.kennySkin)?.name || 'Kenny'; }
-  get selectedSkin() { return this.skins.find(skin => skin.id === this.selectedId && skin.owned); }
-  get ownedSkins() { return this.skins.filter(skin => skin.owned); }
+  get currentSkinName() { const names:Record<string,string>={blue:'Kenny Blau',pink:'Kenny Pink',green:'Kenny Grün',red:'Kenny Rot',zebra:'Kenny Zebra',reindeer:'Kenny Rentier'};return names[this.kennySkin]||'Kenny'; }
   get companionCategory() { return this.companionCategories.find(slot => slot.id === this.category); }
   get selectedCompanion() { return this.companionItems.find(item => item.id === this.selectedId && itemSlot(item.id) === this.category); }
   get companionChoices() { return this.companionItems.filter(item => itemSlot(item.id) === this.category); }
@@ -89,6 +87,7 @@ export class InventoryComponent implements OnChanges {
   portrait(skin: string) { return 'kenny/skins/kenny-' + skin + '-portrait.png'; }
   companionArt(id: ItemId) { return 'kenny/hornweide/drops/' + (id === 'stegosaurus-spikes' ? 'stegosaurus-spikes-lowres' : id) + '.png'; }
   open(group: string): void {
+    if(group==='skin'){this.designerRequested.emit();return;}
     this.category = group;
     this.selectedId = group === 'skin' ? this.kennySkin : this.equipped(group)?.item.id || '';
     if (group === 'offense' || group === 'defense') this.selectedId = this.companionSlots[group] || '';

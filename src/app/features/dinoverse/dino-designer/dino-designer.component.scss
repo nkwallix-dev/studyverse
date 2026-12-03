@@ -77,3 +77,5 @@
   outline: 2px solid #f7ceff;
   outline-offset: 2px;
 }
+
+:host{display:block;min-width:0;min-height:0;flex:1;overflow:auto;scrollbar-width:thin}.dino-designer-heading{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.dino-designer-heading .page-title{flex:1;font-size:var(--ux-title-size,30px);margin:0}.designer-equip{width:100%;margin-top:8px;background:var(--accent,#73588c);color:var(--text,#fff)}.designer-equip:disabled{opacity:.55}.dino-designer-skins{overflow:auto;min-height:0}.dino-designer-grid{display:block;margin:10px 0}.dino-designer-card{width:100%}.dino-designer-live{height:clamp(170px,35dvh,350px)}.dino-designer-skin-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(82px,1fr));gap:7px}.dino-designer-skin-grid button{min-width:0}.dino-designer-skin-grid img{max-width:100%;object-fit:contain}@media(max-width:600px){.dino-designer-heading .btn{font-size:11px;padding:8px}.dino-designer-skin-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}

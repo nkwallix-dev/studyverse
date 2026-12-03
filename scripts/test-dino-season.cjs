@@ -110,13 +110,13 @@ assert(appTS.includes('KENNY_ZEBRA_SKIN')&&appTS.includes('get kennySkin()'),
  'Zebra cosmetic and its equipped skin must remain compatible with saved profiles');
 assert(html.includes('kenny-action-row')&&html.includes('kenny-style-btn')&&
  html.includes('<app-dino-designer')&&html.includes('(skinSelected)="setKennySkin($event)"')&&
- designer.includes('Alle freischaltbaren Farben')&&designer.includes('(click)="skinSelected.emit(skin.id)"'),
+ designer.includes('let skin of ownedSkins')&&designer.includes('(click)="skinSelected.emit(selected)"'),
  'Dino Designer must be accessible beside the feeding button and show attainable skins');
 assert(appTS.includes("item.group!=='dinoSkin'&&this.owns(item)"),
  'Dino skins are not regular Shop or Inventory cosmetics');
 assert(html.includes('<app-kenny-pool-dialog')&&poolDialog.includes('kenny-pool-dialog')&&!poolDialog.includes('Ein Futter kostet 300 TT. Du erhältst'),
  'Prize dialog must no longer waste vertical room on redundant instructions');
-assert(html.includes('<app-kenny-reward-overview')&&html.includes('[kennyRegularExclusivesComplete]')&&
+assert(html.includes('kenny-season-summary')&&html.includes('[kennyRegularExclusivesComplete]')&&
  poolDialog.includes('kenny-pool-complete-regular')&&poolDialog.includes('kenny-pool-complete-zebra')&&
  poolDialog.includes('(click)="closeRequested.emit()"'), 'Reward tiles and popup must retain parent data and close events');
 assert(css.includes('.universe.kenny-mode.kenny-mode{height:100dvh;min-height:0;overflow:hidden}'));

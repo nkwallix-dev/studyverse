@@ -454,7 +454,7 @@ footer{padding:20px clamp(24px,3.1vw,52px);border-top:1px solid var(--border);di
    already accessible as sub-tabs of the Shop, so six cramped buttons are needless. */
 @media(max-width:700px){
   .sidebar .navigation{grid-template-columns:repeat(4,minmax(0,1fr))}
-  .sidebar .navigation button.sidebar-inventory-link{display:none!important}
+  .sidebar .navigation button.sidebar-inventory-link{display:flex!important}
   .sidebar .navigation button{gap:3px}
   .sidebar .navigation button .mobile-nav-label{font-size:11px}
   .dashboard-grid .right-rail>.level-card{padding:15px;column-gap:12px}
