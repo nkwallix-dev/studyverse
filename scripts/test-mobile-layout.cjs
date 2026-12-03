@@ -164,6 +164,14 @@ async function main(){
     localStorage.setItem('studyverse_trainer_launch_v2',JSON.stringify({id:'nawi-test-02',saveKey:'chemverse_test02_v1',xp:0}));
    });
    await p.goto(base+'nawi/test-02/',{waitUntil:'load'});
+   if(width>=1001){
+    const geometry=await p.evaluate(()=>{
+     const box=s=>document.querySelector(s).getBoundingClientRect();
+     const main=box('.app>.main'),bar=box('.main>.topbar'),scroll=box('#pages'),hero=box('#pages>.hero');
+     return {barLeft:bar.left-main.left,barRight:main.right-bar.right,scrollLeft:scroll.left-main.left,scrollRight:main.right-scroll.right,gutterLeft:hero.left-scroll.left,gutterRight:scroll.right-hero.right,overflow:document.documentElement.scrollWidth-innerWidth};
+    });
+    assert(Math.abs(geometry.barLeft)<=1&&Math.abs(geometry.barRight)<=1&&Math.abs(geometry.scrollLeft)<=1&&Math.abs(geometry.scrollRight)<=1&&geometry.gutterLeft>=16&&geometry.gutterRight>=16&&geometry.overflow<=1,'Chemverse desktop topbar spans workspace and frames have protected scroll gutters: '+JSON.stringify(geometry));
+   }
    assert.equal(await p.locator('.topbar .pill').count(),0);
    assert.deepEqual(await p.locator('#verseEndgame button').allTextContents(),['👹Bosskampf','📚Quellen']);
    await p.locator('[data-page="boss"]').click();
