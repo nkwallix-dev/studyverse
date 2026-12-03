@@ -1033,7 +1033,9 @@ async function main(){
   assert((await emptyPage.locator('.kenny-hint').allInnerTexts()).some(text=>/3[, .]150 TT/.test(text)),
    'Twenty-one extra feeds must preserve 3,150 TT cashback');
   await emptyPage.locator('.kenny-feed-btn').click();
+  await emptyPage.locator('.kenny-stage.kenny-feeding').waitFor({state:'visible'});
   await emptyPage.locator('.kenny-stage.kenny-feeding').waitFor({state:'hidden'});
+  await emptyPage.locator('.kenny-cashback-status b').filter({hasText:/3[, .]300 TT/}).waitFor({state:'visible'});
   const fullPoolSave=await emptyPage.evaluate(()=>JSON.parse(localStorage.getItem('studyverse_profile_v1')));
   assert.equal(fullPoolSave.tokens,6020,'Feeding must cost 300 TT and award a 100 TT token drop');
   assert.equal(fullPoolSave.dinoSeasons['kenny-2026'].feeds,47);
@@ -1121,6 +1123,7 @@ async function main(){
   await designerFrame.locator('.dino-designer-skin-grid button').filter({hasText:'Kenny Pink'}).click();
   assert.equal(await versePage.evaluate(()=>JSON.parse(localStorage.getItem('studyverse_profile_v1')).dinoSeasons['kenny-2026'].skin),'red');
   await designerFrame.locator('.designer-back').click();
+  await versePage.locator('#kennyDesignerHost').waitFor({state:'hidden'});
   await versePage.locator('.kenny-next-row button').waitFor();
   assert.equal(await versePage.locator('.question').innerText(),firstQuestion,'Leaving preview must retain the quiz');
   await versePage.locator('#kennyDesignerOpen').click();
@@ -1128,6 +1131,8 @@ async function main(){
   await designerFrame.locator('.designer-equip').click();
   await designerFrame.locator('.designer-equip').filter({hasText:'Ausgerüstet'}).waitFor();
   await designerFrame.locator('.designer-back').click();
+  await versePage.locator('#kennyDesignerHost').waitFor({state:'hidden'});
+  await versePage.waitForFunction(()=>document.documentElement.dataset.kennySkin==='pink');
   await versePage.locator('.kenny-next-row button').waitFor();
   assert.equal(await versePage.locator('.question').innerText(),firstQuestion,'Skin equip must retain the quiz');
   assert.equal(await versePage.evaluate(()=>JSON.parse(localStorage.getItem('studyverse_profile_v1')).dinoSeasons['kenny-2026'].skin),'pink');
@@ -1329,6 +1334,7 @@ async function main(){
   assert.equal(after.tokens,before.tokens);assert.deepEqual(after.inventory,before.inventory);
   await rewardPage.screenshot({path:path.join(screenshots,'notification-inbox-430.png')});
   await rewardPage.locator('.notification-close').click();
+  await rewardPage.locator('.notification-bell span').waitFor({state:'detached'});
   assert.equal(await rewardPage.locator('.notification-bell span').count(),0);
   // A new document must not rerun the test's initial seed.
   const second=await rewardContext.newPage();
@@ -1344,6 +1350,7 @@ async function main(){
   await second.locator('.notification-bell').click();
   await second.locator('.notification-entry[data-event="unlock:retired-test-item"] .notification-action').click();
   await second.locator('.store-grid').waitFor();
+  await second.getByRole('tab',{name:'Entdecken',exact:true,selected:true}).waitFor();
   assert.equal(await second.getByRole('tab',{name:'Entdecken',exact:true}).getAttribute('aria-selected'),'true');
   for(const world of ['nawi/test-01/','nawi/test-02/','dsai/test-01/','pos/pa-01/','maths/sa-01/','wmc/pa-01/','kennyverse/']){
     await second.goto(base+world,{waitUntil:'load'});

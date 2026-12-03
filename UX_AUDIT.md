@@ -34,3 +34,7 @@ Teilabnahme, kein vollständiger visueller Audit. Der letzte Deployment-Lauf [47
 - Die in UX_REWORK.md dokumentierten früheren Einschränkungen gelten weiter, soweit nicht ausdrücklich behoben.
 
 Die Arbeitsumgebung hatte Zugriff auf GitHub-Dateien und CI-Protokolle, aber keinen lokalen Git-Netzzugriff; lokale Build-/Browser-Tests wurden nicht ausgeführt. Die vorhandene CI bleibt die maßgebliche nächste technische Prüfung. Kein Test mit echten Spieleraccounts. Phase 7 bleibt offen, bis die wesentlichen Abnahmekriterien tatsächlich bestätigt sind.
+
+### Deployment-Stabilisierung
+
+- CI 47079343460: Build und Funktionsprüfungen erfolgreich, Spind-Rückkehrtest bestanden. Nächster Fehler: Cashback-Text unmittelbar nach Fütterung noch nicht aktualisiert, obwohl 6020 TT, 47 Fütterungen, 22 Extra-Fütterungen und der Drop im Save korrekt waren. Browser-Test wartet jetzt auf Start und Ende der Animation und den tatsächlichen 3300-TT-Text. Dieselben fachlichen Assertions bleiben bestehen. Designer-Rückkehr und Inbox prüfen explizit abgeschlossene UI-Zustände. Keine Spielregeln geändert, keine Testschritte deaktiviert. Neue CI-Abnahme offen.

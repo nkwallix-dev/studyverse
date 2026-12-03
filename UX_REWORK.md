@@ -126,3 +126,7 @@ Der erste Lauf hat den fehlenden Scroll-Helper im isolierten Trainer-Testkontext
 - Ausgangsstand `3bd68bf`: Angular-Build und vorgelagerte Funktionsprüfungen erfolgreich, Pages-Deployment wegen Browserfehler im Spind nicht durchgeführt (Run 47078338395). Der Browser-Test wartet nach Rückkehr aus der Bannerauswahl auf die tatsächlich gerenderten acht Slots; die Assertion bleibt unverändert.
 - Alte Shop-Benachrichtigungen ohne aktuelles Angebot führen in den Shop statt irrtümlich zu Achievements. Standalone-Historie erhält Tastaturfokus bei Aktualisierungen, benennt den Scrollbereich und stellt Ladefeedback zugänglich dar. Kurze Viewports erhalten eine kompaktere Inbox; bestehende Reward-/Economy-Logik unverändert.
 - Weitere Abnahme, offene Einschränkungen und tatsächliche Testnachweise siehe `UX_AUDIT.md`. Kein Abschluss aller sieben Phasen behauptet.
+
+### Deployment-Stabilisierung
+
+- CI 47079343460: Build und Funktionsprüfungen erfolgreich, Spind-Rückkehrtest bestanden. Nächster Fehler: Cashback-Text unmittelbar nach Fütterung noch nicht aktualisiert, obwohl 6020 TT, 47 Fütterungen, 22 Extra-Fütterungen und der Drop im Save korrekt waren. Browser-Test wartet jetzt auf Start und Ende der Animation und den tatsächlichen 3300-TT-Text. Dieselben fachlichen Assertions bleiben bestehen. Designer-Rückkehr und Inbox prüfen explizit abgeschlossene UI-Zustände. Keine Spielregeln geändert, keine Testschritte deaktiviert. Neue CI-Abnahme offen.
