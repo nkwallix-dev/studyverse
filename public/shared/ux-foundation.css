@@ -97,3 +97,35 @@
 /* The Spind uses its own choice classes, not the retired inventory card layout. */
 .universe.locker-mode .locker-preview .shop-live-stage{margin:0}
 .universe.locker-mode .locker-profile .cosmetic-text{line-height:1.35;overflow-wrap:anywhere;white-space:normal}
+
+/* Phase 3: own profile, compact achievements and separate settings. */
+.ux-shell .profile-local-heading{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 8px;flex:0 0 auto}
+.ux-shell .profile-local-heading .page-title{margin:0;flex:1}
+.ux-shell .profile-local-heading .btn{font-size:12px;padding:8px 12px;min-height:36px}
+.ux-shell .profile-view .profile-grid{grid-template-columns:minmax(245px,0.8fr) minmax(0,1.2fr);align-items:start;gap:var(--ux-gap,12px)}
+.ux-shell .own-player-card{position:relative;overflow:hidden;padding:0 14px 14px;min-width:0}
+.ux-shell .own-profile-banner{height:clamp(74px,13dvh,130px);margin:0 -14px 8px;overflow:hidden}
+.ux-shell .own-profile-banner app-cosmetic-banner{height:100%;display:block}
+.ux-shell .own-player-card .profile-avatar-wrap{position:relative;margin:-38px auto 6px;z-index:2}
+.ux-shell .own-player-card .large-avatar{background:var(--card2)}
+.ux-shell .own-player-card .progress-track{margin:12px 0}
+.ux-shell .own-player-card .profile-style-link{position:relative;z-index:5;width:100%;margin-top:12px}
+.ux-shell .own-profile-effect{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.ux-shell .profile-achievements-preview{display:grid;gap:12px;text-align:left;min-width:0}
+.ux-shell .profile-achievement-heading{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.ux-shell .profile-achievement-heading h2{margin:0;font-size:var(--ux-section-size,22px)}
+.ux-shell .profile-achievement-heading strong{color:var(--accent)}
+.ux-shell .profile-recent-achievements{display:grid;gap:8px}
+.ux-shell .profile-recent-item{display:flex;align-items:center;gap:10px;background:var(--card2);border:1px solid var(--border);border-radius:var(--ux-radius,12px);padding:8px;min-width:0}
+.ux-shell .profile-recent-item strong,.ux-shell .profile-recent-item small{display:block;overflow-wrap:anywhere}
+.ux-shell .profile-recent-item small{color:var(--muted);font-size:11px}
+.ux-shell .recent-achievement-icon{width:38px;height:38px;flex:none;display:grid;place-items:center;font-size:24px}
+.ux-shell .recent-achievement-icon img{width:100%;height:100%;object-fit:contain}
+.ux-shell .profile-view .settings{text-align:left;max-width:760px}
+.ux-shell .profile-achievement-filter{flex:0 0 auto;margin:4px 0 8px}
+.ux-shell .achievement-details summary{cursor:pointer;color:var(--accent);font-size:11px;font-weight:700}
+.ux-shell .achievement-card:not(.achievement-unlocked) .achievement-symbol{filter:saturate(.4)}
+.ux-shell .achievement-details[open] p{display:block!important;max-height:none!important;-webkit-line-clamp:unset!important;overflow:visible!important}
+.ux-shell .achievement-card:has(.achievement-details[open]){height:auto!important;min-height:max-content!important}
+@media(min-width:1001px){.ux-shell main.achievements-view .achievement-results{flex:1 1 0;min-height:0;overflow:auto}}
+@media(max-width:850px){.ux-shell .profile-view .profile-grid{grid-template-columns:minmax(0,1fr)}.ux-shell .profile-local-heading{gap:6px}.ux-shell .profile-local-heading .page-title{font-size:clamp(22px,6vw,32px)}.ux-shell .profile-local-heading .btn{font-size:11px}}

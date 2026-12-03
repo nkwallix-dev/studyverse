@@ -255,16 +255,12 @@ console.log('Shop reward honesty and TastyTokens wording verified.');
 // Profile editor: avatar brush and title dropdown must live beside the name input.
 const settingsTs=fs.readFileSync('src/app/app.ts','utf8');
 const settingsHtml=fs.readFileSync('src/app/app.html','utf8');
-const settingsSection=settingsHtml.slice(settingsHtml.indexOf('<div class="profile-panel settings">'),settingsHtml.indexOf('<h3>Dein Onlinekonto</h3>'));
-assert(settingsTs.includes('get unlockedTitles()'),'Profile must expose earned titles');
-assert(settingsTs.includes("get unlockedTitles(){return this.ownedCatalogItems.filter(item=>item.group==='title');}")&&
- settingsTs.includes("get ownedCatalogItems(){return [...this.items,...LEGACY_OWNED_ITEMS].filter(item=>item.group!=='dinoSkin'&&this.owns(item));}"),
- 'Only OWNED titles may be equipped, including previously purchased retired titles');
-assert(settingsTs.includes('setProfileTitle(id:string)'),'Title selection needs persistence handler');
-assert(settingsSection.indexOf('id="profile-title-select"')>settingsSection.indexOf('id="profile-name-input"'),'Title selection must appear directly under name field');
-assert(settingsSection.includes('(ngModelChange)="setProfileTitle($event)"'),'Changing title must trigger save handler');
-assert(settingsSection.includes('(click)="openAvatarPicker()"'),'Paintbrush in Profile bearbeiten should open selector');
-assert(settingsHtml.includes('class="modal avatar-picker-modal"'),'Avatar popup should be present');
+assert(settingsHtml.includes('profile-style-link')&&settingsHtml.includes('(click)="openInventory()"'),'Profile styling opens the central Spind');
+assert(!settingsHtml.includes('profile-title-select')&&!settingsHtml.includes('avatar-picker-modal'),'No duplicate cosmetics controls');
+assert(settingsHtml.includes('profile-settings-link')&&settingsHtml.includes('profile-name-input'),'Existing account settings remain reachable');
+assert(settingsTs.includes('recentProfileAchievements')&&settingsTs.includes('visibleAchievementGroups'),'Shared achievements data for overview and detail');
+assert(!settingsHtml.includes('aria-label="Achievements"><span>🏆</span> Achievements'),'No separate achievements sidebar destination');
+assert(settingsTs.includes("'#achievements'")&&settingsTs.includes("page==='achievements'?'profile':page"),'Legacy achievement links open profile subview');
 assert(settingsHtml.includes('class="top-profile-link"') && settingsHtml.includes('Mein Profil</span>'),
  'Studyverse must show the avatar and Mein Profil together in the top-right');
 assert(!settingsHtml.includes('class="sidebar-bottom"'),

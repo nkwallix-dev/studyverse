@@ -6,7 +6,7 @@
 
 1. Globales UI-Fundament (Implementierung begonnen; Abnahme nach Browser-/CI-Prüfung)
 2. Fortnite-inspiriertes Inventar-/Spind-Rework (Implementierung begonnen; Abnahme offen)
-3. Mein Profil und Integration der Achievements (geplant)
+3. Mein Profil und Integration der Achievements (implementiert; Abnahme offen)
 4. Item-Shop-Rework (geplant)
 5. Kenny und Begleiter-Integration (geplant)
 6. Benachrichtigungs- und Belohnungssystem (geplant)
@@ -55,3 +55,12 @@ Der erste Lauf hat den fehlenden Scroll-Helper im isolierten Trainer-Testkontext
 - Alte Inventar-UI-Tests auf das neue Slot-Konzept angepasst: Reihenfolge, nur besessene Kategorie, Inline-Vorschau, unveränderte Tokens/Inventar bei Vorschau/Ausrüstung, echtes Banner, Kenny-Skins, mobiles Scrollen. Der Shop behält sein Vergleichsmodal. CI und visuelle Abnahme offen.
 
 - CI: Die früheren Inventar-Assertions wurden erfolgreich ersetzt; Fach- und Funktionstests des ersten Folgecommits waren grün. Das Start-Bundle lag nach Spind-Lazy-Loading noch 5,28 kB über dem Limit. Daher wird auch der Dino-Designer erst bei Bedarf geladen. Kein höheres Budget. Die neue Auswahl verwendet eigene CSS-Klassen, damit alte Grid-Regeln des Inventars nicht eingreifen.
+
+## Phase 3 – Mein Profil und Achievements
+
+- Eigenes Profil behält Avatar, Namen, Titel, Level, XP-Fortschritt und vorhandene Rahmen-/Font-/Theme-Logik. Bestehende Banner- und Icon-Renderer sowie Effektpartikel werden wiederverwendet. Profil gestalten öffnet den Spind. Das fremde Player-Card-Modal bleibt unverändert; keine zusätzlichen öffentlichen Daten.
+- Redundante Avatar- und Titelauswahl samt Modal und Handlern entfernt. Einstellungen (Anzeigename, Account, Abmelden, Backup/Restore) sind eine eigene Profil-Unteransicht über das Zahnrad. Bestehende Sicherheitsprüfungen bleiben.
+- Achievements sind eine Profil-Unteransicht; Sidebar zeigt Mein Profil statt Achievements. Dashboard-Verlinkung und bestehendes go('achievements') führen dorthin, ebenso #achievements und #profile/achievements. Ein Statusfilter ersetzt die drei permanenten Filter; Details sind aufklappbar. Globaler Fortschritt ist unabhängig vom Filter.
+- Kompakte Vorschau maximal vier erreichte Erfolge: vorhandene Aktivitätseinträge liefern bekannte Zeitpunkte, danach bestehende Katalogreihenfolge. Keine neuen Zeitstempel oder DB-Felder. Freunde werden nicht gezählt, da die vorhandene Liste ein öffentliches Spielerverzeichnis und keine bestätigte Freundesliste ist.
+- Phase 2 unverändert übernommen. Vorheriger Browserlauf scheiterte beim sofortigen Auslesen nach Rückkehr aus dem Spind-Picker; Test wartet nun auf sichtbares Grid. Build und vollständiger Browserlauf müssen erneut geprüft werden.
+- Keine Änderung an Achievement-IDs, Bedingungen, Belohnungen, Besitzdaten, Firestore oder Popup-Logik. Phase 4 bleibt unbegonnen.

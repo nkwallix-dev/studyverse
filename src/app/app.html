@@ -39,7 +39,7 @@
     <nav class="navigation" aria-label="Hauptnavigation">
       <button [class.active]="view==='dashboard'" [attr.aria-current]="(view==='dashboard') ? 'page' : null" (click)="go('dashboard')" aria-label="Dashboard"><span>◈</span> Dashboard <small class="mobile-nav-label">Home</small><b>↗</b></button>
       <button [class.active]="view==='subjects'" [attr.aria-current]="(view==='subjects') ? 'page' : null" (click)="go('subjects')" aria-label="Lernwelten"><span>▦</span> Lernwelten <small class="mobile-nav-label">Welten</small><em>{{subjectsAll.length}}</em></button>
-      <button [class.active]="view==='achievements'" [attr.aria-current]="(view==='achievements') ? 'page' : null" (click)="go('achievements')" aria-label="Achievements"><span>🏆</span> Achievements <small class="mobile-nav-label">Erfolge</small><em>{{achievementTotals.done}}/{{achievementTotals.total}}</em></button>
+      <button [class.active]="view==='profile'" [attr.aria-current]="view==='profile' ? 'page' : null" (click)="go('profile')" aria-label="Mein Profil"><span>♙</span> Mein Profil <small class="mobile-nav-label">Profil</small></button>
       <button [class.active]="view==='shop'&&shopTab==='catalog'" [attr.aria-current]="(view==='shop'&&shopTab==='catalog') ? 'page' : null" (click)="go('shop')" aria-label="Item-Shop"><span>◇</span> Item-Shop <small class="mobile-nav-label">Shop</small><em>{{items.length}}</em></button>
       <button class="sidebar-inventory-link" [class.active]="view==='shop'&&shopTab==='inventory'" [attr.aria-current]="(view==='shop'&&shopTab==='inventory') ? 'page' : null" (click)="openInventory()" aria-label="Spind"><span aria-hidden="true"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M10 6a2 2 0 1 1 3 1.7c-.7.4-1 1-1 2.3l9 5.5a1.4 1.4 0 0 1-.7 2.5H3.7a1.4 1.4 0 0 1-.7-2.5L12 10"/></svg></span> Spind <small class="mobile-nav-label">Spind</small></button>
       <button class="sidebar-dino-link" [class.active]="view==='shop'&&shopTab==='kenny'" [attr.aria-current]="(view==='shop'&&shopTab==='kenny') ? 'page' : null" (click)="openDinoVerse()" aria-label="Dino-Verse"><span>🌋</span> Dino-Verse <small class="mobile-nav-label">Dino</small><b>↗</b></button>
@@ -52,7 +52,7 @@
     <header class="topbar">
       <div class="topbar-left">
         <div class="breadcrumbs"><span>✧</span><span class="top-brand-name">STUDYVERSE</span><span class="slash">/</span>
-          <strong>{{view==='dashboard'?'Dashboard':view==='subjects'?'Lernwelten':view==='shop'?(shopTab==='inventory'?'Spind':shopTab==='kenny'?'Kenny':shopTab==='designer'?'Dino-Designer':'Item-Shop'):view==='achievements'?'Achievements':view==='companions'?'Begleiter':view==='companion-equipment'?'Begleiter-Skillbaum':view==='friends'?'Freunde':'Mein Profil'}}</strong>
+          <strong>{{view==='dashboard'?'Dashboard':view==='subjects'?'Lernwelten':view==='shop'?(shopTab==='inventory'?'Spind':shopTab==='kenny'?'Kenny':shopTab==='designer'?'Dino-Designer':'Item-Shop'):view==='profile'&&profileTab==='achievements'?'Mein Profil / Achievements':view==='profile'&&profileTab==='settings'?'Mein Profil / Einstellungen':view==='companions'?'Begleiter':view==='companion-equipment'?'Begleiter-Skillbaum':view==='friends'?'Freunde':'Mein Profil'}}</strong>
         </div>
       </div>
       <div class="top-pills">
@@ -69,9 +69,9 @@
     <main
       [class.dashboard-view]="view === 'dashboard'"
       [class.learning-worlds-view]="view === 'subjects'"
-      [class.achievements-view]="view === 'achievements'"
+      [class.achievements-view]="view === 'profile' && profileTab === 'achievements'"
     >
-      <ng-container [ngSwitch]="view">
+      <ng-container [ngSwitch]="view === 'profile' && profileTab === 'achievements' ? 'achievements' : view">
         <ng-container *ngSwitchCase="'dashboard'">
           <div class="eyebrow">Willkommen zurück, {{profile.nickname}} <span>✧</span></div>
           <div class="hero">
@@ -236,57 +236,45 @@
         </ng-container>
 
         <ng-container *ngSwitchCase="'achievements'">
-          <h1 class="page-title">Deine <span>Achievements.</span></h1>
+          <div class="profile-local-heading"><button type="button" class="btn secondary" (click)="go('profile')">← Mein Profil</button><h1 class="page-title">Deine <span>Achievements.</span></h1></div>
           
           <div class="achievements-overview">
             <div class="achievement-overview-icon">🏆</div><div><small>GLOBALER ERFOLGSFORTSCHRITT</small><h2>{{achievementTotals.done}} <span>/ {{achievementTotals.total}} Achievements</span></h2>
             <div class="progress-track"><i [style.width.%]="achievementTotals.total?100*achievementTotals.done/achievementTotals.total:0"></i></div></div>
           </div>
-          <div class="achievement-filters">
-            <label>Fach<select [ngModel]="achievementSubject" (ngModelChange)="setAchievementSubject($event)">
-              <option *ngFor="let id of achievementSubjects" [value]="id">{{id==='Alle'?'Alle Fächer':id==='begleiter'?'🦖 Begleiter':(id==='nawi'?'NAWI · Naturwissenschaften':id.toUpperCase())}}</option>
-            </select></label>
-            <label>Test<select [(ngModel)]="achievementTest">
-              <option value="Alle">Alle Tests</option>
-              <option *ngFor="let trainer of achievementTests" [value]="trainer.id">{{trainer.title}}</option>
-              <option *ngIf="achievementSubject==='Alle'||achievementSubject==='begleiter'" value="kennyverse">Begleiter · Kennyverse</option>
-            </select></label>
-            <label>Sortieren nach<select [(ngModel)]="achievementSort" aria-label="Achievements sortieren">
-              <option value="open">Noch offen zuerst</option>
-              <option value="done">Freigeschaltet zuerst</option>
-              <option value="progress">Fortschritt (höchster zuerst)</option>
-              <option value="reward">TastyTokens-Belohnung (höchste zuerst)</option>
-              <option value="title">Name (A–Z)</option>
+          <div class="achievement-filters profile-achievement-filter">
+            <label>Status<select [(ngModel)]="achievementStatus" aria-label="Achievements filtern">
+              <option value="all">Alle</option><option value="done">Freigeschaltet</option><option value="open">Offen</option>
             </select></label>
           </div>
           <div class="ux-content-scroll achievement-results" role="region" aria-label="Achievements" tabindex="0">
-          <section *ngFor="let group of achievementGroups" class="achievements-section">
+          <section *ngFor="let group of visibleAchievementGroups" class="achievements-section">
             <div class="section-heading"><div><div class="eyebrow">{{group.trainer.subjectId.toUpperCase()}} · {{group.trainer.id}}</div><h2>{{group.trainer.title}} <span>✦</span></h2></div><span class="pill">{{group.items.length}} mögliche Erfolge</span></div>
             <div class="achievement-grid"><article class="achievement-card" *ngFor="let a of group.items" [class.achievement-unlocked]="a.done">
-              <div class="achievement-symbol">{{a.done?a.icon:'🔒'}}</div><div class="achievement-content"><div class="achievement-status">{{a.done?'✓ FREIGESCHALTET':'NOCH GESPERRT'}}</div>
-              <h3>{{a.title}}</h3><p>{{a.description}}</p><div class="achievement-reward"><app-cosmetic-icon id="tasty_token" fallback="🪙" class="token-icon"/> +{{a.reward | number}} TT {{a.done?'· verdient':'· bei Abschluss'}}</div><div class="achievement-foot"><span>{{a.value}} / {{a.target}}</span><span>{{a.percent}}%</span></div>
-              <div class="progress-track"><i [style.width.%]="a.percent"></i></div></div>
+              <div class="achievement-symbol">{{a.icon}}</div><div class="achievement-content"><div class="achievement-status">{{a.done?'✓ FREIGESCHALTET':'NOCH GESPERRT'}}</div>
+              <h3>{{a.title}}</h3><details class="achievement-details"><summary>Details</summary><p>{{a.description}}</p><div class="achievement-reward"><app-cosmetic-icon id="tasty_token" fallback="🪙" class="token-icon"/> +{{a.reward | number}} TT {{a.done?'· verdient':'· bei Abschluss'}}</div><div class="achievement-foot"><span>{{a.value}} / {{a.target}}</span><span>{{a.percent}}%</span></div>
+              <div class="progress-track"><i [style.width.%]="a.percent"></i></div></details></div>
             </article></div>
           </section>
-          <section *ngIf="showCompanionAchievements" class="achievements-section kenny-achievement-section" aria-label="Begleiter-Achievements">
+          <section *ngIf="visibleCompanionAchievements.length" class="achievements-section kenny-achievement-section" aria-label="Begleiter-Achievements">
             <div class="section-heading">
               <div><div class="eyebrow">🦖 BEGLEITER · KENNYVERSE</div><h2>Kennys Achievements <span>✦</span></h2></div>
-              <span class="pill">{{companionAchievementCards.length}} mögliche Erfolge</span>
+              <span class="pill">{{visibleCompanionAchievements.length}} Erfolge</span>
             </div>
             <div class="achievement-grid">
-              <article class="achievement-card" *ngFor="let badge of companionAchievementCards" [class.achievement-unlocked]="badge.done">
+              <article class="achievement-card" *ngFor="let badge of visibleCompanionAchievements" [class.achievement-unlocked]="badge.done">
                 <div class="achievement-symbol kenny-achievement-symbol"><img [src]="badge.asset" [alt]="badge.title" loading="lazy" /></div>
                 <div class="achievement-content">
                   <div class="achievement-status">{{badge.done?'✓ FREIGESCHALTET':'🔒 NOCH GESPERRT'}}</div>
-                  <h3>{{badge.title}}</h3><p>{{badge.description}}</p>
+                  <h3>{{badge.title}}</h3><details class="achievement-details"><summary>Details</summary><p>{{badge.description}}</p>
                   <div class="achievement-reward">🦖 {{badge.category}} · Kennyverse</div>
                   <div class="achievement-foot"><span>{{badge.value}} / {{badge.target}}</span><span>{{badge.percent}}%</span></div>
-                  <div class="progress-track"><i [style.width.%]="badge.percent"></i></div>
+                  <div class="progress-track"><i [style.width.%]="badge.percent"></i></div></details>
                 </div>
               </article>
             </div>
           </section>
-          <div class="empty-tests" *ngIf="achievementGroups.length===0 && !showCompanionAchievements"><span>🪐</span><h3>Hier wartet noch ein Universum voller Erfolge.</h3><p>Beim Hinzufügen neuer Tests erscheinen hier automatisch deren Achievements.</p></div>
+          <div class="empty-tests" *ngIf="visibleAchievementGroups.length===0 && !visibleCompanionAchievements.length"><span>🪐</span><h3>Hier wartet noch ein Universum voller Erfolge.</h3><p>Beim Hinzufügen neuer Tests erscheinen hier automatisch deren Achievements.</p></div>
           </div>
         </ng-container>
 
@@ -475,32 +463,37 @@
         </ng-container>
         <ng-container *ngSwitchCase="'profile'">
           <section class="profile-view">
-          <h1 class="page-title">Dein <span>Profil.</span></h1>
-          <p class="page-subtitle">{{cloudConfigured?'Dein Fortschritt wird über dein Onlinekonto synchronisiert.':'Bis zur Firebase-Aktivierung wird weiterhin lokal gespeichert.'}}</p>
-          <div class="ux-content-scroll profile-content" role="region" aria-label="Profil und Einstellungen" tabindex="0"><div class="profile-grid"><div class="profile-panel"><div class="profile-avatar-wrap">
-     <div class="large-avatar"><app-cosmetic-icon [id]="currentAvatar" [avatar]="true" [fallback]="currentAvatar || '🧪'" label="Mein Avatar" [decorative]="false" [lazy]="false" class="avatar-icon"/></div>
-     <button type="button" class="profile-avatar-brush" (click)="openAvatarPicker()" aria-label="Avatar ändern" title="Avatar ändern">🖌️</button>
-   </div><h2>{{profile.nickname}}</h2><p class="profile-current-title">✦ {{title}}</p><span class="pill">⚡ LEVEL {{level}}</span><div class="progress-track"><i [style.width.%]="levelProgress"></i></div><p>{{profile.xp | number}} XP gesammelt</p><div class="profile-stats"><div><b>{{profile.tokens | number}}</b><small>TT</small></div><div><b>{{claimed}}</b><small>Items</small></div><div><b>{{subjectsAll.length}}</b><small>Fächer</small></div></div></div>
+          <div class="profile-local-heading">
+            <button *ngIf="profileTab==='settings'" type="button" class="btn secondary" (click)="go('profile')">← Mein Profil</button>
+            <h1 class="page-title">{{profileTab==='settings'?'Deine':'Dein'}} <span>{{profileTab==='settings'?'Einstellungen.':'Profil.'}}</span></h1>
+            <button *ngIf="profileTab!=='settings'" type="button" class="btn secondary profile-settings-link" (click)="openProfileSettings()" aria-label="Einstellungen öffnen">⚙ Einstellungen</button>
+          </div>
+          <div class="ux-content-scroll profile-content" role="region" aria-label="Mein Profil" tabindex="0">
+          <div class="profile-grid" *ngIf="profileTab==='overview';else profileSettings">
+            <div class="profile-panel own-player-card">
+              <div class="own-profile-banner"><app-cosmetic-banner [banner]="profile.equipped['banner'] || 'default'" [loading]="'eager'" /></div>
+              <div class="profile-avatar-wrap"><div class="large-avatar"><app-cosmetic-icon [id]="currentAvatar" [avatar]="true" [fallback]="currentAvatar || '🧪'" label="Mein Avatar" [decorative]="false" [lazy]="false" class="avatar-icon"/></div></div>
+              <h2>{{profile.nickname}}</h2><p class="profile-current-title cosmetic-text" [attr.data-font]="profile.equipped['font'] || 'standard'">✦ {{title}}</p>
+              <span class="pill">⚡ LEVEL {{level}}</span><div class="progress-track"><i [style.width.%]="levelProgress"></i></div>
+              <div class="profile-stats"><div><b>{{profile.xp | number}}</b><small>Gesamt-XP</small></div><div><b>{{claimed}}</b><small>Cosmetics</small></div></div>
+              <div *ngIf="ownProfileEffect as effect" class="shop-live-stage own-profile-effect" [attr.data-fx]="effect.equip || effect.id" aria-hidden="true"><div class="shop-live-fx"><span *ngFor="let particle of previewParticleSlots" [style.--particle-index]="particle"><app-cosmetic-icon *ngIf="effect.id==='effect_coinrain';else ownEffectText" id="tasty_token" fallback="🪙" class="token-icon"/><ng-template #ownEffectText>{{previewParticle(effect,particle)}}</ng-template></span></div></div>
+              <button type="button" class="btn secondary profile-style-link" (click)="openInventory()">🖌 Profil gestalten</button>
+            </div>
+            <section class="profile-panel profile-achievements-preview" aria-label="Achievement-Übersicht">
+              <div class="profile-achievement-heading"><h2>Achievements</h2><strong>{{achievementTotals.done}} / {{achievementTotals.total}}</strong></div>
+              <div class="progress-track" role="progressbar" aria-label="Achievement-Fortschritt" [attr.aria-valuenow]="achievementTotals.done" [attr.aria-valuemax]="achievementTotals.total" aria-valuemin="0"><i [style.width.%]="achievementTotals.total?100*achievementTotals.done/achievementTotals.total:0"></i></div>
+              <div class="profile-recent-achievements">
+                <div class="profile-recent-item" *ngFor="let badge of recentProfileAchievements"><span class="recent-achievement-icon"><img *ngIf="badge.asset;else recentIcon" [src]="badge.asset" alt="" /><ng-template #recentIcon>{{badge.icon}}</ng-template></span><div><strong>{{badge.title}}</strong><small>✓ Freigeschaltet <ng-container *ngIf="badge.date">· {{badge.date | date:'dd.MM.yyyy'}}</ng-container></small></div></div>
+                <p *ngIf="!recentProfileAchievements.length">Deine ersten Achievements warten auf dich. <button class="text-link" (click)="go('subjects')">Lernwelten entdecken →</button></p>
+              </div>
+              <button type="button" class="btn secondary" (click)="go('achievements')">Alle Achievements ↗</button>
+            </section>
+          </div>
+          <ng-template #profileSettings>
           <div class="profile-panel settings">
-<h3>Profil bearbeiten</h3>
-<label for="profile-name-input">Dein Anzeigename</label>
-<div class="inline-form"><input id="profile-name-input" [(ngModel)]="nicknameEdit" maxlength="24"><button class="btn primary" (click)="saveNickname()">Speichern</button></div>
-<div class="profile-edit-field">
-  <label for="profile-title-select">Dein Titel</label>
-  <select id="profile-title-select" class="profile-title-select" [ngModel]="profile.equipped['title'] || ''" (ngModelChange)="setProfileTitle($event)">
-    <option value="">✦ Weltenentdecker (Standard)</option>
-    <option *ngFor="let item of unlockedTitles" [value]="item.id">{{item.icon}} {{itemDisplayName(item)}}</option>
-  </select>
-  <small>Nur freigeschaltete Titel · Wird direkt gespeichert</small>
-</div>
-<div class="profile-edit-field">
-  <label>Dein Avatar</label>
-  <div class="profile-avatar-edit">
-    <div class="profile-avatar-edit-preview"><app-cosmetic-icon [id]="currentAvatar" [avatar]="true" [fallback]="currentAvatar || '🧪'" label="Mein Avatar" [decorative]="false" [lazy]="false" class="avatar-icon"/></div>
-    <div class="profile-avatar-edit-meta"><strong>Aktueller Avatar</strong><small>{{unlockedAvatars.length}} zusätzliche Avatare freigeschaltet</small></div>
-    <button type="button" class="btn secondary profile-avatar-edit-btn" (click)="openAvatarPicker()">🖌️ Avatar ändern</button>
-  </div>
-</div>
+          <h3>Profil bearbeiten</h3>
+          <label for="profile-name-input">Dein Anzeigename</label>
+          <div class="inline-form"><input id="profile-name-input" [(ngModel)]="nicknameEdit" maxlength="24"><button class="btn primary" (click)="saveNickname()">Speichern</button></div>
           <h3>Dein Onlinekonto</h3>
           <div class="cloud-account-summary" *ngIf="cloudConfigured && cloud.session">
             <strong>☁️ @{{cloudUser}}</strong><span>{{cloudStatus}}</span>
@@ -527,7 +520,7 @@
               <button type="button" class="btn secondary" *ngIf="canUndoRestore" (click)="undoStudyverseRestore()">↶ Letzte Wiederherstellung rückgängig machen</button>
               <p class="small muted">Offline kannst du eine JSON-Sicherung weiterhin wiederherstellen. Cloud-Accounts übernehmen aus JSON keine XP, TastyTokens oder Cosmetics mehr. Ein archivierter Altstand dient nur als herunterladbare Kopie.</p>
             </div>
-          </details></div></div></div>
+          </details></div></ng-template></div>
           </section>
         </ng-container>
       </ng-container>
@@ -820,22 +813,6 @@
   <app-kenny-pool-dialog *ngIf="kennyPoolOpen" [kennyLevel]="kennyLevel" [kennyOdds]="kennyOdds"
     [kennyPoolPreview]="kennyPoolPreview" [kennyRegularExclusivesComplete]="kennyRegularExclusivesComplete"
     [ownedEventIds]="kennyOwnedEventIds" (closeRequested)="kennyPoolOpen=false"/>
-
-  <div class="veil avatar-picker-veil" *ngIf="avatarPickerOpen" role="dialog" aria-modal="true" aria-label="Avatar auswählen" (click)="closeAvatarPicker()">
-    <div class="modal avatar-picker-modal" (click)="$event.stopPropagation()">
-      <div class="eyebrow">🖌️ PERSONALISIERUNG</div>
-      <h2>Wähle deinen <span>Avatar.</span></h2>
-      <p>Nur freigeschaltete Avatare – dein Outfit gilt in allen Lernwelten.</p>
-      <div class="avatar-pick-grid">
-        <button type="button" class="avatar-pick-item" [class.picked]="currentAvatar==='🧪'" (click)="selectProfileAvatar('default')"><span><app-cosmetic-icon id="default" fallback="🧪" label="Standard-Avatar" [decorative]="false" class="avatar-icon"/></span><b>Standard</b><small>{{currentAvatar==='🧪'?'✓ Ausgewählt':'Gratis'}}</small></button>
-        <button type="button" class="avatar-pick-item" *ngFor="let item of unlockedAvatars" [class.picked]="avatarSelected(item)" (click)="selectProfileAvatar(item.id)">
-          <span><app-cosmetic-icon [id]="item.id" [fallback]="item.icon" [label]="item.name" [decorative]="false" class="avatar-icon"/></span><b>{{itemDisplayName(item)}}</b><small>{{avatarSelected(item)?'✓ Ausgewählt':'Ausrüsten'}}</small>
-        </button>
-      </div>
-      <p *ngIf="unlockedAvatars.length===0" class="avatar-picker-hint">Weitere Avatare findest du in den Drops des Item-Shops.</p>
-      <button type="button" class="btn secondary full" (click)="closeAvatarPicker()">Schließen</button>
-    </div>
-  </div>
 
   <div class="veil" *ngIf="intro && cloudReady && !cloudConfigured" role="dialog" aria-modal="true">
     <div class="modal welcome"><div class="modal-symbol">🧪</div><span class="eyebrow">A LEGEND RETURNS</span><h2>Willkommen im <span>STUDYVERSE.</span></h2><p>Du hast schon in CHEMVERSE gelernt? Willst du deinen bisherigen Spielstand mit XP, TT und gekauften Items übernehmen?</p>

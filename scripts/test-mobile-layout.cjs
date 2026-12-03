@@ -90,7 +90,7 @@ async function main(){
     return {top:b.top,height:b.height,left:b.left,sideWidth:s.width,sideTop:s.top,pageHeight:document.documentElement.scrollHeight,viewport:innerHeight};
    });
    const baseline=await geometry();
-   for(const name of ['Lernwelten','Achievements','Item-Shop','Spind','Dino-Verse','Begleiter']){
+   for(const name of ['Lernwelten','Mein Profil','Item-Shop','Spind','Dino-Verse','Begleiter']){
     await page.locator('.navigation button[aria-label="'+name+'"]').click();
     const actual=await geometry();
     assert(Math.abs(actual.top-baseline.top)<=1&&Math.abs(actual.height-baseline.height)<=1&&Math.abs(actual.left-baseline.left)<=1&&Math.abs(actual.sideWidth-baseline.sideWidth)<=1&&Math.abs(actual.sideTop-baseline.sideTop)<=1,'Phase 1 shell geometry '+name+': '+JSON.stringify(actual));
@@ -243,7 +243,7 @@ async function main(){
    if(width===390)await page.screenshot({path:path.join(screenshots,'studyverse-dashboard-390.png'),fullPage:true});
    let shopFilterTop=null;
    for(const [label,nav] of [
-    ['Lernwelten','Lernwelten'],['Achievements','Achievements'],['Item-Shop','Item-Shop'],
+    ['Lernwelten','Lernwelten'],['Achievements','Mein Profil'],['Item-Shop','Item-Shop'],
     ['Spind','Spind'],['Dino-Verse','Dino-Verse'],['Begleiter','Begleiter']]){
     // Inventory stays inside the Shop; companions are a full destination.
     const button=width<=700&&label==='Spind'
@@ -251,6 +251,7 @@ async function main(){
      :page.locator('.navigation button[aria-label="'+nav+'"]');
     await button.waitFor({state:'visible',timeout:5000});
     await button.click();
+    if(label==='Achievements')await page.locator('.profile-achievements-preview button').click();
     await page.waitForTimeout(100);
     await check(page,'Studyverse '+label+' '+width);
     if(['Item-Shop','Spind'].includes(label)){
@@ -276,31 +277,16 @@ async function main(){
      assert.equal(worldColumns, 3);
      if (width === 390) await page.screenshot({ path: path.join(screenshots, 'studyverse-lernwelten-390.png') });
     }
-    if (label === 'Achievements' && width <= 700) {
-     if (width === 320) await page.setViewportSize({ width, height: 568 });
-     await page.evaluate(async () => {
-       await document.fonts.ready;
-       window.scrollTo({ top: 0, behavior: 'instant' });
-     });
-     const achievements = await page.locator('.achievement-grid').first().evaluate((grid) => {
-       const navTop = document.querySelector('.sidebar').getBoundingClientRect().top;
-       const cards = [...grid.children].slice(0, 4).map((card) => {
-         const { top, bottom } = card.getBoundingClientRect();
-         return { top, bottom };
-       });
-       return {
-         columns: getComputedStyle(grid).gridTemplateColumns.split(' ').length,
-         viewport: { width: innerWidth, height: innerHeight },
-         cards,
-         navTop,
-       };
-     });
-     assert.equal(achievements.columns, 2);
-     assert(achievements.cards.length === 4 &&
-       achievements.cards.every(({ top, bottom }) => top >= 0 && bottom <= achievements.navTop),
-       'Four achievements should fit above mobile navigation: ' + JSON.stringify(achievements));
-     if (width === 390) await page.screenshot({ path: path.join(screenshots, 'studyverse-achievements-390.png') });
-     if (width === 320) await page.setViewportSize({ width, height: 800 });
+    if(label==='Achievements'){
+     await page.locator('.achievement-results').waitFor();
+     assert.equal(await page.locator('.navigation button[aria-label="Achievements"]').count(),0);
+     assert.equal(await page.locator('.achievement-filters select').count(),1);
+     const details=page.locator('.achievement-details summary').first();
+     await details.click();
+     assert(await page.locator('.achievement-details[open]').first().isVisible());
+     await page.locator('.profile-local-heading button').click();
+     await page.locator('.profile-achievements-preview').waitFor();
+     assert(await page.locator('.profile-recent-item').count()<=4);
     }
     if(label==='Begleiter'){
      if (width <= 700) {
@@ -342,6 +328,7 @@ async function main(){
      await page.locator('.locker-picker').waitFor();
      assert.equal(await page.locator('.locker-preview').count(),1);
      await page.locator('.locker-heading button').click();
+     await page.locator('.locker-grid').waitFor();
      assert.equal(await page.locator('.locker-grid .locker-slot').count(),8);
      if(width===390)await page.screenshot({path:path.join(screenshots,'spind-390.png')});
     }
@@ -1185,24 +1172,8 @@ async function main(){
   assert(/1[, .]050 TT/.test(await maxPage.locator('.kenny-hint').innerText()),
    'Seven saved feeds beyond level 5 must show 1,050 TT gross cashback, including old saves');
   await maxPage.locator('.top-profile-link').click();
-  await maxPage.locator('.profile-avatar-edit-btn').click();
-  await maxPage.locator('.avatar-pick-grid').waitFor({state:'visible'});
-  const avatarLayout=await maxPage.evaluate(()=>{
-   const cards=[...document.querySelectorAll('.avatar-pick-item')];
-   const kenny=cards.find(card=>card.textContent.includes('Kenny Blau'));
-   const pink=cards.find(card=>card.textContent.includes('Kenny Pink'));
-   const bot=cards.find(card=>card.textContent.includes('Data-Bot Avatar'));
-   const image=kenny.querySelector('img').getBoundingClientRect();
-   return {kennyHeight:kenny.getBoundingClientRect().height,botHeight:bot.getBoundingClientRect().height,
-    imageWidth:image.width,imageHeight:image.height,pinkOwned:!!pink};
-  });
-  assert(avatarLayout.pinkOwned&&Math.abs(avatarLayout.kennyHeight-avatarLayout.botHeight)<=4&&
-   avatarLayout.imageWidth<=60&&avatarLayout.imageHeight<=60,
-   'Kenny must have the same avatar tile size as the other avatars: '+JSON.stringify(avatarLayout));
-  await maxPage.screenshot({path:path.join(screenshots,'kenny-avatar-picker-390.png')});
-  await maxPage.locator('.avatar-picker-modal .btn.secondary').click();
-  await maxPage.locator('.navigation button[aria-label="Item-Shop"]').click();
-  await maxPage.locator('.shop-view-tabs button').filter({hasText:'Spind'}).click();
+  await maxPage.locator('.profile-style-link').click();
+  await maxPage.locator('.locker-grid').waitFor();
   await maxPage.locator('.locker-grid [data-slot="avatar"]').click();
   const lockerArtHeights=await maxPage.locator('.locker-choice .item-art').evaluateAll(elements=>elements.map(el=>el.getBoundingClientRect().height));
   assert(lockerArtHeights.length>=4&&lockerArtHeights.every(height=>Math.abs(height-lockerArtHeights[0])<=1),'Equal avatar thumbnail sizes');
@@ -1927,7 +1898,13 @@ async function main(){
    viewport:document.documentElement.clientHeight,
    controls:document.querySelectorAll('.profile-view input,.profile-view button,.profile-view select').length
   }));
-  assert(profileHeight.controls>=5,'Profile settings must keep all interactive controls');
+  assert(profileHeight.controls>=3,'Profile must expose styling, achievements and settings');
+  await desktopPage.locator('.profile-settings-link').click();
+  await desktopPage.locator('#profile-name-input').waitFor();
+  assert.equal(await desktopPage.locator('#profile-title-select').count(),0);
+  assert(await desktopPage.locator('.profile-advanced-tools').isVisible());
+  await desktopPage.locator('.profile-local-heading button').first().click();
+  await desktopPage.locator('.own-player-card').waitFor();
   assert(profileHeight.scroll-profileHeight.viewport<=12,
    'Desktop profile should not require scrolling: '+JSON.stringify(profileHeight));
   const sidebar=await desktopPage.locator('.sidebar').evaluate(el=>({height:el.clientHeight,content:el.scrollHeight}));

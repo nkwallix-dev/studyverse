@@ -111,7 +111,7 @@ export class App implements OnInit,OnDestroy {
  readonly subjects=SUBJECTS;
  readonly items=[...SHOP_ITEMS,...KENNY_ITEMS];
  view:View='dashboard'; selected:string|null=null; search=''; group='Alle'; shopGroup='Alle';
- shopDrop='global'; spotlightRewardId=''; shopTab:'catalog'|'inventory'|'kenny'|'designer'='catalog'; inventoryDrop='Alle'; inventoryGroup='Alle'; inventorySearch=''; previewed:ShopItem|null=null; avatarPickerOpen=false;
+ shopDrop='global'; spotlightRewardId=''; shopTab:'catalog'|'inventory'|'kenny'|'designer'='catalog'; inventoryDrop='Alle'; inventoryGroup='Alle'; inventorySearch=''; previewed:ShopItem|null=null; profileTab:'overview'|'achievements'|'settings'='overview';
  kennyAutoTutorial = false;
   kennyClock=Date.now();kennyBusy=false;kennyFeeding=false;kennyVisibleFeeds:number|null=null;kennyError='';kennyCustomizeOpen=false;kennyPoolOpen=false;
  kennyReveals: KennyReveal[] = [];
@@ -131,7 +131,7 @@ export class App implements OnInit,OnDestroy {
  moderationNotice:AccountNotice|null=null;
  noticePreview=false;noticeSaving=false;noticeError='';
  private noticeCheckId=0;
- achievementSubject='Alle';achievementTest='Alle';achievementSort:'open'|'done'|'progress'|'reward'|'title'='open';
+ achievementStatus:'all'|'done'|'open'='all';
  profile:Profile=this.load(); public today=new Date();
  private onReturn=()=>{
   // A returning Cloud player must hydrate the latest remote profile FIRST;
@@ -202,6 +202,9 @@ export class App implements OnInit,OnDestroy {
    }
    if(['#inventory','#inventar','#spind','#locker'].includes(window.location.hash.toLowerCase())){
      this.view='shop';this.shopTab='inventory';
+   }
+   if(['#achievements','#profile/achievements','#profile-achievements','#erfolge','#profile/settings','#settings'].includes(window.location.hash.toLowerCase())){
+     this.view='profile';this.profileTab=window.location.hash.toLowerCase().includes('settings')?'settings':'achievements';
    }
    if(window.location.hash==='#profile'||window.location.hash==='#companions'){
      this.view=window.location.hash==='#profile'?'profile':'companions';
@@ -1264,11 +1267,6 @@ export class App implements OnInit,OnDestroy {
    this.save();
  }
  get trainers(){return TRAINERS;}
- get achievementSubjects(){return ['Alle',...new Set(TRAINERS.map(t=>t.subjectId)),'begleiter'];}
- get showCompanionAchievements():boolean {
-   return (this.achievementSubject==='Alle'||this.achievementSubject==='begleiter') &&
-     (this.achievementTest==='Alle'||this.achievementTest==='kennyverse');
- }
  get companionAchievementCards() {
    const state=this.companionState;
    const items=COMPANION_ITEMS.map(item=>{
@@ -1285,36 +1283,31 @@ export class App implements OnInit,OnDestroy {
        value,target,done:value>=target,percent:Math.min(100,Math.round(value/target*100)),reward:0,
        asset:`kenny/skins/kenny-${this.kennySkin}-portrait.png`,category:`${target} Kombinations-Runs`};
    });
-   return [...items,...fusions].sort((a,b)=>{
-     switch(this.achievementSort){
-       case 'done':return Number(b.done)-Number(a.done)||b.percent-a.percent;
-       case 'progress':return b.percent-a.percent||Number(a.done)-Number(b.done);
-       case 'title':return a.title.localeCompare(b.title,'de');
-       case 'reward':return b.reward-a.reward||b.percent-a.percent;
-       default:return Number(a.done)-Number(b.done)||b.percent-a.percent;
-     }
-   });
+   return [...items,...fusions];
  }
- get achievementTests(){return TRAINERS.filter(t=>this.achievementSubject==='Alle'||t.subjectId===this.achievementSubject);}
  get achievementGroups(){
-   return this.achievementTests.filter(t=>this.achievementTest==='Alle'||t.id===this.achievementTest).map(trainer=>{
+   return TRAINERS.map(trainer=>{
      const snapshot=this.snapshot(trainer);
      const items=trainer.achievements.map(a=>{
        const value=achievementValue(a,snapshot);
        return {...a,value,done:value>=a.target,percent:Math.min(100,Math.round(value/a.target*100))};
-     }).sort((a,b)=>{
-       switch(this.achievementSort){
-         case 'done':return Number(b.done)-Number(a.done)||b.percent-a.percent;
-         case 'progress':return b.percent-a.percent||Number(a.done)-Number(b.done);
-         case 'reward':return b.reward-a.reward||b.percent-a.percent;
-         case 'title':return a.title.localeCompare(b.title,'de');
-         default:return Number(a.done)-Number(b.done)||b.percent-a.percent;
-       }
      });
      return {trainer,items};
    });
  }
- get achievementTotals(){const gs=this.achievementGroups;const extra=this.showCompanionAchievements?this.companionAchievementCards:[];return {total:gs.reduce((n,g)=>n+g.items.length,0)+extra.length,done:gs.reduce((n,g)=>n+g.items.filter(a=>a.done).length,0)+extra.filter(a=>a.done).length};}
+ get achievementTotals(){const gs=this.achievementGroups;const extra=this.companionAchievementCards;return {total:gs.reduce((n,g)=>n+g.items.length,0)+extra.length,done:gs.reduce((n,g)=>n+g.items.filter(a=>a.done).length,0)+extra.filter(a=>a.done).length};}
+ private visibleAchievement(done:boolean){return this.achievementStatus==='all'||(this.achievementStatus==='done')===done;}
+ get visibleAchievementGroups(){return this.achievementGroups.map(g=>({...g,items:g.items.filter(a=>this.visibleAchievement(a.done)).sort((a,b)=>Number(a.done)-Number(b.done)||b.percent-a.percent)})).filter(g=>g.items.length);}
+ get visibleCompanionAchievements(){return this.companionAchievementCards.filter(a=>this.visibleAchievement(a.done)).sort((a,b)=>Number(a.done)-Number(b.done)||b.percent-a.percent);}
+ get recentProfileAchievements(){
+   const dated=this.achievementGroups.flatMap(g=>g.items.filter(a=>a.done).map(a=>({
+     title:a.title,icon:a.icon,asset:'',date:this.profile.activity.find(e=>e.label==='🏆 '+a.title+' · '+g.trainer.title)?.date||''
+   })));
+   const companions=this.companionAchievementCards.filter(a=>a.done).map(a=>({title:a.title,icon:'',asset:a.asset,date:''}));
+   return [...dated,...companions].sort((a,b)=>(Date.parse(b.date)||0)-(Date.parse(a.date)||0)).slice(0,4);
+ }
+ get ownProfileEffect(){return this.items.find(item=>item.group==='fx'&&(item.equip||item.id)===this.profile.equipped['fx']);}
+ openProfileSettings(){this.go('profile');this.profileTab='settings';this.nicknameEdit=this.profile.nickname;}
  getTrainerForSubject(id:string){return TRAINERS.filter(t=>t.subjectId===id);}
  subjectHasTrainer(id:string):boolean{return TRAINERS.some(t=>t.subjectId===id && !!t.path);}
  subjectCountLabel(id:string):string{
@@ -1322,7 +1315,6 @@ export class App implements OnInit,OnDestroy {
    return count===1?'1 Test spielbereit':count>1?count+' Tests spielbereit':'Noch nicht verfügbar';
  }
  private snapshot(t:TrainerDef):Record<string,unknown>{const local=parse(read(t.saveKey));if(isObj(local))return local;const saved=this.profile.trainerSaves?.[t.id];if(isObj(saved))return saved;if(t.id==='nawi-test-01'&&isObj(this.profile.chemverseSave))return this.profile.chemverseSave;return {};}
- setAchievementSubject(id:string){this.achievementSubject=id;this.achievementTest='Alle';}
  private grantAchievementTokens():number{
    const ledger:Record<string,boolean>=this.profile.achievementTokenClaims || {};
    let paid=0;
@@ -1471,33 +1463,7 @@ export class App implements OnInit,OnDestroy {
  kennyAvatarForSkin(id:string|undefined){return kennyAvatarForSkin(id);}
  kennyRewardSkin(id:string|undefined){return id===KENNY_BLUE_SKIN.id?'blue':kennyAvatarSkin(id?.startsWith('kenny_skin_')?id.replace('kenny_skin_','kenny_avatar_'):id||'');}
  avatarEquipValue(item:ShopItem):string{return item.group==='avatar'?(kennyAvatarSkin(item.id)||item.id==='maths_avatar_pi'||item.id==='maths_owl'||item.id==='web_avatar_bug'?item.id:item.icon):(item.equip||item.id);}
- avatarSelected(item:ShopItem):boolean{return item.group==='avatar'&&this.active(item);}
- get unlockedAvatars(){return this.ownedCatalogItems.filter(item=>item.group==='avatar');}
- get unlockedTitles(){return this.ownedCatalogItems.filter(item=>item.group==='title');}
- setProfileTitle(id:string){
-   if(id){
-     const item=this.ownedCatalogItems.find(x=>x.id===id&&x.group==='title');
-     if(!item||!this.owns(item)){this.alert('Diesen Titel hast du noch nicht freigeschaltet.');return;}
-   }
-   this.profile.equipped['title']=id||'';
-   this.rememberEquipment('title');
-   this.save();
-   this.alert('🏅 Titel geändert: '+this.title);
- }
-
- openAvatarPicker(){this.avatarPickerOpen=true;}
- closeAvatarPicker(){this.avatarPickerOpen=false;}
- selectProfileAvatar(id:string){
-   if(id==='default'){
-     this.profile.equipped['avatar']=defaultEquip().avatar;
-   } else {
-     const item=this.ownedCatalogItems.find(x=>x.id===id&&x.group==='avatar');
-     if(!item||!this.owns(item)){this.alert('Diesen Avatar musst du erst im Item-Shop erhalten.');return;}
-     this.profile.equipped['avatar']=this.avatarEquipValue(item);
-   }
-   this.avatarPickerOpen=false;this.rememberEquipment('avatar');this.save();this.alert('🖌️ Avatar aktualisiert!');
- }
- go(page:View){if(page==='achievements'||page==='shop')this.syncTrainer();this.view=page;this.selected=null;this.previewed=null;if(page==='shop')this.shopTab='catalog';if(page==='companions'){this.kennyClock=Date.now();this.settleKennyIfExpired();}if(page==='friends')void this.refreshFriends();document.querySelector('.ux-shell > .workspace > main')?.scrollTo({top:0,behavior:'instant'});window.scrollTo({top:0,behavior:'smooth'});}
+ go(page:View){if(page==='achievements'||page==='shop'||page==='profile')this.syncTrainer();this.profileTab=page==='achievements'?'achievements':'overview';if(page==='achievements')this.achievementStatus='all';this.view=page==='achievements'?'profile':page;this.selected=null;this.previewed=null;if(page==='shop')this.shopTab='catalog';if(page==='companions'){this.kennyClock=Date.now();this.settleKennyIfExpired();}if(page==='friends')void this.refreshFriends();document.querySelector('.ux-shell > .workspace > main')?.scrollTo({top:0,behavior:'instant'});window.scrollTo({top:0,behavior:'smooth'});}
  choose(id:string){if(!this.subjectHasTrainer(id))return;this.selected=id;this.view='subjects';document.querySelector('.ux-shell > .workspace > main')?.scrollTo({top:0,behavior:'instant'});window.scrollTo({top:0,behavior:'smooth'});}
  startImport(){if(this.rejectUnsafeBackupRestore())return;this.intro=false;this.importOpen=true;write(INTRO,'1');}
  skipIntro(){this.intro=false;write(INTRO,'1');}
