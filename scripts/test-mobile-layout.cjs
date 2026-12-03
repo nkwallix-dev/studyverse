@@ -710,6 +710,21 @@ async function main(){
     'The collector prize button must stay above the single-row mobile navigation: '+
      JSON.stringify(poolButtonFit));
    const before=await poolPage.locator('.kenny-stage').boundingBox();
+   // Inspect the exact third sprite frame without consuming tokens or changing saves.
+   const mealGeometry=await poolPage.locator('.kenny-play>.kenny-stage').evaluate(stage=>{
+     const sprite=stage.querySelector('.kenny-sprite'),meat=stage.querySelector('.kenny-meat');
+     const idle=sprite.getBoundingClientRect(),bounds=stage.getBoundingClientRect();
+     stage.classList.add('kenny-feeding');
+     try{
+       for(const el of [sprite,meat]){
+         for(const anim of el.getAnimations()){anim.pause();anim.currentTime=2000;}
+       }
+       const s=sprite.getBoundingClientRect(),m=meat.getBoundingClientRect();
+       return {idle:(idle.left+idle.width/2-bounds.left)/bounds.width,dx:Math.abs(s.left+s.width*.8-m.left-m.width/2),dy:Math.abs(s.top+s.height*.64-m.top-m.height/2),width:s.width,height:s.height,visible:Number(getComputedStyle(meat).opacity),inside:s.left>=bounds.left-2&&s.right<=bounds.right+2};
+     }finally{stage.classList.remove('kenny-feeding');}
+   });
+   assert(mealGeometry.inside&&mealGeometry.visible>.9&&mealGeometry.dx<=Math.max(4,mealGeometry.width*.025)&&mealGeometry.dy<=Math.max(5,mealGeometry.height*.065),'Kenny mouth and delivered meal must align: '+JSON.stringify(mealGeometry));
+   if(width>700)assert(mealGeometry.idle<.46&&mealGeometry.idle>.42,'Desktop Kenny stands slightly left of center');
    if(width>700){
      const controls=await poolPage.locator('.kenny-controls').boundingBox(),season=await poolPage.locator('.kenny-season-summary').boundingBox();
      assert(before&&controls&&season&&controls.x>=before.x+before.width-1&&season.x>=before.x+before.width-1,'Feeding controls and season info belong to the right of Kenny');
