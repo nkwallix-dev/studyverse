@@ -84,16 +84,21 @@
    if(openedOwner!==owner()){close();return;}
    const events=list(),unread=events.filter(e=>!e.read).length;
    const oldScroll=panel.querySelector('.notification-list')?.scrollTop||0;
+   const focused=document.activeElement;
+   const restoreFocus=panel.contains(focused);
+   const focusedEvent=focused?.closest('[data-event]')?.dataset.event;
+   const focusedLabel=focused?.getAttribute('aria-label')||focused?.textContent;
+   const focusedList=focused?.classList.contains('notification-list');
    panel.replaceChildren();
    const section=el('section','notification-panel');section.setAttribute('role','dialog');section.setAttribute('aria-label','Benachrichtigungen');
    const header=el('header','notification-heading'),title=el('h2','','Benachrichtigungen');
    const closeButton=button('✕',close,'notification-close');closeButton.setAttribute('aria-label','Schließen');header.append(title,closeButton);section.append(header);
    const toolbar=el('div','notification-toolbar'),all=button('Alle als gelesen',()=>mark(null));
    all.disabled=!unread;toolbar.append(el('span','',unread?unread+' ungelesen':events.length?'Alles gelesen':''),all);section.append(toolbar);
-   if(loading)section.append(el('p','','Benachrichtigungen werden geladen …'));
+   if(loading){const status=el('p','','Benachrichtigungen werden geladen …');status.setAttribute('role','status');section.append(status);}
    if(error){const e=el('p','',error);e.setAttribute('role','alert');section.append(e,button('Erneut versuchen',()=>refresh(true)));}
    if(!events.length&&!loading&&!error)section.append(el('p','','Du hast noch keine Benachrichtigungen.'));
-   const items=el('div','notification-list');items.tabIndex=0;
+   const items=el('div','notification-list');items.tabIndex=0;items.setAttribute('role','region');items.setAttribute('aria-label','Ereignisse');
    for(const event of events.slice(0,limit)){
      const row=el('article','notification-entry'+(event.read?'':' unread'));row.dataset.event=event.id;
      const art=el('span','notification-art',event.icon||'✦');
@@ -109,6 +114,12 @@
    }
    if(events.length>limit)items.append(button('Ältere laden',()=>{limit+=20;render();}));
    section.append(items);panel.append(section);items.scrollTop=oldScroll;
+   if(restoreFocus){
+     const row=focusedEvent?[...items.children].find(node=>node.dataset.event===focusedEvent):null;
+     const controls=[...(row||section).querySelectorAll('button:not(:disabled),a')];
+     const match=controls.find(node=>(node.getAttribute('aria-label')||node.textContent)===focusedLabel);
+     (focusedList?items:match||row?.querySelector('a,button:not(:disabled)')||closeButton).focus({preventScroll:true});
+   }
  }
  function toggle(){
    if(panel){close();return;}

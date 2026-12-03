@@ -435,7 +435,7 @@ export class App implements OnInit,OnDestroy {
    if(event.target==='companions'){this.openCompanions();return;}
    if(event.target==='skill'){this.go('companion-equipment');return;}
    if(item&&this.owns(item)){this.openInventory();this.inventoryGroup=item.group;this.inventorySearch=item.id;return;}
-   if(event.target==='shop'&&item&&this.shopUnowned.some(i=>i.id===item.id)){this.go('shop');this.shopMode='discover';this.preview(item);return;}
+   if(event.target==='shop'){this.go('shop');this.shopMode='discover';if(item&&this.shopUnowned.some(i=>i.id===item.id))this.preview(item);return;}
    if(event.target==='locker'){this.openInventory();return;}
    if(event.id.startsWith('level:'))this.go('profile');else this.go('achievements');
  }

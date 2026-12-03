@@ -229,3 +229,8 @@
 @media(max-width:700px){.notification-anchor{right:12px;top:72px;width:calc(100vw - 24px)}.notification-panel{max-height:calc(100dvh - 160px)}.notification-bell{width:30px;height:32px}.notification-bell svg{width:18px}}
 
 .notification-actions{display:flex;gap:4px;align-items:center}.notification-actions a{display:grid;place-items:center;min-width:34px;min-height:34px;border:1px solid var(--border,#8886);border-radius:8px;color:var(--text,#fff);text-decoration:none}.notification-bell>span[hidden]{display:none}.notification-panel button:focus-visible,.notification-bell:focus-visible,.notification-actions a:focus-visible{outline:2px solid var(--accent,#b9a2ff);outline-offset:2px}.notification-art img{width:100%;height:100%;object-fit:contain}.standalone-notifications{--card:var(--panel,#24243c);--card2:var(--panel2,#32304b);--text:var(--fg,#f5f2ff);--muted:var(--muted-text,#b8b7cc);--border:var(--line,#8886);--accent:var(--accent2,#a995ff);--bg:#181827;z-index:2000}.ux-verse .notification-bell,.ux-kenny .notification-bell{color:inherit;background:transparent;flex:none}.notification-celebration .notification-art,.notification-celebration .notification-art .item-art{height:64px!important}
+
+/* Phase 7: keep history within the available viewport, including landscape phones. */
+.notification-panel{box-sizing:border-box;overflow-wrap:anywhere}
+.notification-list{overscroll-behavior:contain}
+@media(max-height:500px){.notification-panel:not(.notification-celebration){max-height:calc(100dvh - 92px);padding:8px;gap:4px}.notification-heading h2{font-size:16px}}

@@ -975,8 +975,10 @@ async function main(){
   await maxPage.locator('.locker-choice.selected').filter({hasText:'Molekül-Matrix'}).waitFor();
   assert((await maxPage.locator('.locker-source').innerText()).includes('Durch Kenny, den Raptor freigeschaltet'));
   await maxPage.locator('.locker-heading button').click();
+  await maxPage.locator('.locker-grid .locker-slot').first().waitFor({state:'visible'});
   for(const width of [320,390]) {
     await maxPage.setViewportSize({width,height:475});
+    await maxPage.waitForFunction(()=>document.querySelectorAll('.locker-grid .locker-slot').length===8);
     assert.equal(await maxPage.locator('.locker-grid .locker-slot').count(),8);
     await maxPage.locator('.locker-preview').scrollIntoViewIfNeeded();
     assert(await maxPage.locator('.locker-preview').isVisible());
@@ -1336,6 +1338,13 @@ async function main(){
   assert.equal(await second.locator('.notification-entry.unread').count(),0);
   assert(await second.locator('.notification-entry').count()>0);
   await second.locator('.notification-close').click();
+  // Old shop entries must still lead to the shop, even when the item no longer exists.
+  await second.evaluate(()=>{const p=JSON.parse(localStorage.getItem('studyverse_profile_v1'));p.notifications.unshift({id:'unlock:retired-test-item',date:new Date().toISOString(),title:'Altes Angebot',detail:'Nicht mehr verfügbar',importance:'normal',target:'shop',item:'retired-test-item',read:false});localStorage.setItem('studyverse_profile_v1',JSON.stringify(p));});
+  await second.reload({waitUntil:'load'});
+  await second.locator('.notification-bell').click();
+  await second.locator('.notification-entry[data-event="unlock:retired-test-item"] .notification-action').click();
+  await second.locator('.store-grid').waitFor();
+  assert.equal(await second.getByRole('tab',{name:'Entdecken',exact:true}).getAttribute('aria-selected'),'true');
   for(const world of ['nawi/test-01/','nawi/test-02/','dsai/test-01/','pos/pa-01/','maths/sa-01/','wmc/pa-01/','kennyverse/']){
     await second.goto(base+world,{waitUntil:'load'});
     const bell=second.locator('.notification-bell');
@@ -1344,8 +1353,13 @@ async function main(){
     await second.locator('.notification-panel').waitFor();
     assert(await second.locator('.notification-entry').count()>0,'Same history in '+world);
     assert.equal(await second.locator('.notification-entry.unread').count(),0);
-    await second.locator('.notification-close').click();
+    // Rerender after a storage event must not drop keyboard focus to the body.
+    await second.locator('.notification-close').focus();
+    await second.evaluate(()=>window.dispatchEvent(new StorageEvent('storage',{key:'studyverse_profile_v1'})));
+    assert(await second.locator('.notification-close').evaluate(el=>document.activeElement===el),'Inbox focus survives refresh: '+world);
+    await second.keyboard.press('Escape');
     assert.equal(await second.locator('.notification-panel').count(),0);
+    assert(await bell.evaluate(el=>document.activeElement===el),'Focus returns to bell: '+world);
     await check(second,'Notification inbox closed '+world);
   }
   await rewardContext.close();

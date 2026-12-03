@@ -1,0 +1,36 @@
+# Studyverse – Phase 7: UX-Audit
+
+Stand: 03.12.2026. Geprüfte Ausgangsrevision: `3bd68bf38adf6c643b9aa0a5943130069d02fef4` (main).
+
+## Status
+
+Teilabnahme, kein vollständiger visueller Audit. Der letzte Deployment-Lauf [47078338395](https://github.com/nkwallix-dev/studyverse/actions/runs/47078338395) hat alle vorgelagerten Funktionsprüfungen und den Angular-Produktionsbuild bestanden. Der Chromium-Lauf scheiterte bei `scripts/test-mobile-layout.cjs:980` (0 statt 8 Slots nach Zurück aus der Bannerauswahl); Pages-Upload und Deploy wurden übersprungen. 48 Screenshots wurden als CI-Artefakt erzeugt, aber in dieser Umgebung nicht visuell ausgewertet. Frühere erfolgreiche Mathsverse- und globale Cosmetics-Workflows betreffen Revision 989ff49, nicht diese Korrektur.
+
+## Geprüfte Quellbereiche und Befunde
+
+| Bereich | Befund / Entscheidung |
+|---|---|
+| Dashboard | Lernwelten, Weiterlernen, aktuelle Season und Lernaktivitäten; keine zweite vollständige Profil-/Shop-Übersicht im betrachteten Template. |
+| Spind | Acht Slots in vereinbarter Reihenfolge, Kategorieauswahl aus Besitzdaten, separate Vorschau. Permanenter Kenny-Startausrüstungsslot bleibt erhalten; Run-Fusionen bleiben im Spiel. Browser-Rückkehrtest synchronisiert nun mit sichtbarem Grid; keine Assertion entfernt. |
+| Profil / Achievements | Profil-Unteransicht und eigener Einstellungen-Zugang laut UX-Dokumentation; keine erneute Cosmetics-Konfiguration einführen. |
+| Shop | Kaufbar/Entdecken und optionaler Filter laut UX-Dokumentation und bestehendem Test; historische Shop-Links ohne Angebot landeten fälschlich in Achievements. Korrigiert. |
+| Kenny | Gemeinsamer Designer und Rückkehrpfade im App-Code; Season-Kosten und Fortschritt vorhanden. Bernstein-Labor bleibt Konzept. Keine Gameplay-Änderung. |
+| Benachrichtigungen | Gemeinsames Modell mit stabilen IDs, read-Union, privater Historie, Gruppierung und Größenlimit. Standalone-Neurendern konnte Tastaturfokus verlieren; Fokus wird jetzt wiederhergestellt, Ladezustand und Scrollbereich beschriftet, kurzer Viewport berücksichtigt. |
+| Navigation / Layout | Gemeinsame Layout-Tokens und Desktop-Shell im Quellcode, vorhandene Browser-Prüfungen. |
+| Sicherheit / Economy | Vorherige CI-Funktionsprüfungen erfolgreich; keine Änderungen an Regeln, Preisen, XP, Besitzständen oder Vergabelogik. Geräteübergreifende atomare Economy-Transaktionen sind weiterhin eine bekannte Architekturgrenze. |
+
+## Neue Regressionen
+
+- Acht tatsächliche Spind-Slots nach Rückkehr, auch 320/390 px bei 475 px Höhe; bisherige Assertion bleibt bestehen.
+- Historisches, nicht mehr im Katalog vorhandenes Shop-Item öffnet Entdecken, nicht Achievements.
+- Standalone-Inbox behält Fokus bei Aktualisierung und gibt ihn bei Escape an die Glocke zurück; bestehende Historien- und Besitzprüfungen bleiben erhalten.
+
+## Ausstehende Abnahme
+
+- CI des neuen Commits, vollständiger Chromium-Lauf und Pages-Deployment.
+- Tatsächliche visuelle Kontrolle der Screenshots über alle geforderten Auflösungen und Themes; keine Screenshots als überprüft ausgeben, solange sie nicht angesehen wurden.
+- End-to-End-Abnahme aller Lernwelten und Unterseiten, aller Cosmetics, Kenny-Animationen/Fusionen und sozialer Funktionen.
+- Vollständige Accessibility-, Performance-, Cloud- und Account-Grenzfallabnahme; Benutzerfeedback eines neuen Spielers.
+- Die in UX_REWORK.md dokumentierten früheren Einschränkungen gelten weiter, soweit nicht ausdrücklich behoben.
+
+Die Arbeitsumgebung hatte Zugriff auf GitHub-Dateien und CI-Protokolle, aber keinen lokalen Git-Netzzugriff; lokale Build-/Browser-Tests wurden nicht ausgeführt. Die vorhandene CI bleibt die maßgebliche nächste technische Prüfung. Kein Test mit echten Spieleraccounts. Phase 7 bleibt offen, bis die wesentlichen Abnahmekriterien tatsächlich bestätigt sind.

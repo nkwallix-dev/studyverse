@@ -120,3 +120,9 @@ Der erste Lauf hat den fehlenden Scroll-Helper im isolierten Trainer-Testkontext
 - Initial-Bundle nach globaler Inbox-Erweiterung 555 Bytes über der Grenze; ungenutzte Katalog-/Inventarfilter-Getter entfernt, ohne das Budget anzuheben. Spind-Regression wartet auf die ausgewählte Karte und nicht auf den vorherigen Ausrüstungszustand. Browser-Test für die gemeinsame Historie auf allen eigenständigen Lernwelten ergänzt.
 
 - Ergänzte REST-Mock-Prüfungen für Angular und Standalone: aktueller Remote-Spielstand bleibt beim Markieren als gelesen bis auf Historie unverändert, monotoner Gelesen-Status und Ablehnung fremder lokaler Historie. Kein Test mit echten Spieleraccounts. Der vorherige Commit bestand Angular-Build, MathsVerse und globale Cosmetics-Prüfungen; mobile Browser-Abnahme noch nicht bestätigt.
+
+## Phase 7 – Globaler UX-Audit (erste Korrekturen, Abnahme offen)
+
+- Ausgangsstand `3bd68bf`: Angular-Build und vorgelagerte Funktionsprüfungen erfolgreich, Pages-Deployment wegen Browserfehler im Spind nicht durchgeführt (Run 47078338395). Der Browser-Test wartet nach Rückkehr aus der Bannerauswahl auf die tatsächlich gerenderten acht Slots; die Assertion bleibt unverändert.
+- Alte Shop-Benachrichtigungen ohne aktuelles Angebot führen in den Shop statt irrtümlich zu Achievements. Standalone-Historie erhält Tastaturfokus bei Aktualisierungen, benennt den Scrollbereich und stellt Ladefeedback zugänglich dar. Kurze Viewports erhalten eine kompaktere Inbox; bestehende Reward-/Economy-Logik unverändert.
+- Weitere Abnahme, offene Einschränkungen und tatsächliche Testnachweise siehe `UX_AUDIT.md`. Kein Abschluss aller sieben Phasen behauptet.
