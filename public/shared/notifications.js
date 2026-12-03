@@ -17,7 +17,7 @@
      const e=normalize(value);if(!e)continue;
      const prior=map.get(e.id);
      if(!prior)map.set(e.id,e);
-     else{const earlier=Date.parse(e.date)<Date.parse(prior.date)?e:prior;map.set(e.id,{...earlier,read:e.read||prior.read});}
+     else{const earlier=unknownDate(e)!==unknownDate(prior)?(unknownDate(e)?prior:e):Date.parse(e.date)<Date.parse(prior.date)?e:prior;map.set(e.id,{...earlier,read:e.read||prior.read});}
    }
    const ordered=[...map.values()].sort((a,b)=>Date.parse(b.date)-Date.parse(a.date)||a.id.localeCompare(b.id)).slice(0,LIMIT);
    while(ordered.length&&JSON.stringify(ordered).length>MAX_CHARS)ordered.pop();
@@ -43,7 +43,39 @@
    }
    return merge(existing,historical);
  }
- const api={merge,add,mark,fit,backfill,LIMIT};
+ // A migrated date is only a bookkeeping date until backed by historical evidence.
+ const unknownDate=e=>e.group==='history:backfill-v1';
+ const detail=e=>e.detail.replace(/^Nachgetragen · /,'');
+ function restoreDates(list,activity){
+   const entries=merge(list),log=Array.isArray(activity)?activity:[];
+   return entries.map(e=>{
+     if(!unknownDate(e))return e;
+     const name=detail(e);
+     const matches=log.filter(a=>a&&typeof a.label==='string'&&typeof a.date==='string'&&Number.isFinite(Date.parse(a.date))&&Date.parse(a.date)<=Date.parse(e.date)&&(
+       e.id.startsWith('achievement:')&&a.label.startsWith('🏆 '+name+' · ')||
+       e.id.startsWith('level:')&&a.label==='Level '+e.id.slice(6)+' erreicht · TT-Bonus'||
+       e.id.startsWith('item:')&&a.label==='Gekauft: '+name
+     ));
+     // Only a unique matching record is defensible; an ambiguous date stays unknown.
+     return matches.length===1?{...e,date:matches[0].date,group:'history:backfill-v1-dated'}:e;
+   });
+ }
+ function formatDate(e,now=Date.now()){
+   if(unknownDate(e))return 'Vor dem Update';
+   const date=new Date(e.date),days=Math.max(0,Math.floor((now-date.getTime())/86400000));
+   if(!Number.isFinite(days))return '';
+   if(days<3)return date.toLocaleString('de-AT',{dateStyle:'short',timeStyle:'short'});
+   if(days<30)return 'vor '+days+' Tagen';
+   const today=new Date(now);
+   let months=(today.getFullYear()-date.getFullYear())*12+today.getMonth()-date.getMonth();
+   if(today.getDate()<date.getDate())months--;
+   months=Math.max(1,months);
+   const years=Math.floor(months/12),rest=months%12;
+   const monthText=n=>n+' '+(n===1?'Monat':'Monaten');
+   if(!years)return 'vor '+monthText(months);
+   return 'vor '+years+' '+(years===1?'Jahr':'Jahren')+(rest?' und '+monthText(rest):'');
+ }
+ const api={merge,add,mark,fit,backfill,restoreDates,formatDate,detail,LIMIT};
  if(typeof module!=='undefined'&&module.exports)module.exports=api;
  else root.STUDYVERSE_NOTIFICATIONS=api;
 })(typeof window==='undefined'?globalThis:window);
@@ -117,7 +149,7 @@
      if(/^kenny_skin_(blue|pink|green|red|zebra|reindeer)$/.test(event.item)){
        const image=el('img');image.alt='';image.src=new URL('kenny/skins/kenny-'+event.item.slice(11)+'-portrait.png',home).href;image.addEventListener('error',()=>image.remove());art.replaceChildren(image);
      }
-     const copy=el('div');copy.append(el('strong','',event.title),el('small','',event.detail),el('time','',new Date(event.date).toLocaleString('de-AT',{dateStyle:'short',timeStyle:'short'})));
+     const copy=el('div');copy.append(el('strong','',event.title),el('small','',model.detail(event)),el('time','',model.formatDate(event)));
      if(!event.read)copy.append(el('small','notification-new','Ungelesen'));
      const actions=el('div','notification-actions');
      if(!event.read){const b=button('✓',()=>mark(event.id));b.setAttribute('aria-label','Als gelesen markieren');actions.append(b);}
