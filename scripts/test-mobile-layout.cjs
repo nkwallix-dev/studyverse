@@ -318,6 +318,8 @@ async function main(){
       'Dino-Verse must remain a direct, independent feeding destination');
      const prizesDialog=page.getByRole('dialog',{name:'Kennys mögliche Gewinne'});
      const prizesButton=width<=700?page.locator('.kenny-mobile-prizes'):page.locator('.kenny-season-summary .kenny-pool-button');
+     assert(await page.locator(width<=700?'.kenny-mobile-countdown':'.kenny-season-countdown').isVisible(),'Countdown remains available on every viewport');
+     assert(await page.locator(width<=700?'.kenny-season-countdown':'.kenny-mobile-countdown').isHidden(),'Only one countdown is visible');
      await prizesButton.click();
      await prizesDialog.waitFor();
      await page.locator('.kenny-dialog-close').click();
@@ -714,6 +716,11 @@ async function main(){
      const heading=await poolPage.locator('.kenny-page-heading').boundingBox(),title=await poolPage.locator('.kenny-page-heading>.page-title').boundingBox(),actions=await poolPage.locator('.companion-kenny-back').boundingBox();
      assert(heading&&title&&actions&&before.y-heading.y-heading.height<=18&&before.y-title.y-title.height<=28,'Kenny stage must start immediately beneath its heading');
      assert(Math.abs(actions.x-controls.x)<=2&&Math.abs(actions.width-controls.width)<=2,'Top actions align with right controls');
+     const identity=await poolPage.locator('.kenny-play>.kenny-stage>.kenny-stage-name').boundingBox();
+     assert(identity&&identity.y>=before.y&&identity.y-before.y<=30,'Kenny identity belongs at the top of the stage');
+     assert.equal(await poolPage.locator('.kenny-play>.kenny-stage>.kenny-stage-label').count(),0);
+     assert(await poolPage.locator('.kenny-season-countdown').isVisible());
+     assert(await poolPage.locator('.kenny-mobile-countdown').isHidden());
    }
    await poolPage.locator(prizeSelector).click();
    await poolPage.locator('.kenny-pool-dialog').waitFor({state:'visible'});
