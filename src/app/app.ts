@@ -1178,7 +1178,6 @@ export class App implements OnInit,OnDestroy {
    else if(this.kennyDesignerReturn==='kenny')this.openDinoVerse();
    else this.openCompanions();
  }
- get kennySeason(){return KENNY_SEASON;}
  readonly kennyEventItems=KENNY_EVENT_ITEMS;
  get kennyOwnedEventIds():string[]{return KENNY_EVENT_ITEMS.filter(item=>this.owns(item)).map(item=>item.id);}
  get kennyState():DinoSeasonState{return normalizeDinoState(this.profile.dinoSeasons?.[KENNY_SEASON.id]);}
@@ -1209,15 +1208,8 @@ export class App implements OnInit,OnDestroy {
    this.profile.tokens>=KENNY_SEASON.price&&this.cloudReady&&
    (!this.cloudConfigured||!!this.cloud.session&&this.cloudMaySave);}
  get kennyCashback():number{return cashbackDue(this.kennyState);}
- get kennyAllSkinsOwned():boolean{return this.kennySkins.every(skin=>skin.owned);}
  get kennyRegularExclusivesComplete():boolean{
    return KENNY_EVENT_ITEMS.filter(item=>item.id!=='kenny_skin_zebra'&&item.id!=='kenny_skin_reindeer').every(item=>this.owns(item));
- }
- get kennyZebraChance():number{
-   return KENNY_ODDS[Math.max(0,Math.min(4,this.kennyLevel-1))].zebra;
- }
- get kennyZebraChanceLabel():string{
-   return this.kennyZebraChance.toLocaleString('de-AT',{maximumFractionDigits:1});
  }
  get kennyPoolPreview() {
    const pools = this.kennyPools;
@@ -1282,8 +1274,6 @@ export class App implements OnInit,OnDestroy {
    if(priorLevel===5){next.overfeeds++;next.overTokenWins+=prize.tokens;}
    this.kennyBusy=true;this.kennyFeeding=true;this.kennyVisibleFeeds=before.feeds;this.changeDetector.markForCheck();
    const feedingAnimation=new Promise<void>(resolve=>window.setTimeout(resolve,3200));
-   const flavor=['Kenny hat das Futter verputzt.','Kenny schnappt zufrieden zu.','Kenny hat sich das Fleisch schmecken lassen.','Kenny schaut dich erwartungsvoll an.'];
-   const line=flavor[Math.floor(this.randomDino()*flavor.length)];
    this.profile.tokens=this.profile.tokens-KENNY_SEASON.price+prize.tokens;
    this.profile.dinoSeasons={...(this.profile.dinoSeasons||{}),[KENNY_SEASON.id]:next};
    if(prize.item){
@@ -1692,7 +1682,6 @@ export class App implements OnInit,OnDestroy {
   this.previewed=null;this.save();
  }
  private equipDefault(k:string){return defaultEquip()[k as keyof ReturnType<typeof defaultEquip>] || 'none';}
- themeStyle(item:ShopItem){return item.bg || 'linear-gradient(130deg,#212a47,#504193)';}
  addSubject(){
    const name=prompt('Wie heißt das neue Fach?')?.trim();
    if(!name||name.length>40)return;
@@ -1724,7 +1713,6 @@ export class App implements OnInit,OnDestroy {
    link.href=url;link.download='studyverse-backup.json';link.click();
    URL.revokeObjectURL(url);
  }
- openChemverse(){this.openTrainer('nawi-test-01');}
  openTrainer(id:string,mode?:'quiz'|'boss'){
    const trainer=TRAINERS.find(t=>t.id===id);if(!trainer){this.alert('Diese Lernwelt ist noch nicht verfügbar.');return;}
    const oldRaw=parse(read(trainer.saveKey));
