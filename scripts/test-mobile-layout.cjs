@@ -1298,6 +1298,34 @@ async function main(){
     await context.close();
    }
   }
+  // A pre-upgrade save gets historical entries once, without another payout.
+  const legacyContext=await browser.newContext({viewport:{width:1366,height:768}});
+  const legacyPage=await legacyContext.newPage();
+  await legacyPage.addInitScript(()=>{
+    if(localStorage.getItem('studyverse_profile_v1'))return;
+    localStorage.setItem('studyverse_import_prompt_seen_v1','1');
+    localStorage.setItem('studyverse_profile_v1',JSON.stringify({
+      xp:110,tokens:777,nickname:'LegacyHistory',inventory:['dsai_panda'],
+      equipped:{theme:'base',atm:'none',frame:'none',avatar:'🧪',font:'standard',banner:'default',title:'',fx:'none'},
+      claimedLevels:{'2':true},activity:[],shopDropMigrationV1:true
+    }));
+  });
+  await legacyPage.goto(base,{waitUntil:'load'});
+  await legacyPage.waitForFunction(()=>JSON.parse(localStorage.getItem('studyverse_profile_v1')).noticeBackfillV1===true);
+  const oldHistory=await legacyPage.evaluate(()=>JSON.parse(localStorage.getItem('studyverse_profile_v1')));
+  assert.equal(oldHistory.tokens,777);assert.equal(oldHistory.xp,110);assert.deepEqual(oldHistory.inventory,['dsai_panda']);
+  assert(oldHistory.notifications.some(e=>e.id==='level:2'&&e.detail.startsWith('Nachgetragen')&&!e.read));
+  assert(oldHistory.notifications.some(e=>e.id==='item:dsai_panda'&&!e.read));
+  assert.equal(await legacyPage.locator('.notification-celebration').count(),0);
+  await legacyPage.locator('.notification-bell').click();
+  await legacyPage.getByRole('button',{name:'Alle als gelesen',exact:true}).click();
+  await legacyPage.waitForFunction(()=>JSON.parse(localStorage.getItem('studyverse_profile_v1')).notifications.every(e=>e.read));
+  await legacyPage.reload({waitUntil:'load'});
+  await legacyPage.locator('.dashboard-grid').waitFor();
+  const migratedAgain=await legacyPage.evaluate(()=>JSON.parse(localStorage.getItem('studyverse_profile_v1')));
+  assert.equal(migratedAgain.tokens,777);assert.equal(migratedAgain.notifications.length,oldHistory.notifications.length);
+  assert(migratedAgain.notifications.every(e=>e.read));
+  await legacyContext.close();
   // Real Dsaiverse return regression: six lessons must reveal ALL four
   // rewards in one 1-of-4 sequence, not across separate page visits.
   const rewardContext=await browser.newContext({viewport:{width:430,height:800},deviceScaleFactor:1});
@@ -1305,7 +1333,7 @@ async function main(){
   await rewardPage.addInitScript(()=>{
     localStorage.setItem('studyverse_import_prompt_seen_v1','1');
     localStorage.setItem('studyverse_profile_v1',JSON.stringify({
-      xp:0,tokens:1000,nickname:'RewardTester',inventory:[],
+      xp:0,tokens:1000,nickname:'RewardTester',inventory:[],noticeBackfillV1:true,
       equipped:{theme:'base',atm:'none',frame:'none',avatar:'🧪',font:'standard',banner:'default',title:'',fx:'none'},
       claimedLevels:{},activity:[],shopDropMigrationV1:true,
       rewardSeen:{},rewardQueue:[],rewardBatchTotal:0,rewardBatchPosition:0
@@ -1761,7 +1789,16 @@ async function main(){
   assert(await desktopPage.locator('.store-detail').isVisible());
   const afterShopSize=await desktopPage.locator('.store-item.selected').boundingBox();
   assert(beforeShopSize&&afterShopSize&&['x','y','width','height'].every(k=>Math.abs(beforeShopSize[k]-afterShopSize[k])<=1),'Shop grid stays unchanged when selection opens');
+  const shopDetailSize=await desktopPage.locator('.store-detail').evaluate(el=>({height:el.clientHeight,scroll:el.scrollHeight}));
+  assert(shopDetailSize.scroll<=shopDetailSize.height+2,'Normal desktop shop detail must fit without scrolling: '+JSON.stringify(shopDetailSize));
   await desktopPage.screenshot({path:path.join(screenshots,'studyverse-shop-desktop.png')});
+  await desktopPage.locator('.navigation button[aria-label="Dino-Verse"]').click();
+  await desktopPage.getByRole('button',{name:/Season-Regeln/}).click();
+  const helpDialog=desktopPage.getByRole('dialog',{name:'Season-Regeln'});
+  await helpDialog.waitFor({state:'visible'});
+  assert((await helpDialog.innerText()).includes('300 TT'));
+  await helpDialog.getByRole('button',{name:'Schließen',exact:true}).click();
+  await helpDialog.waitFor({state:'hidden'});
   await desktop.close();
  }finally{
   await browser.close();
