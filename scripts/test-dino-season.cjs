@@ -96,7 +96,7 @@ const html=fs.readFileSync('src/app/app.html','utf8'),css=fs.readFileSync('src/s
 const designer=fs.readFileSync('src/app/features/dinoverse/dino-designer/dino-designer.component.html','utf8');
 const rewardOverview=fs.readFileSync('src/app/features/dinoverse/rewards/kenny-reward-overview.component.html','utf8');
 const poolDialog=fs.readFileSync('src/app/features/dinoverse/rewards/kenny-pool-dialog.component.html','utf8');
-assert(html.includes('kenny-sprite')&&html.includes('kenny-avatar.png')&&html.includes('kenny-feeding'));
+assert(html.includes('kenny-sprite')&&html.includes('kenny-feeding')&&designer.includes('kennyPortrait(skin.id)'));
 assert(html.includes('Kennyverse betreten')&&html.includes('kenny-reveal-modal')&&html.includes('openCompanions()'));
 assert(rewardOverview.includes('Ab Level 5 schließt sich Kenny deinen Begleitern an.'),
  'Level-5 hint must correctly say Kenny joins your companions');

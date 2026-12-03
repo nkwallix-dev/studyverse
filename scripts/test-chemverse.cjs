@@ -241,7 +241,7 @@ assert(shopTs.includes('openKennyVerse(mode:')&&shopTs.includes("new URL('kennyv
  'Daily missions must open the companion-specific Kennyverse');
 assert(shopTs.includes("setShopTab(tab:'catalog'|'inventory'|'kenny'|'designer')"),
  'Shop keeps Inventory and supports dedicated companion pages without the removed Earn tab');
-assert(shopTemplate.includes('Kennyverse betreten')&&shopTemplate.includes('Deine <span>Begleiter.'),
+assert(shopTemplate.includes('Kennyverse betreten')&&shopTemplate.includes('Meine <span>Begleiter.'),
  'Companions hub must be discoverable and launch Kennyverse');
 assert(shopTemplate.includes('TastyTokens (TT)'),'Wallet must explain the renamed currency');
 assert(!shopTemplate.includes(' Tokens'),'Use TT, not old Tokens, in visible wallet UI');

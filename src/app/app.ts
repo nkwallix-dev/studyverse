@@ -9,7 +9,6 @@ import { DinoDesignerComponent } from './features/dinoverse/dino-designer/dino-d
 import { KennyPlatformerComponent } from './features/dinoverse/platformer/kenny-platformer.component';
 import { InventoryComponent } from './features/inventory/inventory.component';
 import type { InventoryCard, InventoryOption } from './features/inventory/inventory.component';
-import { KennyRewardOverviewComponent } from './features/dinoverse/rewards/kenny-reward-overview.component';
 import { KennyPoolDialogComponent } from './features/dinoverse/rewards/kenny-pool-dialog.component';
 import { CosmeticIconComponent } from './cosmetic-icon.component';
 import { CosmeticBannerComponent } from './cosmetic-banner.component';
@@ -97,7 +96,6 @@ export const SUBJECTS:Subject[]=[
     FitCosmeticTextDirective,
     CosmeticBannerComponent,
     DinoDesignerComponent,
-    KennyRewardOverviewComponent,
     KennyPoolDialogComponent,
     InventoryComponent,
     CompanionEquipmentComponent,

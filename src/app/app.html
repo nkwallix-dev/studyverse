@@ -9,7 +9,7 @@
         <button *ngIf="!kennyPresent" (click)="closeDinoDesigner()">Zurück</button>
       }
     } @else {
-    <app-companion-equipment *ngIf="cloudReady" [showNavigation]="false" [tab]="kennyPanel" [state]="companionState" [skin]="kennySkin"
+    <app-companion-equipment *ngIf="cloudReady" [showNavigation]="false" [tab]="kennyPanel === 'achievements' ? 'achievements' : 'inventory'" [state]="companionState" [skin]="kennySkin"
       (kitRequested)="equipCompanionKit($event)" (equipRequested)="equipCompanionItem($event)" (seenRequested)="acknowledgeCompanion($event)"
       (inventoryRequested)="openKennyCollectionTab('inventory')" />
     }

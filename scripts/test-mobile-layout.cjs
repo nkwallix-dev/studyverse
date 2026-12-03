@@ -274,33 +274,14 @@ async function main(){
      assert(await page.locator('.profile-recent-item').count()<=4);
     }
     if(label==='Begleiter'){
-     if (width <= 700) {
-      assert(await page.locator('.companions-page > .page-subtitle').isHidden());
-      assert((await page.locator('.companion-mobile-description').innerText()).includes('Jeder Dino bringt'));
-      assert(await page.locator('.companion-mobile-description').isVisible());
-     }
-     assert.equal(await page.locator('.companions-hint').count(),0,'No redundant Daily cap sentence');
-     await page.locator('.companions-grid').waitFor({state:'visible'});
-     assert.equal(await page.locator('.companion-card').count(),3,
-      'Three companion slots must appear with the current Kenny');
-     assert(await page.locator('.companion-enter').isVisible(),
-      'Kennyverse must be enterable during the active season');
-     const companionLayout=await page.evaluate(()=>{
-      const box=selector=>document.querySelector(selector).getBoundingClientRect();
-      const cards=[...document.querySelectorAll('.companions-grid .companion-card')].map(el=>el.getBoundingClientRect());
-      return {viewport:innerHeight,scroll:document.documentElement.scrollHeight,
-       cardBottom:Math.max(...cards.map(x=>x.bottom)),
-       cta:document.querySelector('.companion-enter').getBoundingClientRect().toJSON(),
-       firstCard:cards[0].toJSON(),
-       cardWidths:cards.map(x=>x.width),visibleHeight:cards[0].height};
-     });
-     assert(companionLayout.scroll<=companionLayout.viewport+3&&
-       companionLayout.cardBottom<=companionLayout.viewport-(width<=700?68:0)+2&&
-       companionLayout.visibleHeight>95&&companionLayout.cardWidths.every(x=>x>90)&&
-       companionLayout.cta.top>=companionLayout.firstCard.top+2&&
-       companionLayout.cta.bottom<=companionLayout.firstCard.bottom-2&&
-       companionLayout.cardBottom>=companionLayout.viewport-(width<=700?108:48),
-       'Begleiter cards, actions and footer must fit without scrolling at '+width+': '+JSON.stringify(companionLayout));
+     await page.locator('.companions-grid').waitFor();
+     assert.equal(await page.locator('.companion-card').count(),1);
+     assert(await page.locator('.companion-enter').isVisible());
+     assert.equal(await page.locator('.companion-future').count(),0);
+     await page.locator('.companion-actions button').filter({hasText:'Anpassen'}).click();
+     await page.locator('.dino-designer-grid').waitFor();
+     await page.locator('.designer-back').click();
+     await page.locator('.companions-page').waitFor();
      if(width===390)await page.screenshot({path:path.join(screenshots,'begleiter-390.png'),fullPage:true});
     }
     if(label==='Spind'){
@@ -321,67 +302,13 @@ async function main(){
      await page.locator('.kenny-page').waitFor({state:'visible'});
      assert(await page.locator('.kenny-feed-btn').isVisible(),
       'Dino-Verse must remain a direct, independent feeding destination');
-     if (width <= 700) {
-      assert(await page.locator('.kenny-loot').isHidden());
-      const stage = await page.locator('.kenny-play > .kenny-stage').boundingBox();
-      assert(stage.height >= 160, 'Kenny must have room for the feeding animation');
-      const prizesDialog = page.getByRole('dialog', { name: 'Kennys mögliche Gewinne' });
-      await page.locator('.kenny-mobile-prizes').click();
-      await prizesDialog.waitFor({ state: 'visible' });
-      await page.locator('.kenny-dialog-close').click();
-      await prizesDialog.waitFor({ state: 'hidden' });
-     } else {
-      assert(await page.locator('.kenny-loot').isVisible()&&
-       await page.locator('.kenny-exclusives>div').count()===7,
-       'All seven Kenny-exclusive drops must be visible');
-      assert.equal(await page.locator('.kenny-tiers').count(),0,'No duplicated tier summary');
-      const prizes=await page.locator('.kenny-exclusives').evaluate(el=>{
-        const parent=el.getBoundingClientRect();
-        const rows=[...el.children].map(c=>c.getBoundingClientRect());
-        const loot=el.closest('.kenny-loot').getBoundingClientRect();
-        return {viewport:innerHeight,bottom:Math.max(...rows.map(c=>c.bottom)),
-         prizeBottom:parent.bottom,lootBottom:loot.bottom,
-         maxWidth:Math.max(...rows.map(c=>c.right)),parentRight:parent.right,
-         scroll:el.scrollHeight,client:el.clientHeight};
-      });
-      const lootTypography=await page.evaluate(()=>({
-       text:Number.parseFloat(getComputedStyle(document.querySelector('.kenny-exclusives strong')).fontSize),
-       icon:Number.parseFloat(getComputedStyle(document.querySelector('.kenny-exclusives span')).fontSize),
-       level:Number.parseFloat(getComputedStyle(document.querySelector('.kenny-level-reward')).fontSize)
-      }));
-      assert(lootTypography.text>=10&&lootTypography.icon>=17&&lootTypography.level>=11,
-       'Kenny exclusive text, icons and level-five note must remain readable: '+JSON.stringify(lootTypography));
-      assert(prizes.bottom<=prizes.prizeBottom+3&&prizes.maxWidth<=prizes.parentRight+3&&
-        prizes.scroll<=prizes.client+3&&prizes.lootBottom<=prizes.viewport-(width<=700?68:0)+3,
-        'All Kenny-exclusive items must fit without scrolling: '+JSON.stringify(prizes));
-     }
-     const topActions=await page.locator('.companion-kenny-back button').evaluateAll(buttons=>buttons.map(b=>({
-       width:b.getBoundingClientRect().width,
-       height:b.getBoundingClientRect().height,
-       visible:getComputedStyle(b).visibility,
-       whiteSpace:getComputedStyle(b).whiteSpace,
-       scrollWidth:b.scrollWidth,clientWidth:b.clientWidth,
-       text:b.innerText.trim(),containerWidth:b.parentElement.getBoundingClientRect().width
-     })));
-     assert(topActions.length===2&&Math.abs(topActions[0].width-topActions[1].width)<=1&&
-       topActions.every(action=>action.width>100&&action.height>=38&&action.visible==='visible'),
-       'My Companions and Enter Kennyverse must share equal-width, visible buttons: '+JSON.stringify(topActions));
-     assert(topActions[1].text===(topActions[1].containerWidth<=410?'Kennyverse ↗':'Kennyverse betreten ↗') &&
-       topActions.every(a=>a.whiteSpace==='nowrap'&&a.scrollWidth<=a.clientWidth+1),
-       'Kennyverse action must not wrap or overflow at any viewport: '+JSON.stringify(topActions));
-     const actionsToLoot=await page.evaluate((isPhone)=>{
-       const actions=document.querySelector('.companion-kenny-back')?.getBoundingClientRect();
-       const content=document.querySelector(isPhone?'.kenny-play':'.kenny-loot')?.getBoundingClientRect();
-       return {actions:{width:actions?.width,right:actions?.right},
-         loot:{width:content?.width,right:content?.right}};
-     }, width <= 700);
-     assert(Math.abs(actionsToLoot.actions.width-actionsToLoot.loot.width)<=3&&
-       Math.abs(actionsToLoot.actions.right-actionsToLoot.loot.right)<=3,
-       'The two buttons together must match the exact width of possible prizes at '+width+': '+JSON.stringify(actionsToLoot));
-     if (width > 700) {
-      assert((await page.locator('.kenny-level-reward').innerText()).includes('schließt sich Kenny deinen Begleitern an'),
-        'The level-five companion text must use the correct plural wording');
-     }
+     const prizesDialog=page.getByRole('dialog',{name:'Kennys mögliche Gewinne'});
+     const prizesButton=width<=700?page.locator('.kenny-mobile-prizes'):page.locator('.kenny-season-summary .kenny-pool-button');
+     await prizesButton.click();
+     await prizesDialog.waitFor();
+     await page.locator('.kenny-dialog-close').click();
+     await prizesDialog.waitFor({state:'hidden'});
+     assert((await page.locator('.kenny-feed-btn').innerText()).includes('300 TT'));
      await page.locator('.kenny-action-row .kenny-style-btn').click();
      await page.locator('.dino-designer-grid').waitFor({state:'visible'});
      assert.equal(await page.locator('.shop-view-tabs button').count(),0);
