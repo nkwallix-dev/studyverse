@@ -574,7 +574,7 @@ async function initialize(context, retained = true, companions = undefined) {
       'Returning from Bernstein-Labor reuses the same collection and saved equipment');
     // Phase 3 moved Achievements into the profile. Use the actual user-facing path.
     await kenny.goto(base + '#companions');
-    await kenny.locator('.sidebar .navigation button[aria-label="Mein Profil"]').click();
+    await kenny.locator('.top-profile-link').click();
     await kenny.getByRole('button', { name: /Alle Achievements/ }).click();
     await kenny.locator('.kenny-achievement-section').waitFor({ state: 'visible' });
     await kenny.getByRole('heading', { name: 'Plattenbau Deluxe', exact: true }).waitFor();
