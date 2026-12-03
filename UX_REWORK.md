@@ -110,3 +110,5 @@ Der erste Lauf hat den fehlenden Scroll-Helper im isolierten Trainer-Testkontext
 - Einschränkungen: Glocke zunächst auf regulärer Angular-Shell, nicht in eigenständigen Trainer-HTML-Seiten oder laufender Expedition; lokaler Trainer-Fortschritt wird beim bestehenden Bridge-Sync verarbeitet. Standalone-Upload und Browser-Regressionen werden gesondert geprüft. Keine vollständige Echtzeit-Historie während des Spiels. Geräteübergreifende Economy-Transaktionen bleiben bestehende Architektur. Phase 7 nicht begonnen.
 
 - Fortsetzung nach Verbindungsabbruch: Cloud-Merge und lokaler Zugriff auf Historie sind an die aktuelle UID gebunden. Alte Begleiter-Popups werden nicht erneut abgespielt. Zwei Node-Testumgebungen laden nun dasselbe Benachrichtigungsmodell wie der Browser; die vorhandenen Cloud- und Companion-Tests bleiben aktiv.
+
+- Initial-Bundle lag nach der Integration 536 Bytes über dem bisherigen Limit. Veraltete, nicht mehr aufgerufene Kenny-Reveal-Handler entfernt; keine Budget-Erhöhung. Fehlendes optionales Darstellungs-Script blockiert die Belohnungsverarbeitung nicht.

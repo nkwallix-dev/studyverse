@@ -5,7 +5,7 @@
  <p *ngIf="error" role="alert">{{error}}</p>
  <p *ngIf="!events.length&&!loading&&!error">Du hast noch keine Benachrichtigungen.</p>
  <div class="notification-list" role="region" aria-label="Ereignisse" tabindex="0">
-  <article class="notification-entry" *ngFor="let event of events | slice:0:limit;trackBy:track" [class.unread]="!event.read&&!celebration">
+  <article class="notification-entry" [attr.data-event]="event.id" *ngFor="let event of events | slice:0:limit;trackBy:track" [class.unread]="!event.read&&!celebration">
     <span class="notification-art"><app-cosmetic-art *ngIf="item(event.item) as cosmetic;else symbol" [item]="cosmetic"/><ng-template #symbol>{{event.icon||'✦'}}</ng-template></span>
     <div><strong>{{event.title}}</strong><small *ngIf="event.detail">{{event.detail}}</small><time *ngIf="!celebration">{{event.date | date:'dd.MM.yyyy · HH:mm'}}</time><small *ngIf="!celebration&&!event.read" class="notification-new">Ungelesen</small></div>
     <button *ngIf="!celebration" type="button" class="notification-action" [attr.aria-label]="event.target==='none'?'Als gelesen markieren':'Ereignis öffnen'" (click)="event.target==='none'?markRequested.emit(event.id):navigateRequested.emit(event)">{{event.target==='none'?'✓':'↗'}}</button>

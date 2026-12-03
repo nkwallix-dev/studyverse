@@ -1,4 +1,5 @@
 export interface NoticeEvent { id:string; date:string; title:string; detail:string; group:string; importance:'special'|'normal'; target:'profile'|'shop'|'locker'|'designer'|'companions'|'season'|'skill'|'none'; item:string; icon:string; read:boolean; }
 export type NoticeInput=Pick<NoticeEvent,'id'|'title'|'importance'|'target'> & Partial<Omit<NoticeEvent,'id'|'title'|'importance'|'target'>>;
 interface NoticeModel {merge(...lists:unknown[]):NoticeEvent[];add(list:unknown,event:NoticeInput):NoticeEvent[];mark(list:unknown,id:string|null):NoticeEvent[];fit<T extends {profile:Record<string,unknown>}>(snapshot:T,max?:number):T;}
-export const notices=(globalThis as unknown as {STUDYVERSE_NOTIFICATIONS:NoticeModel}).STUDYVERSE_NOTIFICATIONS;
+// The presentation script is optional for reward correctness. If it fails to load, preserve existing records.
+export const notices:NoticeModel=(globalThis as unknown as {STUDYVERSE_NOTIFICATIONS?:NoticeModel}).STUDYVERSE_NOTIFICATIONS || {merge:(...lists)=>lists.find(Array.isArray) as NoticeEvent[]||[],add:(list)=>Array.isArray(list)?list:[],mark:(list)=>Array.isArray(list)?list:[],fit:snapshot=>snapshot};

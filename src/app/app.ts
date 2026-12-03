@@ -4,7 +4,7 @@ import { CompanionEquipmentComponent } from './features/dinoverse/equipment/comp
 import { COMPANION_SKILL_TREE } from './features/dinoverse/equipment/companion-skill-tree';
 import { CompanionState, EquipmentSlots, FusionId, FUSION_GOALS, ItemId, ItemSlot, COMPANION_ITEMS, amberTotal, recordAmber, normalizeCompanions, mergeCompanions, countItem, countFusionRuns, recordPickup, recordFusionRun, equipCompanion, equipCompanionKit } from './features/dinoverse/equipment/companion-equipment.model';
 import { CommonModule } from '@angular/common';
-import { ChangeDetectorRef, Component, OnInit, OnDestroy, ViewChild, inject } from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit, OnDestroy, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ContextHelpComponent } from './features/shared/context-help.component';
 import { DinoDesignerComponent } from './features/dinoverse/dino-designer/dino-designer.component';
@@ -20,7 +20,7 @@ import { SHOP_ITEMS, SHOP_DROPS, ShopItem, ShopRequirement } from './shop-items'
 import { LEGACY_OWNED_ITEMS } from './legacy-owned-items';
 import { TRAINERS, TrainerDef, achievementValue, mathsProgress, fossilQuizProgress } from './trainer-registry';
 import { StudyverseCloud, CloudSnapshot, PublicPlayer, PublicShowcase, PublicCourseProgress, AccountNotice, CLOUD_DAILY_KEY, CLOUD_SESSION_KEY, cloudError, isAllowedNickname } from './cloud';
-import { KENNY_SEASON, KENNY_THRESHOLDS, KENNY_ODDS, KENNY_ITEMS, KENNY_EVENT_ITEMS, KENNY_ZEBRA_SKIN, KENNY_BLUE_SKIN, KENNY_BLUE_AVATAR, KENNY_SKIN_AVATARS, DinoSeasonState, DinoDrop,
+import { KENNY_SEASON, KENNY_THRESHOLDS, KENNY_ODDS, KENNY_ITEMS, KENNY_EVENT_ITEMS, KENNY_ZEBRA_SKIN, KENNY_BLUE_SKIN, KENNY_BLUE_AVATAR, KENNY_SKIN_AVATARS, DinoSeasonState,
   freshDinoState, normalizeDinoState, dinoLevel, nextDinoLevel, isKennyActive, cashbackDue, kennyCountdown,
   eligibleDinoItems, actualDinoOdds, drawDinoReward, settleDinoSeason, hasKennyCompanion, kennyStaysAfterSeason, kennyAvatarForSkin, kennyAvatarSkin, kennyPortrait } from './dino-season';
 
@@ -34,12 +34,6 @@ type View =
   | 'companions'
   | 'companion-equipment'
   | 'platformer';
-type KennyReveal =
-  | { kind: 'drop'; drop: DinoDrop; line: string }
-  | { kind: 'level'; level: number; item?: ShopItem }
-  | { kind: 'season'; tokens: number; item?: ShopItem }
-  | { kind: 'skin' | 'skinAvatar' | 'skinDesigner'; item: ShopItem };
-
 interface Subject { id:string; short:string; name:string; icon:string; group:string; color:string; desc:string; }
 interface Activity {label:string;date:string;amount?:number}
 interface Profile {
@@ -108,7 +102,6 @@ export const SUBJECTS:Subject[]=[
   styleUrl: './app.scss',
 })
 export class App implements OnInit,OnDestroy {
- @ViewChild(KennyPlatformerComponent) private platformer?: KennyPlatformerComponent;
  private readonly changeDetector=inject(ChangeDetectorRef);
  readonly subjects=SUBJECTS;
  readonly items=[...SHOP_ITEMS,...KENNY_ITEMS];
@@ -116,7 +109,6 @@ export class App implements OnInit,OnDestroy {
  shopDrop='Alle'; shopMode:'buyable'|'discover'='buyable'; shopSort='default'; spotlightRewardId=''; shopTab:'catalog'|'inventory'|'kenny'|'designer'='catalog'; inventoryDrop='Alle'; inventoryGroup='Alle'; inventorySearch=''; previewed:ShopItem|null=null; profileTab:'overview'|'achievements'|'settings'='overview';
  kennyAutoTutorial = false;
   kennyClock=Date.now();kennyBusy=false;kennyFeeding=false;kennyVisibleFeeds:number|null=null;kennyError='';kennyDesignerReturn:'inventory'|'companions'|'kenny'='companions';kennySkinSaving=false;kennyPoolOpen=false;
- kennyReveals: KennyReveal[] = [];
  notificationsOpen=false; celebration:NoticeEvent[]=[]; private noticeGroup=''; private toastTimer:ReturnType<typeof setTimeout>|null=null;
  private kennyTimer:ReturnType<typeof setInterval>|null=null;
  intro=!read(INTRO); importOpen=false; info=''; nicknameEdit='';
@@ -243,6 +235,7 @@ export class App implements OnInit,OnDestroy {
     claimedLevels:isObj(raw['claimedLevels'])?raw['claimedLevels'] as Record<string,boolean>:{},
     equipped:{...defaultEquip(),...(isObj(raw['equipped'])?raw['equipped']:{} as Record<string,string>)},
     activity:Array.isArray(raw['activity'])?raw['activity'] as Activity[]:[],
+    notifications:notices.merge(raw['notifications']),
     dinoSeasons:{...(isObj(raw['dinoSeasons'])?raw['dinoSeasons']:{}),
       [KENNY_SEASON.id]:normalizeDinoState(isObj(raw['dinoSeasons'])?raw['dinoSeasons'][KENNY_SEASON.id]:null)}};
    // Existing Froschlabor purchases retain avatar_frog; update only the currently equipped emoji.
@@ -1208,7 +1201,7 @@ export class App implements OnInit,OnDestroy {
  get kennyPools(){return eligibleDinoItems(SHOP_ITEMS,new Set(this.profile.inventory));}
  get kennyOdds(){return actualDinoOdds(this.kennyLevel,this.kennyPools);}
  get kennyPoolEmpty(){return !Object.values(this.kennyPools).some(items=>items.length);}
- get kennyCanFeed(){return this.kennyActive&&!this.kennyBusy&&!this.kennyReveals.length&&
+ get kennyCanFeed(){return this.kennyActive&&!this.kennyBusy&&!this.celebration.length&&
    this.profile.tokens>=KENNY_SEASON.price&&this.cloudReady&&
    (!this.cloudConfigured||!!this.cloud.session&&this.cloudMaySave);}
  get kennyCashback():number{return cashbackDue(this.kennyState);}
@@ -1237,41 +1230,6 @@ export class App implements OnInit,OnDestroy {
      items: category.key === 'event' ? [...pools.event, ...pools.zebra] : pools[category.key],
      chance: this.kennyOdds[category.key],
    }));
- }
- get kennyCurrentReveal(): KennyReveal | null {
-   return this.kennyReveals[0] ?? null;
- }
- get visibleKennyReveal(): KennyReveal | null {
-   return this.shopTab === 'designer' ? null : this.kennyCurrentReveal;
- }
- acknowledgeKennyReveal() {
-   this.kennyReveals.shift();
-   this.changeDetector.markForCheck();
- }
- equipKennyRewardAvatar() {
-   const reveal = this.kennyCurrentReveal;
-   const item = reveal?.kind === 'drop' ? reveal.drop.item : reveal?.item;
-   if (!item || item.group !== 'avatar' || !this.owns(item)) return;
-
-   this.profile.equipped['avatar'] = this.avatarEquipValue(item);
-   this.rememberEquipment('avatar');
-   this.save();
-   this.acknowledgeKennyReveal();
- }
- showKennyRewardSkin() {
-   this.acknowledgeKennyReveal();
-   this.openDinoDesigner();
- }
- openKennyRewardInventory() {
-   const reveal = this.kennyCurrentReveal;
-   const prize = reveal?.kind === 'drop' ? reveal.drop.item : reveal?.item;
-   if (!prize) return;
-
-   this.kennyReveals = [];
-   this.openInventory();
-   this.inventoryDrop = 'Alle';
-   this.inventoryGroup = prize.group;
-   this.inventorySearch = prize.id;
  }
  async setKennySkin(skin:string){
    if(this.kennySkinSaving||!this.kennyPresent||!this.cloudReady||(this.cloud.session&&!this.cloudMaySave)||
@@ -1526,7 +1484,7 @@ export class App implements OnInit,OnDestroy {
  get currentAvatar(){return this.profile.equipped['avatar'] || '🧪';}
  kennyAvatarSkin(value:string):ReturnType<typeof kennyAvatarSkin>{return kennyAvatarSkin(value);}
  kennyAvatarForSkin(id:string|undefined){return kennyAvatarForSkin(id);}
- kennyRewardSkin(id:string|undefined){return id===KENNY_BLUE_SKIN.id?'blue':kennyAvatarSkin(id?.startsWith('kenny_skin_')?id.replace('kenny_skin_','kenny_avatar_'):id||'');}
+
  avatarEquipValue(item:ShopItem):string{return item.group==='avatar'?(kennyAvatarSkin(item.id)||item.id==='maths_avatar_pi'||item.id==='maths_owl'||item.id==='web_avatar_bug'?item.id:item.icon):(item.equip||item.id);}
  go(page:View){if(page==='achievements'||page==='shop'||page==='profile')this.syncTrainer();this.profileTab=page==='achievements'?'achievements':'overview';if(page==='achievements')this.achievementStatus='all';this.view=page==='achievements'?'profile':page;this.selected=null;this.previewed=null;if(page==='shop'){this.shopTab='catalog';this.shopMode='buyable';this.resetShopFilters();}if(page==='companions'){this.kennyClock=Date.now();this.settleKennyIfExpired();}if(page==='friends')void this.refreshFriends();document.querySelector('.ux-shell > .workspace > main')?.scrollTo({top:0,behavior:'instant'});window.scrollTo({top:0,behavior:'smooth'});}
  choose(id:string){if(!this.subjectHasTrainer(id))return;this.selected=id;this.view='subjects';document.querySelector('.ux-shell > .workspace > main')?.scrollTo({top:0,behavior:'instant'});window.scrollTo({top:0,behavior:'smooth'});}
