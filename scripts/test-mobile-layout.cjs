@@ -439,12 +439,13 @@ async function main(){
      assert.equal(await page.locator('.store-item.locked').count(),0);
      assert.equal(await page.locator('.store-filter-panel').isVisible(),false);
      await page.getByRole('tab',{name:'Entdecken',exact:true}).click();
+     await page.locator('.store-item.locked').first().waitFor({state:'visible'});
      assert(await page.locator('.store-item.locked').count()>0);
      await page.locator('.store-filters summary').click();
      const select=page.locator('#shop-drop-select');
      await select.selectOption('global');
      await page.getByLabel('Shop-Artikel nach Kategorie filtern').selectOption('frame');
-     assert((await page.locator('.store-item').evaluateAll(nodes=>nodes.map(n=>n.dataset.category))).every(g=>g==='frame'));
+     await page.waitForFunction(()=>{const items=[...document.querySelectorAll('.store-item')];return items.length>0&&items.every(el=>el.dataset.category==='frame')});
      await page.getByRole('button',{name:'Filter zurücksetzen'}).click();
      await page.locator('.store-filters summary').click();
      const locked=page.locator('.store-item.locked').first();
@@ -453,6 +454,7 @@ async function main(){
      assert(await page.locator('.store-detail .btn.primary').isDisabled());
      assert.equal(await page.locator('.shop-preview-veil').count(),0);
      await page.locator('.store-back').click();
+     await page.locator('.store-grid').waitFor({state:'visible'});
      await check(page,'Studyverse Shop-Drop-Selector '+width);
      if(width===390)await page.screenshot({path:path.join(screenshots,'studyverse-item-shop-390.png'),fullPage:true});
      await page.locator('.navigation button[aria-label="Dino-Verse"]').click();
@@ -484,13 +486,46 @@ async function main(){
    if(width===390)await page.screenshot({path:path.join(screenshots,'studyverse-profil-390.png'),fullPage:true});
    const navLabels=await page.locator('.navigation button .mobile-nav-label:visible').count();
    if(width<=430){
-    assert.equal(navLabels,6,'Phone navigation must include separate Dino-Verse and Begleiter destinations');
+    assert.equal(navLabels,7,'Phone navigation must include separate Spind, Dino-Verse and Begleiter destinations');
     const visibleNavButtons=await page.locator('.navigation button:visible').count();
-    assert.equal(visibleNavButtons,6,'Inventory stays in Shop while Dino-Verse and Begleiter have distinct tabs');
+    assert.equal(visibleNavButtons,7,'Spind has its own mobile navigation destination');
    }
    assert(!errors.length,'Studyverse script errors at '+width+': '+errors.join('; '));
    await context.close();
   }
+  // Phase 4: a real purchase uses the existing price exactly once and never equips.
+  const shopContext=await browser.newContext({viewport:{width:1366,height:768}});
+  const shopPage=await shopContext.newPage();
+  await shopPage.addInitScript(()=>{
+    localStorage.setItem('studyverse_import_prompt_seen_v1','1');
+    const funds=sessionStorage.getItem('shop-test-funded')==='yes'?1000:0;
+    localStorage.setItem('studyverse_profile_v1',JSON.stringify({xp:0,tokens:funds,nickname:'ShopTester',inventory:[],equipped:{banner:'default'},claimedLevels:{},activity:[],shopDropMigrationV1:true,rewardSeen:{sharp_pink:true},rewardQueue:[]}));
+  });
+  await shopPage.goto(base,{waitUntil:'load'});
+  await shopPage.locator('.navigation button[aria-label="Item-Shop"]').click();
+  const offer=shopPage.locator('.store-item[data-item="sharp_pink"]');
+  await offer.waitFor();
+  assert((await offer.innerText()).includes('300 TT'));
+  await offer.click();
+  const buy=shopPage.locator('.store-detail .btn.primary');
+  await buy.waitFor();
+  assert(await buy.isDisabled(),'Insufficient tokens do not hide an unlocked item');
+  await shopPage.evaluate(()=>sessionStorage.setItem('shop-test-funded','yes'));
+  await shopPage.reload({waitUntil:'load'});
+  await shopPage.locator('.navigation button[aria-label="Item-Shop"]').click();
+  await offer.click();
+  await buy.waitFor();
+  const beforeBuy=await shopPage.evaluate(()=>JSON.parse(localStorage.getItem('studyverse_profile_v1')));
+  await buy.evaluate(button=>{button.click();button.click()});
+  await offer.waitFor({state:'detached'});
+  const afterBuy=await shopPage.evaluate(()=>JSON.parse(localStorage.getItem('studyverse_profile_v1')));
+  assert.equal(afterBuy.tokens,beforeBuy.tokens-300);
+  assert.equal(afterBuy.inventory.filter(id=>id==='sharp_pink').length,1);
+  assert.deepEqual(afterBuy.equipped,beforeBuy.equipped,'Shop purchase must not equip');
+  await shopPage.locator('.navigation button[aria-label="Spind"]').click();
+  await shopPage.locator('.locker-grid [data-slot="banner"]').click();
+  await shopPage.locator('.locker-choice').filter({hasText:'Pink Paradise'}).waitFor();
+  await shopContext.close();
   // Compare actual saved equipment with one cosmetic, including readable text thumbnails.
   const comparisonIds = [
     ...fs.readFileSync('src/app/shop-items.ts', 'utf8').matchAll(/\{id:'([^']+)'/g),
@@ -602,7 +637,7 @@ async function main(){
     name + ' must show its own background instead of the equipped one');
   }
   for (const banner of specialBanners) {
-    const card = bannerPage.locator('.drop-item[data-category="banner"]').filter({ hasText: banner.name });
+    const card = bannerPage.locator('.store-item[data-category="banner"]').filter({ hasText: banner.name });
     await openBannerPreview(card, banner);
     await bannerPage.locator('.shop-preview-modal .btn.primary').click();
     await bannerNotice.click();
@@ -1834,9 +1869,10 @@ async function main(){
   assert(sidebar.content<=sidebar.height+2,'Desktop sidebar should show every destination without scrolling: '+JSON.stringify(sidebar));
   await desktopPage.screenshot({path:path.join(screenshots,'studyverse-profil-desktop.png'),fullPage:true});
   await desktopPage.locator('.navigation button[aria-label="Item-Shop"]').click();
-  await desktopPage.locator('.drop-item').first().waitFor();
+  await desktopPage.locator('.store-grid').waitFor();
   assert.equal(await desktopPage.locator('.store-item.locked').count(),0);
   await desktopPage.getByRole('tab',{name:'Entdecken',exact:true}).click();
+  await desktopPage.locator('.store-item.locked').first().waitFor({state:'visible'});
   assert(await desktopPage.locator('.store-item.locked').count()>0);
   await desktopPage.locator('.store-item').first().click();
   assert(await desktopPage.locator('.store-detail').isVisible());

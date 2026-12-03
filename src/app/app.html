@@ -295,7 +295,7 @@
             </div>
             <div class="store-layout" [class.has-detail]="!!previewed">
               <div class="store-grid" role="region" aria-label="Shop-Angebote" tabindex="0">
-                <button type="button" class="store-item drop-item" *ngFor="let item of filteredItems; trackBy: trackShopItem" [attr.data-category]="item.group" [attr.data-item]="item.id" [class.locked]="!isUnlocked(item)" [class.selected]="previewed?.id===item.id" (click)="preview(item)">
+                <button type="button" class="store-item" *ngFor="let item of filteredItems; trackBy: trackShopItem" [attr.data-category]="item.group" [attr.data-item]="item.id" [class.locked]="!isUnlocked(item)" [class.selected]="previewed?.id===item.id" (click)="preview(item)">
                   <span class="store-art"><app-cosmetic-art [item]="item" [equippedTitle]="title" [equippedFont]="previewSlot('font')" /></span>
                   <span class="item-title-row"><strong class="item-name">{{item.name}}</strong></span>
                   <span class="store-item-footer"><span class="store-price"><app-cosmetic-icon id="tasty_token" fallback="◉" class="token-icon"/> {{item.cost | number}} TT</span><small *ngIf="!isUnlocked(item)" class="item-inline-status locked-status">🔒 Gesperrt</small><small *ngIf="isUnlocked(item)&&profile.tokens<item.cost">TT fehlen</small><small *ngIf="isUnlocked(item)&&profile.tokens>=item.cost" class="item-inline-status unlocked-status">Kaufbar</small></span>
