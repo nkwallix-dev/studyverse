@@ -704,6 +704,9 @@ async function main(){
    if(width>700){
      const controls=await poolPage.locator('.kenny-controls').boundingBox(),season=await poolPage.locator('.kenny-season-summary').boundingBox();
      assert(before&&controls&&season&&controls.x>=before.x+before.width-1&&season.x>=before.x+before.width-1,'Feeding controls and season info belong to the right of Kenny');
+     const heading=await poolPage.locator('.kenny-page-heading').boundingBox(),title=await poolPage.locator('.kenny-page-heading>.page-title').boundingBox(),actions=await poolPage.locator('.companion-kenny-back').boundingBox();
+     assert(heading&&title&&actions&&before.y-heading.y-heading.height<=18&&before.y-title.y-title.height<=28,'Kenny stage must start immediately beneath its heading');
+     assert(Math.abs(actions.x-controls.x)<=2&&Math.abs(actions.width-controls.width)<=2,'Top actions align with right controls');
    }
    await poolPage.locator(prizeSelector).click();
    await poolPage.locator('.kenny-pool-dialog').waitFor({state:'visible'});
