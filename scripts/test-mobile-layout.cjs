@@ -473,21 +473,25 @@ async function main(){
           return cards.length>1&&getComputedStyle(grid).gridTemplateColumns.split(' ').length===2&&labels.every(el=>el&&getComputedStyle(el).whiteSpace==='nowrap'&&el.scrollWidth<=el.clientWidth+1&&el.clientWidth>0);
         },null,{timeout:5000});
       }
+      const beforeEquip=await comparisonPage.evaluate(()=>JSON.parse(localStorage.getItem('studyverse_profile_v1')));
       const card=cards.filter({hasNot:comparisonPage.locator('.equipped-status')}).first();
       await card.click();
       await card.and(comparisonPage.locator('.selected')).waitFor();
+      await card.locator('.equipped-status').waitFor();
       assert.equal(await comparisonPage.locator('.shop-preview-modal').count(),0,'Spind uses inline preview');
       const stage=comparisonPage.locator('.locker-stage');
       await stage.waitFor();
       if(['theme','atm','frame','font','banner','fx'].includes(group)) {
         const after=await stage.evaluate(el=>Object.fromEntries(['theme','atm','frame','font','banner','fx'].map(key=>[key,el.dataset[key]])));
-        for(const key of Object.keys(after)) if(key!==group)assert.equal(after[key],baseline.equipped[key],'Preview preserves '+key);
-        assert.notEqual(after[group],baseline.equipped[group]);
+        for(const key of Object.keys(after)) if(key!==group)assert.equal(after[key],beforeEquip.equipped[key],'Selection preserves '+key);
+        assert.notEqual(after[group],beforeEquip.equipped[group]);
       }
       if(group==='avatar')assert(await stage.locator('.locker-profile app-cosmetic-icon img').count()>0);
-      if(group==='title')assert.equal((await stage.locator('.locker-profile .cosmetic-text').innerText()).trim(),(await card.locator('.item-name').innerText()).trim());
+      if(group==='title')assert.equal((await stage.locator('.locker-profile .cosmetic-text').innerText()).replace(/^✦\s*/,'').trim(),(await card.locator('.item-name').innerText()).trim());
       const saved=await comparisonPage.evaluate(()=>JSON.parse(localStorage.getItem('studyverse_profile_v1')));
-      assert.deepEqual(saved.equipped,baseline.equipped,'Preview must not equip');
+      assert.notEqual(saved.equipped[group],beforeEquip.equipped[group],'Selection directly equips the item');
+      for(const key of Object.keys(beforeEquip.equipped))if(key!==group)assert.equal(saved.equipped[key],beforeEquip.equipped[key]);
+      assert.equal(await comparisonPage.locator('.locker-preview .locker-action.primary').count(),0);
       assert.deepEqual(saved.inventory,baseline.inventory);
       assert.equal(saved.tokens,baseline.tokens);
       if(width===390)await comparisonPage.screenshot({path:path.join(screenshots,'spind-'+group+'-390.png')});
@@ -633,7 +637,7 @@ async function main(){
     await dinoPage.screenshot({path:path.join(screenshots,'kenny-eating-390.png')});
    }
    await dinoPage.locator('.kenny-stage.kenny-feeding').waitFor({state:'hidden'});
-   await dinoPage.waitForFunction(n=>JSON.parse(localStorage.getItem('studyverse_profile_v1')).notifications.some(e=>e.group==='feed:kenny-2026:'+n),n);
+   await dinoPage.waitForFunction(n=>JSON.parse(localStorage.getItem('studyverse_profile_v1')).dinoSeasons['kenny-2026'].feeds===n,n);
    if(n===3){
      await dinoPage.locator('.notification-celebration').waitFor();
      assert((await dinoPage.locator('.notification-celebration').innerText()).includes('Level 2'));
@@ -965,7 +969,7 @@ async function main(){
   await botPage.locator('.notification-finish').click();
   await botPage.locator('.notification-bell').click();
   await botPage.locator('.notification-entry[data-event="item:dsai_bot"] .notification-action').click();
-  await botPage.locator('.locker-preview .locker-action.primary').click();
+  await botPage.locator('.locker-choice[data-item="dsai_bot"]').click();
   await botPage.waitForFunction(()=>JSON.parse(localStorage.getItem('studyverse_profile_v1')).equipped.avatar==='🤖');
   await botContext.close();
   console.log('PASS: Data-Bot drop remains owned and can be equipped via Spind.');
@@ -1021,29 +1025,23 @@ async function main(){
   const lockerArtHeights=await maxPage.locator('.locker-choice .item-art').evaluateAll(elements=>elements.map(el=>el.getBoundingClientRect().height));
   assert(lockerArtHeights.length>=4&&lockerArtHeights[0]>0&&lockerArtHeights.every(height=>Math.abs(height-lockerArtHeights[0])<=1),'Equal avatar thumbnail sizes: '+JSON.stringify(lockerArtHeights));
   const lockerPanda=maxPage.locator('.locker-choice').filter({hasText:'Panda'});
-  await lockerPanda.click();
-  await lockerPanda.and(maxPage.locator('.selected')).waitFor();
   const lockerBefore=await maxPage.evaluate(()=>JSON.parse(localStorage.getItem('studyverse_profile_v1')));
-  const lockerEquip=maxPage.locator('.locker-preview .locker-action.primary');
-  await lockerEquip.filter({hasText:'Ausrüsten'}).waitFor();
-  assert.equal(await lockerEquip.innerText(),'Ausrüsten');
-  await lockerEquip.click();
-  await lockerEquip.filter({hasText:'Ablegen'}).waitFor();
+  await lockerPanda.click();
   await lockerPanda.locator('.equipped-status').waitFor({state:'visible'});
-  assert(await lockerPanda.locator('.equipped-status').isVisible());
+  assert.equal(await maxPage.locator('.locker-preview .locker-action.primary').count(),0);
   const lockerAfter=await maxPage.evaluate(()=>JSON.parse(localStorage.getItem('studyverse_profile_v1')));
   assert.deepEqual(lockerAfter.inventory,lockerBefore.inventory);assert.equal(lockerAfter.tokens,lockerBefore.tokens);
   assert.notEqual(lockerAfter.equipped.avatar,lockerBefore.equipped.avatar);
-  await lockerEquip.click();
-  await lockerEquip.filter({hasText:'Ausrüsten'}).waitFor();
+  await lockerPanda.click();
+  await lockerPanda.locator('.equipped-status').waitFor({state:'hidden'});
   await maxPage.locator('.locker-heading button').click();
   await maxPage.locator('.locker-grid [data-slot="banner"]').click();
   const lockerThumb=maxPage.locator('.locker-choice[data-category="banner"] app-cosmetic-banner img').first();
   assert(await lockerThumb.evaluate(async el=>{await el.decode();return el.naturalWidth>el.naturalHeight;}),'Real banner asset');
   await maxPage.locator('.locker-choice').filter({hasText:'Molekül-Matrix'}).click();
   await maxPage.locator('.locker-choice.selected').filter({hasText:'Molekül-Matrix'}).waitFor();
-  await maxPage.locator('.locker-source').filter({hasText:'Durch Kenny, den Raptor freigeschaltet'}).waitFor();
-  assert((await maxPage.locator('.locker-source').innerText()).includes('Durch Kenny, den Raptor freigeschaltet'));
+  await maxPage.locator('.locker-source').filter({hasText:'Durch Kenny freigeschaltet'}).waitFor();
+  assert((await maxPage.locator('.locker-source').innerText()).includes('Durch Kenny freigeschaltet'));
   await maxPage.locator('.locker-heading button').click();
   await maxPage.locator('.locker-grid .locker-slot').first().waitFor({state:'visible'});
   for(const width of [320,390]) {
@@ -1110,7 +1108,12 @@ async function main(){
   assert.equal(fullPoolSave.tokens,6020,'Feeding must cost 300 TT and award a 100 TT token drop');
   assert.equal(fullPoolSave.dinoSeasons['kenny-2026'].feeds,47);
   assert.equal(fullPoolSave.dinoSeasons['kenny-2026'].overfeeds,22);
-  assert(fullPoolSave.notifications.some(e=>e.group==='feed:kenny-2026:47'&&e.detail==='+100 TT'));
+  assert(!fullPoolSave.notifications.some(e=>e.id==='feed:kenny-2026:47:tt'));
+  const tokenToast=emptyPage.locator('.notice').filter({hasText:'Kenny hat TT gefunden'});
+  await tokenToast.waitFor({state:'visible'});
+  assert((await tokenToast.innerText()).includes('+100 TT'));
+  assert.equal(await tokenToast.locator('app-cosmetic-icon').count(),1);
+  await tokenToast.waitFor({state:'hidden',timeout:6500});
   assert((await emptyPage.locator('.kenny-hint').allInnerTexts()).some(text=>/3[, .]300 TT/.test(text)),
    'Each extra 300 TT feeding must add 150 TT to the season cashback');
   await emptyContext.close();
