@@ -376,3 +376,37 @@
  .universe.ux-shell.kenny-mode:not(.designer-mode) .kenny-play>.kenny-stage>.kenny-stage-name strong{font-size:clamp(18px,5vw,25px)}
  .universe.ux-shell.kenny-mode:not(.designer-mode) .kenny-play>.kenny-stage>.kenny-stage-name span{font-size:9px}
 }
+
+
+/* Feeding only: the third feed frame's mouth is at about (80%,64%)
+   of the scaled sprite. Use its own width for the stride and its height
+   for the meal, rather than a fixed jump based on the window width. */
+.universe.ux-shell.kenny-mode:not(.designer-mode) .kenny-play>.kenny-stage{
+ --kenny-idle-x:44%;
+ --kenny-meal-x:80%;
+ --kenny-floor:4%;
+ --kenny-feed-height:min(72%,400px);
+ --kenny-meal-y:calc(100% - var(--kenny-floor) - var(--kenny-feed-height) * var(--kenny-scale,1) * .32);
+}
+.universe.ux-shell.kenny-mode:not(.designer-mode) .kenny-play>.kenny-stage>.kenny-sprite{left:var(--kenny-idle-x);bottom:var(--kenny-floor);height:var(--kenny-feed-height)}
+.universe.ux-shell.kenny-mode:not(.designer-mode) .kenny-play>.kenny-stage>.kenny-meat{left:var(--kenny-meal-x)}
+.universe.ux-shell.kenny-mode:not(.designer-mode) .kenny-play>.kenny-stage>.kenny-landing-pad{left:var(--kenny-meal-x);top:calc(var(--kenny-meal-y) + 13px);bottom:auto}
+@media(max-width:700px){
+ .universe.ux-shell.kenny-mode:not(.designer-mode) .kenny-play>.kenny-stage{
+  --kenny-idle-x:50%;--kenny-floor:5%;--kenny-feed-height:min(calc(87% / var(--kenny-scale,1)),58vw,260px);
+ }
+}
+@keyframes kenny-meal-step{
+ 0%,38%,100%{left:var(--kenny-idle-x);transform:translateX(-50%) scale(var(--kenny-scale,1))}
+ 56%,81%{left:var(--kenny-meal-x);transform:translateX(calc(-50% - 30% * var(--kenny-scale,1))) scale(var(--kenny-scale,1))}
+}
+@keyframes kenny-meal-drop{
+ 0%,29%{opacity:0;top:22%;transform:translate(-50%,-12px) scale(.7)}
+ 30%{opacity:1}
+ 45%,65%{opacity:1;top:var(--kenny-meal-y);transform:translate(-50%,-50%) scale(1)}
+ 75%,100%{opacity:0;top:var(--kenny-meal-y);transform:translate(-50%,-50%) scale(.55)}
+}
+@media(prefers-reduced-motion:no-preference){
+ .universe.ux-shell.kenny-mode:not(.designer-mode) .kenny-play>.kenny-stage.kenny-feeding>.kenny-sprite{animation-name:kenny-feed-frames,kenny-meal-step}
+ .universe.ux-shell.kenny-mode:not(.designer-mode) .kenny-play>.kenny-stage.kenny-feeding>.kenny-meat{animation-name:kenny-meal-drop}
+}
