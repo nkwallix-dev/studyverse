@@ -554,6 +554,7 @@
             [defaults]="lockerDefaults"
             [equippedTitle]="title"
             [nickname]="profile.nickname"
+            [level]="level"
             [kennyPresent]="kennyPresent"
             [kennySkin]="kennySkin"
             [companionItems]="lockerCompanionItems"
@@ -910,7 +911,7 @@
       </button>
     </section>
   </div>
-  <div class="notice" *ngIf="info"><span>{{info}}</span><button (click)="info=''">✕</button></div>
+  <div class="notice" *ngIf="info" role="status"><span>{{info}} <strong *ngIf="toastTokens">· <app-cosmetic-icon id="tasty_token" fallback="🪙" class="token-icon"/> +{{toastTokens | number}} TT</strong></span><button aria-label="Meldung schließen" (click)="info=''">✕</button></div>
 </div>
 
 </ng-template>
