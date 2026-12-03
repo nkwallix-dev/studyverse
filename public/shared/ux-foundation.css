@@ -363,3 +363,16 @@
  .universe.ux-shell.designer-mode .dino-designer-skin-grid small{font-size:11px;line-height:1.2}
  .universe.ux-shell.designer-mode .designer-equip{width:100%;min-height:40px;margin-top:8px}
 }
+
+
+/* Feeding stage identity belongs at the top; season information lives in its panel. */
+.universe.ux-shell.kenny-mode:not(.designer-mode) .kenny-play>.kenny-stage>.kenny-stage-name{top:clamp(12px,2.4dvh,24px);bottom:auto;left:clamp(12px,2vw,24px);right:12px}
+.universe.ux-shell.kenny-mode:not(.designer-mode) .kenny-play>.kenny-stage>.kenny-stage-name span{display:block}
+@media(min-width:701px){
+ .universe.ux-shell.kenny-mode:not(.designer-mode) .kenny-season-foot>.kenny-mobile-countdown{display:none}
+}
+@media(max-width:700px){
+ .universe.ux-shell.kenny-mode:not(.designer-mode) .kenny-play>.kenny-stage>.kenny-stage-name{top:9px;left:12px}
+ .universe.ux-shell.kenny-mode:not(.designer-mode) .kenny-play>.kenny-stage>.kenny-stage-name strong{font-size:clamp(18px,5vw,25px)}
+ .universe.ux-shell.kenny-mode:not(.designer-mode) .kenny-play>.kenny-stage>.kenny-stage-name span{font-size:9px}
+}
