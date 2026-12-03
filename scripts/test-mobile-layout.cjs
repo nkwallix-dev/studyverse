@@ -615,7 +615,7 @@ async function main(){
     const baseline = await comparisonPage.evaluate(() => JSON.parse(localStorage.getItem('studyverse_profile_v1')));
     for (const group of ['avatar','title','theme','banner','atm','fx','frame','font']) {
       await comparisonPage.locator('.locker-grid [data-slot="'+group+'"]').click();
-      const cards=comparisonPage.locator('.locker-choices .inventory-item');
+      const cards=comparisonPage.locator('.locker-choices .locker-choice');
       assert(await cards.count()>0,'Owned category must contain choices: '+group);
       assert((await cards.evaluateAll(nodes=>nodes.map(n=>n.dataset.category))).every(id=>id===group),'No unrelated categories');
       const card=cards.filter({hasNot:comparisonPage.locator('.equipped-status')}).first();
@@ -700,7 +700,7 @@ async function main(){
   await bannerPage.locator('.shop-view-tabs button').filter({ hasText: 'Spind' }).click();
   await bannerPage.locator('.locker-grid [data-slot="banner"]').click();
   for (const banner of specialBanners) {
-    const card = bannerPage.locator('.inventory-item[data-category="banner"]').filter({ hasText: banner.name });
+    const card = bannerPage.locator('.locker-choice[data-category="banner"]').filter({ hasText: banner.name });
     await card.click();
     const img=bannerPage.locator('.locker-banner img');
     assert(await img.evaluate(async el=>{await el.decode();return el.naturalWidth>el.naturalHeight;}),'Actual banner asset in inline preview');
@@ -996,11 +996,11 @@ async function main(){
    'The full Kenny avatar should fit inside the reveal art area: '+JSON.stringify(avatarArt));
   await avatarPage.screenshot({path:path.join(screenshots,'kenny-avatar-reveal-390.png')});
   await avatarPage.locator('.kenny-inventory-btn').click();
-  await avatarPage.locator('.inventory-item').first().waitFor();
-  assert.equal(await avatarPage.locator('.inventory-item[data-category="avatar"]').count(),1,
+  await avatarPage.locator('.locker-choice').first().waitFor();
+  assert.equal(await avatarPage.locator('.locker-choice[data-category="avatar"]').count(),1,
    'The reward inventory shortcut should include the newly won blue avatar');
-  assert((await avatarPage.locator('.inventory-item[data-category="avatar"]').innerText()).includes('Kenny Blau'));
-  await avatarPage.locator('.inventory-item[data-category="avatar"]').click();
+  assert((await avatarPage.locator('.locker-choice[data-category="avatar"]').innerText()).includes('Kenny Blau'));
+  await avatarPage.locator('.locker-choice[data-category="avatar"]').click();
   assert((await avatarPage.locator('.locker-source').innerText()).includes('Durch Kenny, den Raptor freigeschaltet'));
   await avatarContext.close();
   console.log('PASS: level 5 grants blue Kenny avatar, full-body reveal and direct inventory shortcut.');
@@ -1056,9 +1056,9 @@ async function main(){
   await colorPage.locator('.navigation button[aria-label="Item-Shop"]').click();
   await colorPage.locator('.shop-view-tabs button').filter({hasText:'Spind'}).click();
   await colorPage.locator('.locker-grid [data-slot="avatar"]').click();
-  await colorPage.locator('.inventory-item').first().waitFor({state:'visible'});
-  assert.equal(await colorPage.locator('.inventory-item').filter({hasText:'Kenny Pink'}).count(),1,'The matching avatar remains in the avatar slot');
-  assert.equal(await colorPage.locator('.inventory-item[data-category="dinoSkin"]').count(),0,'Dino skins use their own companion slot');
+  await colorPage.locator('.locker-choice').first().waitFor({state:'visible'});
+  assert.equal(await colorPage.locator('.locker-choice').filter({hasText:'Kenny Pink'}).count(),1,'The matching avatar remains in the avatar slot');
+  assert.equal(await colorPage.locator('.locker-choice[data-category="dinoSkin"]').count(),0,'Dino skins use their own companion slot');
   await colorPage.locator('.locker-heading button').click();
   await colorPage.locator('.locker-companions [data-slot="skin"]').click();
   assert(await colorPage.locator('.locker-choices button').filter({hasText:'Kenny Pink'}).isVisible());
@@ -1204,9 +1204,9 @@ async function main(){
   await maxPage.locator('.navigation button[aria-label="Item-Shop"]').click();
   await maxPage.locator('.shop-view-tabs button').filter({hasText:'Spind'}).click();
   await maxPage.locator('.locker-grid [data-slot="avatar"]').click();
-  const lockerArtHeights=await maxPage.locator('.inventory-item .item-art').evaluateAll(elements=>elements.map(el=>el.getBoundingClientRect().height));
+  const lockerArtHeights=await maxPage.locator('.locker-choice .item-art').evaluateAll(elements=>elements.map(el=>el.getBoundingClientRect().height));
   assert(lockerArtHeights.length>=4&&lockerArtHeights.every(height=>Math.abs(height-lockerArtHeights[0])<=1),'Equal avatar thumbnail sizes');
-  const lockerPanda=maxPage.locator('.inventory-item').filter({hasText:'Panda'});
+  const lockerPanda=maxPage.locator('.locker-choice').filter({hasText:'Panda'});
   await lockerPanda.click();
   const lockerBefore=await maxPage.evaluate(()=>JSON.parse(localStorage.getItem('studyverse_profile_v1')));
   const lockerEquip=maxPage.locator('.locker-preview .locker-action.primary');
@@ -1221,9 +1221,9 @@ async function main(){
   await lockerEquip.filter({hasText:'Ausrüsten'}).waitFor();
   await maxPage.locator('.locker-heading button').click();
   await maxPage.locator('.locker-grid [data-slot="banner"]').click();
-  const lockerThumb=maxPage.locator('.inventory-item[data-category="banner"] app-cosmetic-banner img').first();
+  const lockerThumb=maxPage.locator('.locker-choice[data-category="banner"] app-cosmetic-banner img').first();
   assert(await lockerThumb.evaluate(async el=>{await el.decode();return el.naturalWidth>el.naturalHeight;}),'Real banner asset');
-  await maxPage.locator('.inventory-item').filter({hasText:'Molekül-Matrix'}).click();
+  await maxPage.locator('.locker-choice').filter({hasText:'Molekül-Matrix'}).click();
   assert((await maxPage.locator('.locker-source').innerText()).includes('Durch Kenny, den Raptor freigeschaltet'));
   await maxPage.locator('.locker-heading button').click();
   for(const width of [320,390]) {

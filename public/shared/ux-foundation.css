@@ -94,8 +94,6 @@
 .locker-stage.universe[data-theme="paper"]{--bg:#e8ddc5;--sidebar:#e1d2b4;--card:#faf2df;--card2:#efe3c9;--border:#bba77f;--text:#332b28;--muted:#655a4b;--accent:#9c522b;--accent2:#267d75;--glow:#a98a55}
 .locker-stage.universe[data-theme="hologram"]{--bg:#041b2b;--sidebar:#082231;--card:#103447;--card2:#0b2938;--border:#276a7b;--accent:#5af4e3;--accent2:#8ac8ff;--glow:#28a5b6}
 .locker-stage.universe[data-theme="christmas_candy"]{--bg:#280b15;--sidebar:#661322;--card:#48202a;--card2:#35131b;--border:#b95762;--text:#fff8f2;--muted:#f2c9c9;--accent:#ff8793;--accent2:#fff5ee;--glow:#e1364a}
-/* Scope the legacy inventory overrides away from the new picker. */
-.universe.locker-mode .locker-choices .locker-choice.inventory-item{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto;min-height:0;height:auto;padding:7px;gap:4px}
-.universe.locker-mode .locker-choice .item-art.drop-item-art{height:100%;width:100%;min-height:0;aspect-ratio:auto}
+/* The Spind uses its own choice classes, not the retired inventory card layout. */
 .universe.locker-mode .locker-preview .shop-live-stage{margin:0}
 .universe.locker-mode .locker-profile .cosmetic-text{line-height:1.35;overflow-wrap:anywhere;white-space:normal}

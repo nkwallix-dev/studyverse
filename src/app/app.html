@@ -441,11 +441,17 @@
               </button>
             </div>
           </section>
-          <app-dino-designer *ngIf="shopTab==='designer'"
+          @if (shopTab === 'designer') {
+            @defer (when shopTab === 'designer') {
+          <app-dino-designer
             [kennySkin]="kennySkin" [kennyLevel]="kennyLevel" [kennyActive]="kennyActive"
             [kennyAllSkinsOwned]="kennyAllSkinsOwned" [kennySkins]="kennySkins"
             (feedRequested)="openDinoVerse()" (companionsRequested)="openCompanions()"
             (skinSelected)="setKennySkin($event)"/>
+            } @placeholder {
+              <p role="status">Dino-Designer wird geladen …</p>
+            }
+          }
         </ng-container>
 
 

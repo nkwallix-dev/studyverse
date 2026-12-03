@@ -36,8 +36,8 @@ button:disabled{opacity:.55;cursor:default}
 .locker-picker{min-height:0;flex:1 1 auto;max-height:calc(100dvh - 245px);overflow:auto;padding:3px;scrollbar-width:thin;overscroll-behavior:contain}
 .locker-choices{grid-template-columns:repeat(auto-fill,minmax(106px,1fr))}
 .locker-choices .slot-art{height:clamp(62px,11dvh,100px)}
-.locker-choices .inventory-item.locker-slot{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto;min-height:0;height:auto;padding:7px}
-.locker-choices .inventory-item-detail{min-width:0;display:grid;gap:3px}
+.locker-choices .locker-choice.locker-slot{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto;min-height:0;height:auto;padding:7px}
+.locker-choices .locker-item-detail{min-width:0;display:grid;gap:3px}
 .locker-choices .equipped-status{color:var(--accent);font-weight:750}
 .locker-action.primary{min-height:var(--ux-action-height,40px)}
 .locker-action:not(:disabled):hover{border-color:var(--accent)}

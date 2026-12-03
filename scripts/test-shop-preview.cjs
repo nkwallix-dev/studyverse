@@ -83,7 +83,7 @@ const catalog=h.slice(h.indexOf('<div class="item-grid drop-item-grid"'),h.index
 const inventoryTemplate=fs.readFileSync('src/app/features/inventory/inventory.component.html','utf8');
 const inventory=inventoryTemplate;
 assert(catalog.includes('class="item-title-row"'),'Shop badges must be adjacent to product title');
-assert(inventory.includes('class="inventory-item-detail"')&&inventory.includes('class="item-name"'),'Spind equipped badge remains next to item title');
+assert(inventory.includes('class="locker-item-detail"')&&inventory.includes('class="item-name"'),'Spind equipped badge remains next to item title');
 assert(catalog.includes('class="item-inline-status unlocked-status"')&&catalog.includes('class="item-inline-status locked-status"'),'Catalog must label unlocked and locked, never owned');
 assert(!catalog.includes('✓ OWNED'),'Shop must not show owned cosmetics');
 assert(!catalog.includes('item-top-badge'),'No status overlays on catalog item art');
