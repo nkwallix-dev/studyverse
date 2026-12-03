@@ -43,7 +43,7 @@ interface Profile {
   activity:Activity[]; customSubjects?:{id:string;name:string;emoji:string}[];
   trainerSaves?:Record<string,Record<string,unknown>>; shopDropMigrationV1?:boolean; achievementTokenClaims?:Record<string,boolean>;
  christmas2026Granted?:boolean; christmas2026PopupSeen?:boolean;
- notifications?:NoticeEvent[]; notificationOwner?:string|null;
+ notifications?:NoticeEvent[]; notificationOwner?:string|null; noticeBackfillV1?:boolean;
  rewardSeen?:Record<string,boolean>; rewardQueue?:string[]; rewardBatchTotal?:number; rewardBatchPosition?:number;
  dinoSeasons?:Record<string,DinoSeasonState>; kennyWonItems?:Record<string,boolean>;
  kennySharpRefundedIds?:Record<string,boolean>;
@@ -220,6 +220,7 @@ export class App implements OnInit,OnDestroy {
      this.checkRewardUnlocks();
      const bonus=this.grantAchievementTokens();
      if(bonus)this.alert('🏆 Deine bereits erreichten Achievements bringen dir rückwirkend +'+bonus+' TT!');
+     this.backfillNotices();
    }
    window.addEventListener('pageshow',this.onReturn);
    window.addEventListener('storage',this.onNoticeStorage);
@@ -401,6 +402,26 @@ export class App implements OnInit,OnDestroy {
    const own=this.profile.notificationOwner===uid||(uid===null&&!this.profile.notificationOwner);
    this.profile.notifications=notices.merge(own?this.profile.notifications:[],isObj(local)&&(local['notificationOwner']||null)===uid?local['notifications']:[]);
    this.profile.notificationOwner=uid;
+ }
+ private backfillNotices(){
+   if(this.profile.noticeBackfillV1||!notices.backfill)return;
+   this.mergeLocalNotices();
+   const events:NoticeInput[]=[];
+   const add=(id:string,title:string,detail:string,target:NoticeInput['target'],icon:string,item?:string)=>events.push({id,title,detail,target,icon,item,importance:'normal'});
+   for(const [key,claimed] of Object.entries(this.profile.claimedLevels))if(claimed&&Number(key)>=2&&Number(key)<=this.level)add('level:'+key,'Level '+key+' erreicht','Profilfortschritt','profile','⚡');
+   for(const g of this.achievementGroups)for(const a of g.items)if(a.done)add('achievement:'+g.trainer.id+':'+a.id,'Achievement freigeschaltet',a.title,'profile',a.icon);
+   for(const a of this.companionAchievementCards)if(a.done)add((COMPANION_ITEMS.some(i=>i.id===a.id)?'companion:':'fusion:')+a.id,'Begleiter-Achievement',a.title,'skill','🦖');
+   for(const i of this.items){
+     if(this.profile.inventory.includes(i.id))add('item:'+i.id,'Gegenstand erhalten',i.name,i.group==='dinoSkin'?'designer':'locker',i.icon,i.id);
+     else if(i.cost>0&&this.isUnlocked(i)&&(i.drop!=='global'||(i.level||1)>1))add('unlock:'+i.id,'Item zum Kauf freigeschaltet',i.name,'shop',i.icon,i.id);
+   }
+   if(this.profile.christmas2026Granted)add('christmas:2026','Weihnachtsgeschenke erhalten','Saison-Cosmetics','locker','🎄');
+   const state=this.kennyState;
+   for(let l=2;l<=dinoLevel(state.feeds);l++)add('feed:'+KENNY_SEASON.id+':'+KENNY_THRESHOLDS[l-1]+':level','Kenny · Level '+l,l===5?'Permanenter Begleiter':'Season-Fortschritt','companions','🦖');
+   if(state.settled&&state.settlement>0)add('season:'+KENNY_SEASON.id+':refund','Season-Rückerstattung','+'+state.settlement+' TT','season','🪙');
+   this.profile.notifications=notices.backfill(this.profile.notifications,events);
+   this.profile.noticeBackfillV1=true;
+   this.save();
  }
  private recordNotice(event:NoticeInput){
    try{this.mergeLocalNotices();this.profile.notifications=notices.add(this.profile.notifications,{...event,group:event.group||this.noticeGroup||event.id});}catch{}
@@ -737,6 +758,7 @@ export class App implements OnInit,OnDestroy {
   this.checkRewardUnlocks();
   this.intro=false;this.importOpen=false;
    this.syncTrainer();
+   this.backfillNotices();
  }
  private queueCloudSave(){
    if(!this.cloudReady||!this.cloud.session||this.cloudHydrating||!this.cloudMaySave)return;
