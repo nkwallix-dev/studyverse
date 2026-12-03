@@ -1748,7 +1748,13 @@ async function main(){
   await desktopPage.getByRole('tab',{name:'Entdecken',exact:true}).click();
   await desktopPage.locator('.store-item.locked').first().waitFor({state:'visible'});
   assert(await desktopPage.locator('.store-item.locked').count()>0);
-  await desktopPage.locator('.store-item').first().click();
+  const desktopItem=desktopPage.locator('.store-item').first();
+  const desktopItemId=await desktopItem.getAttribute('data-item');
+  assert(desktopItemId,'Desktop shop item must have an ID');
+  await desktopItem.click();
+  await desktopPage.locator('.store-item.selected').waitFor({state:'visible'});
+  await desktopPage.locator('.store-detail').waitFor({state:'visible'});
+  assert.equal(await desktopPage.locator('.store-item.selected').getAttribute('data-item'),desktopItemId,'The clicked desktop shop item must be selected');
   assert(await desktopPage.locator('.store-detail').isVisible());
   await desktopPage.screenshot({path:path.join(screenshots,'studyverse-shop-desktop.png')});
   await desktop.close();
