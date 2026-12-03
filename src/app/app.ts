@@ -111,7 +111,7 @@ export class App implements OnInit,OnDestroy {
   kennyClock=Date.now();kennyBusy=false;kennyFeeding=false;kennyVisibleFeeds:number|null=null;kennyError='';kennyDesignerReturn:'inventory'|'companions'|'kenny'='companions';kennySkinSaving=false;kennyPoolOpen=false;
  notificationsOpen=false; noticeSaveError=''; celebration:NoticeEvent[]=[]; private noticeGroup=''; private toastTimer:ReturnType<typeof setTimeout>|null=null;
  private kennyTimer:ReturnType<typeof setInterval>|null=null;
- intro=!read(INTRO); importOpen=false; info=''; nicknameEdit='';
+ intro=!read(INTRO); importOpen=false; info=''; toastTokens=0; nicknameEdit='';
  readonly cloud=new StudyverseCloud();
  cloudReady=false; cloudConfigured=false; cloudBusy=false; cloudHydrating=false; cloudMaySave=false;
  cloudMode:'register'|'login'='register'; cloudUsername=''; cloudPin=''; cloudMessage=''; cloudStage='';
@@ -439,7 +439,7 @@ export class App implements OnInit,OnDestroy {
    if(events.some(e=>e.importance==='special')&&!this.celebration.length)this.celebration=events.slice().sort((a,b)=>Number(b.id.startsWith('level:')||b.id.endsWith(':level'))-Number(a.id.startsWith('level:')||a.id.endsWith(':level'))||Number(b.importance==='special')-Number(a.importance==='special'));
    else this.toastNotice(events.length===1?events[0].title:events.length+' neue Benachrichtigungen');
  }
- private toastNotice(message:string){this.alert(message);if(this.toastTimer)clearTimeout(this.toastTimer);this.toastTimer=setTimeout(()=>{if(this.info===message)this.info='';this.changeDetector.markForCheck();},4500);}
+ private toastNotice(message:string){this.alert(message);}
  private persistNoticeHistory(){
    const local=parse(read(KEY)),uid=this.cloud.session?.uid||null;
    if(isObj(local)&&(local['notificationOwner']||null)===uid)write(KEY,JSON.stringify({...local,notifications:notices.merge(local['notifications'],this.profile.notifications),notificationOwner:uid}));
@@ -474,7 +474,7 @@ export class App implements OnInit,OnDestroy {
      this.profile.notifications=notices.merge(this.profile.notifications,local['notifications']);this.changeDetector.markForCheck();
    }
  };
- private alert(message:string){this.info=message;}
+ private alert(message:string,tokens=0){this.info=message;this.toastTokens=tokens;if(this.toastTimer)clearTimeout(this.toastTimer);this.toastTimer=setTimeout(()=>{this.info='';this.toastTokens=0;this.changeDetector.markForCheck();},5000);}
 
  private async checkOwnAccountNotice():Promise<void>{
    const uid=this.cloud.session?.uid;
@@ -1107,13 +1107,13 @@ export class App implements OnInit,OnDestroy {
  get claimed(){return this.ownedCatalogItems.length;}
  get ownedCatalogItems(){return [...this.items,...LEGACY_OWNED_ITEMS].filter(item=>item.group!=='dinoSkin'&&this.owns(item));}
  get inventoryCards(): InventoryCard[] {
-   return this.ownedCatalogItems.slice().sort((a,b)=>Number(this.active(b))-Number(this.active(a))||a.name.localeCompare(b.name,'de')).map((item) => ({
+   return this.ownedCatalogItems.slice().sort((a,b)=>a.name.localeCompare(b.name,'de')).map((item) => ({
      item,
      equipped: this.active(item),
-     collection: this.dropLabel(item.drop),
+     collection: ({nawi:'Chemverse',dsai:'Dsaiverse',pos:'Sharpverse',maths:'MathsVerse',wmc:'Webverse',global:'Studyverse',kenny:'Dino-Verse',christmas:'Weihnachten 2026'} as Record<string,string>)[item.drop.split('-')[0]]||this.dropLabel(item.drop),
      category: this.groupLabel(item.group),
      nameSuffix: this.itemNameSuffix(item),
-     sourceLabel: this.isKennyReward(item) ? 'Durch Kenny, den Raptor freigeschaltet' : '',
+     sourceLabel: this.isKennyReward(item) ? 'Durch Kenny freigeschaltet' : '',
    }));
  }
 
@@ -1297,7 +1297,6 @@ export class App implements OnInit,OnDestroy {
    this.profile.activity=[{label:'🦖 Kenny gefüttert · '+(prize.item?.name||prize.tokens+' TT'),
      date:new Date().toISOString(),amount:prize.tokens-KENNY_SEASON.price},...this.profile.activity].slice(0,30);
    const group='feed:'+KENNY_SEASON.id+':'+next.feeds;
-   if(prize.tokens)this.recordNotice({id:group+':tt',group,title:'Kenny hat TT gefunden',detail:'+'+prize.tokens+' TT',importance:prize.tokens>=1000?'special':'normal',target:'season',icon:'🪙'});
    for(const id of this.profile.inventory.filter(id=>!previous.inventory.includes(id))){
      const item=this.items.find(i=>i.id===id);if(!item)continue;
      this.recordNotice({id:'item:'+id,group,title:item.group==='dinoSkin'?'Kenny-Skin erhalten':'Kenny-Belohnung erhalten',detail:item.name,importance:item.group==='dinoSkin'&&!['zebra','reindeer'].includes(item.equip||'')?'normal':'special',target:item.group==='dinoSkin'?'designer':'locker',item:id,icon:item.icon});
@@ -1317,6 +1316,7 @@ export class App implements OnInit,OnDestroy {
    this.kennyFeeding=false;this.kennyVisibleFeeds=null;
 
    this.showNoticeGroup(group);
+   if(prize.tokens)this.alert('Kenny hat TT gefunden',prize.tokens);
    this.kennyBusy=false;this.changeDetector.markForCheck();
  }
  private settleKennyIfExpired():void{
