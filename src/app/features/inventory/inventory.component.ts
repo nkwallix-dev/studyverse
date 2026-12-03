@@ -64,6 +64,7 @@ export class InventoryComponent implements OnChanges {
   ];
   category = '';
   selectedId = '';
+  private choiceOrder: string[] = [];
   ngOnChanges(changes: SimpleChanges): void {
     if (changes['initialCategory'] || changes['initialItem']) {
       const group = this.initialCategory === 'dinoSkin' ? 'skin' : this.initialCategory;
@@ -74,22 +75,46 @@ export class InventoryComponent implements OnChanges {
         this.back();
       }
     }
+    if (this.category && (changes['cards'] || changes['companionItems'])) {
+      this.refreshChoiceOrder();
+    }
+  }
+
+  private refreshChoiceOrder(): void {
+    const choices = this.companionCategory
+      ? this.companionItems.filter(item => itemSlot(item.id) === this.category)
+          .map(item => ({ id: item.id, equipped: this.companionSlots[itemSlot(item.id)] === item.id }))
+      : this.cards.filter(card => card.item.group === this.category)
+          .map(card => ({ id: card.item.id, equipped: card.equipped }));
+    // Snapshot the equipped-first order on entry, not on subsequent equip clicks.
+    if (!this.choiceOrder.length) {
+      this.choiceOrder = choices.sort((a, b) => Number(b.equipped) - Number(a.equipped)).map(choice => choice.id);
+    } else {
+      this.choiceOrder.push(...choices.filter(choice => !this.choiceOrder.includes(choice.id)).map(choice => choice.id));
+    }
+  }
+
+  private orderedChoices<T>(choices: T[], id: (choice: T) => string): T[] {
+    const ranks = new Map(this.choiceOrder.map((key, index) => [key, index]));
+    return choices.sort((a, b) => (ranks.get(id(a)) ?? Infinity) - (ranks.get(id(b)) ?? Infinity));
   }
 
   get selectedSlot() { return this.slots.find(slot => slot.id === this.category); }
-  get categoryCards() { return this.cards.filter(card => card.item.group === this.category); }
+  get categoryCards() { return this.orderedChoices(this.cards.filter(card => card.item.group === this.category), card => card.item.id); }
   get candidate() { return this.categoryCards.find(card => card.item.id === this.selectedId); }
   equipped(group: string) { return this.cards.find(card => card.item.group === group && card.equipped); }
   get currentSkinName() { const names:Record<string,string>={blue:'Kenny Blau',pink:'Kenny Pink',green:'Kenny Grün',red:'Kenny Rot',zebra:'Kenny Zebra',reindeer:'Kenny Rentier'};return names[this.kennySkin]||'Kenny'; }
   get companionCategory() { return this.companionCategories.find(slot => slot.id === this.category); }
   get selectedCompanion() { return this.companionItems.find(item => item.id === this.selectedId && itemSlot(item.id) === this.category); }
-  get companionChoices() { return this.companionItems.filter(item => itemSlot(item.id) === this.category); }
+  get companionChoices() { return this.orderedChoices(this.companionItems.filter(item => itemSlot(item.id) === this.category), item => item.id); }
   companion(slot: ItemSlot) { return COMPANION_ITEMS.find(item => item.id === this.companionSlots[slot]); }
   portrait(skin: string) { return 'kenny/skins/kenny-' + skin + '-portrait.png'; }
   companionArt(id: ItemId) { return 'kenny/hornweide/drops/' + (id === 'stegosaurus-spikes' ? 'stegosaurus-spikes-lowres' : id) + '.png'; }
   open(group: string): void {
     if(group==='skin'){this.designerRequested.emit();return;}
     this.category = group;
+    this.choiceOrder = [];
+    this.refreshChoiceOrder();
     this.selectedId = group === 'skin' ? this.kennySkin : this.equipped(group)?.item.id || '';
     if (group === 'offense' || group === 'defense') this.selectedId = this.companionSlots[group] || '';
   }
@@ -104,7 +129,7 @@ export class InventoryComponent implements OnChanges {
     this.selectedId = equipped ? '' : item.id;
     this.companionRequested.emit({ item: equipped ? null : item.id, slot: slot.id });
   }
-  back(): void { this.category = ''; this.selectedId = ''; }
+  back(): void { this.category = ''; this.selectedId = ''; this.choiceOrder = []; }
   value(group: string): string {
     const item = this.candidate?.item;
     return item?.group === group && group !== 'avatar' ? item.equip || item.id : this.equipment[group] || this.defaults[group] || 'none';

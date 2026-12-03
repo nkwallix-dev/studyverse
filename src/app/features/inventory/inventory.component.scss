@@ -38,8 +38,12 @@ button:disabled{opacity:.55;cursor:default}
 .locker-choices{grid-template-columns:repeat(auto-fill,minmax(106px,1fr))}
 .locker-choices .slot-art{height:clamp(62px,11dvh,100px)}
 .locker-choices .locker-choice.locker-slot{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto;min-height:0;height:auto;padding:7px}
-.locker-choices .locker-item-detail{min-width:0;display:grid;gap:3px}
-.locker-choices .equipped-status{color:var(--accent);font-weight:750}
+.locker-choices .locker-item-detail{min-width:0;display:grid;grid-template-rows:26.4px 12px;gap:3px;align-content:start}
+.locker-choices .item-name{align-self:start;line-height:1.2;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}
+.locker-choices .equipped-status{color:var(--accent);font-weight:750;line-height:12px;white-space:nowrap;align-self:start}
+.locker-choices .status-placeholder{visibility:hidden}
+.locker-choices .locker-choice>img{height:clamp(62px,11dvh,100px)}
+@media(max-width:450px){.locker-choices .locker-choice>img{height:68px}.locker-choices .equipped-status{font-size:9px}}
 .locker-action.primary{min-height:var(--ux-action-height,40px)}
 .locker-action:not(:disabled):hover{border-color:var(--accent)}
 .locker-source{color:var(--accent)!important}

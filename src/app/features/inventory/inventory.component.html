@@ -55,8 +55,8 @@
             @for (card of categoryCards; track card.item.id) {
               <button type="button" class="locker-choice locker-slot" [class.equipped]="card.equipped" [class.selected]="selectedId === card.item.id" [attr.aria-pressed]="selectedId === card.item.id" [attr.data-category]="card.item.group" [attr.data-item]="card.item.id" (click)="choose(card)">
                 <span class="slot-art"><app-cosmetic-art [item]="card.item" [equippedTitle]="equippedTitle" [equippedFont]="equipment['font'] || 'standard'" /></span>
-                <span class="locker-item-detail"><strong class="item-name">{{ card.item.name }}</strong>
-                  <small class="equipped-status" *ngIf="card.equipped">✓ Ausgerüstet</small></span>
+                <span class="locker-item-detail"><strong class="item-name" [title]="card.item.name">{{ card.item.name }}</strong>
+                  <small class="equipped-status" [class.status-placeholder]="!card.equipped" [attr.aria-hidden]="!card.equipped">✓ Ausgerüstet</small></span>
               </button>
             }
           </div>
@@ -67,9 +67,12 @@
         } @else {
           <div class="locker-choices">
             @for (item of companionChoices; track item.id) {
-              <button type="button" class="locker-slot" [class.selected]="selectedId === item.id" [attr.aria-pressed]="selectedId === item.id" (click)="chooseCompanion(item)">
-                <img [src]="companionArt(item.id)" alt="" /><strong>{{ item.name }}</strong>
-                <small *ngIf="companionCategory && companionSlots[companionCategory.id] === item.id">✓ Ausgerüstet</small>
+              <button type="button" class="locker-choice locker-slot" [class.selected]="selectedId === item.id" [attr.aria-pressed]="selectedId === item.id" (click)="chooseCompanion(item)">
+                <img [src]="companionArt(item.id)" alt="" />
+                <span class="locker-item-detail">
+                  <strong class="item-name" [title]="item.name">{{ item.name }}</strong>
+                  <small class="equipped-status" [class.status-placeholder]="!companionCategory || companionSlots[companionCategory.id] !== item.id" [attr.aria-hidden]="!companionCategory || companionSlots[companionCategory.id] !== item.id">✓ Ausgerüstet</small>
+                </span>
               </button>
             } @empty {
               <p>Du hast noch keine Ausrüstung für diesen Slot freigeschaltet.</p>
