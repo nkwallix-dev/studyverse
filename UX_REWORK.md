@@ -112,3 +112,5 @@ Der erste Lauf hat den fehlenden Scroll-Helper im isolierten Trainer-Testkontext
 - Fortsetzung nach Verbindungsabbruch: Cloud-Merge und lokaler Zugriff auf Historie sind an die aktuelle UID gebunden. Alte Begleiter-Popups werden nicht erneut abgespielt. Zwei Node-Testumgebungen laden nun dasselbe Benachrichtigungsmodell wie der Browser; die vorhandenen Cloud- und Companion-Tests bleiben aktiv.
 
 - Initial-Bundle lag nach der Integration 536 Bytes über dem bisherigen Limit. Veraltete, nicht mehr aufgerufene Kenny-Reveal-Handler entfernt; keine Budget-Erhöhung. Fehlendes optionales Darstellungs-Script blockiert die Belohnungsverarbeitung nicht.
+
+- Browser-Regressionen für Lernrunden, Fütterung, Level 5, Skins samt Avatar/Banner, Token-Drops, Spind und Historie auf die neue gemeinsame Darstellung umgestellt. Einzelnes Markieren zusätzlich ohne Navigation möglich. Weitere Abnahme ausstehend.

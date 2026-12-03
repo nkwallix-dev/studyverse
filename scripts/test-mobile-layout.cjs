@@ -194,8 +194,9 @@ async function main(){
    assert(await p.getByText('Alle Fragen gemeistert!',{exact:true}).isVisible());
    await p.screenshot({path:path.join(screenshots,'chemverse-02-completion-'+width+'.png')});
    await p.locator('.studyverse-return').click();
-   await p.locator('.reward-unlock-modal').filter({hasText:'Fossiler Chemiker'}).waitFor({timeout:15000});
-   await p.locator('.reward-unlock-modal .btn.secondary').click();
+   await p.waitForFunction(()=>JSON.parse(localStorage.getItem('studyverse_profile_v1')).inventory.includes('chem_fossil_title'));
+   await p.locator('.notification-celebration').filter({hasText:'Fossiler Chemiker'}).waitFor();
+   await p.locator('.notification-finish').click();
    const profile=await p.evaluate(()=>JSON.parse(localStorage.getItem('studyverse_profile_v1')));
    assert(profile.inventory.includes('chem_fossil_title'));
    assert.equal(profile.tokens,1010);
@@ -451,6 +452,7 @@ async function main(){
       assert((await cards.evaluateAll(nodes=>nodes.map(n=>n.dataset.category))).every(id=>id===group),'No unrelated categories');
       const card=cards.filter({hasNot:comparisonPage.locator('.equipped-status')}).first();
       await card.click();
+      await card.and(comparisonPage.locator('.selected')).waitFor();
       assert.equal(await comparisonPage.locator('.shop-preview-modal').count(),0,'Spind uses inline preview');
       const stage=comparisonPage.locator('.locker-stage');
       await stage.waitFor();
@@ -460,7 +462,7 @@ async function main(){
         assert.notEqual(after[group],baseline.equipped[group]);
       }
       if(group==='avatar')assert(await stage.locator('.locker-profile app-cosmetic-icon img').count()>0);
-      if(group==='title')assert.equal((await stage.locator('.cosmetic-text').innerText()).trim(),(await card.locator('.item-name').innerText()).trim());
+      if(group==='title')assert.equal((await stage.locator('.locker-profile .cosmetic-text').innerText()).trim(),(await card.locator('.item-name').innerText()).trim());
       const saved=await comparisonPage.evaluate(()=>JSON.parse(localStorage.getItem('studyverse_profile_v1')));
       assert.deepEqual(saved.equipped,baseline.equipped,'Preview must not equip');
       assert.deepEqual(saved.inventory,baseline.inventory);
@@ -588,11 +590,11 @@ async function main(){
   for(let n=1;n<=3;n++){
    await dinoPage.locator('.kenny-feed-btn').tap();
    await dinoPage.locator('.kenny-stage.kenny-feeding').waitFor();
-   assert.equal(await dinoPage.locator('.kenny-reveal-modal').count(),0,
+   assert.equal(await dinoPage.locator('.notification-celebration').count(),0,
     'Reward must wait while Kenny walks to his meal');
    if(n===1){
     await dinoPage.waitForTimeout(1100);
-    assert.equal(await dinoPage.locator('.kenny-reveal-modal').count(),0,
+    assert.equal(await dinoPage.locator('.notification-celebration').count(),0,
      'Feeding animation must remain visible for more than a brief flash');
     const delivery=await dinoPage.evaluate(()=>{
      const stage=document.querySelector('.kenny-stage').getBoundingClientRect();
@@ -607,32 +609,17 @@ async function main(){
     await dinoPage.waitForTimeout(900);
     await dinoPage.screenshot({path:path.join(screenshots,'kenny-eating-390.png')});
    }
-   await dinoPage.locator('.kenny-reveal-modal').waitFor();
-   if(n===1)await dinoPage.screenshot({path:path.join(screenshots,'kenny-drop-390.png')});
-   let sawLevel=false;
-   for(let revealCount=0;revealCount<4&&await dinoPage.locator('.kenny-reveal-modal').count();revealCount++){
-    const title=await dinoPage.locator('#kenny-reveal-title').textContent();
-    if(title.includes('Level 2')){
-     sawLevel=true;
-     const revealLayout=await dinoPage.evaluate(()=>({
-      art:document.querySelector('.kenny-reveal-art').getBoundingClientRect().bottom,
-      title:document.querySelector('#kenny-reveal-title').getBoundingClientRect().top,
-      sprite:document.querySelector('.kenny-mini-sprite').getBoundingClientRect().width
-     }));
-     assert(revealLayout.art<=revealLayout.title&&revealLayout.sprite>40,
-      'Kenny level-up artwork must stay above and separate from the text: '+JSON.stringify(revealLayout));
-     await dinoPage.screenshot({path:path.join(screenshots,'kenny-level-390.png')});
-    }
-    // The primary action now means "equip" or "show designer"; the always-present
-    // secondary action explicitly acknowledges any drop and advances the queue.
-    await dinoPage.locator('.kenny-reveal-actions .btn.secondary').tap();
-    await dinoPage.waitForFunction(previous=>{
-     const current=document.querySelector('#kenny-reveal-title');
-     return !current||current.textContent!==previous;
-    },title);
+   await dinoPage.locator('.kenny-stage.kenny-feeding').waitFor({state:'hidden'});
+   await dinoPage.waitForFunction(n=>JSON.parse(localStorage.getItem('studyverse_profile_v1')).notifications.some(e=>e.group==='feed:kenny-2026:'+n),n);
+   if(n===3){
+     await dinoPage.locator('.notification-celebration').waitFor();
+     assert((await dinoPage.locator('.notification-celebration').innerText()).includes('Level 2'));
    }
-   if(n===3)assert(sawLevel,'Third feed must reveal Kenny level 2');
-   await dinoPage.locator('.kenny-reveal-modal').waitFor({state:'hidden'});
+   if(await dinoPage.locator('.notification-celebration').isVisible()){
+     await dinoPage.screenshot({path:path.join(screenshots,'kenny-reward-'+n+'.png')});
+     await dinoPage.locator('.notification-finish').tap();
+     await dinoPage.locator('.notification-celebration').waitFor({state:'hidden'});
+   }
   }
   const dinoProfile=await dinoPage.evaluate(()=>JSON.parse(localStorage.getItem('studyverse_profile_v1')));
   assert.equal(dinoProfile.dinoSeasons['kenny-2026'].feeds,3);
@@ -807,28 +794,14 @@ async function main(){
   await avatarPage.locator('.navigation button[aria-label="Begleiter"]').click();
   await avatarPage.locator('.companion-actions button').filter({hasText:'Kenny füttern'}).click();
   await avatarPage.locator('.kenny-feed-btn').click();
-  await avatarPage.locator('.kenny-reveal-modal').waitFor();
-  await avatarPage.locator('.kenny-reveal-actions .btn.secondary').click();
-  await avatarPage.waitForFunction(()=>document.querySelector('#kenny-reveal-title')?.textContent?.includes('Level 5'));
-  const avatarTitle=await avatarPage.locator('#kenny-reveal-title').innerText();
-  assert(avatarTitle.includes('Level 5'),'The guaranteed avatar arrives with the level 5 reveal: '+avatarTitle);
-  assert((await avatarPage.locator('.kenny-reveal-modal p').innerText()).includes('Kenny Blau'),
-   'Level 5 reveal must name the guaranteed avatar');
-  assert((await avatarPage.evaluate(()=>JSON.parse(localStorage.getItem('studyverse_profile_v1')))).inventory.includes('kenny_avatar'));
-  const avatarArt=await avatarPage.locator('.kenny-reveal-art img').evaluate(el=>({
-   width:el.getBoundingClientRect().width,height:el.getBoundingClientRect().height,
-   naturalWidth:el.naturalWidth,naturalHeight:el.naturalHeight
-  }));
-  assert(avatarArt.naturalWidth>0&&avatarArt.width>70&&avatarArt.width<190&&avatarArt.height<=160,
-   'The full Kenny avatar should fit inside the reveal art area: '+JSON.stringify(avatarArt));
-  await avatarPage.screenshot({path:path.join(screenshots,'kenny-avatar-reveal-390.png')});
-  await avatarPage.locator('.kenny-inventory-btn').click();
-  await avatarPage.locator('.locker-choice').first().waitFor();
-  assert.equal(await avatarPage.locator('.locker-choice[data-category="avatar"]').count(),1,
-   'The reward inventory shortcut should include the newly won blue avatar');
-  assert((await avatarPage.locator('.locker-choice[data-category="avatar"]').innerText()).includes('Kenny Blau'));
-  await avatarPage.locator('.locker-choice[data-category="avatar"]').click();
-  assert((await avatarPage.locator('.locker-source').innerText()).includes('Durch Kenny, den Raptor freigeschaltet'));
+  await avatarPage.locator('.notification-celebration').waitFor();
+  assert((await avatarPage.locator('.notification-celebration').innerText()).includes('Kenny bleibt für immer'));
+  const avatarSave=await avatarPage.evaluate(()=>JSON.parse(localStorage.getItem('studyverse_profile_v1')));
+  assert(avatarSave.inventory.includes('kenny_avatar'));
+  await avatarPage.locator('.notification-finish').click();
+  await avatarPage.locator('.notification-bell').click();
+  await avatarPage.locator('.notification-entry[data-event="item:kenny_avatar"] .notification-action').click();
+  await avatarPage.locator('.locker-choice[data-category="avatar"]').filter({hasText:'Kenny Blau'}).waitFor();
   await avatarContext.close();
   console.log('PASS: level 5 grants blue Kenny avatar, full-body reveal and direct inventory shortcut.');
   const colorContext=await browser.newContext({viewport:{width:390,height:800},deviceScaleFactor:1});
@@ -845,40 +818,16 @@ async function main(){
   await colorPage.locator('.navigation button[aria-label="Begleiter"]').click();
   await colorPage.locator('.companion-actions button').filter({hasText:'Kenny füttern'}).click();
   await colorPage.locator('.kenny-feed-btn').click();
-  const colorReveal = colorPage.getByRole('dialog', { name: /Neuer Skin für Kenny/ });
-  await colorReveal.waitFor();
-  assert((await colorReveal.locator('.kenny-reveal-art img').getAttribute('src'))
-    .endsWith('kenny_pink_avatar.png'));
-  assert.deepEqual(
-    (await colorReveal.getByRole('button').allTextContents()).map((label) => label.trim()),
-    ['Weiter'],
-  );
+  await colorPage.locator('.notification-celebration').waitFor();
   const colorProfile=await colorPage.evaluate(()=>JSON.parse(localStorage.getItem('studyverse_profile_v1')));
   assert(colorProfile.inventory.includes('kenny_skin_blue')&&colorProfile.inventory.includes('kenny_skin_pink')&&colorProfile.inventory.includes('kenny_avatar_pink'));
   assert(colorProfile.kennyWonItems['kenny_avatar_pink']);
-  await colorReveal.getByRole('button', { name: 'Weiter', exact: true }).click();
-  const pairedAvatarReveal = colorPage.getByRole('dialog', { name: /Dazu gibt’s einen Kenny-Avatar/ });
-  await pairedAvatarReveal.waitFor();
-  assert((await pairedAvatarReveal.locator('.kenny-reveal-art img').getAttribute('src'))
-    .endsWith('kenny_pink_avatar.png'));
-  assert(await pairedAvatarReveal.getByRole('button', { name: 'Weiter', exact: true }).isVisible());
-  await pairedAvatarReveal.getByRole('button', { name: 'Ausrüsten & Weiter' }).click();
-  await colorPage.waitForFunction(()=>JSON.parse(localStorage.getItem('studyverse_profile_v1'))?.equipped?.avatar==='kenny_avatar_pink');
-  await colorPage.waitForFunction(()=>document.querySelector('.top-profile-avatar img')?.getAttribute('src')?.includes('kenny_pink_avatar.png'),null,{timeout:4000}).catch(()=>{});
-  const equippedPortrait=await colorPage.evaluate(()=>({
-   saved:JSON.parse(localStorage.getItem('studyverse_profile_v1'))?.equipped?.avatar,
-   src:document.querySelector('.top-profile-avatar img')?.getAttribute('src'),
-   content:document.querySelector('.top-profile-avatar')?.innerHTML
-  }));
-  assert(equippedPortrait.src?.includes('kenny_pink_avatar.png'),
-   'Ausrüsten & Weiter must equip the new Kenny avatar artwork: '+JSON.stringify(equippedPortrait));
-  const designerReveal = colorPage.getByRole('dialog', { name: /Kenny in neuem Look/ });
-  await designerReveal.waitFor();
-  await designerReveal.getByRole('button', { name: "Zeig's mir" }).click();
-  await colorPage.locator('.dino-designer-grid').waitFor({state:'visible'});
-  assert.equal(await colorPage.locator('.kenny-reveal-modal').count(), 0);
-  assert(await colorPage.locator('.dino-designer-skin-grid button').filter({hasText:'Kenny Pink'}).isEnabled(),
-   'Zeig\'s mir must open the skin selector with the new color unlocked');
+  assert(colorProfile.notifications.some(e=>e.item==='kenny_skin_pink'));
+  assert(colorProfile.notifications.some(e=>e.item==='kenny_avatar_pink'));
+  await colorPage.locator('.notification-finish').click();
+  await colorPage.locator('.notification-bell').click();
+  await colorPage.locator('.notification-entry[data-event="item:kenny_skin_pink"] .notification-action').click();
+  await colorPage.locator('.dino-designer-skin-grid button').filter({hasText:'Kenny Pink'}).waitFor();
   await colorPage.locator('.designer-back').click();
   await colorPage.locator('.navigation button[aria-label="Item-Shop"]').click();
   await colorPage.locator('.navigation button[aria-label="Spind"]').click();
@@ -892,7 +841,7 @@ async function main(){
   await colorPage.locator('.designer-back').click();
   await colorPage.locator('.locker-grid').waitFor();
   await colorContext.close();
-  console.log('PASS: color skin, matching profile avatar, then Dino Designer shortcut.');
+  console.log('PASS: skin and avatar earned together, designer reachable via history.');
 
   // Reindeer has exactly the same three-step reveal as other color skins.
   const deerContext=await browser.newContext({viewport:{width:390,height:800}});
@@ -909,22 +858,15 @@ async function main(){
   await deerPage.goto(base,{waitUntil:'load'});
   await deerPage.locator('.navigation button[aria-label="Dino-Verse"]').click();
   await deerPage.locator('.kenny-feed-btn').click();
-  const deerReveal=deerPage.getByRole('dialog',{name:/Neuer Skin für Kenny/});
-  await deerReveal.waitFor();
-  const deerImage=deerReveal.locator('.kenny-reveal-art img');
-  assert((await deerImage.getAttribute('src')).endsWith('kenny_reindeer_avatar.png'));
-  await deerImage.evaluate(img=>img.decode());
-  assert(await deerImage.evaluate(img=>img.naturalWidth>=540));
+  await deerPage.locator('.notification-celebration').waitFor();
   const deerSave=await deerPage.evaluate(()=>JSON.parse(localStorage.getItem('studyverse_profile_v1')));
-  for(const id of ['kenny_skin_reindeer','kenny_avatar_reindeer','kenny_winter_banner'])assert(deerSave.inventory.includes(id));
-  await deerReveal.getByRole('button',{name:'Weiter',exact:true}).click();
-  const deerAvatar=deerPage.getByRole('dialog',{name:/Dazu gibt’s einen Kenny-Avatar/});
-  await deerAvatar.waitFor();
-  assert((await deerAvatar.locator('.kenny-reveal-art img').getAttribute('src')).endsWith('kenny_reindeer_avatar.png'));
-  await deerAvatar.getByRole('button',{name:'Ausrüsten & Weiter'}).click();
-  assert.equal(await deerPage.evaluate(()=>JSON.parse(localStorage.getItem('studyverse_profile_v1')).equipped.avatar),'kenny_avatar_reindeer');
-  const deerDesigner=deerPage.getByRole('dialog',{name:/Kenny in neuem Look/});
-  await deerDesigner.getByRole('button',{name:"Zeig's mir"}).click();
+  for(const id of ['kenny_skin_reindeer','kenny_avatar_reindeer','kenny_winter_banner']){
+    assert(deerSave.inventory.includes(id));assert(deerSave.notifications.some(e=>e.item===id));
+  }
+  assert.equal(new Set(deerSave.notifications.filter(e=>['kenny_skin_reindeer','kenny_avatar_reindeer','kenny_winter_banner'].includes(e.item)).map(e=>e.group)).size,1);
+  await deerPage.locator('.notification-finish').click();
+  await deerPage.locator('.notification-bell').click();
+  await deerPage.locator('.notification-entry[data-event="item:kenny_skin_reindeer"] .notification-action').click();
   const beforeSkin=await deerPage.evaluate(()=>JSON.parse(localStorage.getItem('studyverse_profile_v1')).dinoSeasons['kenny-2026'].skin);
   await deerPage.locator('.dino-designer-skin-grid button').filter({hasText:'Kenny Rentier'}).click();
   assert.equal(await deerPage.evaluate(()=>JSON.parse(localStorage.getItem('studyverse_profile_v1')).dinoSeasons['kenny-2026'].skin),beforeSkin);
@@ -950,18 +892,17 @@ async function main(){
   await botPage.goto(base, { waitUntil: 'load' });
   await botPage.locator('.navigation button[aria-label="Dino-Verse"]').click();
   await botPage.locator('.kenny-feed-btn').click();
-  const botReveal = botPage.getByRole('dialog', { name: /Data-Bot Avatar/ });
-  await botReveal.waitFor();
-  assert(!(await botReveal.innerText()).includes('Kenny-Avatar'));
-  assert((await botReveal.locator('.kenny-reveal-art img').getAttribute('src'))
-    .endsWith('dsai_bot_avatar.png'));
-  await botReveal.getByRole('button', { name: 'Ausrüsten & Weiter' }).click();
-  await botReveal.waitFor({ state: 'hidden' });
-  assert.equal(await botPage.evaluate(() => {
-    return JSON.parse(localStorage.getItem('studyverse_profile_v1')).equipped.avatar;
-  }), '🤖');
+  await botPage.locator('.notification-celebration').waitFor();
+  const botSave=await botPage.evaluate(()=>JSON.parse(localStorage.getItem('studyverse_profile_v1')));
+  assert(botSave.inventory.includes('dsai_bot'));
+  assert(botSave.notifications.some(e=>e.item==='dsai_bot'));
+  await botPage.locator('.notification-finish').click();
+  await botPage.locator('.notification-bell').click();
+  await botPage.locator('.notification-entry[data-event="item:dsai_bot"] .notification-action').click();
+  await botPage.locator('.locker-preview .locker-action.primary').click();
+  await botPage.waitForFunction(()=>JSON.parse(localStorage.getItem('studyverse_profile_v1')).equipped.avatar==='🤖');
   await botContext.close();
-  console.log('PASS: a standalone Data-Bot drop displays its own name and can be equipped.');
+  console.log('PASS: Data-Bot drop remains owned and can be equipped via Spind.');
 
   // A non-avatar prize must name the cosmetic category (as Shop / Inventory
   // do) and put Kenny's random sentence on a separate line from its description.
@@ -978,24 +919,13 @@ async function main(){
   await itemPage.goto(base,{waitUntil:'load'});
   await itemPage.locator('.navigation button[aria-label="Dino-Verse"]').click();
   await itemPage.locator('.kenny-feed-btn').click();
-  await itemPage.locator('.kenny-reveal-modal').waitFor({state:'visible'});
-  const dropTitle=await itemPage.locator('#kenny-reveal-title').innerText();
-  assert(dropTitle.includes('Reagenzglas-Blasen Hintergrund'),
-   'A random reward popup must show the readable cosmetic category: '+dropTitle);
-  const copy=await itemPage.evaluate(()=>{
-   const flavor=document.querySelector('.kenny-reveal-flavor');
-   const desc=document.querySelector('.kenny-reveal-description');
-   return {flavor:flavor?.textContent,description:desc?.textContent,
-    flavorBottom:flavor?.getBoundingClientRect().bottom,
-    descriptionTop:desc?.getBoundingClientRect().top};
-  });
-  assert(copy.flavor.includes('Kenny')&&copy.description.includes('Aufsteigende')&&
-   copy.flavorBottom<=copy.descriptionTop,
-   'Kenny random line and the item description must be separate readable paragraphs: '+
-    JSON.stringify(copy));
+  await itemPage.locator('.notification-celebration').waitFor({state:'visible'});
+  const itemSave=await itemPage.evaluate(()=>JSON.parse(localStorage.getItem('studyverse_profile_v1')));
+  assert(itemSave.inventory.includes('bubbles'));
+  assert(itemSave.notifications.some(e=>e.item==='bubbles'));
   await itemPage.screenshot({path:path.join(screenshots,'kenny-item-drop-390.png')});
   await itemContext.close();
-  console.log('PASS: the cosmetic type and separate flavor / description are displayed in Kenny rewards.');
+  console.log('PASS: non-avatar drop appears in the shared celebration and history.');
   const maxContext=await browser.newContext({viewport:{width:390,height:800},deviceScaleFactor:1});
   const maxPage=await maxContext.newPage();
   await maxPage.addInitScript(()=>{
@@ -1098,12 +1028,12 @@ async function main(){
   assert((await emptyPage.locator('.kenny-hint').allInnerTexts()).some(text=>/3[, .]150 TT/.test(text)),
    'Twenty-one extra feeds must preserve 3,150 TT cashback');
   await emptyPage.locator('.kenny-feed-btn').click();
-  await emptyPage.locator('.kenny-reveal-modal').waitFor();
+  await emptyPage.locator('.kenny-stage.kenny-feeding').waitFor({state:'hidden'});
   const fullPoolSave=await emptyPage.evaluate(()=>JSON.parse(localStorage.getItem('studyverse_profile_v1')));
   assert.equal(fullPoolSave.tokens,6020,'Feeding must cost 300 TT and award a 100 TT token drop');
   assert.equal(fullPoolSave.dinoSeasons['kenny-2026'].feeds,47);
   assert.equal(fullPoolSave.dinoSeasons['kenny-2026'].overfeeds,22);
-  await emptyPage.locator('.kenny-reveal-actions .btn.secondary').click();
+  assert(fullPoolSave.notifications.some(e=>e.group==='feed:kenny-2026:47'&&e.detail==='+100 TT'));
   assert((await emptyPage.locator('.kenny-hint').allInnerTexts()).some(text=>/3[, .]300 TT/.test(text)),
    'Each extra 300 TT feeding must add 150 TT to the season cashback');
   await emptyContext.close();
@@ -1373,44 +1303,37 @@ async function main(){
     }));
   });
   await rewardPage.goto(base,{waitUntil:'load'});
-  const rewardModal=rewardPage.locator('.reward-unlock-modal');
+  const rewardModal=rewardPage.locator('.notification-celebration');
   await rewardModal.waitFor({timeout:10000});
-  assert((await rewardModal.locator('.reward-counter').innerText()).includes('1 VON 4'),
-   'All four academy milestone rewards must be queued together after one Dsaiverse return');
-  const tokensBefore=await rewardPage.evaluate(()=>JSON.parse(localStorage.getItem('studyverse_profile_v1')).tokens);
-  const displayedTokens=Number((await rewardModal.locator('.reward-wallet').innerText()).replace(/[^0-9]/g,''));
-  assert.equal(displayedTokens,tokensBefore,
-   'Modal shows the actual current TT balance, including earned level bonuses');
-  const dataBotPrice=Number((await rewardModal.locator('.reward-price-text strong').innerText()).replace(/[^0-9]/g,''));
-  assert.equal(dataBotPrice,200,'Data-Bot uses the shared Verse avatar price');
-  await rewardModal.getByRole('button',{name:/Kaufen.*Ausrüsten/}).click();
-  await rewardPage.waitForFunction(()=>document.querySelector('.reward-counter')?.textContent?.includes('2 VON 4'));
-  const firstCounter=await rewardModal.locator('.reward-counter').innerText();
-  console.log('REWARD AFTER FIRST BUY:',firstCounter,
-   JSON.stringify(await rewardPage.evaluate(()=>{
-    const p=JSON.parse(localStorage.getItem('studyverse_profile_v1')||'{}');
-    return {tokens:p.tokens,inventory:p.inventory,queue:p.rewardQueue,pos:p.rewardBatchPosition,total:p.rewardBatchTotal};
-   })));
-  assert(firstCounter.includes('2 VON 4'),
-   'Buying the first reward must advance directly to second, not dismiss the whole batch');
-  const afterPurchase=await rewardPage.evaluate(()=>JSON.parse(localStorage.getItem('studyverse_profile_v1')));
-  assert.equal(afterPurchase.tokens,tokensBefore-dataBotPrice,'Purchase deducts the displayed Data-Bot price exactly once');
-  assert(afterPurchase.inventory.length>=1,'Purchased avatar enters inventory');
-  for(let i=3;i<=4;i++){
-    await rewardModal.getByRole('button',{name:/Weiter/}).click();
-    await rewardPage.waitForFunction(n=>document.querySelector('.reward-counter')?.textContent?.includes(n+' VON 4'),i);
-    assert((await rewardModal.locator('.reward-counter').innerText()).includes(i+' VON 4'),
-      'Reward '+i+' must appear within the same modal session');
-  }
-  await rewardModal.getByRole('button',{name:/Annehmen/}).click();
-  await rewardModal.waitFor({state:'hidden'});
-  assert.equal(await rewardPage.locator('.reward-unlock-modal').count(),0,
-   'Modal only closes after reviewing every unlocked item');
-  const final=await rewardPage.evaluate(()=>JSON.parse(localStorage.getItem('studyverse_profile_v1')));
-  assert.equal(final.tokens,tokensBefore-dataBotPrice,'Skipping the three remaining items must not deduct any tokens');
-  assert.equal(final.rewardQueue.length,0,'Entire reward queue acknowledged once');
+  const before=await rewardPage.evaluate(()=>JSON.parse(localStorage.getItem('studyverse_profile_v1')));
+  assert(before.notifications.some(e=>e.importance==='special'));
+  const unlocked=before.notifications.filter(e=>e.target==='shop');
+  assert(unlocked.length>=4,'All academy milestones recorded');
+  assert.equal(new Set(unlocked.map(e=>e.group)).size,1,'One training operation');
+  await rewardModal.locator('.notification-finish').click();
+  await rewardPage.locator('.notification-bell').click();
+  await rewardPage.locator('.notification-panel').waitFor();
+  assert(await rewardPage.locator('.notification-entry.unread').count()>0,'Dismissed popup remains unread');
+  const first=rewardPage.locator('.notification-entry.unread').first();
+  const firstId=await first.getAttribute('data-event');
+  await first.getByRole('button',{name:'Als gelesen markieren',exact:true}).click();
+  await rewardPage.waitForFunction(id=>JSON.parse(localStorage.getItem('studyverse_profile_v1')).notifications.find(e=>e.id===id).read,firstId);
+  await rewardPage.getByRole('button',{name:'Alle als gelesen',exact:true}).click();
+  await rewardPage.waitForFunction(()=>JSON.parse(localStorage.getItem('studyverse_profile_v1')).notifications.every(e=>e.read));
+  const after=await rewardPage.evaluate(()=>JSON.parse(localStorage.getItem('studyverse_profile_v1')));
+  assert.equal(after.tokens,before.tokens);assert.deepEqual(after.inventory,before.inventory);
+  await rewardPage.screenshot({path:path.join(screenshots,'notification-inbox-430.png')});
+  await rewardPage.locator('.notification-close').click();
+  assert.equal(await rewardPage.locator('.notification-bell span').count(),0);
+  // A new document must not rerun the test's initial seed.
+  const second=await rewardContext.newPage();
+  await second.goto(base,{waitUntil:'load'});
+  await second.locator('.notification-bell').click();
+  await second.locator('.notification-panel').waitFor();
+  assert.equal(await second.locator('.notification-entry.unread').count(),0);
+  assert(await second.locator('.notification-entry').count()>0);
   await rewardContext.close();
-  console.log('PASS: 6 Dsaiverse lessons reveal all four cosmetics in a single buy-or-next carousel.');
+  console.log('PASS: training events grouped, unread history retained, read state persisted, no reward side effects.');
   // MathsVerse is now a playable SA1 trainer with a green learning world.
   const subjectPage=await browser.newPage();
   // Same initialized test profile as the main mobile sweep. Otherwise the

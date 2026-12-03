@@ -8,7 +8,7 @@
   <article class="notification-entry" [attr.data-event]="event.id" *ngFor="let event of events | slice:0:limit;trackBy:track" [class.unread]="!event.read&&!celebration">
     <span class="notification-art"><app-cosmetic-art *ngIf="item(event.item) as cosmetic;else symbol" [item]="cosmetic"/><ng-template #symbol>{{event.icon||'✦'}}</ng-template></span>
     <div><strong>{{event.title}}</strong><small *ngIf="event.detail">{{event.detail}}</small><time *ngIf="!celebration">{{event.date | date:'dd.MM.yyyy · HH:mm'}}</time><small *ngIf="!celebration&&!event.read" class="notification-new">Ungelesen</small></div>
-    <button *ngIf="!celebration" type="button" class="notification-action" [attr.aria-label]="event.target==='none'?'Als gelesen markieren':'Ereignis öffnen'" (click)="event.target==='none'?markRequested.emit(event.id):navigateRequested.emit(event)">{{event.target==='none'?'✓':'↗'}}</button>
+    <div *ngIf="!celebration" class="notification-actions"><button *ngIf="!event.read" type="button" aria-label="Als gelesen markieren" (click)="markRequested.emit(event.id)">✓</button><button *ngIf="event.target!=='none'" type="button" class="notification-action" aria-label="Ereignis öffnen" (click)="navigateRequested.emit(event)">↗</button></div>
   </article>
   <button *ngIf="events.length>limit" type="button" class="notification-more" (click)="limit=limit+20">Ältere laden</button>
  </div>
