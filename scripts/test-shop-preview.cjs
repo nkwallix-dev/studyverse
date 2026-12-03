@@ -6,18 +6,12 @@ const t=fs.readFileSync('src/app/app.ts','utf8');
 const c=fs.readFileSync('src/styles.scss','utf8');
 const registry=fs.readFileSync('src/app/trainer-registry.ts','utf8');
 const items=fs.readFileSync('src/app/shop-items.ts','utf8');
-const preview=h.slice(h.indexOf('class="veil shop-preview-veil"'),h.indexOf('<div class="notice"'));
+const preview=h.slice(h.indexOf('class="store-detail shop-preview-modal"'),h.indexOf('@if (shopTab === \'inventory\')'));
 
-// Item-Shop filters have a fixed catalog-wide set and keep the selected category
-// when switching tests, including tests that do not offer that cosmetic type.
-assert(t.includes("get shopCategories(){return ['Alle',...new Set(SHOP_ITEMS.filter(i=>i.group!=='dinoSkin').map(i=>i.group))];}"),
- 'Shop category tabs must cover the full purchasable catalog, not only the selected test or dinosaur skins');
-assert(t.includes("chooseDrop(id:string){if(!this.drops.some(d=>d.id===id))return;"),
- 'Only genuinely unlocked test drops may be selected');
-assert(h.indexOf('class="chips shop-category-chips"')<h.indexOf('<ng-container *ngIf="selectedDrop.status===\'live\'">'),
- 'Category tabs must not disappear when a test is unavailable');
-assert(h.includes('!selectedCategoryHasItems'),
- 'Empty categories should explain that the selected test has no such cosmetics');
+assert(t.includes("get shopUnowned()")&&t.includes("i.cost>0")&&t.includes("!this.owns(i)"),'Only unowned regular paid catalog items');
+assert(t.includes("shopMode==='discover'||this.isUnlocked(i)"),'Buyable and Discover differ by unlock, not funds');
+assert(h.includes('class="store-filters"')&&h.includes('resetShopFilters()'),'Optional resettable filters');
+assert(t.includes('this.profile.tokens>=item.cost')&&t.includes('buyShopItem(item:ShopItem){if(this.canShopBuy(item))'),'Purchase rechecks affordability and ownership');
 
 
 // Kawaii has a vivid pink palette in the dashboard and all three trainer worlds.
@@ -79,7 +73,7 @@ assert(t.includes("if (after && item.group === slot) return this.avatarEquipValu
  'Candidate item must only alter its own sample slot on the After side');
 console.log('PASS: scoped live previews and locked unavailable learning worlds.');
 
-const catalog=h.slice(h.indexOf('<div class="item-grid drop-item-grid"'),h.indexOf('<app-inventory'));
+const catalog=h.slice(h.indexOf('<div class="store-grid"'),h.indexOf('<aside class="store-detail'));
 const inventoryTemplate=fs.readFileSync('src/app/features/inventory/inventory.component.html','utf8');
 const inventory=inventoryTemplate;
 assert(catalog.includes('class="item-title-row"'),'Shop badges must be adjacent to product title');
@@ -122,9 +116,9 @@ assert(cosmeticArt.includes('<app-cosmetic-banner'), 'Banner cards must use the 
 for (const banner of bannerPreviews) {
   assert(fs.existsSync('public/cosmetics/banners/' + banner + '.webp'), banner + ' preview image is missing');
 }
-assert(!catalog.includes('class="drop-price"'),'Only the buy button shows a price once an item is unlocked');
+assert(catalog.includes('class="store-price"'),'Every offer shows its actual price');
 assert(!preview.includes('class="preview-cost"'),'Live preview must not show a duplicate or locked price');
-assert(t.includes("return item.cost+' TT kaufen'")&&catalog.includes('id="tasty_token"'),
+assert(preview.includes('Für {{item.cost | number}} TT kaufen')&&catalog.includes('id="tasty_token"'),
  'Unlocked shop items show the same price with the TastyToken image');
 const weber=newShop.split('\n').find(x=>x.includes("id:'dsai_title_weber'"));
 const fischer=newShop.split('\n').find(x=>x.includes("id:'title_chaos'"));

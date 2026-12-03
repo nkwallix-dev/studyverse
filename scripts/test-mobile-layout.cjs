@@ -96,11 +96,11 @@ async function main(){
     assert(Math.abs(actual.top-baseline.top)<=1&&Math.abs(actual.height-baseline.height)<=1&&Math.abs(actual.left-baseline.left)<=1&&Math.abs(actual.sideWidth-baseline.sideWidth)<=1&&Math.abs(actual.sideTop-baseline.sideTop)<=1,'Phase 1 shell geometry '+name+': '+JSON.stringify(actual));
     assert(actual.pageHeight<=actual.viewport+3,'Phase 1 root document must not scroll: '+name);
     if(name==='Item-Shop'){
-     const help=page.locator('app-context-help summary');
-     await help.click();
-     assert(await page.locator('app-context-help .ux-help-content').isVisible());
-     await help.click();
-     assert(await page.locator('app-context-help .ux-help-content').isHidden());
+     const filter=page.locator('.store-filters summary');
+     await filter.click();
+     assert(await page.locator('.store-filter-panel').isVisible());
+     await filter.click();
+     assert(await page.locator('.store-filter-panel').isHidden());
     }
     await page.screenshot({path:path.join(screenshots,'ux-'+name+'-'+viewport.width+'.png')});
    }
@@ -230,9 +230,7 @@ async function main(){
     ['Lernwelten','Lernwelten'],['Achievements','Mein Profil'],['Item-Shop','Item-Shop'],
     ['Spind','Spind'],['Dino-Verse','Dino-Verse'],['Begleiter','Begleiter']]){
     // Inventory stays inside the Shop; companions are a full destination.
-    const button=width<=700&&label==='Spind'
-     ?page.locator('.shop-view-tabs button').filter({hasText:'Spind'})
-     :page.locator('.navigation button[aria-label="'+nav+'"]');
+    const button=page.locator('.navigation button[aria-label="'+nav+'"]');
     await button.waitFor({state:'visible',timeout:5000});
     await button.click();
     if(label==='Achievements')await page.getByRole('button',{name:'Alle Achievements ↗',exact:true}).click();
@@ -386,8 +384,7 @@ async function main(){
      }
      await page.locator('.kenny-action-row .kenny-style-btn').click();
      await page.locator('.dino-designer-grid').waitFor({state:'visible'});
-     assert.equal(await page.locator('.shop-view-tabs button').count(),3);
-     assert.equal(await page.locator('.shop-view-tabs button').filter({hasText:'Designe deinen Dino'}).getAttribute('aria-selected'),'true');
+     assert.equal(await page.locator('.shop-view-tabs button').count(),0);
      const designerNav=page.locator('.dino-designer-heading-actions button');
      assert.equal(await designerNav.count(),2,'The designer needs shortcuts to feeding and companions');
      assert((await designerNav.first().innerText()).includes('Den aktuellen Season-Dino füttern')&&
@@ -438,85 +435,24 @@ async function main(){
        'Feeding shortcut must open the existing current-season Dino-Verse, not trigger feeding');
     }
     if(label==='Item-Shop'){
-     assert.equal(await page.locator('.shop-banner.drop-hero').count(),0,
-      'Remove the wallet banner from the Shop');
-     assert.equal(await page.locator('.shop-view-tabs button').count(),3,
-      'Shop, Inventar and Designe deinen Dino require three header tabs');
-     shopFilterTop=await page.locator('.shop-filter-start').first().evaluate(el=>el.getBoundingClientRect().top);
+     assert.equal(await page.getByRole('tab',{name:'Kaufbar',exact:true}).getAttribute('aria-selected'),'true');
+     assert.equal(await page.locator('.store-item.locked').count(),0);
+     assert.equal(await page.locator('.store-filter-panel').isVisible(),false);
+     await page.getByRole('tab',{name:'Entdecken',exact:true}).click();
+     assert(await page.locator('.store-item.locked').count()>0);
+     await page.locator('.store-filters summary').click();
      const select=page.locator('#shop-drop-select');
-     assert(await select.isVisible(),'Drop selector should be beside Alle Items at '+width+'px');
-     assert.equal(await page.locator('.shop-drop-card').count(),0,'No old chunky drop cards');
-     assert((await page.locator('.item-name-type').count())>0,
-      'Product names should visibly include the cosmetic kind');
      await select.selectOption('global');
-     assert.equal(await select.inputValue(),'global',
-      'Dropdown must select Studyverse Essentials');
-     assert((await select.locator('option:checked').innerText()).includes('STUDYVERSE'),
-      'Dropdown must show the selected collection');
-     const layout=await page.evaluate(()=>{
-      const head=document.querySelector('.shop-items-heading-main h2').getBoundingClientRect();
-      const select=document.querySelector('#shop-drop-select').getBoundingClientRect();
-      return {headingBottom:head.bottom,selectTop:select.top,selectLeft:select.left,headRight:head.right};
-     });
-     assert(layout.selectLeft>=layout.headRight-4||Math.abs(layout.selectTop-layout.headingBottom)<48,
-      'Drop selector should be in same header row on mobile '+width+'px: '+JSON.stringify(layout));
-     if (width <= 700) {
-      const categoryFilter = page.getByRole('combobox', { name: 'Shop-Artikel nach Kategorie filtern' });
-      const collection = await select.boundingBox();
-      const category = await categoryFilter.boundingBox();
-      assert(category.y >= collection.y + collection.height);
-      assert(Math.abs(category.x - collection.x) <= 2 && Math.abs(category.width - collection.width) <= 2);
-      await categoryFilter.selectOption('frame');
-      await page.waitForFunction(() => {
-        const cards = [...document.querySelectorAll('.drop-item-grid > .drop-item')];
-        return cards.length > 0 && cards.every((card) => card.dataset.category === 'frame');
-      });
-      assert.equal(await categoryFilter.inputValue(), 'frame');
-      await categoryFilter.selectOption('Alle');
-      await page.waitForFunction(() => document.querySelector('.drop-item-grid > [data-category]:not([data-category="frame"])'));
-      const itemColumns = await page.locator('.drop-item-grid').evaluate((grid) =>
-        getComputedStyle(grid).gridTemplateColumns.split(' ').length,
-      );
-      assert.equal(itemColumns, 3);
-     }
-     if(width===390){
-      const bannerArt = page.locator('.drop-item[data-category="banner"] app-cosmetic-banner img').first();
-      await bannerArt.scrollIntoViewIfNeeded();
-      assert(await bannerArt.evaluate(async (image) => {
-        await image.decode();
-        return image.src.includes('/cosmetics/banners/') &&
-          image.naturalWidth > image.naturalHeight;
-      }), 'Shop banners use images of the dashboard scenery');
-      const dotsCard=page.locator('.drop-item').filter({hasText:'Dots & Lines'}).first();
-      try{await dotsCard.locator('.drop-preview-btn').click({timeout:5000})}catch(error){
-       const geometry=await page.evaluate(()=>{
-        const target=[...document.querySelectorAll('.drop-item')].find(el=>el.textContent.includes('Dots & Lines'));
-        const button=target.querySelector('.drop-preview-btn');
-        const rect=button.getBoundingClientRect();
-        const hit=document.elementsFromPoint(rect.left+rect.width/2,rect.top+rect.height/2).slice(0,5);
-        return {button:rect.toJSON(),card:target.getBoundingClientRect().toJSON(),grid:document.querySelector('.item-grid').getBoundingClientRect().toJSON(),hits:hit.map(el=>({class:el.className,card:el.closest('.drop-item')?.textContent.slice(0,70)}))};
-       });
-       console.error('Dots & Lines preview geometry',JSON.stringify(geometry));
-       await page.screenshot({path:path.join(screenshots,'shop-preview-obstruction-390.png')});
-       throw error;
-      }
-      const preview = page.locator('.shop-preview-modal .preview-after .shop-live-stage[data-atm="dots"]');
-      await preview.waitFor();
-      const dotsVisual=await preview.evaluate(el=>{
-       const rule=getComputedStyle(el,'::after');
-       return {content:rule.content,bg:rule.backgroundImage,z:Number(rule.zIndex),opacity:Number(rule.opacity)};
-      });
-      assert(dotsVisual.content!=='none'&&dotsVisual.bg.includes('radial-gradient')&&dotsVisual.bg.includes('linear-gradient')&&dotsVisual.z>=6&&dotsVisual.opacity>=.65,
-       'Dots & Lines must be visibly rendered ABOVE the shop preview cards: '+JSON.stringify(dotsVisual));
-      await page.screenshot({path:path.join(screenshots,'studyverse-dots-preview-390.png')});
-      await page.locator('.shop-preview-modal .btn.secondary.full').click();
-     }
-     // A new account has no learning unlocks. The test selector may only
-     // include a test once a milestone actually makes an item purchaseable.
-     const options=await select.locator('option').evaluateAll(nodes=>nodes.map(n=>n.value));
-     assert(options.includes('global'),'Essentials must always be selectable');
-     assert(!options.includes('nawi-test-01'),
-      'New user without Chemverse progress must not see locked Chemverse drop');
+     await page.getByLabel('Shop-Artikel nach Kategorie filtern').selectOption('frame');
+     assert((await page.locator('.store-item').evaluateAll(nodes=>nodes.map(n=>n.dataset.category))).every(g=>g==='frame'));
+     await page.getByRole('button',{name:'Filter zurücksetzen'}).click();
+     await page.locator('.store-filters summary').click();
+     const locked=page.locator('.store-item.locked').first();
+     await locked.click();
+     await page.locator('.store-detail').waitFor();
+     assert(await page.locator('.store-detail .btn.primary').isDisabled());
+     assert.equal(await page.locator('.shop-preview-veil').count(),0);
+     await page.locator('.store-back').click();
      await check(page,'Studyverse Shop-Drop-Selector '+width);
      if(width===390)await page.screenshot({path:path.join(screenshots,'studyverse-item-shop-390.png'),fullPage:true});
      await page.locator('.navigation button[aria-label="Dino-Verse"]').click();
@@ -584,12 +520,13 @@ async function main(){
     const notice = comparisonPage.locator('.notice button');
     if (await notice.isVisible()) await notice.click();
     await comparisonPage.locator('.navigation button[aria-label="Item-Shop"]').click();
-    await comparisonPage.locator('.shop-view-tabs button').filter({ hasText: 'Spind' }).click();
+    await comparisonPage.locator('.navigation button[aria-label="Spind"]').click();
     await comparisonPage.locator('.locker-grid').waitFor();
     const baseline = await comparisonPage.evaluate(() => JSON.parse(localStorage.getItem('studyverse_profile_v1')));
     for (const group of ['avatar','title','theme','banner','atm','fx','frame','font']) {
       await comparisonPage.locator('.locker-grid [data-slot="'+group+'"]').click();
       const cards=comparisonPage.locator('.locker-choices .locker-choice');
+      await cards.first().waitFor();
       assert(await cards.count()>0,'Owned category must contain choices: '+group);
       assert((await cards.evaluateAll(nodes=>nodes.map(n=>n.dataset.category))).every(id=>id===group),'No unrelated categories');
       const card=cards.filter({hasNot:comparisonPage.locator('.equipped-status')}).first();
@@ -656,7 +593,7 @@ async function main(){
       await image.decode();
       return image.naturalWidth > 0 && image.src.endsWith('/' + key + '.webp');
     }, key), name + ' must use its own thumbnail');
-    await card.locator('.drop-preview-btn').click();
+    await card.click();
     const stage = bannerPage.locator('.preview-after .shop-live-stage[data-banner="' + key + '"]');
     await stage.locator('.scene-' + scene).waitFor({ state: 'visible' });
     assert.equal(await stage.locator('.banner-scene:visible').count(), 1);
@@ -665,13 +602,12 @@ async function main(){
     name + ' must show its own background instead of the equipped one');
   }
   for (const banner of specialBanners) {
-    await bannerPage.locator('#shop-drop-select').selectOption(banner.drop);
     const card = bannerPage.locator('.drop-item[data-category="banner"]').filter({ hasText: banner.name });
     await openBannerPreview(card, banner);
     await bannerPage.locator('.shop-preview-modal .btn.primary').click();
     await bannerNotice.click();
   }
-  await bannerPage.locator('.shop-view-tabs button').filter({ hasText: 'Spind' }).click();
+  await bannerPage.locator('.navigation button[aria-label="Spind"]').click();
   await bannerPage.locator('.locker-grid [data-slot="banner"]').click();
   for (const banner of specialBanners) {
     const card = bannerPage.locator('.locker-choice[data-category="banner"]').filter({ hasText: banner.name });
@@ -1028,7 +964,7 @@ async function main(){
    'Zeig\'s mir must open the skin selector with the new color unlocked');
   await colorPage.locator('.dino-designer-heading-actions button').filter({hasText:'Meine Begleiter'}).click();
   await colorPage.locator('.navigation button[aria-label="Item-Shop"]').click();
-  await colorPage.locator('.shop-view-tabs button').filter({hasText:'Spind'}).click();
+  await colorPage.locator('.navigation button[aria-label="Spind"]').click();
   await colorPage.locator('.locker-grid [data-slot="avatar"]').click();
   await colorPage.locator('.locker-choice').first().waitFor({state:'visible'});
   assert.equal(await colorPage.locator('.locker-choice').filter({hasText:'Kenny Pink'}).count(),1,'The matching avatar remains in the avatar slot');
@@ -1899,35 +1835,12 @@ async function main(){
   await desktopPage.screenshot({path:path.join(screenshots,'studyverse-profil-desktop.png'),fullPage:true});
   await desktopPage.locator('.navigation button[aria-label="Item-Shop"]').click();
   await desktopPage.locator('.drop-item').first().waitFor();
-  const shopSix=await desktopPage.evaluate(()=>{
-   const cards=[...document.querySelectorAll('.drop-item')].slice(0,6).map(el=>el.getBoundingClientRect());
-   const grid=document.querySelector('.item-grid').getBoundingClientRect();
-   return {count:cards.length,columns:new Set(cards.map(r=>Math.round(r.left))).size,
-    sixthBottom:cards[5]?.bottom,gridBottom:grid.bottom};
-  });
-  assert(shopSix.count===6&&shopSix.columns===3&&shopSix.sixthBottom<=shopSix.gridBottom+2,
-   'Desktop shop should show two complete rows of three items: '+JSON.stringify(shopSix));
-  assert.equal(await desktopPage.locator('.drop-item .drop-price').count(),0,
-   'The buy button alone should state the price');
-  await desktopPage.locator('.shop-category-chips button').filter({hasText:'Rahmen'}).click();
-  await desktopPage.waitForFunction(()=>{
-   const grid=document.querySelector('.drop-item-grid');
-   return grid?.classList.contains('few-items')&&grid.querySelectorAll('.drop-item').length>3;
-  });
-  const frameGrid=await desktopPage.locator('.drop-item-grid').evaluate(el=>({
-   count:el.querySelectorAll('.drop-item').length,height:el.clientHeight,content:el.scrollHeight,
-   lastBottom:[...el.querySelectorAll('.drop-item')].at(-1)?.getBoundingClientRect().bottom,
-   gridBottom:el.getBoundingClientRect().bottom,
-   overflow:getComputedStyle(el).overflowY
-  }));
-  assert(frameGrid.count>3&&frameGrid.count<=6&&frameGrid.content<=frameGrid.height+2&&
-   frameGrid.lastBottom<=frameGrid.gridBottom+2&&frameGrid.overflow==='hidden',
-   'A collection with at most six items must fit without a scrollbar: '+JSON.stringify(frameGrid));
-  await desktopPage.locator('.drop-item .drop-preview-btn').first().click();
-  assert.equal(await desktopPage.locator('.shop-preview-modal .preview-cost').count(),0);
-  const previewFit=await desktopPage.locator('.shop-preview-modal').evaluate(el=>({height:el.clientHeight,content:el.scrollHeight,overflow:getComputedStyle(el).overflowY}));
-  assert(previewFit.content<=previewFit.height+2&&previewFit.overflow==='hidden',
-   'The preview should fit without an inner scrollbar: '+JSON.stringify(previewFit));
+  assert.equal(await desktopPage.locator('.store-item.locked').count(),0);
+  await desktopPage.getByRole('tab',{name:'Entdecken',exact:true}).click();
+  assert(await desktopPage.locator('.store-item.locked').count()>0);
+  await desktopPage.locator('.store-item').first().click();
+  assert(await desktopPage.locator('.store-detail').isVisible());
+  await desktopPage.screenshot({path:path.join(screenshots,'studyverse-shop-desktop.png')});
   await desktop.close();
  }finally{
   await browser.close();

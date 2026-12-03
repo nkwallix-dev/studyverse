@@ -7,7 +7,7 @@
 1. Globales UI-Fundament (Implementierung begonnen; Abnahme nach Browser-/CI-Prüfung)
 2. Fortnite-inspiriertes Inventar-/Spind-Rework (Implementierung begonnen; Abnahme offen)
 3. Mein Profil und Integration der Achievements (implementiert; Abnahme offen)
-4. Item-Shop-Rework (geplant)
+4. Item-Shop-Rework (implementiert; Abnahme offen)
 5. Kenny und Begleiter-Integration (geplant)
 6. Benachrichtigungs- und Belohnungssystem (geplant)
 7. Abschließender globaler UX-Audit (geplant)
@@ -79,3 +79,10 @@ Der erste Lauf hat den fehlenden Scroll-Helper im isolierten Trainer-Testkontext
 - Browser-Test prüft Abwesenheit redundanter Dashboard-Kacheln, direkte Fachnavigation und Desktop-Viewport. Der vorherige Profil-Browsertest scheiterte am mehrdeutigen Button-Locator im Leerzustand; jetzt wird der tatsächliche Alle-Achievements-Button eindeutig gewählt.
 
 - Dashboard-Regressionstests prüfen jetzt den direkten Einstieg in das Fachverzeichnis und den separaten Weiterlernen-Einstieg statt des bisherigen allgemeinen Lernwelten-Links.
+
+## Phase 4 – Item-Shop
+
+- Kaufbar (Standard): freigeschaltete, unbesessene reguläre Angebote unabhängig vom TT-Bestand. Entdecken: alle regulären unbesessenen Angebote, auch gesperrte. Nur positive Preise und aktive SHOP_DROPS aus dem ursprünglichen SHOP_ITEMS-Katalog; saisonale Geschenke, Kenny-Items, kostenlose Exklusivbelohnungen und Archivitems sind keine regulären Shop-Angebote. Bestehende Boss-Titel mit Kaufpreis bleiben entsprechend ihrer vorhandenen Klassifikation kaufbar.
+- Ein optionaler Filterbereich (Kategorie, Lernwelt, Sortierung); kompakte einheitliche Kacheln mit gemeinsamem CosmeticArt-Renderer. Detailbereich nutzt die vorhandene isolierte Live-Vorschau, mobil eine Unteransicht. Preis, Lernbedingung, Fortschritt, fehlende TT und Kaufaktion nur kontextbezogen. Keine doppelten Shop-/Spind-/Designer-Reiter; Spind auch mobil über Hauptnavigation.
+- Kauf verwendet die vorhandene Besitz-/Token-/Save-Logik, mit zusätzlicher Shop-Kaufprüfung gegen Mehrfachklicks und nicht geladenen Cloudstand. Kein automatisches Equip beim Shop-Kauf. Bestehendes explizites Kaufen-und-Ausrüsten im Belohnungspopup bleibt bis Phase 6 erhalten. Keine Änderung der Firestore-Synchronisierungsarchitektur; geräteübergreifende atomare Käufe sind nicht neu implementiert.
+- Phase 3 letzter Browserlauf scheiterte am unmittelbaren Auslesen der Spind-Kategorieauswahl; Test wartet auf erste Karte. Phase 4 Tests auf neues Konzept aktualisiert. Visuelle Abnahme offen; Auftrag endet mitten in Abschnitt 13, Phase 5 nicht begonnen.

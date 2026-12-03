@@ -49,7 +49,7 @@ assert(html.includes('SPIELERVERZEICHNIS')&&html.includes('alphabetisch')===fals
 assert(html.includes('class="profile-panel own-player-card"')&&html.includes('profile-achievements-preview'),'Own profile retains its player card and achievement preview');
 assert(!html.includes('VERIFIZIERTE SPIELER'),'The social directory must not claim verified scores');
 assert(!html.includes('No backend available'),'No placeholder error instead of working directory');
-assert(html.includes('id="shop-drop-select"')&&html.includes('(ngModelChange)="chooseDrop($event)"'),
+assert(html.includes('class="store-filters"')&&html.includes('(ngModelChange)="chooseDrop($event)"'),
  'Shop remains unaffected');
 assert(shopCss.includes('COSMETIC CATEGORY SIGNATURES')&&css.includes('.profile-view .profile-grid'),
  'Other site UI remains unaffected');

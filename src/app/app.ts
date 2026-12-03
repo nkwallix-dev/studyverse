@@ -111,7 +111,7 @@ export class App implements OnInit,OnDestroy {
  readonly subjects=SUBJECTS;
  readonly items=[...SHOP_ITEMS,...KENNY_ITEMS];
  view:View='dashboard'; selected:string|null=null; search=''; group='Alle'; shopGroup='Alle';
- shopDrop='global'; spotlightRewardId=''; shopTab:'catalog'|'inventory'|'kenny'|'designer'='catalog'; inventoryDrop='Alle'; inventoryGroup='Alle'; inventorySearch=''; previewed:ShopItem|null=null; profileTab:'overview'|'achievements'|'settings'='overview';
+ shopDrop='Alle'; shopMode:'buyable'|'discover'='buyable'; shopSort='default'; spotlightRewardId=''; shopTab:'catalog'|'inventory'|'kenny'|'designer'='catalog'; inventoryDrop='Alle'; inventoryGroup='Alle'; inventorySearch=''; previewed:ShopItem|null=null; profileTab:'overview'|'achievements'|'settings'='overview';
  kennyAutoTutorial = false;
   kennyClock=Date.now();kennyBusy=false;kennyFeeding=false;kennyVisibleFeeds:number|null=null;kennyError='';kennyCustomizeOpen=false;kennyPoolOpen=false;
  kennyReveals: KennyReveal[] = [];
@@ -885,14 +885,20 @@ export class App implements OnInit,OnDestroy {
 
  get filteredSubjects(){return this.orderedSubjects.filter(s=>(this.group==='Alle'||s.group===this.group)&&
  (s.name+' '+s.short+' '+s.desc).toLowerCase().includes(this.search.toLowerCase().trim()));}
- /** Hide a test collection after every item has been bought. */
- get drops(){return SHOP_DROPS.filter(d=>d.id==='global'||
-   (this.items.some(i=>i.drop===d.id&&this.isUnlocked(i))&&this.items.some(i=>i.drop===d.id&&!this.owns(i))));}
+ get drops(){return SHOP_DROPS.filter(d=>d.status==='live');}
  get selectedDrop(){return this.drops.find(d=>d.id===this.shopDrop)||this.drops[0];}
  get dropItems(){return this.items.filter(i=>i.drop===this.selectedDrop.id);}
  get dropOwned(){return this.dropItems.filter(i=>this.owns(i)).length;}
  dropItemCount(id:string){return this.items.filter(i=>i.drop===id).length;}
  dropOwnedCount(id:string){return this.items.filter(i=>i.drop===id&&this.owns(i)).length;}
+ get shopLoading(){return !this.cloudReady||this.cloudHydrating||(this.cloudConfigured&&(!this.cloud.session||!this.cloudMaySave));}
+ get shopUnowned(){return SHOP_ITEMS.filter(i=>i.cost>0&&i.group!=='dinoSkin'&&this.drops.some(d=>d.id===i.drop)&&!this.owns(i));}
+ get shopFilterCount(){return Number(this.shopGroup!=='Alle')+Number(this.shopDrop!=='Alle')+Number(this.shopSort!=='default');}
+ setShopMode(mode:'buyable'|'discover'){this.shopMode=mode;this.closePreview();}
+ resetShopFilters(){this.shopGroup='Alle';this.shopDrop='Alle';this.shopSort='default';this.closePreview();}
+ trackShopItem(_index:number,item:ShopItem){return item.id;}
+ canShopBuy(item:ShopItem){return !this.shopLoading&&this.shopUnowned.some(i=>i.id===item.id)&&this.isUnlocked(item)&&this.profile.tokens>=item.cost;}
+ buyShopItem(item:ShopItem){if(this.canShopBuy(item))this.buyOrEquip(item);}
  itemProgressPercent(item:ShopItem):number{
    if(this.owns(item)||this.isUnlocked(item))return 100;
    if(item.drop==='global')return Math.min(100,Math.floor(100*this.level/(item.level||1)));
@@ -923,15 +929,11 @@ export class App implements OnInit,OnDestroy {
  }
 
  get dropUnlocked(){return this.dropItems.filter(i=>this.owns(i)||this.isUnlocked(i)).length;}
- get filteredItems(){return this.dropItems
-  .filter(i=>i.group!=='dinoSkin'&&!this.owns(i)&&(this.shopGroup==='Alle'||i.group===this.shopGroup))
-  .sort((a,b)=>Number(this.isUnlocked(b))-Number(this.isUnlocked(a))
-    ||this.sortRequirement(a)-this.sortRequirement(b)||a.name.localeCompare(b.name,'de'));}
+ get filteredItems(){return this.shopLoading?[]:this.shopUnowned.filter(i=>(this.shopMode==='discover'||this.isUnlocked(i))&&(this.shopGroup==='Alle'||i.group===this.shopGroup)&&(this.shopDrop==='Alle'||i.drop===this.shopDrop)).sort((a,b)=>this.shopSort==='price'?a.cost-b.cost||a.name.localeCompare(b.name,'de'):this.shopSort==='name'?a.name.localeCompare(b.name,'de'):Number(this.isUnlocked(b))-Number(this.isUnlocked(a))||this.sortRequirement(a)-this.sortRequirement(b)||a.name.localeCompare(b.name,'de'));}
  private sortRequirement(item:ShopItem){return item.drop==='global'?(item.level||1)*10:(item.requirement?.value||0);}
- // Every test uses the same category tabs, even when it has no items in one category.
- get shopCategories(){return ['Alle',...new Set(SHOP_ITEMS.filter(i=>i.group!=='dinoSkin').map(i=>i.group))];}
+ get shopCategories(){return ['Alle',...new Set(SHOP_ITEMS.filter(i=>i.cost>0&&i.group!=='dinoSkin'&&this.drops.some(d=>d.id===i.drop)).map(i=>i.group))];}
  get selectedCategoryHasItems(){return this.shopGroup==='Alle'||this.dropItems.some(i=>i.group===this.shopGroup);}
- chooseDrop(id:string){if(!this.drops.some(d=>d.id===id))return;this.shopDrop=id;this.shopGroup='Alle';this.previewed=null;this.spotlightRewardId='';}
+ chooseDrop(id:string){if(id!=='Alle'&&!this.drops.some(d=>d.id===id))return;this.shopDrop=id;this.closePreview();}
  metricProgress(drop:string,metric:ShopRequirement['metric']):number{
    const trainer=TRAINERS.find(t=>t.id===drop);if(!trainer)return 0;
    const save=this.snapshot(trainer),solved=isObj(save['solved'])?save['solved']:{};
@@ -1083,7 +1085,7 @@ export class App implements OnInit,OnDestroy {
  }
  changeInventoryDrop(id:string){this.inventoryDrop=id;this.inventoryGroup='Alle';}
  setShopTab(tab:'catalog'|'inventory'|'kenny'|'designer'){
-   this.shopTab=tab;this.previewed=null;this.kennyClock=Date.now();
+   this.shopTab=tab;this.previewed=null;this.kennyClock=Date.now();if(tab==='catalog'){this.shopMode='buyable';this.resetShopFilters();}
    if(tab==='inventory'){this.inventoryGroup='Alle';this.inventorySearch='';}
    if(tab==='kenny')this.settleKennyIfExpired();
    window.scrollTo({top:0,behavior:'instant'});
@@ -1484,7 +1486,7 @@ export class App implements OnInit,OnDestroy {
  kennyAvatarForSkin(id:string|undefined){return kennyAvatarForSkin(id);}
  kennyRewardSkin(id:string|undefined){return id===KENNY_BLUE_SKIN.id?'blue':kennyAvatarSkin(id?.startsWith('kenny_skin_')?id.replace('kenny_skin_','kenny_avatar_'):id||'');}
  avatarEquipValue(item:ShopItem):string{return item.group==='avatar'?(kennyAvatarSkin(item.id)||item.id==='maths_avatar_pi'||item.id==='maths_owl'||item.id==='web_avatar_bug'?item.id:item.icon):(item.equip||item.id);}
- go(page:View){if(page==='achievements'||page==='shop'||page==='profile')this.syncTrainer();this.profileTab=page==='achievements'?'achievements':'overview';if(page==='achievements')this.achievementStatus='all';this.view=page==='achievements'?'profile':page;this.selected=null;this.previewed=null;if(page==='shop')this.shopTab='catalog';if(page==='companions'){this.kennyClock=Date.now();this.settleKennyIfExpired();}if(page==='friends')void this.refreshFriends();document.querySelector('.ux-shell > .workspace > main')?.scrollTo({top:0,behavior:'instant'});window.scrollTo({top:0,behavior:'smooth'});}
+ go(page:View){if(page==='achievements'||page==='shop'||page==='profile')this.syncTrainer();this.profileTab=page==='achievements'?'achievements':'overview';if(page==='achievements')this.achievementStatus='all';this.view=page==='achievements'?'profile':page;this.selected=null;this.previewed=null;if(page==='shop'){this.shopTab='catalog';this.shopMode='buyable';this.resetShopFilters();}if(page==='companions'){this.kennyClock=Date.now();this.settleKennyIfExpired();}if(page==='friends')void this.refreshFriends();document.querySelector('.ux-shell > .workspace > main')?.scrollTo({top:0,behavior:'instant'});window.scrollTo({top:0,behavior:'smooth'});}
  choose(id:string){if(!this.subjectHasTrainer(id))return;this.selected=id;this.view='subjects';document.querySelector('.ux-shell > .workspace > main')?.scrollTo({top:0,behavior:'instant'});window.scrollTo({top:0,behavior:'smooth'});}
  startImport(){if(this.rejectUnsafeBackupRestore())return;this.intro=false;this.importOpen=true;write(INTRO,'1');}
  skipIntro(){this.intro=false;write(INTRO,'1');}
