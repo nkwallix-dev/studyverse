@@ -1,7 +1,7 @@
 <section class="dino-designer-page" aria-label="Kenny-Designer">
   <header class="dino-designer-heading">
-    <button type="button" class="btn secondary designer-back" [disabled]="busy" (click)="closeRequested.emit()">← Zurück</button>
     <h1 class="page-title">Kenny <span>gestalten.</span></h1>
+    <button type="button" class="btn secondary designer-back" [disabled]="busy" (click)="closeRequested.emit()">← Zurück</button>
     <button type="button" class="btn secondary" (click)="view=view==='designer'?'test':'designer'">{{view==='designer'?'Rig testen':'Skin-Auswahl'}}</button>
   </header>
   <div class="dino-designer-grid" *ngIf="view==='designer'">
