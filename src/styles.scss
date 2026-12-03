@@ -2862,8 +2862,20 @@ html,body{margin:0;min-height:100%;background:#080d1c}body{font-family:Inter,"Se
   .universe.companions-mode .companion-kenny .companion-actions{align-self:stretch}
   .universe.companions-mode .companion-kenny .companion-enter{align-self:stretch;min-height:29px}
 }
+/* Desktop: give spare card height to the banner, not to gaps between controls. */
+@media(min-width:701px){
+  .universe.companions-mode .companion-kenny .companion-stage{
+    flex:1 1 0;
+    height:auto;
+    min-height:clamp(80px,15dvh,135px);
+  }
+  .universe.companions-mode .companion-kenny .companion-card-body{
+    flex:0 0 auto;
+    justify-content:flex-start;
+    gap:clamp(6px,1dvh,10px);
+  }
+}
 @media(max-height:620px) and (min-width:701px){
-  .universe.companions-mode .companion-kenny .companion-stage{height:clamp(80px,15dvh,135px)}
   .universe.companions-mode .companion-kenny .companion-card-body>p:not(.companion-retain-hint){display:none}
   .universe.companions-mode .companion-kenny .companion-card-body{gap:3px}
 }
