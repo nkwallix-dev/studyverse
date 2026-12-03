@@ -234,3 +234,54 @@
 .notification-panel{box-sizing:border-box;overflow-wrap:anywhere}
 .notification-list{overscroll-behavior:contain}
 @media(max-height:500px){.notification-panel:not(.notification-celebration){max-height:calc(100dvh - 92px);padding:8px;gap:4px}.notification-heading h2{font-size:16px}}
+
+
+/* Post-launch UX: a permanent desktop detail track prevents card reflow. */
+.ux-shell .store-item{box-sizing:border-box;min-height:0;transform:none}
+.ux-shell .store-item.selected{transform:none;box-shadow:inset 0 0 0 1px var(--accent)}
+.ux-shell .store-placeholder{display:none}
+@media(min-width:851px){
+ .universe.ux-shell .store-layout,.universe.ux-shell .store-layout.has-detail{grid-template-columns:minmax(0,1fr) clamp(270px,32%,420px)}
+ .ux-shell .store-grid{grid-auto-rows:clamp(142px,21dvh,184px);scrollbar-gutter:stable;grid-template-columns:repeat(auto-fill,minmax(136px,1fr))}
+ .ux-shell .store-art{flex:1 1 0;min-height:0;height:auto}
+ .ux-shell .store-item .item-title-row{min-height:2.4em;align-items:center}
+ .ux-shell .store-placeholder{display:grid;place-content:center;justify-items:center;gap:6px;color:var(--muted);border:1px dashed var(--border);border-radius:12px;padding:12px;text-align:center}
+ .ux-shell .store-placeholder span{font-size:30px;color:var(--accent)}
+ .ux-shell .store-placeholder p{font-size:12px;margin:0}
+ .universe.ux-shell .store-detail.shop-preview-modal{gap:5px;padding:10px;overflow:auto!important}
+ .ux-shell .store-detail .store-back{align-self:flex-end;padding:4px 9px;min-height:28px;font-size:11px;width:auto}
+ .ux-shell .store-detail .preview-comparison{flex:1 1 200px;min-height:105px;height:auto;max-height:clamp(150px,27dvh,225px)}
+ .ux-shell .store-detail .portrait-comparison{max-height:145px}
+ .ux-shell .store-detail .preview-comparison-control{flex:none;margin:0;gap:3px}
+ .ux-shell .store-detail .preview-comparison-control input{height:16px;margin:0}
+ .ux-shell .store-detail .preview-comparison-control>span{font-size:10px}
+ .ux-shell .store-detail .preview-item-name{font-size:clamp(18px,2.4dvh,24px);margin:0}
+ .ux-shell .store-detail .eyebrow{font-size:10px;letter-spacing:1px;margin:0}
+ .ux-shell .store-detail .preview-requirement{padding:6px 8px;gap:3px}
+ .ux-shell .store-detail .preview-requirement .progress-track{height:7px;margin:2px 0}
+ .ux-shell .store-detail>.btn:not(.store-back){min-height:32px;padding:5px 8px;font-size:12px}
+ .ux-shell .store-detail .shop-live-stage.universe .shop-live-topbar.topbar{height:28px;min-height:0;padding:3px 8px}
+ .ux-shell .store-detail .shop-live-stage.universe .shop-live-hero.hero{height:clamp(50px,10dvh,80px);min-height:0!important;margin:5px 8px;padding:5px 8px}
+ .ux-shell .store-detail .shop-live-hero-copy strong{font-size:15px;margin:3px 0}
+ .ux-shell .store-detail .shop-live-hero-icon{font-size:28px}
+ .ux-shell .store-detail .shop-live-cards{margin:0 8px 4px;gap:5px}
+ .ux-shell .store-detail .shop-live-stage .shop-frame-card:is(.profile-panel,.stat){min-height:40px!important;padding:4px!important;gap:5px}
+ .ux-shell .store-detail .shop-frame-card>span{font-size:17px}
+ .ux-shell .store-detail .shop-frame-card b{font-size:10px}
+ .ux-shell .store-detail .shop-frame-card small{font-size:8px;margin-top:1px}
+}
+@media(min-width:1001px){
+ .universe.ux-shell .dashboard-view>.dashboard-grid{display:block;margin:0;min-height:0}
+ .universe.ux-shell .dashboard-actions{grid-template-columns:repeat(auto-fit,minmax(220px,1fr));align-items:start;gap:10px}
+ .universe.ux-shell .dashboard-view>.hero{min-height:0;height:auto;padding:clamp(12px,2.5dvh,24px) 24px;margin:5px 0 10px}
+ .universe.ux-shell .dashboard-view>.hero h1{font-size:clamp(24px,4dvh,40px)}
+}
+@media(max-width:1000px){.universe.ux-shell .dashboard-view>.dashboard-grid{display:block;margin:0}.ux-shell .dashboard-actions{gap:8px}}
+/* Native modal provides Escape, focus containment and restores trigger focus. */
+.ux-help-trigger{display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:5px 10px;border:1px solid var(--border);border-radius:10px;background:var(--card2);color:var(--text);font:inherit;font-weight:700;cursor:pointer}
+.ux-help-dialog{box-sizing:border-box;width:min(460px,calc(100vw - 28px));max-height:calc(100dvh - 28px);overflow:auto;border:1px solid var(--border);border-radius:16px;background:var(--card);color:var(--text);padding:18px;box-shadow:0 18px 60px #0008}
+.ux-help-dialog::backdrop{background:#0009}
+.ux-help-dialog header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+.ux-help-dialog h2{margin:0;font-size:22px;line-height:1.2}
+.ux-help-dialog .ux-help-close{border:1px solid var(--border);border-radius:9px;background:var(--card2);color:var(--text);width:34px;height:34px;flex:none;cursor:pointer}
+.ux-help-dialog .ux-help-content{max-width:none;padding:0;line-height:1.6;font-size:14px}
