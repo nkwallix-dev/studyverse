@@ -936,6 +936,20 @@ async function main(){
    crypto.getRandomValues=array=>{if(array instanceof Uint32Array){array[0]=0;return array;}return original(array);};
   },[...allIds,'kenny_avatar'].filter(id=>!['kenny_skin_reindeer','kenny_avatar_reindeer','kenny_winter_banner'].includes(id)));
   await deerPage.goto(base,{waitUntil:'load'});
+  await deerPage.waitForFunction(()=>document.documentElement.hasAttribute('data-reindeer-idle-8')&&document.documentElement.hasAttribute('data-reindeer-feed-8'));
+  const deerAtlases=await deerPage.evaluate(()=>{
+    const stage=document.createElement('div'),sprite=document.createElement('div');
+    stage.className='kenny-stage';sprite.className='kenny-sprite';sprite.dataset.skin='reindeer';
+    stage.style.visibility='hidden';stage.append(sprite);document.body.append(stage);
+    try {
+      const idle=[getComputedStyle(sprite).backgroundSize,getComputedStyle(sprite).animationName];
+      stage.classList.add('kenny-feeding');
+      const feed=[getComputedStyle(sprite).backgroundSize,getComputedStyle(sprite).animationName];
+      return {idle,feed};
+    } finally {stage.remove();}
+  });
+  assert.equal(deerAtlases.idle[0],'800% 100%');assert(deerAtlases.idle[1].includes('kenny-reindeer-idle-frames'));
+  assert.equal(deerAtlases.feed[0],'800% 100%');assert(deerAtlases.feed[1].includes('kenny-reindeer-feed-frames'));
   await deerPage.locator('.navigation button[aria-label="Dino-Verse"]').click();
   await deerPage.locator('.kenny-feed-btn').click();
   await deerPage.locator('.notification-celebration').waitFor();

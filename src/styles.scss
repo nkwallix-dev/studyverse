@@ -2991,6 +2991,7 @@ html,body{margin:0;min-height:100%;background:#080d1c}body{font-family:Inter,"Se
   90%,100%{background-position:100% 0}
 }
 html[data-reindeer-idle-8] :is(.kenny-sprite,.kenny-mini-sprite)[data-skin="reindeer"]{
+  aspect-ratio:512 / 688;
   background-size:800% 100%;
   animation-name:kenny-reindeer-idle-frames;
 }
@@ -2999,6 +3000,7 @@ html[data-reindeer-idle-8] .kenny-stage.kenny-feeding .kenny-sprite[data-skin="r
   animation:kenny-feed-frames 3.2s steps(1) both,kenny-feed-step 3.2s ease-in-out both;
 }
 html[data-reindeer-feed-8] .kenny-stage.kenny-feeding .kenny-sprite[data-skin="reindeer"]{
+  aspect-ratio:512 / 688;
   background-size:800% 100%;
   animation:kenny-reindeer-feed-frames 3.2s steps(1) both,kenny-feed-step 3.2s ease-in-out both;
 }

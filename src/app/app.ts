@@ -22,7 +22,7 @@ import { TRAINERS, TrainerDef, achievementValue, mathsProgress, fossilQuizProgre
 import { StudyverseCloud, CloudSnapshot, PublicPlayer, PublicShowcase, PublicCourseProgress, AccountNotice, CLOUD_DAILY_KEY, CLOUD_SESSION_KEY, cloudError, isAllowedNickname } from './cloud';
 import { KENNY_SEASON, KENNY_THRESHOLDS, KENNY_ODDS, KENNY_ITEMS, KENNY_EVENT_ITEMS, KENNY_ZEBRA_SKIN, KENNY_BLUE_SKIN, KENNY_BLUE_AVATAR, KENNY_SKIN_AVATARS, DinoSeasonState,
   freshDinoState, normalizeDinoState, dinoLevel, nextDinoLevel, isKennyActive, cashbackDue, kennyCountdown,
-  eligibleDinoItems, actualDinoOdds, drawDinoReward, settleDinoSeason, hasKennyCompanion, kennyStaysAfterSeason, kennyAvatarForSkin, kennyAvatarSkin, kennyPortrait } from './dino-season';
+  eligibleDinoItems, actualDinoOdds, drawDinoReward, settleDinoSeason, hasKennyCompanion, kennyStaysAfterSeason, kennyAvatarForSkin, kennyAvatarSkin, kennyPortrait, isEightFrameReindeerAtlas } from './dino-season';
 
 type View =
   | 'dashboard'
@@ -185,16 +185,30 @@ export class App implements OnInit,OnDestroy {
      this.changeDetector.markForCheck();
    }
  }
- // Detect the two atlas layouts independently so older cached PNGs still render correctly.
+ // Inspect the exact CSS URLs emitted by Angular (including hashed media paths).
+ // The idle and feed atlases are independent so four-frame cached files still work.
  private detectReindeerAtlases():void {
-   for(const kind of ['idle','feed'] as const){
-     const atlas=new Image();
-     atlas.onload=()=>{
-       const eightFrames=(atlas.naturalWidth===4328&&atlas.naturalHeight===727)||atlas.naturalWidth===atlas.naturalHeight*256/43;
-       document.documentElement.toggleAttribute('data-reindeer-'+kind+'-8',eightFrames);
-     };
-     atlas.src='assets/kenny/skins/kenny-reindeer-'+kind+'-strip.png';
-   }
+   const stage=document.createElement('div');
+   stage.className='kenny-stage';
+   stage.style.cssText='position:absolute;visibility:hidden;pointer-events:none;width:0;height:0;overflow:hidden';
+   const sprite=document.createElement('div');
+   sprite.className='kenny-sprite';
+   sprite.dataset['skin']='reindeer';
+   stage.append(sprite);
+   document.body.append(stage);
+   try {
+     for(const kind of ['idle','feed'] as const){
+       stage.classList.toggle('kenny-feeding',kind==='feed');
+       const background=getComputedStyle(sprite).backgroundImage;
+       if(!background.startsWith('url('))continue;
+       const url=background.slice(4,-1).replace(/^["']|["']$/g,'');
+       const atlas=new Image();
+       const flag='data-reindeer-'+kind+'-8';
+       atlas.onload=()=>document.documentElement.toggleAttribute(flag,isEightFrameReindeerAtlas(atlas.naturalWidth,atlas.naturalHeight));
+       atlas.onerror=()=>document.documentElement.removeAttribute(flag);
+       atlas.src=url;
+     }
+   } finally { stage.remove(); }
  }
  ngOnInit(){
    this.detectReindeerAtlases();
