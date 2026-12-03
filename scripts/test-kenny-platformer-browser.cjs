@@ -572,10 +572,11 @@ async function initialize(context, retained = true, companions = undefined) {
     await panel.getByRole('heading', { name: 'Begleiter-Skillbaum', exact: true }).waitFor();
     assert.equal(await kenny.locator('#kennyCollection iframe').count(), 1,
       'Returning from Bernstein-Labor reuses the same collection and saved equipment');
-    // The main SPA does not route #achievements via URL; use the actual global navigation.
+    // Phase 3 moved Achievements into the profile. Use the actual user-facing path.
     await kenny.goto(base + '#companions');
-    await kenny.locator('.sidebar .navigation button[aria-label="Achievements"]').click();
-    await kenny.locator('.kenny-achievement-section').waitFor();
+    await kenny.locator('.sidebar .navigation button[aria-label="Mein Profil"]').click();
+    await kenny.getByRole('button', { name: /Alle Achievements/ }).click();
+    await kenny.locator('.kenny-achievement-section').waitFor({ state: 'visible' });
     await kenny.getByRole('heading', { name: 'Plattenbau Deluxe', exact: true }).waitFor();
     assert.equal(await kenny.locator('.kenny-achievement-section .achievement-card').count(), 8,
       'Four solo and four fusion achievements belong to global Studyverse');
