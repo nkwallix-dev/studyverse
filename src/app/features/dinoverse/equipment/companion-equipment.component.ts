@@ -101,9 +101,8 @@ export class CompanionEquipmentComponent {
     return countItem(this.state, id);
   }
   get pending() {
-    return this.items.find(
-      (item) => this.count(item.id) >= 50 && !this.state.seen.includes(item.id),
-    );
+    // Milestones are recorded at pickup time; do not replay legacy popups.
+    return undefined as (typeof COMPANION_ITEMS)[number] | undefined;
   }
   accept(id: ItemId, inventory = false): void {
     if (inventory) {

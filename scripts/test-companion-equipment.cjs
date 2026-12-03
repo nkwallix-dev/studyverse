@@ -120,6 +120,7 @@ console.log(
 
 // Mock the Firestore REST boundary: retries merge into the latest remote profile.
 (async () => {
+  global.STUDYVERSE_NOTIFICATIONS = require('../public/shared/notifications.js');
   const { StudyverseCloud } = require('../src/app/cloud.ts');
   const cloud = new StudyverseCloud();
   cloud.config = { apiKey: 'test-only-api-key', projectId: 'test-project' };

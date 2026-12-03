@@ -255,7 +255,7 @@ export class StudyverseCloud{
         const seasons=(remote.profile['dinoSeasons']||{}) as Record<string,Record<string,unknown>>;
         outgoing.profile={...remote.profile,dinoSeasons:{...seasons,'kenny-2026':{...(seasons['kenny-2026']||{}),skin}},equipped:{...(remote.profile['equipped'] as Record<string,string>||{}),dinoSkin:skin}};
       }
-      outgoing.profile['notifications']=notices.merge(remote?.profile?.['notifications'],snapshot.profile['notifications']);
+      outgoing.profile['notifications']=notices.merge(remote?.profile?.['notifications'],snapshot.profile['notificationOwner']===this.session?.uid?snapshot.profile['notifications']:[]);
       outgoing.profile['notificationOwner']=this.session?.uid||null;
       notices.fit(outgoing);
       const text = JSON.stringify(outgoing);

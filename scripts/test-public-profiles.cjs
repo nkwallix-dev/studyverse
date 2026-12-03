@@ -139,6 +139,7 @@ const sandbox={module:moduleStub,exports:moduleStub.exports,fetch,
  setTimeout,clearTimeout,console};
 require.extensions['.ts'] = (module, filename) => module._compile(ts.transpileModule(fs.readFileSync(filename, 'utf8'), { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 } }).outputText, filename);
 sandbox.require = name => {
+ if(name==='./notifications')return {notices:require('../public/shared/notifications.js')};
  if (name !== './features/dinoverse/equipment/companion-equipment.model') throw Error('Unexpected dependency: ' + name);
  return require('../src/app/features/dinoverse/equipment/companion-equipment.model.ts');
 };

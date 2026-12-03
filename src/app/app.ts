@@ -168,6 +168,7 @@ export class App implements OnInit,OnDestroy {
        const remote = await this.cloud.load();
        if (this.cloud.session?.uid !== uid) return;
        this.profile = this.load();
+       this.profile.notifications=notices.merge(remote?.profile['notifications'],this.profile.notificationOwner===uid?this.profile.notifications:[]);this.profile.notificationOwner=uid;
        if(this.kennyPanel==='designer'){
          if(!remote||!validStudyverse(remote.profile))throw Error('Cloud-Spielstand nicht verfügbar.');
          const remoteProfile=remote.profile as unknown as Profile;
@@ -387,6 +388,7 @@ export class App implements OnInit,OnDestroy {
      await this.cloud.save(snapshot, true);
      if (this.cloud.session?.uid !== uid) return;
      if (this.kennyPanel) this.profile = this.load();
+     this.mergeLocalNotices();this.profile.notifications=notices.merge(this.profile.notifications,snapshot.profile['notifications']);
      this.profile['companions'] = mergeCompanions(this.profile['companions'], snapshot.profile['companions']);
      write(KEY, JSON.stringify(this.profile));
      this.cloudStatus = '✓ Online gespeichert';
@@ -398,21 +400,22 @@ export class App implements OnInit,OnDestroy {
    });
  }
  private save(){this.mergeLocalNotices();write(KEY,JSON.stringify(this.profile));this.queueCloudSave();void this.publishFriendCard();}
- get notificationEvents(){return this.profile.notifications||[];}
+ get notificationEvents(){return this.profile.notificationOwner===(this.cloud.session?.uid||null)||(!this.profile.notificationOwner&&!this.cloud.session)?this.profile.notifications||[]:[];}
  get unreadNotifications(){return this.notificationEvents.filter(e=>!e.read).length;}
  get notificationError(){return this.cloudStatus.includes('fehlgeschlagen')?this.cloudStatus:'';}
  private mergeLocalNotices(){
    const local=parse(read(KEY)),uid=this.cloud.session?.uid||null;
-   if(isObj(local)&&(local['notificationOwner']||null)===uid)this.profile.notifications=notices.merge(this.profile.notifications,local['notifications']);
+   const own=this.profile.notificationOwner===uid||(uid===null&&!this.profile.notificationOwner);
+   this.profile.notifications=notices.merge(own?this.profile.notifications:[],isObj(local)&&(local['notificationOwner']||null)===uid?local['notifications']:[]);
    this.profile.notificationOwner=uid;
  }
  private recordNotice(event:NoticeInput){
-   try{this.profile.notifications=notices.add(this.profile.notifications,{...event,group:event.group||this.noticeGroup||event.id});}catch{}
+   try{this.mergeLocalNotices();this.profile.notifications=notices.add(this.profile.notifications,{...event,group:event.group||this.noticeGroup||event.id});}catch{}
  }
  private showNoticeGroup(group:string){
    const events=this.notificationEvents.filter(e=>e.group===group);
    if(!events.length||this.view==='platformer'||this.kennyPanel)return;
-   if(events.some(e=>e.importance==='special')&&!this.celebration.length)this.celebration=events;
+   if(events.some(e=>e.importance==='special')&&!this.celebration.length)this.celebration=events.slice().sort((a,b)=>Number(b.id.startsWith('level:')||b.id.endsWith(':level'))-Number(a.id.startsWith('level:')||a.id.endsWith(':level'))||Number(b.importance==='special')-Number(a.importance==='special'));
    else this.toastNotice(events.length===1?events[0].title:events.length+' neue Benachrichtigungen');
  }
  private toastNotice(message:string){this.alert(message);if(this.toastTimer)clearTimeout(this.toastTimer);this.toastTimer=setTimeout(()=>{if(this.info===message)this.info='';this.changeDetector.markForCheck();},4500);}
@@ -747,7 +750,7 @@ export class App implements OnInit,OnDestroy {
      await this.cloud.save(snapshot);
      if (this.cloud.session?.uid === uid) {
        this.confirmEquipmentSave(uid,snapshot.profile['equipped'] as Record<string,string>);
-       this.profile.notifications=notices.merge(this.profile.notifications,snapshot.profile['notifications']);
+       this.mergeLocalNotices();this.profile.notifications=notices.merge(this.profile.notifications,snapshot.profile['notifications']);
        this.profile['companions'] = mergeCompanions(this.profile['companions'], snapshot.profile['companions']);
        write(KEY, JSON.stringify(this.profile));
      }
@@ -1443,9 +1446,9 @@ export class App implements OnInit,OnDestroy {
        this.profile.activity=[{label:'🏆 '+badge.title+' · '+trainer.title,date:new Date().toISOString(),amount:badge.reward},...this.profile.activity].slice(0,30);
      }
    }
+   this.profile.achievementTokenClaims=ledger;
    if(paid){
      this.profile.tokens+=paid;
-     this.profile.achievementTokenClaims=ledger;
      this.save();
    }
    return paid;
