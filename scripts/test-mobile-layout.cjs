@@ -216,12 +216,14 @@ async function main(){
    await page.locator('.dashboard-grid').waitFor({timeout:12000});
    await check(page,'Studyverse Dashboard '+width);
    assert.equal(await page.locator('.dashboard-view .dashboard-level,.dashboard-view .stats,.dashboard-view .loot-card,.dashboard-view .achievements-preview').count(),0,'Dashboard must not repeat profile or topbar statistics');
-   assert(await page.locator('.dashboard-grid .subject-card').count()>=4,'Active learning worlds remain available');
+   assert.equal(await page.locator('.dashboard-grid .subject-card').count(),0,'Dashboard must not repeat Lernwelten tiles');
    if(width>=1001){
     const geometry=await page.evaluate(()=>({page:document.documentElement.scrollHeight,viewport:innerHeight,grid:document.querySelector('.dashboard-grid').getBoundingClientRect().bottom}));
     assert(geometry.page<=geometry.viewport+3&&geometry.grid<=geometry.viewport+3,'Desktop dashboard fits viewport '+JSON.stringify(geometry));
    }
-   await page.locator('.dashboard-grid .subject-card').first().click();
+   await page.getByRole('button',{name:/Welten entdecken/}).click();
+   await page.locator('.all-subjects').waitFor();
+   await page.locator('.all-subjects .subject-card:not([disabled])').first().click();
    await page.locator('.subject-test-list').waitFor();
    await page.locator('.navigation button[aria-label="Dashboard"]').click();
    await page.locator('.dashboard-grid').waitFor();
@@ -1751,11 +1753,14 @@ async function main(){
   const desktopItem=desktopPage.locator('.store-item').first();
   const desktopItemId=await desktopItem.getAttribute('data-item');
   assert(desktopItemId,'Desktop shop item must have an ID');
+  const beforeShopSize=await desktopItem.boundingBox();
   await desktopItem.click();
   await desktopPage.locator('.store-item.selected').waitFor({state:'visible'});
   await desktopPage.locator('.store-detail').waitFor({state:'visible'});
   assert.equal(await desktopPage.locator('.store-item.selected').getAttribute('data-item'),desktopItemId,'The clicked desktop shop item must be selected');
   assert(await desktopPage.locator('.store-detail').isVisible());
+  const afterShopSize=await desktopPage.locator('.store-item.selected').boundingBox();
+  assert(beforeShopSize&&afterShopSize&&['x','y','width','height'].every(k=>Math.abs(beforeShopSize[k]-afterShopSize[k])<=1),'Shop grid stays unchanged when selection opens');
   await desktopPage.screenshot({path:path.join(screenshots,'studyverse-shop-desktop.png')});
   await desktop.close();
  }finally{
