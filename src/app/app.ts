@@ -185,7 +185,19 @@ export class App implements OnInit,OnDestroy {
      this.changeDetector.markForCheck();
    }
  }
+ // Detect the two atlas layouts independently so older cached PNGs still render correctly.
+ private detectReindeerAtlases():void {
+   for(const kind of ['idle','feed'] as const){
+     const atlas=new Image();
+     atlas.onload=()=>{
+       const eightFrames=atlas.naturalWidth===4328&&atlas.naturalHeight===727;
+       document.documentElement.toggleAttribute('data-reindeer-'+kind+'-8',eightFrames);
+     };
+     atlas.src='assets/kenny/skins/kenny-reindeer-'+kind+'-strip.png';
+   }
+ }
  ngOnInit(){
+   this.detectReindeerAtlases();
    if (this.kennyPanel) {
      window.addEventListener('message', this.onKennyTab);
      void this.startKennyCollection();
