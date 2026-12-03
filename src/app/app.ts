@@ -413,7 +413,7 @@ export class App implements OnInit,OnDestroy {
    for(const a of this.companionAchievementCards)if(a.done)add((COMPANION_ITEMS.some(i=>i.id===a.id)?'companion:':'fusion:')+a.id,'Begleiter-Achievement',a.title,'skill','🦖');
    for(const i of this.items){
      if(this.profile.inventory.includes(i.id))add('item:'+i.id,'Gegenstand erhalten',i.name,i.group==='dinoSkin'?'designer':'locker',i.icon,i.id);
-     else if(i.cost>0&&this.isUnlocked(i)&&(i.drop!=='global'||(i.level||1)>1))add('unlock:'+i.id,'Item zum Kauf freigeschaltet',i.name,'shop',i.icon,i.id);
+     else if(this.shopUnowned.some(x=>x.id===i.id)&&this.isUnlocked(i)&&(i.drop!=='global'||(i.level||1)>1))add('unlock:'+i.id,'Item zum Kauf freigeschaltet',i.name,'shop',i.icon,i.id);
    }
    if(this.profile.christmas2026Granted)add('christmas:2026','Weihnachtsgeschenke erhalten','Saison-Cosmetics','locker','🎄');
    const state=this.kennyState;
