@@ -206,7 +206,7 @@ html,body{width:100%;height:100%;overflow:hidden;overscroll-behavior:none}
 .kenny-locked{flex:1 1 auto;min-height:0;margin:0;padding:12px}
 @media(max-width:1000px){.kenny-home-screen .hero>div:first-child{max-width:80%}.kenny-play-hud{max-width:48%}}
 @media(max-width:610px){
- .content>.top{height:47px;padding:4px 10px}
+ .content>.top{height:auto;min-height:47px;padding:4px 10px}
  .content>.top .return{padding:5px 8px;font-size:10px}
  .content>main{padding:clamp(4px,.75vh,8px) 7px 6px}
  .kenny-mobile-nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));height:54px;flex:0 0 54px;background:var(--kenny-panel2);border-top:1px solid var(--kenny-line)}
@@ -515,3 +515,13 @@ html,body{width:100%;height:100%;overflow:hidden;overscroll-behavior:none}
 @media(prefers-reduced-motion:reduce){.kenny-labor-orb,.kenny-labor-particles{animation:none}}
 
 .kenny-skin-change{border:1px solid #8794ab66;border-radius:10px;background:#ffffff0d;color:inherit;padding:6px 9px;cursor:pointer;white-space:nowrap}.kenny-skin-change:disabled{opacity:.5}.kenny-skin-change[hidden]{display:none}@media(max-width:610px){.kenny-skin-change span{display:none}}
+
+/* Phase 7: the global bell is a real header control. A wrapped row must
+   contribute to the header's flex height instead of overlapping the game. */
+@media(max-width:1000px){
+ .ux-kenny .content>.top{height:auto;min-height:47px;flex-wrap:wrap;gap:4px 6px}
+ .ux-kenny .content>.top .kenny-top-home{flex:1 1 92px;min-width:0;line-height:1.2;padding:4px 0;overflow-wrap:anywhere}
+ .ux-kenny .content>.top .kenny-amber{display:inline-flex;align-items:center;gap:3px;margin-left:0;flex:none}
+ .ux-kenny .content>.top .return{flex:0 1 auto;max-width:112px;line-height:1.2}
+ .ux-kenny .content>.top .notification-bell{flex:none}
+}
