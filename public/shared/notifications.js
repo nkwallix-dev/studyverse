@@ -7,7 +7,7 @@
  function normalize(raw){
    if(!raw||typeof raw!=='object'||!raw.id||!raw.date)return null;
    const id=clean(raw.id,160),date=clean(raw.date,40);
-   if(!id||!Number.isFinite(Date.parse(date)))return null;
+   if(!id||!Number.isFinite(Date.parse(date))||/^feed:kenny-[^:]+:\d+:tt$/.test(id))return null;
    const title=clean(raw.title,140);if(!title)return null;
    return {id,date,title,detail:clean(raw.detail,180),group:clean(raw.group,160),importance:raw.importance==='special'?'special':'normal',target:targets.has(raw.target)?raw.target:'none',item:clean(raw.item,100),icon:clean(raw.icon,16),read:raw.read===true};
  }
