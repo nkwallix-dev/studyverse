@@ -1,3 +1,5 @@
+import { notices, NoticeEvent, NoticeInput } from './notifications';
+import { NotificationsComponent } from './features/notifications/notifications.component';
 import { CompanionEquipmentComponent } from './features/dinoverse/equipment/companion-equipment.component';
 import { COMPANION_SKILL_TREE } from './features/dinoverse/equipment/companion-skill-tree';
 import { CompanionState, EquipmentSlots, FusionId, FUSION_GOALS, ItemId, ItemSlot, COMPANION_ITEMS, amberTotal, recordAmber, normalizeCompanions, mergeCompanions, countItem, countFusionRuns, recordPickup, recordFusionRun, equipCompanion, equipCompanionKit } from './features/dinoverse/equipment/companion-equipment.model';
@@ -47,6 +49,7 @@ interface Profile {
   activity:Activity[]; customSubjects?:{id:string;name:string;emoji:string}[];
   trainerSaves?:Record<string,Record<string,unknown>>; shopDropMigrationV1?:boolean; achievementTokenClaims?:Record<string,boolean>;
  christmas2026Granted?:boolean; christmas2026PopupSeen?:boolean;
+ notifications?:NoticeEvent[]; notificationOwner?:string|null;
  rewardSeen?:Record<string,boolean>; rewardQueue?:string[]; rewardBatchTotal?:number; rewardBatchPosition?:number;
  dinoSeasons?:Record<string,DinoSeasonState>; kennyWonItems?:Record<string,boolean>;
  kennySharpRefundedIds?:Record<string,boolean>;
@@ -99,6 +102,7 @@ export const SUBJECTS:Subject[]=[
     KennyPoolDialogComponent,
     InventoryComponent,
     CompanionEquipmentComponent,
+    NotificationsComponent,
   ],
   templateUrl: './app.html',
   styleUrl: './app.scss',
@@ -113,6 +117,7 @@ export class App implements OnInit,OnDestroy {
  kennyAutoTutorial = false;
   kennyClock=Date.now();kennyBusy=false;kennyFeeding=false;kennyVisibleFeeds:number|null=null;kennyError='';kennyDesignerReturn:'inventory'|'companions'|'kenny'='companions';kennySkinSaving=false;kennyPoolOpen=false;
  kennyReveals: KennyReveal[] = [];
+ notificationsOpen=false; celebration:NoticeEvent[]=[]; private noticeGroup=''; private toastTimer:ReturnType<typeof setTimeout>|null=null;
  private kennyTimer:ReturnType<typeof setInterval>|null=null;
  intro=!read(INTRO); importOpen=false; info=''; nicknameEdit='';
  readonly cloud=new StudyverseCloud();
@@ -224,9 +229,10 @@ export class App implements OnInit,OnDestroy {
      if(bonus)this.alert('🏆 Deine bereits erreichten Achievements bringen dir rückwirkend +'+bonus+' TT!');
    }
    window.addEventListener('pageshow',this.onReturn);
+   window.addEventListener('storage',this.onNoticeStorage);
    void this.startCloud();
  }
- ngOnDestroy(){window.removeEventListener('message',this.onKennyTab);window.removeEventListener('pageshow',this.onReturn);if(this.kennyTimer)clearInterval(this.kennyTimer);}
+ ngOnDestroy(){window.removeEventListener('storage',this.onNoticeStorage);if(this.toastTimer)clearTimeout(this.toastTimer);window.removeEventListener('message',this.onKennyTab);window.removeEventListener('pageshow',this.onReturn);if(this.kennyTimer)clearInterval(this.kennyTimer);}
  private load():Profile {
    const raw=parse(read(KEY));const fresh=initial();
    if(!isObj(raw))return fresh;
@@ -319,15 +325,20 @@ export class App implements OnInit,OnDestroy {
    if (countFusionRuns(next, event.fusionId) === before) return;
    this.profile['companions'] = next;
    this.saveCompanionProgress();
-   if (before < FUSION_GOALS[event.fusionId].runs &&
-       countFusionRuns(next, event.fusionId) >= FUSION_GOALS[event.fusionId].runs)
-     this.platformer?.pause();
+   if(before < FUSION_GOALS[event.fusionId].runs && countFusionRuns(next,event.fusionId)>=FUSION_GOALS[event.fusionId].runs){
+     this.recordNotice({id:'fusion:'+event.fusionId,title:'Fusion freigeschaltet',detail:event.fusionId,importance:'special',target:'skill',icon:'🦖'});
+     this.saveCompanionProgress();
+   }
  }
  collectCompanion(event: { id: string; item: ItemId }): void {
    if (this.cloud.session && !this.cloudMaySave) return;
    const before = countItem(this.companionState, event.item);
    this.profile['companions'] = recordPickup(this.companionState, event.id, event.item);
-   if (before < 50 && countItem(this.companionState, event.item) >= 50) this.platformer?.pause();
+   if(before<50&&countItem(this.companionState,event.item)>=50){
+     const item=COMPANION_ITEMS.find(i=>i.id===event.item)!;
+     this.recordNotice({id:'companion:'+item.id,title:'Achievement freigeschaltet',detail:item.achievement,importance:'special',target:'skill',icon:item.icon});
+     this.profile['companions']={...this.companionState,seen:[...new Set([...this.companionState.seen,item.id])]};
+   }
    this.saveCompanionProgress();
  }
  get amberBalance(): number { return amberTotal(this.companionState); }
@@ -366,7 +377,7 @@ export class App implements OnInit,OnDestroy {
  }
  private saveCompanionProgress(): void {
    this.profile['companionOwnerUid'] = this.cloud.session?.uid || null;
-   write(KEY, JSON.stringify(this.profile));
+   this.mergeLocalNotices();write(KEY, JSON.stringify(this.profile));
    if (!this.cloud.session || !this.cloudMaySave || this.cloudHydrating) return;
    const uid = this.cloud.session.uid;
    const snapshot = this.cloudSnapshot();
@@ -386,7 +397,45 @@ export class App implements OnInit,OnDestroy {
      this.changeDetector.markForCheck();
    });
  }
- private save(){write(KEY,JSON.stringify(this.profile));this.queueCloudSave();void this.publishFriendCard();}
+ private save(){this.mergeLocalNotices();write(KEY,JSON.stringify(this.profile));this.queueCloudSave();void this.publishFriendCard();}
+ get notificationEvents(){return this.profile.notifications||[];}
+ get unreadNotifications(){return this.notificationEvents.filter(e=>!e.read).length;}
+ get notificationError(){return this.cloudStatus.includes('fehlgeschlagen')?this.cloudStatus:'';}
+ private mergeLocalNotices(){
+   const local=parse(read(KEY)),uid=this.cloud.session?.uid||null;
+   if(isObj(local)&&(local['notificationOwner']||null)===uid)this.profile.notifications=notices.merge(this.profile.notifications,local['notifications']);
+   this.profile.notificationOwner=uid;
+ }
+ private recordNotice(event:NoticeInput){
+   try{this.profile.notifications=notices.add(this.profile.notifications,{...event,group:event.group||this.noticeGroup||event.id});}catch{}
+ }
+ private showNoticeGroup(group:string){
+   const events=this.notificationEvents.filter(e=>e.group===group);
+   if(!events.length||this.view==='platformer'||this.kennyPanel)return;
+   if(events.some(e=>e.importance==='special')&&!this.celebration.length)this.celebration=events;
+   else this.toastNotice(events.length===1?events[0].title:events.length+' neue Benachrichtigungen');
+ }
+ private toastNotice(message:string){this.alert(message);if(this.toastTimer)clearTimeout(this.toastTimer);this.toastTimer=setTimeout(()=>{if(this.info===message)this.info='';this.changeDetector.markForCheck();},4500);}
+ markNotice(id:string|null){this.mergeLocalNotices();this.profile.notifications=notices.mark(this.profile.notifications,id);this.save();}
+ openNotice(event:NoticeEvent){
+   this.markNotice(event.id);this.notificationsOpen=false;
+   const item=this.items.find(i=>i.id===event.item);
+   if(event.target==='designer'){if(this.kennyPresent)this.openDinoDesigner();else this.openCompanions();return;}
+   if(event.target==='season'){this.openDinoVerse();return;}
+   if(event.target==='companions'){this.openCompanions();return;}
+   if(event.target==='skill'){this.go('companion-equipment');return;}
+   if(item&&this.owns(item)){this.openInventory();this.inventoryGroup=item.group;this.inventorySearch=item.id;return;}
+   if(event.target==='shop'&&item&&this.shopUnowned.some(i=>i.id===item.id)){this.go('shop');this.shopMode='discover';this.preview(item);return;}
+   if(event.target==='locker'){this.openInventory();return;}
+   if(event.id.startsWith('level:'))this.go('profile');else this.go('achievements');
+ }
+ private readonly onNoticeStorage=(event:StorageEvent)=>{
+   if(event.key!==KEY||!event.newValue)return;
+   const uid=this.cloud.session?.uid||null,local=parse(event.newValue);
+   if(isObj(local)&&(local['notificationOwner']||null)===uid){
+     this.profile.notifications=notices.merge(this.profile.notifications,local['notifications']);this.changeDetector.markForCheck();
+   }
+ };
  private alert(message:string){this.info=message;}
 
  private async checkOwnAccountNotice():Promise<void>{
@@ -635,6 +684,10 @@ export class App implements OnInit,OnDestroy {
    if (this.cloud.session?.uid && this.profile['companionOwnerUid'] === this.cloud.session.uid) {
      snapshot.profile['companions'] = mergeCompanions(snapshot.profile['companions'], this.profile['companions']);
    }
+   const noticeUid=this.cloud.session?.uid||null;
+   snapshot.profile['notifications']=notices.merge(snapshot.profile['notifications'],this.profile.notificationOwner===noticeUid?this.profile.notifications:[]);
+   snapshot.profile['notificationOwner']=noticeUid;
+   this.notificationsOpen=false;this.celebration=[];
    snapshot.profile['companionOwnerUid'] = this.cloud.session?.uid || null;
    if(!validStudyverse(snapshot.profile))throw Error('Ungültiger Cloud-Spielstand. Der lokale Stand bleibt erhalten.');
    const pending=this.cloud.session?.uid?this.pendingEquipment(this.cloud.session.uid):{};
@@ -694,6 +747,7 @@ export class App implements OnInit,OnDestroy {
      await this.cloud.save(snapshot);
      if (this.cloud.session?.uid === uid) {
        this.confirmEquipmentSave(uid,snapshot.profile['equipped'] as Record<string,string>);
+       this.profile.notifications=notices.merge(this.profile.notifications,snapshot.profile['notifications']);
        this.profile['companions'] = mergeCompanions(this.profile['companions'], snapshot.profile['companions']);
        write(KEY, JSON.stringify(this.profile));
      }
@@ -850,7 +904,7 @@ export class App implements OnInit,OnDestroy {
      this.alert('Cloud-Speicherung fehlgeschlagen. Exportiere zur Sicherheit ein Backup und versuche es erneut, bevor du dich abmeldest.');
      return;
    }
-   this.cloud.signOut();this.cloudMaySave=false;this.publicPlayers=[];this.selectedPlayer=null;this.friendsError='';this.friendProfileStamp='';this.exclusiveCheaterTitle=false;this.moderationNotice=null;this.noticePreview=false;this.noticeError='';this.noticeCheckId++;this.clearDeviceProgress();
+   this.notificationsOpen=false;this.celebration=[];this.cloud.signOut();this.cloudMaySave=false;this.publicPlayers=[];this.selectedPlayer=null;this.friendsError='';this.friendProfileStamp='';this.exclusiveCheaterTitle=false;this.moderationNotice=null;this.noticePreview=false;this.noticeError='';this.noticeCheckId++;this.clearDeviceProgress();
    this.profile=initial();this.nicknameEdit=this.profile.nickname;
    this.cloudMode='login';this.cloudStatus='Abgemeldet';this.cloudMessage='';
    this.view='dashboard';this.intro=false;write(INTRO,'1');
@@ -1277,7 +1331,14 @@ export class App implements OnInit,OnDestroy {
    if(reachedLevelFive)this.profile.inventory=[...new Set([...this.profile.inventory,KENNY_BLUE_AVATAR.id])];
    this.profile.activity=[{label:'🦖 Kenny gefüttert · '+(prize.item?.name||prize.tokens+' TT'),
      date:new Date().toISOString(),amount:prize.tokens-KENNY_SEASON.price},...this.profile.activity].slice(0,30);
-   write(KEY,JSON.stringify(this.profile));
+   const group='feed:'+KENNY_SEASON.id+':'+next.feeds;
+   if(prize.tokens)this.recordNotice({id:group+':tt',group,title:'Kenny hat TT gefunden',detail:'+'+prize.tokens+' TT',importance:prize.tokens>=1000?'special':'normal',target:'season',icon:'🪙'});
+   for(const id of this.profile.inventory.filter(id=>!previous.inventory.includes(id))){
+     const item=this.items.find(i=>i.id===id);if(!item)continue;
+     this.recordNotice({id:'item:'+id,group,title:item.group==='dinoSkin'?'Kenny-Skin erhalten':'Kenny-Belohnung erhalten',detail:item.name,importance:item.group==='dinoSkin'&&!['zebra','reindeer'].includes(item.equip||'')?'normal':'special',target:item.group==='dinoSkin'?'designer':'locker',item:id,icon:item.icon});
+   }
+   if(dinoLevel(next.feeds)>priorLevel)this.recordNotice({id:group+':level',group,title:reachedLevelFive?'Kenny bleibt für immer!':'Kenny · Level '+dinoLevel(next.feeds),detail:reachedLevelFive?'Permanenter Begleiter freigeschaltet':'Neues Kenny-Level',importance:'special',target:'companions',icon:'🦖'});
+   this.mergeLocalNotices();write(KEY,JSON.stringify(this.profile));
    if(this.cloudConfigured&&this.cloud.session){
      await Promise.all([this.syncCloudNow(),feedingAnimation]);
      if(this.cloudStatus!=='✓ Online gespeichert'){
@@ -1290,17 +1351,7 @@ export class App implements OnInit,OnDestroy {
    void this.publishFriendCard();
    this.kennyFeeding=false;this.kennyVisibleFeeds=null;
 
-   if (prize.item && avatar) {
-     this.kennyReveals.push(
-       { kind: 'skin', item: prize.item },
-       { kind: 'skinAvatar', item: avatar },
-       { kind: 'skinDesigner', item: prize.item },
-     );
-   } else {
-     this.kennyReveals.push({ kind: 'drop', drop: prize, line });
-   }
-   if(dinoLevel(next.feeds)>priorLevel)this.kennyReveals.push({kind:'level',level:dinoLevel(next.feeds),
-     ...(reachedLevelFive&&!previous.inventory.includes(KENNY_BLUE_AVATAR.id)?{item:KENNY_BLUE_AVATAR}:{})});
+   this.showNoticeGroup(group);
    this.kennyBusy=false;this.changeDetector.markForCheck();
  }
  private settleKennyIfExpired():void{
@@ -1314,7 +1365,10 @@ export class App implements OnInit,OnDestroy {
    if(result.tokens||result.item){
      this.profile.activity=[{label:'🦖 Kennys Season beendet · Cashback und Finale',
        date:new Date().toISOString(),amount:result.tokens},...this.profile.activity].slice(0,30);
-     this.kennyReveals.push({kind:'season',tokens:result.tokens,item:result.item});
+     const group='season:'+KENNY_SEASON.id;
+     if(result.tokens)this.recordNotice({id:group+':refund',group,title:'Season-Rückerstattung',detail:'+'+result.tokens+' TT',importance:'normal',target:'season',icon:'🪙'});
+     if(result.item)this.recordNotice({id:group+':item',group,title:'Season-Belohnung',detail:result.item.name,importance:'special',target:'locker',item:result.item.id,icon:result.item.icon});
+     this.showNoticeGroup(group);
    }
    this.save();
  }
@@ -1385,6 +1439,7 @@ export class App implements OnInit,OnDestroy {
        const key=trainer.id+':'+badge.id;
        if(ledger[key]||achievementValue(badge,state)<badge.target)continue;
        ledger[key]=true;paid+=badge.reward;
+       if(this.noticeGroup)this.recordNotice({id:'achievement:'+key,title:'Achievement freigeschaltet',detail:badge.title+' · +'+badge.reward+' TT',importance:'special',target:'profile',icon:badge.icon});
        this.profile.activity=[{label:'🏆 '+badge.title+' · '+trainer.title,date:new Date().toISOString(),amount:badge.reward},...this.profile.activity].slice(0,30);
      }
    }
@@ -1403,38 +1458,19 @@ export class App implements OnInit,OnDestroy {
    this.profile.christmas2026Granted=true;
  }
  private checkRewardUnlocks(){
+   const giftWasGranted=this.profile.christmas2026Granted===true;
    this.grantChristmasGifts();
-  // Keep one ordered, persistent reveal queue. Do not pop only the first
-  // reward and show the rest on later page visits.
-  const unlocked=this.items.filter(i=>i.drop!=='global'&&this.isUnlocked(i)&&!this.owns(i))
-   .sort((a,b)=>(a.requirement?.value||0)-(b.requirement?.value||0)
-     ||a.drop.localeCompare(b.drop)||a.name.localeCompare(b.name,'de'));
-  if(!isObj(this.profile.rewardSeen)){
-   // Existing players may already have unlocked several cosmetics before
-   // this feature was installed; they can still buy them in the shop.
-   this.profile.rewardSeen=Object.fromEntries(unlocked.filter(i=>i.cost!==0).map(i=>[i.id,true]));
-   this.profile.rewardQueue=[];
-  }
-  const seen=this.profile.rewardSeen;
-  const queue=Array.isArray(this.profile.rewardQueue)?this.profile.rewardQueue.filter(id=>typeof id==='string'):[];
-  for(const item of unlocked){
-   if(seen[item.id])continue;
-   seen[item.id]=true;
-   if(!queue.includes(item.id))queue.push(item.id);
-  }
-  this.profile.rewardQueue=queue.filter(id=>{
-   const item=this.items.find(i=>i.id===id);
-   return !!item&&!this.owns(item)&&this.isUnlocked(item);
-  });
-  if(this.profile.rewardQueue.length){
-   const progress=Math.max(0,safe(this.profile.rewardBatchPosition));
-   this.profile.rewardBatchPosition=progress;
-   this.profile.rewardBatchTotal=Math.max(
-    safe(this.profile.rewardBatchTotal),progress+this.profile.rewardQueue.length);
-  }else{
-   this.profile.rewardBatchTotal=0;this.profile.rewardBatchPosition=0;
-  }
-  this.save();this.changeDetector.markForCheck();
+   if(!giftWasGranted&&this.profile.christmas2026Granted)this.recordNotice({id:'christmas:2026',title:'Weihnachtsgeschenke erhalten',detail:'5 Cosmetics im Spind',importance:'special',target:'locker',icon:'🎄'});
+   const unlocked=this.items.filter(i=>i.drop!=='global'&&this.isUnlocked(i)&&!this.owns(i));
+   const seen=isObj(this.profile.rewardSeen)?this.profile.rewardSeen as Record<string,boolean>:{};
+   // Migrate old queues without replaying old notifications; free items are granted now.
+   for(const item of unlocked){
+     if(!seen[item.id]&&this.noticeGroup)this.recordNotice({id:'unlock:'+item.id,title:item.cost===0?'Neuer Gegenstand erhalten':'Item zum Kauf freigeschaltet',detail:item.name,importance:item.cost===0?'special':'normal',target:item.cost===0?'locker':'shop',item:item.id,icon:item.icon});
+     seen[item.id]=true;
+     if(item.cost===0)this.profile.inventory=[...new Set([...this.profile.inventory,item.id])];
+   }
+   this.profile.rewardSeen=seen;this.profile.rewardQueue=[];this.profile.rewardBatchTotal=0;this.profile.rewardBatchPosition=0;
+   this.save();this.changeDetector.markForCheck();
  }
  get christmasGiftItems():ShopItem[]{
    return ['christmas_candy','christmas_snowflakes','christmas_icicles','christmas_fireplace','christmas_gluhwein_title']
@@ -1451,41 +1487,6 @@ export class App implements OnInit,OnDestroy {
    this.profile.christmas2026PopupSeen=true;
    this.save();
    this.changeDetector.markForCheck();
- }
- get nextReward():ShopItem|null{
-  if(this.showChristmasGift)return null;
-  const id=this.profile.rewardQueue?.[0];
-  return this.items.find(i=>i.id===id&&!this.owns(i)&&this.isUnlocked(i))||null;
- }
- get rewardStep(){return safe(this.profile.rewardBatchPosition)+1;}
- get rewardTotal(){return Math.max(this.rewardStep,safe(this.profile.rewardBatchTotal));}
- private finishRewardItem(id:string){
-  if(this.profile.rewardQueue?.[0]!==id)return;
-  this.profile.rewardQueue=this.profile.rewardQueue.slice(1);
-  this.profile.rewardBatchPosition=safe(this.profile.rewardBatchPosition)+1;
-  if(!this.profile.rewardQueue.length){
-   this.profile.rewardBatchTotal=0;
-   this.profile.rewardBatchPosition=0;
-  }
-  this.save();this.changeDetector.markForCheck();
- }
- acceptReward(){
-  const item=this.nextReward;
-  if(item){
-   if(item.cost===0)this.profile.inventory=[...new Set([...this.profile.inventory,item.id])];
-   this.finishRewardItem(item.id);
-  }
- }
- buyAndEquipReward(){
-  const item=this.nextReward;
-  if(!item||!this.isUnlocked(item)||this.owns(item)||this.profile.tokens<item.cost)return;
-  // Item purchase deducts EXACTLY the existing listed TT price, once.
-  this.buyOrEquip(item);
-  if(!this.owns(item))return;
-  const key=item.group,value=this.avatarEquipValue(item);
-  this.profile.equipped[key]=value;
-  this.rememberEquipment(key);
-  this.finishRewardItem(item.id);
  }
  get title(){return [...this.items,...LEGACY_OWNED_ITEMS].find(i=>
    i.id===this.profile.equipped['title']&&(i.id!=='exclusive_title_cheater'||this.exclusiveCheaterTitle)
@@ -1665,6 +1666,7 @@ export class App implements OnInit,OnDestroy {
      this.profile.claimedLevels[k]=true;
      const bonus=60+(lvl-1)*60;
      this.profile.tokens+=bonus;
+     if(this.noticeGroup)this.recordNotice({id:'level:'+lvl,title:'Level '+lvl+' erreicht!',detail:'+'+bonus+' TT',importance:'special',target:'profile',icon:'⚡'});
      total+=bonus;
      this.profile.activity=[{label:'Level '+lvl+' erreicht · TT-Bonus',date:new Date().toISOString(),amount:bonus},...this.profile.activity].slice(0,30);
    }
@@ -1672,6 +1674,7 @@ export class App implements OnInit,OnDestroy {
  }
  private awardLevelFreebies(){
    const free=this.items.filter(i=>i.drop==='global'&&i.cost===0&&(i.level||1)<=this.level);
+   if(this.noticeGroup)for(const item of free)if(!this.owns(item))this.recordNotice({id:'item:'+item.id,title:'Level-Belohnung erhalten',detail:item.name,importance:'special',target:'locker',item:item.id,icon:item.icon});
    this.profile.inventory=[...new Set([...this.profile.inventory,...free.map(i=>i.id)])];
  }
  owns(item:ShopItem){
@@ -1715,7 +1718,8 @@ export class App implements OnInit,OnDestroy {
     label:'Gekauft: '+item.name,
     date:new Date().toISOString(),amount:-item.cost
    },...this.profile.activity].slice(0,30);
-   this.alert(item.icon+' '+this.itemDisplayName(item)+' gekauft!');
+   this.recordNotice({id:'purchase:'+item.id,title:'Item gekauft',detail:item.name+' · '+item.cost+' TT',importance:'normal',target:'locker',item:item.id,icon:item.icon});
+   this.toastNotice(item.icon+' '+this.itemDisplayName(item)+' gekauft!');
    // Modal completion owns queue advancement; direct shop buys remove their item.
    if(this.profile.rewardQueue?.[0]!==item.id)
     this.profile.rewardQueue=(this.profile.rewardQueue||[]).filter(id=>id!==item.id);
@@ -1781,6 +1785,7 @@ export class App implements OnInit,OnDestroy {
    const state=parse(read(trainer.saveKey));
    if(!isObj(state)||typeof state['xp']!=='number'||typeof state['coins']!=='number')return;
    const gained=Math.max(0,safe(state['xp'])-safe(launch['xp']));
+   this.noticeGroup='trainer:'+trainer.id+':'+crypto.randomUUID();
    this.profile.xp+=gained;this.profile.tokens=safe(state['coins']);
    const purchased=isObj(state['purchased'])?state['purchased']:{};
    this.profile.inventory=[...new Set([...this.profile.inventory,...Object.entries(purchased).filter(([,v])=>!!v).map(([k])=>k)])];
@@ -1792,6 +1797,10 @@ export class App implements OnInit,OnDestroy {
    this.save();try{localStorage.removeItem(BRIDGE)}catch{}
   this.checkRewardUnlocks();
   const achievementBonus=this.grantAchievementTokens();
-   if(gained||levelBonus||achievementBonus)this.alert('Willkommen zurück! '+(gained?'+'+gained+' XP ':'')+(levelBonus?'· +'+levelBonus+' Level-TT':'')+(achievementBonus?' · 🏆 +'+achievementBonus+' Achievement-TT':'')+' synchronisiert.');
+   if(this.notificationEvents.some(e=>e.group===this.noticeGroup)){
+     if(gained)this.recordNotice({id:this.noticeGroup+':xp',title:'Lernrunde abgeschlossen',detail:'+'+gained+' XP',importance:'normal',target:'none',icon:'✦'});
+     this.save();this.showNoticeGroup(this.noticeGroup);
+   }else if(gained||levelBonus||achievementBonus)this.toastNotice('Willkommen zurück! '+(gained?'+'+gained+' XP ':'')+(levelBonus?'· +'+levelBonus+' Level-TT':'')+(achievementBonus?' · 🏆 +'+achievementBonus+' Achievement-TT':'')+' synchronisiert.');
+   this.noticeGroup='';
  }
 }

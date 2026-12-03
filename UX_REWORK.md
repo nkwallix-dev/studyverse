@@ -9,7 +9,7 @@
 3. Mein Profil und Integration der Achievements (implementiert; Abnahme offen)
 4. Item-Shop-Rework (implementiert; Abnahme offen)
 5. Kenny und Begleiter-Integration (Implementierung; Abnahme offen)
-6. Benachrichtigungs- und Belohnungssystem (geplant)
+6. Benachrichtigungs- und Belohnungssystem (Implementierung; Abnahme offen)
 7. Abschließender globaler UX-Audit (geplant)
 
 ## Phase 1 – Architektur und Umsetzung
@@ -100,3 +100,11 @@ Der erste Lauf hat den fehlenden Scroll-Helper im isolierten Trainer-Testkontext
 - CI-Nachbesserung: alte UI-Assertions für Platzhalterkarten und permanenten Gewinnpool durch Prüfungen der einzelnen Begleiter-Karte, kontextbezogenen Rückkehr und weiterhin erreichbaren Gewinnübersicht ersetzt. Build und vollständiger Browserlauf noch offen.
 
 - CI: Der Build meldete TS2353 beim neuen Skin-only-Patch. Der vorhandene CloudSnapshot-Typ wird nun explizit verwendet. Zusätzlicher Kennyverse-Browsertest öffnet den gemeinsamen Designer aus einer beantworteten Quizfrage, prüft Vorschau ohne Speicherung, Ausrüsten, Rückkehr zur selben Frage und aktualisierte Skin-Darstellung.
+
+## Phase 6 – Benachrichtigungen und Belohnungen
+
+- Gemeinsames, reines Ereignismodell in `public/shared/notifications.js`; Ereignisse sind niemals Anspruchs- oder Zahlungsgrundlage. Stabile IDs für Level, Achievements, Käufe und freigeschaltete Items; wiederholbare Fütterung anhand Season/Feed-Zähler. Gelesen-Status wird monoton per OR zusammengeführt. Lokaler Zustand und privater User-Cloud-Snapshot, keine öffentlichen Daten und keine zusätzlichen Firestore-Rechte. Bestehende owner-only-Regeln für users/{uid} gelten weiterhin. Angular-Upload führt Historie mit Remote-Stand zusammen; bestehende bedingte Firestore-Schreiblogik und Konflikt-Retry verwendet.
+- Glocke in Angular-Topbar, Dropdown mit 20 sichtbaren Ereignissen und Nachladen in 20er-Schritten, Einzel-/Alle-gelesen-Aktion, kontextbezogene Links. Technische Grenze: 250 neueste Ereignisse bzw. 80.000 serialisierte Zeichen; bei Erreichen des bestehenden 700k-Snapshot-Limits werden weitere älteste Historieneinträge entfernt, damit keine Zahlung am optionalen Historienfeld scheitert. Keine separate Query/Listener. Alte Einträge außerhalb des Fensters bleiben als tatsächliche Achievements/Items im Profil verfügbar. Keine historischen Zeitpunkte erfunden.
+- Normale Freischaltungen/Käufe erzeugen kompakte Rückmeldung. Gratis-Lernziel-Items werden bei der bestehenden Freischaltprüfung direkt vergeben, unabhängig vom Schließen einer Darstellung. Alte Reveal-Queue wird ohne erneute Vergabe/Retro-Popup migriert. Besondere Lernrundenereignisse werden anhand eines Trainer-Sync-Vorgangs zusammen dargestellt; Fütterungsereignisse anhand desselben Season-Fortschritts. Altes Kauf-und-Equip-Karussell und Kenny-Skin-Dreifachpopup durch eine gemeinsame Präsentationskomponente ersetzt. Weihnachts- und verpflichtende Moderationsdarstellung bleiben. Keine globalen Meldungen für einzelne Quizantworten.
+- Expedition: Fusions-/Einzelitem-Meilensteine in Historie statt automatischer Pause. Kein neues Gameplay, Preise, Skin-IDs oder Reward-Werte. Keine Freundschaftsanfragen vorhanden, Bernstein-Labor weiterhin Konzept.
+- Einschränkungen: Glocke zunächst auf regulärer Angular-Shell, nicht in eigenständigen Trainer-HTML-Seiten oder laufender Expedition; lokaler Trainer-Fortschritt wird beim bestehenden Bridge-Sync verarbeitet. Standalone-Upload und Browser-Regressionen werden gesondert geprüft. Keine vollständige Echtzeit-Historie während des Spiels. Geräteübergreifende Economy-Transaktionen bleiben bestehende Architektur. Phase 7 nicht begonnen.

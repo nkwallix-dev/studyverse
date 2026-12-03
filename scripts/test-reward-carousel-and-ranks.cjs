@@ -71,14 +71,8 @@ const pages=async(url,options)=>{
  assert.equal(fresh.body.fields.nickname.stringValue,'Klar');
  assert.equal(JSON.parse(fresh.body.fields.showcase.stringValue).theme,'base');
  assert(!requests.some(r=>r.url.includes('wallet/')||r.url.includes('tokens')));
- assert(host.includes('rewardBatchTotal')&&host.includes('rewardBatchPosition'),
-  'Reward carousel needs persisted batch size and index');
- assert(host.includes('get rewardStep()')&&host.includes('get rewardTotal()'));
- assert(host.includes('buyAndEquipReward()')&&host.includes('finishRewardItem(item.id)'));
- assert(!host.includes('rewardPopupSuppressed'),'Popups must not suppress later pending items');
- assert(html.includes('FREISCHALTUNG {{rewardStep}} VON {{rewardTotal}}'));
- assert(html.includes('Kaufen &amp; Ausrüsten')&&html.includes('Deine TastyTokens'));
- assert(html.includes('(click)="acceptReward()"')&&html.includes('(click)="buyAndEquipReward()"'));
- assert(!html.includes('(click)="showRewardInShop()"'));
+ assert(host.includes('recordNotice')&&host.includes('showNoticeGroup'));
+ assert(html.includes('notification-bell')&&html.includes('[celebration]="true"'));
+ assert(!html.includes('(click)="buyAndEquipReward()"'),'Celebrations never buy/equip items');
  console.log('PASS: Julian & future accounts get admin-written provisional level; TT/inventory untouched; reward carousel displays every unlocked item.');
 })().catch(e=>{console.error(e);process.exitCode=1});

@@ -33,8 +33,6 @@
   [available]="kennyPresent && (!cloud.session || cloudMaySave)"
   (exitRequested)="closeKennyPlatformer()"
 ></app-kenny-platformer>
-<app-companion-equipment *ngIf="view === 'platformer'" [popupOnly]="true" [state]="companionState" [skin]="kennySkin"
-  (seenRequested)="acknowledgeCompanion($event)" (inventoryRequested)="go('companion-equipment')" />
 <div class="universe ux-shell" [attr.inert]="view==='platformer'?'':null" [class.kenny-mode]="view==='shop' && (shopTab==='kenny'||shopTab==='designer')" [class.shop-mode]="view==='shop' && (shopTab==='catalog'||shopTab==='inventory')" [class.locker-mode]="view==='shop' && shopTab==='inventory'" [class.store-mode]="view==='shop' && shopTab==='catalog'" [class.friends-mode]="view==='friends'" [class.subject-detail-mode]="view==='subjects' && !!selectedSubject" [class.designer-mode]="view==='shop' && shopTab==='designer'" [class.companions-mode]="view==='companions'" [attr.data-theme]="previewTheme" [attr.data-atm]="previewSlot('atm')" [attr.data-frame]="previewSlot('frame')" [attr.data-font]="previewSlot('font')" [attr.data-banner]="previewSlot('banner')" [attr.data-fx]="'none'">
   <div class="ambient a"></div><div class="ambient b"></div>
   <aside class="sidebar">
@@ -68,11 +66,17 @@
         <button type="button" class="top-friends-link" [class.active]="view==='friends'" [attr.aria-current]="(view==='friends') ? 'page' : null" (click)="go('friends')" aria-label="Freunde und Spielerliste öffnen" title="Alle Spieler anzeigen">
           <span>👥</span><span class="top-friends-text">Freunde</span>
         </button>
+        <button type="button" class="notification-bell" (click)="notificationsOpen=!notificationsOpen" [attr.aria-expanded]="notificationsOpen" [attr.aria-label]="'Benachrichtigungen'+(unreadNotifications?', '+unreadNotifications+' ungelesen':'')" title="Benachrichtigungen"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4" stroke-linecap="round" stroke-linejoin="round"/></svg><span *ngIf="unreadNotifications">{{unreadNotifications>9?'9+':unreadNotifications}}</span></button>
         <button type="button" class="top-profile-link" [class.active]="view==='profile'" [attr.aria-current]="(view==='profile') ? 'page' : null" (click)="go('profile')" aria-label="Mein Profil öffnen" title="Mein Profil">
           <span class="top-profile-avatar"><app-cosmetic-icon [id]="currentAvatar" [avatar]="true" [fallback]="currentAvatar || '🧪'" label="Mein Avatar" [decorative]="false" [lazy]="false" class="avatar-icon"/></span><span class="top-profile-text">Mein Profil</span>
         </button>
       </div>
     </header>
+    @if (notificationsOpen) {
+      @defer (when notificationsOpen) {
+        <div class="notification-anchor"><app-notifications [events]="notificationEvents" [catalog]="items" [loading]="!cloudReady||cloudHydrating" [error]="notificationError" (closeRequested)="notificationsOpen=false" (markRequested)="markNotice($event)" (navigateRequested)="openNotice($event)"/></div>
+      }
+    }
     <main
       [class.dashboard-view]="view === 'dashboard'"
       [class.learning-worlds-view]="view === 'subjects'"
@@ -816,176 +820,6 @@
     </form>
   </div>
 
-  <div
-    class="veil kenny-reveal-veil"
-    *ngIf="visibleKennyReveal as reveal"
-    role="dialog"
-    aria-modal="true"
-    aria-labelledby="kenny-reveal-title"
-  >
-    @let reward = reveal.kind === 'drop' ? reveal.drop.item : reveal.item;
-    <div class="modal kenny-reveal-modal">
-      <div class="eyebrow">
-        🦖
-        @switch (reveal.kind) {
-          @case ('level') {
-            KENNY LEVEL UP
-          }
-          @case ('season') {
-            SEASON-FINALE
-          }
-          @default {
-            KENNY HAT AUFGEGESSEN
-          }
-        }
-      </div>
-      <div
-        class="kenny-reveal-art"
-        [class.kenny-reveal-item]="!!reward && reveal.kind !== 'level' && reveal.kind !== 'season'"
-      >
-        @if (reveal.kind === 'season' || (reveal.kind === 'level' && reveal.level !== 5)) {
-          <div
-            class="kenny-mini-sprite"
-            role="img"
-            aria-label="Kenny freut sich"
-            [attr.data-skin]="kennySkin"
-          ></div>
-        } @else if (reveal.kind === 'level') {
-          <app-cosmetic-icon
-            id="kenny_avatar"
-            fallback="🦖"
-            label="Kenny Blau Avatar"
-            [decorative]="false"
-            [lazy]="false"
-            class="avatar-icon"
-          />
-        } @else if (reward?.group === 'dinoSkin') {
-          <img [src]="kennyPortrait(kennyRewardSkin(reward?.id))" [alt]="reward?.name ?? ''" />
-        } @else if (reward?.group === 'banner') {
-          <app-cosmetic-banner
-            [banner]="reward?.equip"
-            [label]="reward?.name ?? ''"
-            loading="eager"
-          />
-        } @else {
-          <span>
-            <app-cosmetic-icon
-              [id]="reward?.id ?? 'tasty_token'"
-              [fallback]="reward?.icon ?? '🪙'"
-              [lazy]="false"
-              class="avatar-icon"
-            />
-          </span>
-        }
-      </div>
-      @switch (reveal.kind) {
-        @case ('skin') {
-          <h2 id="kenny-reveal-title">Neuer Skin für Kenny <span>freigeschaltet!</span></h2>
-          <p>Du hast {{ reward?.name }} gefunden!</p>
-        }
-        @case ('skinAvatar') {
-          <h2 id="kenny-reveal-title">Dazu gibt’s einen <span>Kenny-Avatar!</span></h2>
-          <p>
-            {{ reward?.name }} passt zu deinem neuen Skin. Du kannst den Avatar jetzt ausrüsten oder
-            später im Spind auswählen.
-          </p>
-        }
-        @case ('skinDesigner') {
-          <h2 id="kenny-reveal-title">Kenny in <span>neuem Look!</span></h2>
-          <p>Du kannst deinen neuen Skin für Kenny direkt im Dino-Designer ausrüsten.</p>
-        }
-        @case ('drop') {
-          @if (reward) {
-            <h2 id="kenny-reveal-title">
-              Kenny hat dir etwas mitgebracht: <span>{{ itemDisplayName(reward) }}</span>
-            </h2>
-            @if (reward.group === 'avatar') {
-              <p>
-                Du kannst deinen neuen Avatar jetzt ausrüsten oder später im Spind auswählen.
-              </p>
-            } @else {
-              <p class="kenny-reveal-flavor">{{ reveal.line }}</p>
-              <p class="kenny-reveal-description">
-                {{ reward.desc }} Das Item liegt jetzt in deinem Spind.
-              </p>
-            }
-          } @else {
-            <h2 id="kenny-reveal-title">
-              Kenny hat TT gefunden: <span>{{ reveal.drop.tokens | number }} TT</span>
-            </h2>
-            <p>{{ reveal.line }} {{ reveal.drop.tokens | number }} TT landen in deinem Guthaben.</p>
-          }
-        }
-        @case ('level') {
-          <h2 id="kenny-reveal-title">
-            Kenny ist jetzt <span>Level {{ reveal.level }}!</span>
-          </h2>
-          @if (reveal.level === 5) {
-            <p>
-              Max-Level! 🦖 Kenny ist jetzt für immer dein Begleiter und Kennyverse bleibt auch nach
-              Saisonende für dich spielbar. Kenny Blau liegt als Avatar im Spind. Für jede
-              weitere Fütterung bekommst du am Saisonende 150 TT zurück.
-            </p>
-          } @else {
-            <p>Weiterfüttern erhöht deine Chance auf wertvollere und exklusive Items.</p>
-          }
-        }
-        @case ('season') {
-          <h2 id="kenny-reveal-title">Kennys Season <span>ist vorbei!</span></h2>
-          <p>
-            {{ reveal.tokens ? (reveal.tokens | number) + ' TT Cashback' : 'Kein Cashback' }}
-            @if (reward) {
-              <span> · {{ reward.name }} freigeschaltet</span>
-            }
-          </p>
-        }
-      }
-      <div class="kenny-reveal-actions">
-        @if (
-          reveal.kind === 'skinAvatar' || (reveal.kind === 'drop' && reward?.group === 'avatar')
-        ) {
-          <button type="button" class="btn primary" (click)="equipKennyRewardAvatar()">
-            Ausrüsten &amp; Weiter
-          </button>
-        } @else if (reveal.kind === 'skinDesigner') {
-          <button type="button" class="btn primary" (click)="showKennyRewardSkin()">
-            Zeig's mir ↗
-          </button>
-        }
-        <button type="button" class="btn secondary" (click)="acknowledgeKennyReveal()">
-          @switch (reveal.kind) {
-            @case ('skin') {
-              Weiter
-            }
-            @case ('skinAvatar') {
-              Weiter
-            }
-            @case ('skinDesigner') {
-              Fertig
-            }
-            @default {
-              {{ kennyReveals.length > 1 ? 'Weiter →' : 'Annehmen' }}
-            }
-          }
-        </button>
-        @if (
-          reward &&
-          (reveal.kind === 'level' ||
-            reveal.kind === 'season' ||
-            (reveal.kind === 'drop' && reward.group !== 'avatar' && reward.group !== 'dinoSkin'))
-        ) {
-          <button
-            type="button"
-            class="btn kenny-inventory-btn"
-            (click)="openKennyRewardInventory()"
-          >
-            🎒 Im Spind ansehen
-          </button>
-        }
-      </div>
-    </div>
-  </div>
-
   <app-kenny-pool-dialog *ngIf="kennyPoolOpen" [kennyLevel]="kennyLevel" [kennyOdds]="kennyOdds"
     [kennyPoolPreview]="kennyPoolPreview" [kennyRegularExclusivesComplete]="kennyRegularExclusivesComplete"
     [ownedEventIds]="kennyOwnedEventIds" (closeRequested)="kennyPoolOpen=false"/>
@@ -1040,34 +874,11 @@
       <button type="button" class="btn primary full" (click)="acknowledgeChristmasGift()">🎄 Geschenke annehmen</button>
     </section>
   </div>
-  <div class="veil reward-unlock-veil" *ngIf="nextReward as reward" role="dialog" aria-modal="true" aria-labelledby="reward-unlock-title" (keydown.escape)="$event.preventDefault()" (keydown.enter)="$event.preventDefault()">
-    <div class="modal reward-unlock-modal">
-      <span class="eyebrow">🏆 NEUE LERNZIEL-BELOHNUNGEN</span>
-      <div class="reward-counter">FREISCHALTUNG {{rewardStep}} VON {{rewardTotal}}</div>
-      <div class="reward-progress-track"><div [style.width.%]="100*rewardStep/rewardTotal"></div></div>
-      <div class="reward-unlock-art" [class.reward-banner-art]="reward.group === 'banner'" aria-hidden="true">
-        <app-cosmetic-banner
-          *ngIf="reward.group === 'banner'; else rewardIcon"
-          [banner]="reward.equip"
-          loading="eager"
-        />
-        <ng-template #rewardIcon>
-          <app-cosmetic-icon [id]="reward.id" [fallback]="reward.icon" class="avatar-icon" />
-        </ng-template>
-      </div>
-      <h2 id="reward-unlock-title">Gegenstand <span>freigeschaltet!</span></h2>
-      <h3>{{itemDisplayName(reward)}}</h3>
-      <p>Du hast in <strong>{{dropLabel(reward.drop)}}</strong> dein Lernziel erreicht: {{requirementLabel(reward)}}.</p>
-      <div class="reward-wallet"><app-cosmetic-icon id="tasty_token" fallback="🪙" class="token-icon"/> Deine TastyTokens: <strong>{{profile.tokens | number}} TT</strong></div>
-      <p class="reward-price-text">Preis: <strong><app-cosmetic-icon id="tasty_token" fallback="🪙" class="token-icon"/> {{reward.cost | number}} TT</strong></p>
-      <p class="reward-help">{{reward.cost===0?'Dieser Gegenstand ist gratis. Mit Annehmen landet er direkt in deinem Spind.':'Du musst den Gegenstand nicht sofort kaufen. Er bleibt später im Item-Shop für dich freigeschaltet.'}}</p>
-      <div class="reward-unlock-actions">
-        <button type="button" class="btn primary" [disabled]="profile.tokens<reward.cost" (click)="buyAndEquipReward()">🛒 Kaufen &amp; Ausrüsten · <app-cosmetic-icon id="tasty_token" fallback="🪙" class="token-icon"/> {{reward.cost | number}} TT</button>
-        <button type="button" class="btn secondary" (click)="acceptReward()">{{rewardStep===rewardTotal?'Annehmen':'Weiter →'}}</button>
-      </div>
-      <small *ngIf="profile.tokens<reward.cost">Nicht genug TastyTokens? Kein Problem: später im Item-Shop kaufen.</small>
-    </div>
-  </div>
+  @if (celebration.length && view!=='platformer' && cloudReady && !cloudHydrating && !showChristmasGift && !moderationNotice && !noticePreview) {
+    @defer (when celebration.length > 0) {
+      <div class="veil reward-unlock-veil"><app-notifications [events]="celebration" [catalog]="items" [celebration]="true" (closeRequested)="celebration=[]"/></div>
+    }
+  }
   <!-- Account-specific, moderator-issued notice. Never a client-driven ban. -->
   <div class="veil moderation-veil" *ngIf="cloud.session && cloudMaySave && (moderationNotice || noticePreview)"
        role="alertdialog" aria-modal="true" aria-labelledby="fairplay-warning-title"

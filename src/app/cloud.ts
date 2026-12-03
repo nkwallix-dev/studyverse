@@ -1,3 +1,4 @@
+import { notices } from './notifications';
 import { mergeCompanions } from './features/dinoverse/equipment/companion-equipment.model';
 /**
  * Studyverse cloud accounts (Firebase Authentication + Firestore REST).
@@ -254,6 +255,9 @@ export class StudyverseCloud{
         const seasons=(remote.profile['dinoSeasons']||{}) as Record<string,Record<string,unknown>>;
         outgoing.profile={...remote.profile,dinoSeasons:{...seasons,'kenny-2026':{...(seasons['kenny-2026']||{}),skin}},equipped:{...(remote.profile['equipped'] as Record<string,string>||{}),dinoSkin:skin}};
       }
+      outgoing.profile['notifications']=notices.merge(remote?.profile?.['notifications'],snapshot.profile['notifications']);
+      outgoing.profile['notificationOwner']=this.session?.uid||null;
+      notices.fit(outgoing);
       const text = JSON.stringify(outgoing);
       if (text.length > 700000) throw Error('Cloud-Spielstand zu groß. Exportiere zuerst ein JSON-Backup.');
       const precondition = document?.updateTime
@@ -270,6 +274,7 @@ export class StudyverseCloud{
         if (failure.error?.status === 'FAILED_PRECONDITION' || failure.error?.status === 'ABORTED') continue;
         throw Error('Cloud konnte nicht speichern (' + response.status + ').');
       }
+      snapshot.profile['notifications']=outgoing.profile['notifications'];
       snapshot.profile['companions'] = companions;
       return;
     }
