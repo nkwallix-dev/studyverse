@@ -954,8 +954,10 @@ async function main(){
   assert(lockerArtHeights.length>=4&&lockerArtHeights.every(height=>Math.abs(height-lockerArtHeights[0])<=1),'Equal avatar thumbnail sizes');
   const lockerPanda=maxPage.locator('.locker-choice').filter({hasText:'Panda'});
   await lockerPanda.click();
+  await lockerPanda.and(maxPage.locator('.selected')).waitFor();
   const lockerBefore=await maxPage.evaluate(()=>JSON.parse(localStorage.getItem('studyverse_profile_v1')));
   const lockerEquip=maxPage.locator('.locker-preview .locker-action.primary');
+  await lockerEquip.filter({hasText:'Ausrüsten'}).waitFor();
   assert.equal(await lockerEquip.innerText(),'Ausrüsten');
   await lockerEquip.click();
   await lockerEquip.filter({hasText:'Ablegen'}).waitFor();
@@ -970,6 +972,7 @@ async function main(){
   const lockerThumb=maxPage.locator('.locker-choice[data-category="banner"] app-cosmetic-banner img').first();
   assert(await lockerThumb.evaluate(async el=>{await el.decode();return el.naturalWidth>el.naturalHeight;}),'Real banner asset');
   await maxPage.locator('.locker-choice').filter({hasText:'Molekül-Matrix'}).click();
+  await maxPage.locator('.locker-choice.selected').filter({hasText:'Molekül-Matrix'}).waitFor();
   assert((await maxPage.locator('.locker-source').innerText()).includes('Durch Kenny, den Raptor freigeschaltet'));
   await maxPage.locator('.locker-heading button').click();
   for(const width of [320,390]) {
@@ -1332,6 +1335,19 @@ async function main(){
   await second.locator('.notification-panel').waitFor();
   assert.equal(await second.locator('.notification-entry.unread').count(),0);
   assert(await second.locator('.notification-entry').count()>0);
+  await second.locator('.notification-close').click();
+  for(const world of ['nawi/test-01/','nawi/test-02/','dsai/test-01/','pos/pa-01/','maths/sa-01/','wmc/pa-01/','kennyverse/']){
+    await second.goto(base+world,{waitUntil:'load'});
+    const bell=second.locator('.notification-bell');
+    await bell.waitFor();
+    await bell.click();
+    await second.locator('.notification-panel').waitFor();
+    assert(await second.locator('.notification-entry').count()>0,'Same history in '+world);
+    assert.equal(await second.locator('.notification-entry.unread').count(),0);
+    await second.locator('.notification-close').click();
+    assert.equal(await second.locator('.notification-panel').count(),0);
+    await check(second,'Notification inbox closed '+world);
+  }
   await rewardContext.close();
   console.log('PASS: training events grouped, unread history retained, read state persisted, no reward side effects.');
   // MathsVerse is now a playable SA1 trainer with a green learning world.
