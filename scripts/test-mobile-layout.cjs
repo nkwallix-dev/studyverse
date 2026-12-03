@@ -1397,9 +1397,14 @@ async function main(){
    },theme);
    await p.goto(base,{waitUntil:'load'});
    await p.locator('.navigation button[aria-label="Lernwelten"]').first().click();
+   // Angular can commit the route on a later render frame (particularly with
+   // cosmetic layers enabled). Wait for the actual directory, not click completion.
+   await p.locator('.navigation button[aria-label="Lernwelten"][aria-current="page"]').waitFor();
    const tiles=p.locator('button.subject-card.detailed:not([disabled])');
+   const expectedSubjects=['Chemie öffnen','Data Science & AI öffnen','C# Programmieren öffnen','Mathematik öffnen','Website Design & Mobile Computing öffnen'];
+   for(const name of expectedSubjects)await p.getByRole('button',{name,exact:true}).waitFor({state:'visible'});
    const labels=await tiles.evaluateAll(nodes=>nodes.map(n=>n.getAttribute('aria-label')));
-   assert(labels.length>=4,'All active learning worlds must be tested');
+   assert(expectedSubjects.every(name=>labels.includes(name)),'All active learning worlds must be tested: '+JSON.stringify(labels));
    for(const label of labels){
     await p.getByRole('button',{name:label,exact:true}).click();
     const list=p.locator('.subject-test-list');
