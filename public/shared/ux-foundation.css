@@ -316,7 +316,10 @@
  .universe.ux-shell.kenny-mode:not(.designer-mode) .kenny-progress-top{letter-spacing:.3px}
  .universe.ux-shell.kenny-mode:not(.designer-mode) .kenny-feed-btn{min-width:0;white-space:normal}
  .universe.ux-shell.kenny-mode:not(.designer-mode) .kenny-hint{line-height:1.35}
- .universe.ux-shell.kenny-mode:not(.designer-mode) .companion-kenny-back{width:max(270px,calc((100% - 10px)*.35416667))}
+ .universe.ux-shell.kenny-mode:not(.designer-mode) .kenny-page-heading{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(270px,.85fr);gap:10px;align-items:center;flex:none;margin-bottom:10px}
+ .universe.ux-shell.kenny-mode:not(.designer-mode) .kenny-page-heading>.page-title{margin:0;min-width:0}
+ .universe.ux-shell.kenny-mode:not(.designer-mode) .kenny-page-heading>.companion-kenny-back{width:100%;margin:0;min-width:0}
+ .universe.ux-shell.kenny-mode:not(.designer-mode) .kenny-page-heading .companion-kenny-back button{min-height:40px;padding-block:7px}
  .universe.ux-shell .companions-page.has-kenny .companions-grid{grid-template-rows:minmax(0,1fr);align-items:stretch}
 }
 @media(min-width:701px) and (max-height:650px){
@@ -339,3 +342,5 @@
  .universe.ux-shell:is(.designer-mode,.companions-mode)>.workspace>main{padding-top:7px;padding-inline:10px}
  .universe.ux-shell .dino-designer-heading>.page-title{margin:3px 0 6px}
 }
+
+@media(max-width:700px){.kenny-page-heading{display:contents}}
