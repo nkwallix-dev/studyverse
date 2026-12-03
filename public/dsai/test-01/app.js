@@ -47,7 +47,7 @@ const titles={sources:"Quellen",home:"Kommandozentrale",academy:"Von Null lernen
 function go(where){
  $("sidebar").classList.remove("open");
  if(allModes.includes(where)){begin(where,false);return}
- view=["home","academy","atlas","boss","sources"].includes(where)?where:"home";run=null;render();window.scrollTo(0,0)
+ view=["home","academy","atlas","boss","sources"].includes(where)?where:"home";run=null;render();window.studyverseScrollTo(0,0)
 }
 function overview(){
  const lc=learned(),p=mode=>progress(mode);
@@ -73,7 +73,7 @@ function openLesson(id){
  lessonId=id;view="lesson";lessonAnswered=false;lessonPick=-1;
  let q=Q.find(x=>x.topic===id);
  lessonOpts=q?options("lesson:"+id,q.choices,q.answer):[];
- render();window.scrollTo(0,0)
+ render();window.studyverseScrollTo(0,0)
 }
 function lesson(){
  let l=C.lessons.find(x=>x.id===lessonId),idx=C.lessons.indexOf(l);
@@ -96,7 +96,7 @@ function begin(mode,focus){
  run={mode,focus,items:todo.slice(0,cap),at:0,step:0,answered:false,picked:-1,correct:false,right:0,prompt:null};
  view=mode;
  if(run.items.length)prepare();
- render();window.scrollTo(0,0)
+ render();window.studyverseScrollTo(0,0)
 }
 function makePrompt(){
  let id=run.items[run.at],mode=run.mode;
@@ -157,8 +157,8 @@ function advance(){
    payFirst("p"+p.id,55,30);run.step=0;
  }
  run.at++;
- if(run.at>=run.items.length){view="result";render();window.scrollTo(0,0)}
- else{prepare();render();window.scrollTo(0,0)}
+ if(run.at>=run.items.length){view="result";render();window.studyverseScrollTo(0,0)}
+ else{prepare();render();window.studyverseScrollTo(0,0)}
 }
 function endRound(){
  let p=progress(run.mode);
@@ -179,7 +179,7 @@ function startBoss(){
  }
  const chosen=shuffle([...primary,...shuffle(examPool.filter(q=>!primary.includes(q))).slice(0,Math.max(0,20-primary.length))]).map(q=>q.id);
  run={mode:"boss",focus:false,items:chosen,at:0,step:0,answered:false,picked:-1,correct:false,right:0,prompt:null};
- view="boss-run";prepare();render();window.scrollTo(0,0)
+ view="boss-run";prepare();render();window.studyverseScrollTo(0,0)
 }
 function bossPage(){
  let p=run.prompt;
@@ -195,11 +195,11 @@ function bossAnswer(i){
 }
 function bossNext(){
  if(!run.answered)return;run.at++;
- if(run.at<run.items.length){prepare();render();window.scrollTo(0,0);return}
+ if(run.at<run.items.length){prepare();render();window.studyverseScrollTo(0,0);return}
  bossPercent=Math.round(run.right/run.items.length*100);
  s.bossRuns++;s.bestBoss=Math.max(s.bestBoss||0,bossPercent);
   if(bossPercent>=70)payFirst("boss70",150,100);
- payDailyBoss(bossPercent);store();view="boss-result";render();window.scrollTo(0,0);
+ payDailyBoss(bossPercent);store();view="boss-result";render();window.studyverseScrollTo(0,0);
 }
 function bossEnd(){
  return `<div class="result panel"><div class="icon">${bossPercent>=70?"👑":"🤖"}</div><div class="eyebrow">BOSSFIGHT COMPLETE</div><h1>${bossPercent>=70?"Boss <span>zerlegt.</span>":"Boss noch <span>nicht besiegt.</span>"}</h1><h2>${bossPercent}% richtig</h2><p>${bossPercent>=70?"Du hast die 70 % erreicht. Neue Boss-Erfolge bringen XP und TT, tägliche Wiederholungen können zusätzliche TT bringen.":"Noch nicht 70 %. Übe die Themen, lies die Begründungen und tritt erneut an."}</p><div class="actions" style="justify-content:center">${button("👾 Neuer Kampf","start-boss")}${navbtn("Lernakademie","academy","btn secondary")}${navbtn("Übersicht","home","btn ghost")}</div></div>`;

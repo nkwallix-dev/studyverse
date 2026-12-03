@@ -4,6 +4,7 @@ import { CompanionState, EquipmentSlots, FusionId, FUSION_GOALS, ItemId, ItemSlo
 import { CommonModule } from '@angular/common';
 import { ChangeDetectorRef, Component, OnInit, OnDestroy, ViewChild, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { ContextHelpComponent } from './features/shared/context-help.component';
 import { DinoDesignerComponent } from './features/dinoverse/dino-designer/dino-designer.component';
 import { KennyPlatformerComponent } from './features/dinoverse/platformer/kenny-platformer.component';
 import { InventoryComponent } from './features/inventory/inventory.component';
@@ -90,6 +91,7 @@ export const SUBJECTS:Subject[]=[
     KennyPlatformerComponent,
     CommonModule,
     FormsModule,
+    ContextHelpComponent,
     CosmeticIconComponent,
     CosmeticArtComponent,
     FitCosmeticTextDirective,
@@ -1487,8 +1489,8 @@ export class App implements OnInit,OnDestroy {
    }
    this.avatarPickerOpen=false;this.rememberEquipment('avatar');this.save();this.alert('🖌️ Avatar aktualisiert!');
  }
- go(page:View){if(page==='achievements'||page==='shop')this.syncTrainer();this.view=page;this.selected=null;this.previewed=null;if(page==='shop')this.shopTab='catalog';if(page==='companions'){this.kennyClock=Date.now();this.settleKennyIfExpired();}if(page==='friends')void this.refreshFriends();window.scrollTo({top:0,behavior:'smooth'});}
- choose(id:string){if(!this.subjectHasTrainer(id))return;this.selected=id;this.view='subjects';window.scrollTo({top:0,behavior:'smooth'});}
+ go(page:View){if(page==='achievements'||page==='shop')this.syncTrainer();this.view=page;this.selected=null;this.previewed=null;if(page==='shop')this.shopTab='catalog';if(page==='companions'){this.kennyClock=Date.now();this.settleKennyIfExpired();}if(page==='friends')void this.refreshFriends();document.querySelector('.ux-shell > .workspace > main')?.scrollTo({top:0,behavior:'instant'});window.scrollTo({top:0,behavior:'smooth'});}
+ choose(id:string){if(!this.subjectHasTrainer(id))return;this.selected=id;this.view='subjects';document.querySelector('.ux-shell > .workspace > main')?.scrollTo({top:0,behavior:'instant'});window.scrollTo({top:0,behavior:'smooth'});}
  startImport(){if(this.rejectUnsafeBackupRestore())return;this.intro=false;this.importOpen=true;write(INTRO,'1');}
  skipIntro(){this.intro=false;write(INTRO,'1');}
  // JSON backups are for personal offline recovery, not authoritative cloud scores.

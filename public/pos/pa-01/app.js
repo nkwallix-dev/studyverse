@@ -70,7 +70,7 @@ function show(next,detail){
  }
  if(next==='writing')selectedWriting=selectedWriting||WRITING[0].id;
  if(next==='boss')startBoss();
- render();window.scrollTo(0,0);
+ render();window.studyverseScrollTo(0,0);
 }
 
 // Same progress-first completion pattern as DSAIVERSE and Chemverse.

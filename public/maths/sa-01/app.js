@@ -72,11 +72,11 @@ $('crumb').textContent=names[view]||'MathsVerse';document.querySelectorAll('[dat
  SOURCE.restoreList(view,$('main').querySelector('.source-list'));
  SOURCE.focusSolution($('main'));
 }}
-function nav(page){if(!names[page])return;view=page;answered=false;selectedAnswer=-1;feedback='';$('sidebar').classList.remove('open');$('menuToggle').setAttribute('aria-expanded','false');render();window.scrollTo({top:0,behavior:'instant'})}
+function nav(page){if(!names[page])return;view=page;answered=false;selectedAnswer=-1;feedback='';$('sidebar').classList.remove('open');$('menuToggle').setAttribute('aria-expanded','false');render();window.studyverseScrollTo({top:0,behavior:'instant'})}
 document.addEventListener('click',e=>{let t=e.target.closest('[data-nav],[data-action]');if(!t)return;if(t.dataset.nav){nav(t.dataset.nav);return}let a=t.dataset.action||'';
  if(a.startsWith('nav:'))return nav(a.slice(4));
  if(a.startsWith('source:')){SOURCE.handle(a,{view,state,reward,save,navigate:nav});render();return}
- if(a.startsWith('lesson:')){selected=a.slice(7);view='lesson';render();scrollTo({top:0,behavior:'smooth'});return}
+ if(a.startsWith('lesson:')){selected=a.slice(7);view='lesson';render();window.studyverseScrollTo({top:0,behavior:'smooth'});return}
  if(a.startsWith('lesson-check:')){let l=D.lessons.find(x=>x.id===selected);if(!l||state.courseDone[selected])return;let i=Number(a.split(':')[1]);if(i===l.check.correct){state.courseDone[selected]=true;state.learned[selected]=true;reward('lesson:'+selected,35,30)}else toast('Nicht ganz. Lies die Erklärung und versuch es erneut.');render();return}
  if(a==='start-boss')return startBoss();
  if(a.startsWith('boss:')){if(!boss||answered)return;selectedAnswer=Number(a.split(':')[1]);let q=boss.questions[boss.index];boss.choices.push(selectedAnswer);if(selectedAnswer===q.answer)boss.correct++;answered=true;render();return}

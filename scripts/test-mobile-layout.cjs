@@ -77,6 +77,35 @@ async function main(){
   if(result.extra>3)console.log(JSON.stringify(result.candidates));
  };
  try{
+  // Phase 1: the same shell stays fixed across desktop routes.
+  for (const viewport of [{width:1920,height:1080},{width:1366,height:768},{width:1280,height:720}]) {
+   const context=await browser.newContext({viewport});
+   const page=await context.newPage();
+   await page.addInitScript(()=>localStorage.setItem('studyverse_import_prompt_seen_v1','1'));
+   await page.goto(base,{waitUntil:'load'});
+   await page.locator('.ux-shell .dashboard-grid').waitFor();
+   const geometry=()=>page.evaluate(()=>{
+    const shell=document.querySelector('.ux-shell'),bar=shell.querySelector('.workspace > .topbar'),side=shell.querySelector('.sidebar');
+    const b=bar.getBoundingClientRect(),s=side.getBoundingClientRect();
+    return {top:b.top,height:b.height,left:b.left,sideWidth:s.width,sideTop:s.top,pageHeight:document.documentElement.scrollHeight,viewport:innerHeight};
+   });
+   const baseline=await geometry();
+   for(const name of ['Lernwelten','Achievements','Item-Shop','Inventar','Dino-Verse','Begleiter']){
+    await page.locator('.navigation button[aria-label="'+name+'"]').click();
+    const actual=await geometry();
+    assert(Math.abs(actual.top-baseline.top)<=1&&Math.abs(actual.height-baseline.height)<=1&&Math.abs(actual.left-baseline.left)<=1&&Math.abs(actual.sideWidth-baseline.sideWidth)<=1&&Math.abs(actual.sideTop-baseline.sideTop)<=1,'Phase 1 shell geometry '+name+': '+JSON.stringify(actual));
+    assert(actual.pageHeight<=actual.viewport+3,'Phase 1 root document must not scroll: '+name);
+    if(name==='Item-Shop'){
+     const help=page.locator('app-context-help summary');
+     await help.click();
+     assert(await page.locator('app-context-help .ux-help-content').isVisible());
+     await help.click();
+     assert(await page.locator('app-context-help .ux-help-content').isHidden());
+    }
+    await page.screenshot({path:path.join(screenshots,'ux-'+name+'-'+viewport.width+'.png')});
+   }
+   await context.close();
+  }
   // Webverse: viewport-fixed shell, consistent work panels, and separately scrollable lesson cards.
   for(const viewport of [{width:1365,height:850},{width:1920,height:1080},{width:390,height:844}]){
    const context=await browser.newContext({viewport});

@@ -1878,10 +1878,10 @@ html,body{margin:0;min-height:100%;background:#080d1c}body{font-family:Inter,"Se
 
 /* All primary page headings use the same scale. Keep card and dialog headings local. */
 .universe.universe>.workspace>main :is(.page-title,.dino-designer-heading .page-title){
- font-size:clamp(36px,3.6vw,52px);
- line-height:1.08;
- letter-spacing:-1.5px;
- margin:5px 0 9px;
+ font-size:var(--ux-title-size,clamp(28px,2.7vw,40px));
+ line-height:1.12;
+ letter-spacing:-1px;
+ margin:4px 0 8px;
 }
 
 /* The three cosmetics destinations share one tab row and the same starting edge. */
@@ -3138,3 +3138,56 @@ html:has(.universe.subject-detail-mode),body:has(.universe.subject-detail-mode){
 .universe[data-fx="web_signal_fx"] .shop-live-fx span{color:#ffcf88;text-shadow:0 0 9px #ff9a43;animation:web-signal-pulse 2s ease-in-out infinite alternate;animation-delay:calc(var(--particle-index) * -.17s)}
 @keyframes web-signal-pulse{from{opacity:.35;transform:translateY(5px)}to{opacity:1;transform:translateY(-8px)}}
 @media(prefers-reduced-motion:reduce){.universe[data-fx="web_signal_fx"] .shop-live-fx span{animation:none}}
+
+/* Phase 1: the root shell alone owns desktop viewport geometry.
+   Cosmetic preview shells and existing specialized mobile workspaces are excluded. */
+.ux-shell .shop-items-heading-main { display:flex; align-items:center; gap:var(--ux-gap); flex-wrap:wrap; min-width:0 }
+.ux-shell .shop-items-heading-main app-context-help { min-width:0 }
+.ux-shell .achievement-results, .ux-shell .profile-content { min-width:0 }
+@media (max-width:700px) {
+  .ux-shell .shop-items-heading-main { gap:4px }
+  .ux-shell .ux-help > summary { font-size:10px; min-height:28px; padding:3px 6px }
+}
+@media (min-width:1001px) {
+  .universe.ux-shell { height:100dvh; min-height:0; overflow:hidden }
+  .universe.ux-shell > .sidebar { width:var(--ux-sidebar-width); height:100dvh; min-height:0; overflow-y:auto }
+  .universe.ux-shell > .workspace {
+    height:100dvh; min-height:0; min-width:0; display:flex; flex-direction:column; overflow:hidden; padding-bottom:0
+  }
+  .universe.ux-shell > .workspace > .topbar {
+    height:var(--ux-topbar-height); min-height:var(--ux-topbar-height); flex:0 0 var(--ux-topbar-height);
+    padding:0 var(--ux-gutter)
+  }
+  .universe.ux-shell > .workspace > main {
+    width:100%; min-height:0; flex:1 1 0; padding:var(--ux-gap) var(--ux-gutter) 12px;
+    scrollbar-width:thin; scrollbar-color:var(--border) transparent
+  }
+  .universe.ux-shell > .workspace > footer { flex:0 0 auto; padding-block:6px; min-height:0 }
+  .universe.ux-shell:not(.shop-mode):not(.kenny-mode):not(.friends-mode):not(.companions-mode):not(.subject-detail-mode) > .workspace > main { overflow-y:auto; overflow-x:hidden }
+  .universe.ux-shell > .workspace > main:is(.learning-worlds-view,.achievements-view),
+  .universe.ux-shell > .workspace > main:has(> .profile-view) {
+    display:flex; flex-direction:column; overflow:hidden
+  }
+  .universe.ux-shell > .workspace > main:is(.learning-worlds-view,.achievements-view) > :not(.all-subjects,.subject-test-list,.achievement-results) { flex-shrink:0 }
+  .universe.ux-shell > .workspace > main.learning-worlds-view > .all-subjects,
+  .universe.ux-shell .ux-content-scroll {
+    flex:1 1 0; min-height:0; overflow-y:auto; overflow-x:hidden; overscroll-behavior:contain
+  }
+  .universe.ux-shell .profile-view { flex:1 1 0; min-height:0; display:flex; flex-direction:column }
+  .universe.ux-shell .profile-view > :not(.profile-content) { flex-shrink:0 }
+  .universe.ux-shell .page-title { font-size:var(--ux-title-size); line-height:1.12; margin:4px 0 8px }
+  .universe.ux-shell .section-heading h2 { font-size:var(--ux-section-size) }
+  .universe.ux-shell .section-heading.lower { margin-top:var(--ux-gap) }
+  .universe.ux-shell .filterbar { margin:8px 0 }
+  .universe.ux-shell .achievements-overview { margin:8px 0; padding:12px 16px; gap:12px }
+  .universe.ux-shell .achievement-overview-icon { width:52px; height:52px; font-size:32px }
+  .universe.ux-shell .dashboard-view > .hero { min-height:0; margin-top:8px; padding:clamp(16px,2.8dvh,30px) 28px }
+  .universe.ux-shell .dashboard-view > .hero h1 { font-size:var(--ux-title-size); line-height:1.1; margin:4px 0 10px }
+  .universe.ux-shell .dashboard-view > .hero p { margin:0 0 12px }
+  .universe.ux-shell .dashboard-view > .hero .hero-actions { margin-top:0 }
+  .universe.ux-shell .dashboard-view > .stats { gap:var(--ux-gap); margin:10px 0 14px }
+  .universe.ux-shell .dashboard-view > .stats .stat { padding:12px; gap:9px }
+  .universe.ux-shell .dashboard-view > .dashboard-level { margin-top:10px; padding:10px 14px }
+  .universe.ux-shell .dashboard-grid { gap:var(--ux-gap) }
+  .universe.ux-shell .shop-view-tabs { min-height:46px; margin-bottom:8px }
+}

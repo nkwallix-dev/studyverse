@@ -1,0 +1,78 @@
+/* Shared geometry, not shared cosmetic colors. */
+:root {
+  --ux-sidebar-width: 252px;
+  --ux-topbar-height: 60px;
+  --ux-gutter: clamp(16px, 2.4vw, 36px);
+  --ux-gap: 12px;
+  --ux-radius: 12px;
+  --ux-title-size: clamp(28px, 2.7vw, 40px);
+  --ux-section-size: clamp(18px, 1.65vw, 24px);
+  --ux-action-height: 40px;
+}
+.ux-shell, .ux-verse, .ux-kenny { --ux-focus: var(--accent, var(--aqua, #a9a0ff)); }
+.ux-help { color: var(--text, var(--ink, inherit)); font-size: 12px; line-height: 1.5; min-width: 0; }
+.ux-help > summary {
+  display: inline-flex; gap: 5px; align-items: center; cursor: pointer;
+  min-height: 32px; border: 1px solid var(--border, #67708a);
+  border-radius: var(--ux-radius); padding: 4px 9px;
+  color: inherit; background: var(--card2, var(--card, transparent));
+  font-weight: 700; list-style: none;
+}
+.ux-help > summary::-webkit-details-marker { display: none; }
+.ux-help[open] > summary { border-color: var(--ux-focus); }
+.ux-help-content { max-width: 46ch; padding: 8px 0; overflow-wrap: anywhere; }
+.ux-shell :is(button, a, summary, input, select, textarea, [tabindex]):focus-visible,
+.ux-verse :is(button, a, summary, input, select, textarea, [tabindex]):focus-visible {
+  outline: 2px solid var(--ux-focus); outline-offset: 2px;
+}
+.ux-content-scroll, .ux-verse #main, .ux-verse #pages {
+  scrollbar-width: thin; scrollbar-color: var(--border, #67708a) transparent;
+}
+@media (min-width: 1001px) {
+  body.ux-verse :is(.app, #app) > .sidebar {
+    width: var(--ux-sidebar-width); flex: 0 0 var(--ux-sidebar-width);
+    height: 100dvh; min-height: 0; overflow-y: auto;
+  }
+  body.ux-verse .app:has(> .workspace) { grid-template-columns: var(--ux-sidebar-width) minmax(0, 1fr); }
+  body.ux-verse :is(.workspace, .main) > .topbar {
+    box-sizing: border-box; height: var(--ux-topbar-height); min-height: var(--ux-topbar-height);
+    flex: 0 0 var(--ux-topbar-height); padding-block: 0;
+  }
+  body.ux-verse .sidebar :is(nav button, .verse-endgame-button) {
+    border-radius: var(--ux-radius); min-height: var(--ux-action-height);
+  }
+  body.ux-verse:not(.ux-verse-native):not(.source-screen) :is(.app, #app) {
+    height: 100dvh; min-height: 0; overflow: hidden;
+  }
+  body.ux-verse:not(.ux-verse-native):not(.source-screen) :is(.app, #app) > :is(.workspace, .main) {
+    display: flex; flex-direction: column; flex: 1 1 0; height: 100%;
+    min-height: 0; min-width: 0; overflow: hidden;
+  }
+  body.ux-verse:not(.ux-verse-native):not(.source-screen) :is(.workspace, .main) > :is(#main, #pages) {
+    flex: 1 1 0; min-height: 0; width: 100%; overflow-y: auto; overflow-x: hidden;
+    overscroll-behavior: contain; scroll-padding-top: 64px;
+  }
+  body.ux-verse:not(.ux-verse-native):not(.source-screen) .workspace > #main {
+    padding: var(--ux-gap) var(--ux-gutter) 16px;
+  }
+  body.ux-verse:not(.ux-verse-native):not(.source-screen) .main { padding-bottom: 0; }
+  body.ux-verse:not(.ux-verse-native):not(.source-screen) :is(.workspace, .main) > footer {
+    flex: 0 0 auto; padding-block: 6px;
+  }
+  body.ux-verse:not(.source-screen) :is(#main, #pages) :is(.page-title, .page-head > h1, .section-head > h1),
+  body.ux-verse:not(.source-screen) :is(#main, #pages) > h1,
+  body.ux-verse:not(.source-screen) #pages > .page > h1 {
+    font-size: var(--ux-title-size); line-height: 1.12; margin-block: 4px 8px;
+  }
+  body.ux-verse:not(.ux-verse-native):not(.source-screen) :is(#main, #pages) .hero {
+    min-height: 0; padding-block: clamp(18px, 2.8dvh, 30px);
+  }
+  body.ux-verse:not(.ux-verse-native):not(.source-screen) :is(#main, #pages) .hero h1 {
+    font-size: var(--ux-title-size); line-height: 1.12;
+  }
+  body.ux-verse:not(.ux-verse-native):not(.source-screen) :is(#main, #pages) > h1,
+  body.ux-verse:not(.ux-verse-native):not(.source-screen) #pages > .page > :is(h1, .section-head) {
+    position: sticky; top: 0; z-index: 4; background: var(--bg);
+  }
+  body.ux-kenny .content > .top { height: var(--ux-topbar-height); min-height: var(--ux-topbar-height); flex: 0 0 var(--ux-topbar-height); }
+}

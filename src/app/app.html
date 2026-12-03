@@ -28,7 +28,7 @@
 ></app-kenny-platformer>
 <app-companion-equipment *ngIf="view === 'platformer'" [popupOnly]="true" [state]="companionState" [skin]="kennySkin"
   (seenRequested)="acknowledgeCompanion($event)" (inventoryRequested)="go('companion-equipment')" />
-<div class="universe" [attr.inert]="view==='platformer'?'':null" [class.kenny-mode]="view==='shop' && (shopTab==='kenny'||shopTab==='designer')" [class.shop-mode]="view==='shop' && (shopTab==='catalog'||shopTab==='inventory')" [class.friends-mode]="view==='friends'" [class.subject-detail-mode]="view==='subjects' && !!selectedSubject" [class.designer-mode]="view==='shop' && shopTab==='designer'" [class.companions-mode]="view==='companions'" [attr.data-theme]="previewTheme" [attr.data-atm]="previewSlot('atm')" [attr.data-frame]="previewSlot('frame')" [attr.data-font]="previewSlot('font')" [attr.data-banner]="previewSlot('banner')" [attr.data-fx]="'none'">
+<div class="universe ux-shell" [attr.inert]="view==='platformer'?'':null" [class.kenny-mode]="view==='shop' && (shopTab==='kenny'||shopTab==='designer')" [class.shop-mode]="view==='shop' && (shopTab==='catalog'||shopTab==='inventory')" [class.friends-mode]="view==='friends'" [class.subject-detail-mode]="view==='subjects' && !!selectedSubject" [class.designer-mode]="view==='shop' && shopTab==='designer'" [class.companions-mode]="view==='companions'" [attr.data-theme]="previewTheme" [attr.data-atm]="previewSlot('atm')" [attr.data-frame]="previewSlot('frame')" [attr.data-font]="previewSlot('font')" [attr.data-banner]="previewSlot('banner')" [attr.data-fx]="'none'">
   <div class="ambient a"></div><div class="ambient b"></div>
   <aside class="sidebar">
     <button class="brand" (click)="go('dashboard')">
@@ -36,14 +36,14 @@
       <span><strong>STUDY<span>VERSE</span></strong><small>YOUR LEARNING UNIVERSE</small></span>
     </button>
     <div class="menu-label">DEIN UNIVERSUM</div>
-    <nav class="navigation">
-      <button [class.active]="view==='dashboard'" (click)="go('dashboard')" aria-label="Dashboard"><span>◈</span> Dashboard <small class="mobile-nav-label">Home</small><b>↗</b></button>
-      <button [class.active]="view==='subjects'" (click)="go('subjects')" aria-label="Lernwelten"><span>▦</span> Lernwelten <small class="mobile-nav-label">Welten</small><em>{{subjectsAll.length}}</em></button>
-      <button [class.active]="view==='achievements'" (click)="go('achievements')" aria-label="Achievements"><span>🏆</span> Achievements <small class="mobile-nav-label">Erfolge</small><em>{{achievementTotals.done}}/{{achievementTotals.total}}</em></button>
-      <button [class.active]="view==='shop'&&shopTab==='catalog'" (click)="go('shop')" aria-label="Item-Shop"><span>◇</span> Item-Shop <small class="mobile-nav-label">Shop</small><em>{{items.length}}</em></button>
-      <button class="sidebar-inventory-link" [class.active]="view==='shop'&&shopTab==='inventory'" (click)="openInventory()" aria-label="Inventar"><span>🎒</span> Inventar <small class="mobile-nav-label">Inventar</small><em>{{ownedCatalogItems.length}}</em></button>
-      <button class="sidebar-dino-link" [class.active]="view==='shop'&&shopTab==='kenny'" (click)="openDinoVerse()" aria-label="Dino-Verse"><span>🌋</span> Dino-Verse <small class="mobile-nav-label">Dino</small><b>↗</b></button>
-      <button [class.active]="view==='companions'||view==='companion-equipment'||(view==='shop'&&shopTab==='designer')" (click)="openCompanions()" aria-label="Begleiter"><span>🦖</span> Begleiter <small class="mobile-nav-label">Begleiter</small><b>↗</b></button>
+    <nav class="navigation" aria-label="Hauptnavigation">
+      <button [class.active]="view==='dashboard'" [attr.aria-current]="(view==='dashboard') ? 'page' : null" (click)="go('dashboard')" aria-label="Dashboard"><span>◈</span> Dashboard <small class="mobile-nav-label">Home</small><b>↗</b></button>
+      <button [class.active]="view==='subjects'" [attr.aria-current]="(view==='subjects') ? 'page' : null" (click)="go('subjects')" aria-label="Lernwelten"><span>▦</span> Lernwelten <small class="mobile-nav-label">Welten</small><em>{{subjectsAll.length}}</em></button>
+      <button [class.active]="view==='achievements'" [attr.aria-current]="(view==='achievements') ? 'page' : null" (click)="go('achievements')" aria-label="Achievements"><span>🏆</span> Achievements <small class="mobile-nav-label">Erfolge</small><em>{{achievementTotals.done}}/{{achievementTotals.total}}</em></button>
+      <button [class.active]="view==='shop'&&shopTab==='catalog'" [attr.aria-current]="(view==='shop'&&shopTab==='catalog') ? 'page' : null" (click)="go('shop')" aria-label="Item-Shop"><span>◇</span> Item-Shop <small class="mobile-nav-label">Shop</small><em>{{items.length}}</em></button>
+      <button class="sidebar-inventory-link" [class.active]="view==='shop'&&shopTab==='inventory'" [attr.aria-current]="(view==='shop'&&shopTab==='inventory') ? 'page' : null" (click)="openInventory()" aria-label="Inventar"><span>🎒</span> Inventar <small class="mobile-nav-label">Inventar</small><em>{{ownedCatalogItems.length}}</em></button>
+      <button class="sidebar-dino-link" [class.active]="view==='shop'&&shopTab==='kenny'" [attr.aria-current]="(view==='shop'&&shopTab==='kenny') ? 'page' : null" (click)="openDinoVerse()" aria-label="Dino-Verse"><span>🌋</span> Dino-Verse <small class="mobile-nav-label">Dino</small><b>↗</b></button>
+      <button [class.active]="view==='companions'||view==='companion-equipment'||(view==='shop'&&shopTab==='designer')" [attr.aria-current]="(view==='companions'||view==='companion-equipment'||(view==='shop'&&shopTab==='designer')) ? 'page' : null" (click)="openCompanions()" aria-label="Begleiter"><span>🦖</span> Begleiter <small class="mobile-nav-label">Begleiter</small><b>↗</b></button>
     </nav>
 
   </aside>
@@ -58,15 +58,16 @@
       <div class="top-pills">
         <div class="top-pill lev"><span>⚡</span> Level {{level}} <div class="tiny-track"><i [style.width.%]="levelProgress"></i></div></div>
         <button class="top-pill token" title="TastyTokens (TT)" (click)="go('shop')"><app-cosmetic-icon id="tasty_token" fallback="◉" class="token-icon"/> {{profile.tokens | number}} TT</button>
-        <button type="button" class="top-friends-link" [class.active]="view==='friends'" (click)="go('friends')" aria-label="Freunde und Spielerliste öffnen" title="Alle Spieler anzeigen">
+        <button type="button" class="top-friends-link" [class.active]="view==='friends'" [attr.aria-current]="(view==='friends') ? 'page' : null" (click)="go('friends')" aria-label="Freunde und Spielerliste öffnen" title="Alle Spieler anzeigen">
           <span>👥</span><span class="top-friends-text">Freunde</span>
         </button>
-        <button type="button" class="top-profile-link" [class.active]="view==='profile'" (click)="go('profile')" aria-label="Mein Profil öffnen" title="Mein Profil">
+        <button type="button" class="top-profile-link" [class.active]="view==='profile'" [attr.aria-current]="(view==='profile') ? 'page' : null" (click)="go('profile')" aria-label="Mein Profil öffnen" title="Mein Profil">
           <span class="top-profile-avatar"><app-cosmetic-icon [id]="currentAvatar" [avatar]="true" [fallback]="currentAvatar || '🧪'" label="Mein Avatar" [decorative]="false" [lazy]="false" class="avatar-icon"/></span><span class="top-profile-text">Mein Profil</span>
         </button>
       </div>
     </header>
     <main
+      [class.dashboard-view]="view === 'dashboard'"
       [class.learning-worlds-view]="view === 'subjects'"
       [class.achievements-view]="view === 'achievements'"
     >
@@ -77,7 +78,7 @@
             <div class="hero-copy">
               <span class="hero-badge">✦ YOUR PERSONAL LEARNING UNIVERSE</span>
               <h1>Deine Noten.<br><span>Dein Universum.</span></h1>
-              <p>Jeder Test ist eine neue Welt. Sammle XP, hol dir neue Designs und zeig dem nächsten Boss, wer hier eigentlich cooked ist.</p>
+              <p>Sammle XP, entdecke Lernwelten und verdiene neue Designs.</p>
               <div class="hero-actions">
                 <button class="btn primary" (click)="go('subjects')">Welten entdecken <span>↗</span></button>
                 <button class="btn secondary" (click)="go('shop');setShopTab('catalog')">Item-Shop ansehen</button>
@@ -126,7 +127,7 @@
           </section>
           <div class="dashboard-grid">
             <section>
-              <div class="section-heading"><div><div class="eyebrow">EXPLORE THE UNIVERSE</div><h2>Deine Lernwelten <span>✦</span></h2></div><button class="text-link" (click)="go('subjects')">Alle Fächer ansehen →</button></div>
+              <div class="section-heading"><div><h2>Deine Lernwelten <span>✦</span></h2></div><button class="text-link" (click)="go('subjects')">Alle Fächer ansehen →</button></div>
               <div class="tiles">
                 <button class="subject-card" *ngFor="let s of activeSubjects" (click)="go('subjects')" [style.--tilecolor]="s.color" [attr.aria-label]="'Zu Lernwelten – '+s.name">
                   <span class="subject-icon">{{s.icon}}</span><span class="card-arrow">↗</span><small>{{s.short}}</small><strong>{{s.name}}</strong><span class="tile-bottom">{{subjectCountLabel(s.id)}} →</span>
@@ -136,7 +137,7 @@
             </section>
             <aside class="right-rail">
               <div class="loot-card"><span>🎁</span><div class="eyebrow">DEIN INVENTAR</div><h3>Loot collected!</h3><p>Du besitzt {{claimed}} kosmetische Items. Zeit für einen frischen Style?</p><button (click)="go('shop')">Zum Item-Shop ↗</button></div>
-              <div class="activity-card achievements-preview"><div class="eyebrow">🏆 ACHIEVEMENTS</div><h3>{{achievementTotals.done}} / {{achievementTotals.total}} gemeistert</h3><p>Deine Erfolge aus allen Tests an einem Ort.</p><button class="rail-button" (click)="go('achievements')">Alle Achievements ↗</button></div>
+              <div class="activity-card achievements-preview"><div class="eyebrow">🏆 ACHIEVEMENTS</div><h3>{{achievementTotals.done}} / {{achievementTotals.total}} gemeistert</h3><button class="rail-button" (click)="go('achievements')">Alle Achievements ↗</button></div>
               <div class="activity-card"><div class="eyebrow">LETZTE AKTIVITÄTEN</div><div class="activity" *ngFor="let a of profile.activity.slice(0,3)"><span>✦</span>{{a.label}} <b>{{a.amount&&a.amount>0?'+':''}}{{a.amount||''}}</b></div><p *ngIf="!profile.activity.length">Noch keine Aktivität. Erkunde deine erste Lernwelt!</p></div>
             </aside>
           </div>
@@ -207,8 +208,8 @@
         </ng-container>
 
         <ng-container *ngSwitchCase="'subjects'">
-          <div class="eyebrow">THE LEARNING GALAXY</div><h1 class="page-title">Deine <span>Lernwelten.</span></h1>
-          <p class="page-subtitle">Ein eigenes Universum für jedes Fach – mit Tests, Challenges und Bosskämpfen.</p>
+          <h1 class="page-title">Deine <span>Lernwelten.</span></h1>
+          
           <ng-container *ngIf="!selectedSubject;else chosenSubjectTemplate">
             <div class="filterbar"><input [(ngModel)]="search" placeholder="🔎  Fach suchen ..."><button class="btn secondary" (click)="addSubject()">+ Eigenes Fach</button></div>
             <div class="chips subject-category-chips"><button *ngFor="let g of categories" (click)="group=g" [class.selected]="group===g">{{g}}</button></div>
@@ -235,8 +236,8 @@
         </ng-container>
 
         <ng-container *ngSwitchCase="'achievements'">
-          <div class="eyebrow">LEGENDS OF THE LEARNING UNIVERSE</div><h1 class="page-title">Deine <span>Achievements.</span></h1>
-          <p class="page-subtitle">Alle Achievements aus deinen Lernwelten an einem Ort – filterbar nach Fach und Test, sortierbar nach Fortschritt, Status oder Belohnung.</p>
+          <h1 class="page-title">Deine <span>Achievements.</span></h1>
+          
           <div class="achievements-overview">
             <div class="achievement-overview-icon">🏆</div><div><small>GLOBALER ERFOLGSFORTSCHRITT</small><h2>{{achievementTotals.done}} <span>/ {{achievementTotals.total}} Achievements</span></h2>
             <div class="progress-track"><i [style.width.%]="achievementTotals.total?100*achievementTotals.done/achievementTotals.total:0"></i></div></div>
@@ -258,6 +259,7 @@
               <option value="title">Name (A–Z)</option>
             </select></label>
           </div>
+          <div class="ux-content-scroll achievement-results" role="region" aria-label="Achievements" tabindex="0">
           <section *ngFor="let group of achievementGroups" class="achievements-section">
             <div class="section-heading"><div><div class="eyebrow">{{group.trainer.subjectId.toUpperCase()}} · {{group.trainer.id}}</div><h2>{{group.trainer.title}} <span>✦</span></h2></div><span class="pill">{{group.items.length}} mögliche Erfolge</span></div>
             <div class="achievement-grid"><article class="achievement-card" *ngFor="let a of group.items" [class.achievement-unlocked]="a.done">
@@ -285,6 +287,7 @@
             </div>
           </section>
           <div class="empty-tests" *ngIf="achievementGroups.length===0 && !showCompanionAchievements"><span>🪐</span><h3>Hier wartet noch ein Universum voller Erfolge.</h3><p>Beim Hinzufügen neuer Tests erscheinen hier automatisch deren Achievements.</p></div>
+          </div>
         </ng-container>
 
         <ng-container *ngSwitchCase="'shop'">
@@ -298,14 +301,15 @@
           <h1 class="page-title" *ngIf="shopTab==='inventory'">Dein <span>Inventar.</span></h1>
           <h1 class="page-title" *ngIf="shopTab==='kenny'">Kenny <span>{{kennyActive?'füttern.':'begleitet dich.'}}</span></h1>
           <div class="companion-kenny-back" *ngIf="shopTab==='kenny'"><button type="button" (click)="openCompanions()">Meine Begleiter</button><button type="button" (click)="openKennyVerse()" aria-label="Kennyverse betreten"><span class="kennyverse-action-full">Kennyverse betreten ↗</span><span class="kennyverse-action-compact">Kennyverse ↗</span></button></div>
-          <p class="page-subtitle" *ngIf="shopTab==='catalog'">Jede Lernwelt hat ihren eigenen Drop. <strong>Essentials sind über dein Profil-Level kaufbar.</strong> Test-Items musst du zuerst durch Lernziele freischalten, anschließend kaufst du sie mit TastyTokens. Bereits gekaufte Items findest du im Inventar.</p>
-          <p class="page-subtitle" *ngIf="shopTab==='inventory'">Alle deine Cosmetics an einem Ort. Nach Drop und Kategorie filtern, Styles anschauen und direkt ausrüsten.</p>
+          
+          
 
           <ng-container *ngIf="shopTab==='catalog'">
 
           <div class="section-heading lower shop-items-heading shop-filter-start">
             <div class="shop-items-heading-main">
               <h2>Alle Items <span>✦</span></h2>
+              <app-context-help label="Kauf &amp; Freischaltung">Essentials sind über dein Profil-Level kaufbar. Test-Items werden durch Lernziele freigeschaltet und danach mit TastyTokens gekauft. Bereits gekaufte Items findest du im Inventar.</app-context-help>
             </div>
             <label class="shop-drop-picker">
               <span>Kollektion auswählen</span>
@@ -439,7 +443,7 @@
 
         <ng-container *ngSwitchCase="'friends'">
           <section class="friends-page">
-            <div class="eyebrow">STUDYVERSE COMMUNITY · SPIELERVERZEICHNIS</div>
+            
             <h1 class="page-title">Deine <span>Freunde.</span></h1>
             <div class="friends-loading" *ngIf="friendsLoading">⏳ Spielerliste wird geladen …</div>
             <div class="friends-message" *ngIf="friendsError && !friendsLoading">{{friendsError}}</div>
@@ -457,9 +461,9 @@
         </ng-container>
         <ng-container *ngSwitchCase="'profile'">
           <section class="profile-view">
-          <div class="eyebrow">PLAYER PROFILE</div><h1 class="page-title">Dein <span>Profil.</span></h1>
-          <p class="page-subtitle">Globale XP, Items und alle Lernwelten an einem Ort. {{cloudConfigured?'Dein Fortschritt wird über dein Onlinekonto synchronisiert.':'Bis zur Firebase-Aktivierung wird weiterhin lokal gespeichert.'}}</p>
-          <div class="profile-grid"><div class="profile-panel"><div class="profile-avatar-wrap">
+          <h1 class="page-title">Dein <span>Profil.</span></h1>
+          <p class="page-subtitle">{{cloudConfigured?'Dein Fortschritt wird über dein Onlinekonto synchronisiert.':'Bis zur Firebase-Aktivierung wird weiterhin lokal gespeichert.'}}</p>
+          <div class="ux-content-scroll profile-content" role="region" aria-label="Profil und Einstellungen" tabindex="0"><div class="profile-grid"><div class="profile-panel"><div class="profile-avatar-wrap">
      <div class="large-avatar"><app-cosmetic-icon [id]="currentAvatar" [avatar]="true" [fallback]="currentAvatar || '🧪'" label="Mein Avatar" [decorative]="false" [lazy]="false" class="avatar-icon"/></div>
      <button type="button" class="profile-avatar-brush" (click)="openAvatarPicker()" aria-label="Avatar ändern" title="Avatar ändern">🖌️</button>
    </div><h2>{{profile.nickname}}</h2><p class="profile-current-title">✦ {{title}}</p><span class="pill">⚡ LEVEL {{level}}</span><div class="progress-track"><i [style.width.%]="levelProgress"></i></div><p>{{profile.xp | number}} XP gesammelt</p><div class="profile-stats"><div><b>{{profile.tokens | number}}</b><small>TT</small></div><div><b>{{claimed}}</b><small>Items</small></div><div><b>{{subjectsAll.length}}</b><small>Fächer</small></div></div></div>
@@ -509,7 +513,7 @@
               <button type="button" class="btn secondary" *ngIf="canUndoRestore" (click)="undoStudyverseRestore()">↶ Letzte Wiederherstellung rückgängig machen</button>
               <p class="small muted">Offline kannst du eine JSON-Sicherung weiterhin wiederherstellen. Cloud-Accounts übernehmen aus JSON keine XP, TastyTokens oder Cosmetics mehr. Ein archivierter Altstand dient nur als herunterladbare Kopie.</p>
             </div>
-          </details></div></div>
+          </details></div></div></div>
           </section>
         </ng-container>
       </ng-container>
