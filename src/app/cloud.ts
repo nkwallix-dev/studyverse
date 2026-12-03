@@ -236,18 +236,21 @@ export class StudyverseCloud{
       throw Error('Der gespeicherte Cloud-Spielstand ist ungültig.');
     return snapshot;
   }
-  async save(snapshot:CloudSnapshot, companionOnly = false, skin?: string):Promise<void>{
+  async save(snapshot:CloudSnapshot, companionOnly = false, skin?: string, noticeOnly=false):Promise<void>{
+    const uid=this.session?.uid;
     // Read/merge/conditional write prevents concurrent devices losing companion pickups.
     // The existing profile envelope and owner-only rules remain unchanged.
     for (let attempt = 0; attempt < 4; attempt++) {
       const token = await this.token();
+      if(this.session?.uid!==uid)throw Error('Konto gewechselt');
       const current = await fetchCloud(this.endpoint(), { headers: { Authorization: 'Bearer ' + token } });
       if (!current.ok && current.status !== 404) throw Error('Cloud-Abgleich fehlgeschlagen (' + current.status + ').');
       const document = current.ok ? await current.json() as FirestoreDocument : null;
       const remote = parseJson<CloudSnapshot>(document?.fields?.profile?.stringValue || null);
       const companions = mergeCompanions(remote?.profile?.['companions'], snapshot.profile['companions']);
-      const base = (companionOnly || skin !== undefined) && remote ? remote : snapshot;
-      const outgoing:CloudSnapshot = { ...base, profile: { ...base.profile, companions } };
+      if(noticeOnly&&!remote)throw Error('Cloud-Spielstand nicht verfügbar');
+      const base = (companionOnly || skin !== undefined || noticeOnly) && remote ? remote : snapshot;
+      const outgoing:CloudSnapshot = { ...base, profile: noticeOnly?{...base.profile}:{ ...base.profile, companions } };
       if(skin !== undefined){
         // Skin-only patch over the latest remote snapshot. No daily, currency or run data is replaced.
         if(!remote||!['blue','pink','green','red','zebra','reindeer'].includes(skin)||
@@ -263,6 +266,7 @@ export class StudyverseCloud{
       const precondition = document?.updateTime
         ? '&currentDocument.updateTime=' + encodeURIComponent(document.updateTime)
         : '&currentDocument.exists=false';
+      if(this.session?.uid!==uid)throw Error('Konto gewechselt');
       const url = this.endpoint() + '?updateMask.fieldPaths=profile&updateMask.fieldPaths=updatedAt' + precondition;
       const response = await fetchCloud(url, {
         method: 'PATCH', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token },

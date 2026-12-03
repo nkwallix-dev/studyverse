@@ -35,3 +35,103 @@
  if(typeof module!=='undefined'&&module.exports)module.exports=api;
  else root.STUDYVERSE_NOTIFICATIONS=api;
 })(typeof window==='undefined'?globalThis:window);
+
+/* Standalone trainer presentation. Angular uses the same model through its component. */
+(function(){
+ if(typeof window==='undefined'||typeof document==='undefined')return;
+ const model=window.STUDYVERSE_NOTIFICATIONS;
+ if(!model||!document.currentScript)return;
+ const home=new URL('../',document.currentScript.src);
+ const KEY='studyverse_profile_v1',SESSION='studyverse_cloud_session_v1';
+ const read=k=>{try{return JSON.parse(localStorage.getItem(k)||'null')}catch{return null}};
+ const owner=()=>read(SESSION)?.uid||null;
+ const list=()=>{const p=read(KEY);return p&&(p.notificationOwner||null)===owner()?model.merge(p.notifications):[];};
+ const el=(tag,cls,txt)=>{const node=document.createElement(tag);if(cls)node.className=cls;if(txt!==undefined)node.textContent=txt;return node;};
+ let bell=null,panel=null,limit=20,loading=false,error='',openedOwner=null,request=0;
+ function badge(){
+   if(!bell?.isConnected)return;
+   const n=list().filter(e=>!e.read).length,tag=bell.querySelector('span');
+   tag.hidden=!n;tag.textContent=n>9?'9+':String(n);
+   bell.setAttribute('aria-label','Benachrichtigungen'+(n?', '+n+' ungelesen':''));
+ }
+ function close(){
+   request++;panel?.remove();panel=null;loading=false;error='';
+   bell?.setAttribute('aria-expanded','false');bell?.focus();
+ }
+ function button(label,fn,cls=''){const b=el('button',cls,label);b.type='button';b.addEventListener('click',fn);return b;}
+ function persist(events){
+   const p=read(KEY);
+   if(!p||(p.notificationOwner||null)!==owner())throw Error('Konto nicht abgeglichen');
+   p.notifications=model.merge(p.notifications,events);p.notificationOwner=owner();
+   localStorage.setItem(KEY,JSON.stringify(p));
+ }
+ async function refresh(write=false){
+   if(!owner()||typeof window.studyverseCloudNoticeSync!=='function')return;
+   const serial=++request,uid=owner();loading=true;error='';render();
+   try{
+     const events=await window.studyverseCloudNoticeSync(write);
+     if(serial!==request||uid!==owner())return;
+     persist(events);
+   }catch(e){if(serial===request)error=write?'Gelesen-Status lokal gespeichert. Cloud-Abgleich fehlgeschlagen.':'Cloud-Historie konnte nicht geladen werden.';}
+   finally{if(serial===request){loading=false;render();badge();}}
+ }
+ function mark(id){
+   try{persist(model.mark(list(),id));error='';badge();render();void refresh(true);}
+   catch{error='Gelesen-Status konnte nicht gespeichert werden.';render();}
+ }
+ function render(){
+   if(!panel)return;
+   if(openedOwner!==owner()){close();return;}
+   const events=list(),unread=events.filter(e=>!e.read).length;
+   const oldScroll=panel.querySelector('.notification-list')?.scrollTop||0;
+   panel.replaceChildren();
+   const section=el('section','notification-panel');section.setAttribute('role','dialog');section.setAttribute('aria-label','Benachrichtigungen');
+   const header=el('header','notification-heading'),title=el('h2','','Benachrichtigungen');
+   const closeButton=button('✕',close,'notification-close');closeButton.setAttribute('aria-label','Schließen');header.append(title,closeButton);section.append(header);
+   const toolbar=el('div','notification-toolbar'),all=button('Alle als gelesen',()=>mark(null));
+   all.disabled=!unread;toolbar.append(el('span','',unread?unread+' ungelesen':events.length?'Alles gelesen':''),all);section.append(toolbar);
+   if(loading)section.append(el('p','','Benachrichtigungen werden geladen …'));
+   if(error){const e=el('p','',error);e.setAttribute('role','alert');section.append(e,button('Erneut versuchen',()=>refresh(true)));}
+   if(!events.length&&!loading&&!error)section.append(el('p','','Du hast noch keine Benachrichtigungen.'));
+   const items=el('div','notification-list');items.tabIndex=0;
+   for(const event of events.slice(0,limit)){
+     const row=el('article','notification-entry'+(event.read?'':' unread'));row.dataset.event=event.id;
+     const art=el('span','notification-art',event.icon||'✦');
+     if(/^kenny_skin_(blue|pink|green|red|zebra|reindeer)$/.test(event.item)){
+       const image=el('img');image.alt='';image.src=new URL('kenny/skins/kenny-'+event.item.slice(11)+'-portrait.png',home).href;image.addEventListener('error',()=>image.remove());art.replaceChildren(image);
+     }
+     const copy=el('div');copy.append(el('strong','',event.title),el('small','',event.detail),el('time','',new Date(event.date).toLocaleString('de-AT',{dateStyle:'short',timeStyle:'short'})));
+     if(!event.read)copy.append(el('small','notification-new','Ungelesen'));
+     const actions=el('div','notification-actions');
+     if(!event.read){const b=button('✓',()=>mark(event.id));b.setAttribute('aria-label','Als gelesen markieren');actions.append(b);}
+     if(event.target!=='none'){const a=el('a','notification-action','↗');a.href=new URL('#notification='+encodeURIComponent(event.id),home).href;a.setAttribute('aria-label','Ereignis öffnen');actions.append(a);}
+     row.append(art,copy,actions);items.append(row);
+   }
+   if(events.length>limit)items.append(button('Ältere laden',()=>{limit+=20;render();}));
+   section.append(items);panel.append(section);items.scrollTop=oldScroll;
+ }
+ function toggle(){
+   if(panel){close();return;}
+   openedOwner=owner();limit=20;panel=el('div','notification-anchor standalone-notifications');document.body.append(panel);
+   bell.setAttribute('aria-expanded','true');render();panel.querySelector('button')?.focus();void refresh();
+ }
+ function mount(){
+   if(bell?.isConnected)return;
+   const target=document.querySelector('.topbar .topbar-actions,.topbar .top-actions,.topbar .topstats,.topbar .top-info,.ux-kenny .content>.top');
+   if(!target)return;
+   bell=button('',toggle,'notification-bell');
+   bell.title='Benachrichtigungen';bell.setAttribute('aria-expanded',String(!!panel));
+   bell.innerHTML='<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4" stroke-linecap="round" stroke-linejoin="round"/></svg><span hidden></span>';
+   target.append(bell);badge();
+ }
+ function init(){
+   if(document.querySelector('app-root'))return;
+   mount();new MutationObserver(()=>{if(!bell?.isConnected)mount();}).observe(document.body,{childList:true,subtree:true});
+   window.addEventListener('storage',e=>{if(e.key===KEY||e.key===SESSION){badge();render();}});
+   window.addEventListener('focus',badge);
+   // Same-document game saves do not generate a StorageEvent.
+   document.addEventListener('click',()=>queueMicrotask(badge));
+   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&panel){e.stopPropagation();close();}},true);
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
+})();

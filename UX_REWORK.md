@@ -114,3 +114,5 @@ Der erste Lauf hat den fehlenden Scroll-Helper im isolierten Trainer-Testkontext
 - Initial-Bundle lag nach der Integration 536 Bytes über dem bisherigen Limit. Veraltete, nicht mehr aufgerufene Kenny-Reveal-Handler entfernt; keine Budget-Erhöhung. Fehlendes optionales Darstellungs-Script blockiert die Belohnungsverarbeitung nicht.
 
 - Browser-Regressionen für Lernrunden, Fütterung, Level 5, Skins samt Avatar/Banner, Token-Drops, Spind und Historie auf die neue gemeinsame Darstellung umgestellt. Einzelnes Markieren zusätzlich ohne Navigation möglich. Weitere Abnahme ausstehend.
+
+- Erweiterung: Glocke und kompakte Historie auch in eigenständigen Lernwelten und Kennyverse. Gemeinsames Ereignismodell, keine automatische Unterbrechung der dortigen Quiz-/Boss-Zustände. Kontextlink zur bestehenden Angular-Ansicht anhand der Ereignis-ID; keine Daten aus fremden Konten. Gelesen-Status wird separat mit bedingter Änderung des jeweils aktuellen privaten Cloud-Snapshots gesichert (kein Überschreiben des Trainer- oder Economy-Zustands durch einen Klick auf die Glocke). Desktop und Mobil-Abnahme dieser Erweiterung noch offen.

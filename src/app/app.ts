@@ -109,7 +109,7 @@ export class App implements OnInit,OnDestroy {
  shopDrop='Alle'; shopMode:'buyable'|'discover'='buyable'; shopSort='default'; spotlightRewardId=''; shopTab:'catalog'|'inventory'|'kenny'|'designer'='catalog'; inventoryDrop='Alle'; inventoryGroup='Alle'; inventorySearch=''; previewed:ShopItem|null=null; profileTab:'overview'|'achievements'|'settings'='overview';
  kennyAutoTutorial = false;
   kennyClock=Date.now();kennyBusy=false;kennyFeeding=false;kennyVisibleFeeds:number|null=null;kennyError='';kennyDesignerReturn:'inventory'|'companions'|'kenny'='companions';kennySkinSaving=false;kennyPoolOpen=false;
- notificationsOpen=false; celebration:NoticeEvent[]=[]; private noticeGroup=''; private toastTimer:ReturnType<typeof setTimeout>|null=null;
+ notificationsOpen=false; noticeSaveError=''; celebration:NoticeEvent[]=[]; private noticeGroup=''; private toastTimer:ReturnType<typeof setTimeout>|null=null;
  private kennyTimer:ReturnType<typeof setInterval>|null=null;
  intro=!read(INTRO); importOpen=false; info=''; nicknameEdit='';
  readonly cloud=new StudyverseCloud();
@@ -395,7 +395,7 @@ export class App implements OnInit,OnDestroy {
  private save(){this.mergeLocalNotices();write(KEY,JSON.stringify(this.profile));this.queueCloudSave();void this.publishFriendCard();}
  get notificationEvents(){return this.profile.notificationOwner===(this.cloud.session?.uid||null)||(!this.profile.notificationOwner&&!this.cloud.session)?this.profile.notifications||[]:[];}
  get unreadNotifications(){return this.notificationEvents.filter(e=>!e.read).length;}
- get notificationError(){return this.cloudStatus.includes('fehlgeschlagen')?this.cloudStatus:'';}
+ get notificationError(){return this.noticeSaveError||(this.cloudStatus.includes('fehlgeschlagen')?this.cloudStatus:'');}
  private mergeLocalNotices(){
    const local=parse(read(KEY)),uid=this.cloud.session?.uid||null;
    const own=this.profile.notificationOwner===uid||(uid===null&&!this.profile.notificationOwner);
@@ -412,7 +412,21 @@ export class App implements OnInit,OnDestroy {
    else this.toastNotice(events.length===1?events[0].title:events.length+' neue Benachrichtigungen');
  }
  private toastNotice(message:string){this.alert(message);if(this.toastTimer)clearTimeout(this.toastTimer);this.toastTimer=setTimeout(()=>{if(this.info===message)this.info='';this.changeDetector.markForCheck();},4500);}
- markNotice(id:string|null){this.mergeLocalNotices();this.profile.notifications=notices.mark(this.profile.notifications,id);this.save();}
+ private persistNoticeHistory(){
+   const local=parse(read(KEY)),uid=this.cloud.session?.uid||null;
+   if(isObj(local)&&(local['notificationOwner']||null)===uid)write(KEY,JSON.stringify({...local,notifications:notices.merge(local['notifications'],this.profile.notifications),notificationOwner:uid}));
+ }
+ markNotice(id:string|null){
+   this.mergeLocalNotices();this.profile.notifications=notices.mark(this.profile.notifications,id);this.persistNoticeHistory();
+   const uid=this.cloud.session?.uid;if(!uid||!this.cloudMaySave)return;
+   const snapshot=this.cloudSnapshot();
+   this.cloudWrites=this.cloudWrites.catch(()=>{}).then(async()=>{
+     if(this.cloud.session?.uid!==uid)return;
+     await this.cloud.save(snapshot,false,undefined,true);
+     if(this.cloud.session?.uid!==uid)return;
+     this.profile.notifications=notices.merge(this.profile.notifications,snapshot.profile['notifications']);this.persistNoticeHistory();this.noticeSaveError='';
+   }).catch(()=>{if(this.cloud.session?.uid===uid)this.noticeSaveError='Gelesen-Status lokal gespeichert. Cloud-Abgleich fehlgeschlagen.';}).finally(()=>this.changeDetector.markForCheck());
+ }
  openNotice(event:NoticeEvent){
    this.markNotice(event.id);this.notificationsOpen=false;
    const item=this.items.find(i=>i.id===event.item);
@@ -785,6 +799,13 @@ export class App implements OnInit,OnDestroy {
        void this.checkOwnAccountNotice();
        void this.refreshExclusiveTitle().then(()=>this.publishFriendCard());
        this.queueCloudSave();
+     }
+     const hash=window.location.hash;
+     if(hash.startsWith('#notification=')&&(!this.cloudConfigured||this.cloudMaySave)){
+       const id=new URLSearchParams(hash.slice(1)).get('notification');
+       const event=this.notificationEvents.find(e=>e.id===id);
+       window.history.replaceState(null,'',window.location.pathname+window.location.search);
+       if(event)this.openNotice(event);
      }
      this.changeDetector.markForCheck();
    }

@@ -73,6 +73,43 @@
     }
     throw Error('Concurrent cloud update');
   }
+  window.studyverseCloudNoticeSync=function(write=false){
+    const owner=parse(SESSION)?.uid;
+    if(!owner)return Promise.resolve([]);
+    const task=chain.catch(()=>{}).then(async()=>{
+      const config=await configPromise;
+      if(!config?.apiKey||!config.projectId)throw Error('Cloud nicht verfügbar');
+      const authenticated=await authToken(config);
+      if(!authenticated||authenticated.session.uid!==owner)throw Error('Konto gewechselt');
+      const endpoint='https://firestore.googleapis.com/v1/projects/'+encodeURIComponent(config.projectId)
+        +'/databases/(default)/documents/users/'+encodeURIComponent(owner);
+      const model=window.STUDYVERSE_NOTIFICATIONS;
+      if(!model)throw Error('Benachrichtigungsmodell nicht geladen');
+      for(let attempt=0;attempt<4;attempt++){
+        const reply=await fetch(endpoint,{headers:{Authorization:'Bearer '+authenticated.token}});
+        if(!reply.ok)throw Error('Historie konnte nicht geladen werden ('+reply.status+')');
+        const doc=await reply.json(),remote=JSON.parse(doc?.fields?.profile?.stringValue||'null');
+        if(!obj(remote?.profile)||!doc.updateTime)throw Error('Ungültiger Cloud-Spielstand');
+        if(parse(SESSION)?.uid!==owner)throw Error('Konto gewechselt');
+        const local=parse(PROFILE);
+        if(!obj(local)||local.notificationOwner!==owner)throw Error('Lokales Konto nicht abgeglichen');
+        remote.profile.notifications=model.merge(remote.profile.notifications,local.notifications);
+        remote.profile.notificationOwner=owner;
+        if(!write)return remote.profile.notifications;
+        model.fit(remote);
+        const saved=await fetch(endpoint+'?updateMask.fieldPaths=profile&updateMask.fieldPaths=updatedAt&currentDocument.updateTime='+encodeURIComponent(doc.updateTime),{
+          method:'PATCH',headers:{'Content-Type':'application/json',Authorization:'Bearer '+authenticated.token},
+          body:JSON.stringify({fields:{profile:{stringValue:JSON.stringify(remote)},updatedAt:{timestampValue:new Date().toISOString()}}})
+        });
+        if(saved.status===409||saved.status===412)continue;
+        if(!saved.ok)throw Error('Gelesen-Status konnte nicht gespeichert werden ('+saved.status+')');
+        return remote.profile.notifications;
+      }
+      throw Error('Gleichzeitige Cloud-Änderung. Bitte erneut versuchen.');
+    });
+    chain=task.catch(()=>{});
+    return task;
+  };
   function flush(){
     if(timer!==null){clearTimeout(timer);timer=null;}
     if(!localStorage.getItem(SESSION))return;
