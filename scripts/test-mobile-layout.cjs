@@ -794,6 +794,22 @@ async function main(){
    assert.equal(await partialSection.locator('.kenny-pool-complete-regular').count(), 0);
    assert.equal(await partialSection.locator('.kenny-pool-complete-zebra').count(), 1,
      'Directly granted Zebra must complete only its own group while a missing regular skin stays listed');
+   if(width>=1001){
+     await poolPage.locator('.kenny-dialog-close').click();
+     await poolPage.locator('.kenny-action-row .kenny-style-btn').click();
+     await poolPage.locator('.dino-designer-card').waitFor();
+     for(const viewport of [{width:1280,height:720},{width:1366,height:768},{width:1920,height:1080}]){
+       await poolPage.setViewportSize(viewport);
+       const layout=await poolPage.evaluate(()=>{
+         const get=s=>document.querySelector(s),box=s=>get(s).getBoundingClientRect();
+         const card=box('.dino-designer-card'),stage=box('.dino-designer-live'),page=box('.dino-designer-page'),grid=box('.dino-designer-grid'),skin=box('.dino-designer-skin-grid .kenny-skin-preview'),equip=box('.designer-equip');
+         const host=get('app-dino-designer'),main=get('.workspace>main');
+         return {width:card.width,gridWidth:grid.width,pageWidth:page.width,bottom:card.bottom,pageBottom:page.bottom,stageHeight:stage.height,skinHeight:skin.height,equipBottom:equip.bottom,hostOverflow:host.scrollHeight-host.clientHeight,mainOverflow:main.scrollHeight-main.clientHeight,rootOverflow:document.documentElement.scrollHeight-innerHeight};
+       });
+       assert(layout.width>=layout.pageWidth-2&&Math.abs(layout.bottom-layout.pageBottom)<=2&&layout.stageHeight>=140&&layout.skinHeight>=70&&layout.equipBottom<=layout.bottom+1&&layout.hostOverflow<=3&&layout.mainOverflow<=3&&layout.rootOverflow<=3,'Full-size designer must fill the viewport with readable skins and no scrolling: '+JSON.stringify(layout));
+       await poolPage.screenshot({path:path.join(screenshots,'kenny-designer-full-'+theme+'-'+viewport.width+'.png')});
+     }
+   }
    await poolContext.close();
   }
   console.log('PASS: Kenny complete-collection prize dialog and temporary reward gating.');
