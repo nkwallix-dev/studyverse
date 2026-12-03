@@ -91,7 +91,7 @@ async function main(){
    });
    const baseline=await geometry();
    for(const name of ['Lernwelten','Mein Profil','Item-Shop','Spind','Dino-Verse','Begleiter']){
-    await page.locator('.navigation button[aria-label="'+name+'"]').click();
+    await page.locator(name==='Mein Profil'?'.top-profile-link':'.navigation button[aria-label="'+name+'"]').click();
     const actual=await geometry();
     assert(Math.abs(actual.top-baseline.top)<=1&&Math.abs(actual.height-baseline.height)<=1&&Math.abs(actual.left-baseline.left)<=1&&Math.abs(actual.sideWidth-baseline.sideWidth)<=1&&Math.abs(actual.sideTop-baseline.sideTop)<=1,'Phase 1 shell geometry '+name+': '+JSON.stringify(actual));
     assert(actual.pageHeight<=actual.viewport+3,'Phase 1 root document must not scroll: '+name);
@@ -233,7 +233,7 @@ async function main(){
     ['Lernwelten','Lernwelten'],['Achievements','Mein Profil'],['Item-Shop','Item-Shop'],
     ['Spind','Spind'],['Dino-Verse','Dino-Verse'],['Begleiter','Begleiter']]){
     // Inventory stays inside the Shop; companions are a full destination.
-    const button=page.locator('.navigation button[aria-label="'+nav+'"]');
+    const button=page.locator(nav==='Mein Profil'?'.top-profile-link':'.navigation button[aria-label="'+nav+'"]');
     await button.waitFor({state:'visible',timeout:5000});
     await button.click();
     if(label==='Achievements')await page.getByRole('button',{name:'Alle Achievements ↗',exact:true}).click();
@@ -278,11 +278,22 @@ async function main(){
     }
     if(label==='Begleiter'){
      await page.locator('.companions-grid').waitFor();
-     assert.equal(await page.locator('.companion-card').count(),1);
+     assert.equal(await page.locator('.companion-card').count(),2);
      assert(await page.locator('.companion-enter').isVisible());
-     assert.equal(await page.locator('.companion-future').count(),0);
+     const mystery=page.locator('.companion-future');
+     await mystery.waitFor({state:'visible'});
+     assert.equal(await mystery.count(),1);
+     assert.equal(await mystery.locator('button,a').count(),0,'Undiscovered companion must stay locked');
+     const companionTitle=await page.locator('.companions-page>.page-title').boundingBox();
+     if(width>700){
+       const k=await page.locator('.companion-kenny').boundingBox(),m=await mystery.boundingBox();
+       assert(k&&m&&m.x>=k.x+k.width-1&&Math.abs(k.y-m.y)<=2,'Locked companion appears beside Kenny');
+     }
      await page.locator('.companion-actions button').filter({hasText:'Anpassen'}).click();
      await page.locator('.dino-designer-grid').waitFor();
+     const designerTitle=await page.locator('.dino-designer-heading>.page-title').boundingBox(),back=await page.locator('.designer-back').boundingBox();
+     assert(designerTitle&&back&&back.y>=designerTitle.y+designerTitle.height-1,'Back button belongs in a separate row');
+     if(width>=1001)assert(companionTitle&&Math.abs(companionTitle.y-designerTitle.y)<=2,'Designer and companions titles align');
      await page.locator('.designer-back').click();
      await page.locator('.companions-page').waitFor();
      if(width===390)await page.screenshot({path:path.join(screenshots,'begleiter-390.png'),fullPage:true});
@@ -372,11 +383,12 @@ async function main(){
    await page.locator('.profile-grid').waitFor({timeout:4000});
    await check(page,'Studyverse Profil '+width);
    if(width===390)await page.screenshot({path:path.join(screenshots,'studyverse-profil-390.png'),fullPage:true});
+   assert.equal(await page.locator('.navigation button[aria-label="Mein Profil"]').count(),0,'Only topbar opens the profile');
    const navLabels=await page.locator('.navigation button .mobile-nav-label:visible').count();
    if(width<=430){
-    assert.equal(navLabels,7,'Phone navigation must include separate Spind, Dino-Verse and Begleiter destinations');
+    assert.equal(navLabels,6,'Phone navigation must include separate Spind, Dino-Verse and Begleiter destinations');
     const visibleNavButtons=await page.locator('.navigation button:visible').count();
-    assert.equal(visibleNavButtons,7,'Spind has its own mobile navigation destination');
+    assert.equal(visibleNavButtons,6,'Spind has its own mobile navigation destination');
    }
    assert(!errors.length,'Studyverse script errors at '+width+': '+errors.join('; '));
    await context.close();
@@ -689,6 +701,10 @@ async function main(){
     'The collector prize button must stay above the single-row mobile navigation: '+
      JSON.stringify(poolButtonFit));
    const before=await poolPage.locator('.kenny-stage').boundingBox();
+   if(width>700){
+     const controls=await poolPage.locator('.kenny-controls').boundingBox(),season=await poolPage.locator('.kenny-season-summary').boundingBox();
+     assert(before&&controls&&season&&controls.x>=before.x+before.width-1&&season.x>=before.x+before.width-1,'Feeding controls and season info belong to the right of Kenny');
+   }
    await poolPage.locator(prizeSelector).click();
    await poolPage.locator('.kenny-pool-dialog').waitFor({state:'visible'});
    const after=await poolPage.locator('.kenny-stage').boundingBox();
