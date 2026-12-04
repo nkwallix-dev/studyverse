@@ -514,9 +514,10 @@ async function main(){
       assert.equal(await cards.first().getAttribute('data-item'),itemId,'Reopening pins equipped item');
       if(group==='title'||group==='avatar'||group==='banner'){
         await comparisonPage.locator('.locker-filter-next').click();
-        await cards.first().waitFor();
+        await comparisonPage.waitForFunction(()=>{const nodes=[...document.querySelectorAll('.locker-choice')];return nodes.length>0&&nodes.every(n=>n.getAttribute('data-exclusive')==='true');});
         assert((await cards.evaluateAll(nodes=>nodes.map(n=>n.dataset.exclusive))).every(value=>value==='true'),'Only exclusive items on exclusive page');
         await comparisonPage.locator('.locker-filter-prev').click();
+        await comparisonPage.waitForFunction(()=>{const nodes=[...document.querySelectorAll('.locker-choice')];return nodes.length>0&&nodes.every(n=>n.getAttribute('data-exclusive')==='false');});
         assert((await cards.evaluateAll(nodes=>nodes.map(n=>n.dataset.exclusive))).every(value=>value==='false'),'Only nonexclusive items on learning page');
       }
       if(group==='banner')assert(await cards.evaluateAll(nodes=>nodes.every(n=>{const el=n.querySelector('.item-name');return getComputedStyle(el).whiteSpace==='nowrap'&&el.scrollWidth<=el.clientWidth+1;})),'Full banner name on one line');

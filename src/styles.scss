@@ -1019,7 +1019,7 @@ html,body{margin:0;min-height:100%;background:#080d1c}body{font-family:Inter,"Se
 .universe.kenny-mode footer{display:none}
 .kenny-page{min-height:0;flex:1;display:grid;grid-template-columns:minmax(0,1.5fr) minmax(310px,.75fr);grid-template-rows:minmax(0,1fr) auto;gap:12px;color:#f5f3ff;font-family:Inter,"Segoe UI",system-ui,sans-serif}
 .kenny-play{min-width:0;min-height:0;display:grid;grid-template-rows:minmax(0,1fr) auto;gap:10px}
-.kenny-stage{position:relative;min-height:0;isolation:isolate;overflow:hidden;border:1px solid #ca9c8866;border-radius:24px;background:radial-gradient(circle at 65% 24%,#faad65a9,transparent 27%),linear-gradient(180deg,#2b1b37 0%,#7c3e54 44%,#b16e48 73%,#25392f 100%);box-shadow:inset 0 -35px 60px #07192085,0 14px 38px #0006}
+.kenny-stage{--kenny-food-x:74%;--kenny-food-y:83%;position:relative;min-height:0;isolation:isolate;overflow:hidden;border:1px solid #ca9c8866;border-radius:24px;background:radial-gradient(circle at 65% 24%,#faad65a9,transparent 27%),linear-gradient(180deg,#2b1b37 0%,#7c3e54 44%,#b16e48 73%,#25392f 100%);box-shadow:inset 0 -35px 60px #07192085,0 14px 38px #0006}
 .kenny-stage:after{content:"";position:absolute;inset:0;z-index:4;pointer-events:none;background:repeating-linear-gradient(125deg,transparent 0 80px,#ffffff05 81px 82px)}
 .kenny-sun{position:absolute;width:120px;height:120px;right:12%;top:10%;border-radius:50%;background:#ffd9a1;box-shadow:0 0 80px 35px #fcb86b88}
 .kenny-mountain{position:absolute;bottom:17%;width:75%;height:47%;background:#423a48;clip-path:polygon(0 100%,38% 10%,100% 100%);opacity:.55}
@@ -1034,19 +1034,20 @@ html,body{margin:0;min-height:100%;background:#080d1c}body{font-family:Inter,"Se
 .kenny-sprite{position:absolute;z-index:6;left:50%;bottom:4%;height:min(72%,400px);width:auto;aspect-ratio:541 / 727;max-width:62%;background:url('assets/kenny/skins/kenny-blue-idle-strip.png') left center / 400% 100% no-repeat;transform:translateX(-50%) scale(var(--kenny-scale,1));transform-origin:center bottom;filter:drop-shadow(0 15px 16px #080d1d8c);animation:kenny-look 6.4s steps(1) infinite}
 @keyframes kenny-look{0%,26%{background-position:0% 0}27%,48%{background-position:33.333% 0}49%,67%{background-position:66.667% 0}68%,100%{background-position:100% 0}}
 @keyframes kenny-feed-frames{0%,37%{background-position:0% 0}38%,55%{background-position:33.333% 0}56%,80%{background-position:66.667% 0}81%,100%{background-position:100% 0}}
-@keyframes kenny-feed-step{0%,38%,100%{transform:translateX(-50%) scale(var(--kenny-scale,1))}56%,81%{transform:translateX(calc(-50% + clamp(42px,13vw,170px))) scale(var(--kenny-scale,1))}}
+.kenny-play > .kenny-stage .kenny-sprite{left:45%}
+@keyframes kenny-feed-step{0%,38%,100%{transform:translateX(-50%) scale(var(--kenny-scale,1))}56%,81%{transform:translateX(-24%) scale(var(--kenny-scale,1))}}
 .kenny-stage.kenny-feeding .kenny-sprite{background-image:url('assets/kenny/skins/kenny-blue-feed-strip.png');animation:kenny-feed-frames 3.2s steps(1) both,kenny-feed-step 3.2s ease-in-out both}
-.kenny-landing-pad{position:absolute;z-index:5;left:80%;bottom:14%;width:72px;height:13px;transform:translateX(-50%);border-radius:50%;background:radial-gradient(ellipse,#c39669,#413b40);box-shadow:0 8px 12px #0008;opacity:0;pointer-events:none}
+.kenny-landing-pad{position:absolute;z-index:5;left:var(--kenny-food-x);top:calc(var(--kenny-food-y) + 10px);width:clamp(58px,7vw,90px);height:13px;transform:translate(-50%,0);border-radius:50%;background:radial-gradient(ellipse,#c39669,#413b40);box-shadow:0 8px 12px #0008;opacity:0;pointer-events:none}
 .kenny-drone{position:absolute;z-index:9;top:9%;left:calc(100% + 90px);width:82px;height:34px;transform:translateX(-50%);opacity:0;pointer-events:none;filter:drop-shadow(0 8px 8px #12152588)}
 .kenny-drone-body{position:absolute;inset:4px 16px 0;display:grid;place-items:center;border:2px solid #b7d8dc;border-radius:13px 13px 9px 9px;background:linear-gradient(135deg,#7189a0,#303e60);color:#ffe6a2;font-size:15px;box-shadow:inset 0 -6px 0 #17243b}
 .kenny-drone-body:before,.kenny-drone-body:after{content:"";position:absolute;top:10px;width:21px;height:5px;background:#a9c9cd}.kenny-drone-body:before{right:100%}.kenny-drone-body:after{left:100%}
 .kenny-drone-rotor{position:absolute;z-index:2;top:-10px;width:32px;height:7px;border-radius:50%;background:#c1e8ed;box-shadow:0 2px 0 #26384d}.kenny-drone-rotor.left{left:0}.kenny-drone-rotor.right{right:0}
 .kenny-drone-crate{position:absolute;top:34px;left:24px;width:34px;height:30px;display:grid;place-items:center;border:2px solid #ffdf9a;border-radius:5px;background:linear-gradient(145deg,#c58a54,#89553e);font-size:15px;box-shadow:inset 0 -5px 0 #533b3d,0 3px 8px #0006}
 .kenny-drone-crate:before{content:"";position:absolute;bottom:100%;height:9px;border-left:2px solid #c5dee3}
-.kenny-meat{position:absolute;z-index:5;left:80%;top:22%;font-size:27px;opacity:0;pointer-events:none;filter:drop-shadow(0 5px 6px #0008)}
-@keyframes kenny-drone-flight{0%{left:calc(100% + 90px);transform:translate(-50%,-18px);opacity:0}12%{opacity:1}23%,37%{left:80%;transform:translate(-50%,0);opacity:1}56%{left:-110px;transform:translate(-50%,-34px);opacity:1}57%,100%{left:-110px;transform:translate(-50%,-34px);opacity:0}}
+.kenny-meat{position:absolute;z-index:7;left:var(--kenny-food-x);top:22%;font-size:clamp(32px,3.8vw,44px);line-height:1;opacity:0;pointer-events:none;filter:drop-shadow(0 5px 6px #0008)}
+@keyframes kenny-drone-flight{0%{left:calc(100% + 90px);transform:translate(-50%,-18px);opacity:0}12%{opacity:1}23%,37%{left:var(--kenny-food-x);transform:translate(-50%,0);opacity:1}56%{left:-110px;transform:translate(-50%,-34px);opacity:1}57%,100%{left:-110px;transform:translate(-50%,-34px);opacity:0}}
 @keyframes kenny-crate-release{0%,29%{opacity:1}30%,100%{opacity:0}}
-@keyframes kenny-meat-drop{0%,29%{opacity:0;top:22%;transform:translate(-50%,-12px) scale(.7)}30%{opacity:1}45%,57%{opacity:1;top:76%;transform:translate(-50%,0) scale(1)}75%,100%{opacity:0;top:76%;transform:translate(-50%,5px) scale(.55)}}
+@keyframes kenny-meat-drop{0%,29%{opacity:0;top:22%;transform:translate(-50%,-50%) scale(.7)}30%{opacity:1}45%,57%{opacity:1;top:var(--kenny-food-y);transform:translate(-50%,-50%) scale(1)}75%,100%{opacity:0;top:var(--kenny-food-y);transform:translate(-50%,-35%) scale(.55)}}
 @keyframes kenny-pad-show{0%,35%,100%{opacity:0}44%,82%{opacity:1}}
 .kenny-stage.kenny-feeding .kenny-drone{animation:kenny-drone-flight 3.2s ease-in-out both}
 .kenny-stage.kenny-feeding .kenny-drone-crate{animation:kenny-crate-release 3.2s both}
