@@ -5,7 +5,9 @@
 export const KENNY_FUSION_SKINS = ['blue', 'pink', 'green', 'red', 'zebra'] as const;
 
 export function normalizedKennySkin(skin: string): string {
-  return KENNY_FUSION_SKINS.includes(skin as (typeof KENNY_FUSION_SKINS)[number]) ? skin : 'blue';
+  return skin === 'reindeer' || KENNY_FUSION_SKINS.includes(skin as (typeof KENNY_FUSION_SKINS)[number])
+    ? skin
+    : 'blue';
 }
 
 const atlasCache = new Map<string, Promise<HTMLImageElement>>();
@@ -13,6 +15,7 @@ const frillSourceCache = new WeakMap<HTMLImageElement, HTMLCanvasElement>();
 
 export function loadKennyFusionAtlas(skin: string): Promise<HTMLImageElement> {
   const selected = normalizedKennySkin(skin);
+  if (selected === 'reindeer') return Promise.reject(new Error('Rentier has no native fusion atlas'));
   const cached = atlasCache.get(selected);
   if (cached) return cached;
   const load = new Promise<HTMLImageElement>((resolve, reject) => {

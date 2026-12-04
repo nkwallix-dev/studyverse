@@ -65,6 +65,9 @@ export class KennyRenderer {
    * Do not fetch all five 2–3MB atlases for every mobile player.
    */
   loadFusionAtlas(skin: string): Promise<void> {
+    // Reindeer uses its original full-body strips with the existing gear layer.
+    // Never load a blue fusion atlas for the Christmas skin.
+    if (skin === 'reindeer') return Promise.resolve();
     const selected = ['blue', 'pink', 'green', 'red', 'zebra'].includes(skin) ? skin : 'blue';
     if (this.images.has(`fusion-${selected}`)) return Promise.resolve();
     const previous = this.fusionPending.get(selected);

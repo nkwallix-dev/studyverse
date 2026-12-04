@@ -283,3 +283,26 @@ assert(outsideStego.attackTime > 0, 'Stegosaurus can telegraph while Kenny is ne
 for (let i = 0; i < 65; i++) outsideTail.step(STEP, idle);
 assert.equal(outsideTail.health, 3, 'A tail sweep must miss Kenny outside its three-field range');
 console.log('Stegosaurus: tail hits match sprite reach, with a safe miss outside the arc.');
+
+// Regression: a committed Stego sweep must not hit a player standing on the
+// lower semisolid ledge, even when the broad tail reach intersects their head.
+const layered = new KennyWorld(null, { expedition: true, random: () => 0.2 });
+const upper = layered.enemies[2];
+const lower = layered.platforms.find((p) => p.x === 1140 && p.y === 365);
+assert(lower, 'Lower platform fixture exists');
+layered.enemies.forEach((enemy) => { if (enemy !== upper) enemy.alive = false; });
+layered.player.x = 1320;
+layered.player.y = lower.y - layered.player.h;
+layered.grounded = lower;
+upper.attackTime = 0.39;
+upper.attackFacing = -1;
+upper.alerted = true;
+layered.step(STEP, idle);
+assert.equal(layered.health, 3, 'Stego tail cannot damage Kenny on the platform below');
+assert.equal(layered.bleedRemaining, 0, 'No bleed from a different platform');
+assert.equal(layered.playerStun, 0, 'No stun from a different platform');
+for (const [spikeX, patrolLeft] of [[2925, 3100], [7160, 7330]]) {
+  const patch = layered.hazards.find((h) => h.x === spikeX && h.y === 432);
+  assert(patch && patrolLeft - (patch.x + patch.w) >= 95, 'Spikes leave a safe landing area before enemy patrol');
+}
+console.log('PASS: cross-platform Stego protection and expedition spike landing space.');

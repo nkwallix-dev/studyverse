@@ -45,9 +45,9 @@ function binaryPath() {
   throw Error('Chromium must be installed to test the platformer');
 }
 
-async function initialize(context, retained = true, companions = undefined) {
+async function initialize(context, retained = true, companions = undefined, skin = 'green') {
   await context.addInitScript(
-    ({ retained, companions }) => {
+    ({ retained, companions, skin }) => {
       if (window.parent !== window) return;
       // Seed only once per browser context. Re-seeding on every top-level
       // navigation erased freshly equipped kits and acknowledged achievements,
@@ -62,7 +62,7 @@ async function initialize(context, retained = true, companions = undefined) {
           xp: 1000,
           tokens: 1745,
           nickname: 'Expeditionstest',
-          inventory: ['kenny_skin_green'],
+          inventory: ['kenny_skin_' + skin],
           equipped: {
             theme: 'base',
             avatar: '🧪',
@@ -80,7 +80,7 @@ async function initialize(context, retained = true, companions = undefined) {
           dinoSeasons: {
             'kenny-2026': {
               feeds: retained ? 25 : 0,
-              skin: retained ? 'green' : 'blue',
+              skin: retained ? skin : 'blue',
               settled: false,
               settlement: 0,
             },
@@ -88,7 +88,7 @@ async function initialize(context, retained = true, companions = undefined) {
         }),
       );
     },
-    { retained, companions },
+    { retained, companions, skin },
   );
 }
 
@@ -108,6 +108,42 @@ async function initialize(context, retained = true, companions = undefined) {
   });
   try {
     fs.mkdirSync(screenshots, { recursive: true });
+    const deerContext = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+    await initialize(deerContext, true, undefined, 'reindeer');
+    const deer = await deerContext.newPage();
+    const deerRequests = [];
+    deer.on('request', (req) => deerRequests.push(req.url()));
+    await deer.goto(base + '#kenny-platformer');
+    await deer.waitForFunction(() => [...document.querySelectorAll('button')].some(
+      (button) => button.textContent?.trim() === 'Expedition starten' && !button.disabled,
+    ));
+    const deerSprite = deer.locator('.platformer-player');
+    await deer.waitForFunction(() => {
+      const sprite = document.querySelector('.platformer-player');
+      return sprite?.dataset.skin === 'reindeer' &&
+        getComputedStyle(sprite).backgroundImage.includes('kenny-reindeer-idle-strip');
+    });
+    const deerStrip = await deerSprite.evaluate((el) => getComputedStyle(el).backgroundImage);
+    assert(deerStrip.includes('kenny-reindeer-idle-strip'), 'Dino-Verse uses original Reindeer idle');
+    const deerFeed = await deerSprite.evaluate((el) => {
+      // Clone the real styled player so the animation tick cannot reset motion.
+      const clone = el.cloneNode(false);
+      clone.dataset.motion = 'attack';
+      clone.style.removeProperty('background-image');
+      el.parentElement.append(clone);
+      const image = getComputedStyle(clone).backgroundImage;
+      clone.remove();
+      return image;
+    });
+    assert(deerFeed.includes('kenny-reindeer-feed-strip'), 'Reindeer action uses approved feed poses');
+    for (const url of [deerStrip, deerFeed]) {
+      const src = /url\("?([^"\)]+)/.exec(url)[1];
+      assert((await deer.request.get(src)).ok(), 'Reindeer sprite must be published');
+    }
+    assert(!deerRequests.some((url) => url.includes('/fusions/blue-polished.png')),
+      'Reindeer must never load a blue fusion atlas');
+    await deerContext.close();
+
     const context = await browser.newContext({ viewport: { width: 1280, height: 800 } });
     await initialize(context);
     const page = await context.newPage();

@@ -1,6 +1,7 @@
 import { BALANCE, playerSpecialDuration } from './kenny-platformer.balance';
 import { playerAnimation } from './kenny-platformer.animation';
 import { fusionColumn, fusionRow } from './kenny-platformer.fusion';
+import { normalizedKennySkin } from './kenny-fusion-frame';
 import {
   ItemId,
   FusionId,
@@ -130,9 +131,7 @@ export class KennyPlatformerComponent implements AfterViewInit, OnDestroy, OnCha
     });
   }
   skinPortrait(): string {
-    const selected = ['blue', 'pink', 'green', 'red', 'zebra'].includes(this.skin)
-      ? this.skin
-      : 'blue';
+    const selected = normalizedKennySkin(this.skin);
     return `kenny/skins/kenny-${selected}-portrait.png`;
   }
   dropArt(item: ItemId): string {
@@ -591,30 +590,42 @@ export class KennyPlatformerComponent implements AfterViewInit, OnDestroy, OnCha
     const player = this.world.player;
     const scale = this.renderer.scale;
     const state = playerAnimation(this.world);
-    const skin = ['blue', 'pink', 'green', 'red', 'zebra'].includes(this.skin) ? this.skin : 'blue';
+    const skin = normalizedKennySkin(this.skin);
+    const reindeer = skin === 'reindeer';
     const outfitRow = fusionRow(this.world.offense, this.world.defense);
     const nativeFusion = outfitRow !== null && this.renderer.hasFusionAtlas(skin);
     // Every J action, even with spikes equipped, animates only the head/jaw.
     // Tail strikes belong exclusively to the L special (attackKind='tail').
-    const directionalBite = this.world.biteTime > 0;
+    const directionalBite = !reindeer && this.world.biteTime > 0;
     const canvasArtwork = nativeFusion || directionalBite;
     // The original 88px fusion size made the whole mascot 15% larger than
     // base Kenny. New padded atlas cells share the same 75/77px presentation.
     const height = state.motion === 'idle' ? 75 : 77;
-    const width = canvasArtwork ? height : state.motion === 'idle' ? (height * 541) / 727 : height;
+    const width = canvasArtwork
+      ? height
+      : reindeer || state.motion === 'idle'
+        ? (height * 541) / 727
+        : height;
     const element = this.sprite.nativeElement;
     element.style.width = `${width * scale}px`;
     element.style.height = `${height * scale}px`;
     element.style.left = `${(player.x + player.w / 2 - width / 2 - this.renderer.camera) * scale}px`;
     // Normalized full-body atlas: toes terminate at source y=181/192.
-    const footRatio = nativeFusion ? 181 / 192 : state.motion === 'idle' ? 698 / 727 : 180 / 192;
+    const footRatio = nativeFusion
+      ? 181 / 192
+      : reindeer || state.motion === 'idle'
+        ? 698 / 727
+        : 180 / 192;
     element.style.top = `${(player.y + player.h - height * footRatio) * scale}px`;
     const chargeWindup =
       this.world.attackTime > 0 &&
       this.world.attackKind === 'charge' &&
       playerSpecialDuration('charge') - this.world.attackTime < BALANCE.playerChargeWindup;
     // Directional bites rotate the real head in Canvas, never Kenny's whole body.
-    element.style.transform = `scaleX(${player.facing})${chargeWindup ? ' rotate(10deg)' : ''}`;
+    // With only idle/feed artwork available, a small gait bob preserves the
+    // original Rentier silhouette instead of substituting a blue walking strip.
+    const gait = reindeer && state.motion === 'walk' ? Math.sin(this.world.elapsed * 24) * 2 : 0;
+    element.style.transform = `scaleX(${player.facing})${chargeWindup ? ' rotate(10deg)' : ''}${gait ? ` translateY(${gait * scale}px)` : ''}`;
     element.dataset['special'] = this.world.attackTime > 0 ? this.world.attackKind : '';
     element.style.opacity =
       this.world.invulnerable > 0 && Math.floor(this.world.invulnerable * 12) % 2 ? '0.4' : '1';
@@ -658,6 +669,18 @@ export class KennyPlatformerComponent implements AfterViewInit, OnDestroy, OnCha
       element.style.removeProperty('background-repeat');
       element.style.removeProperty('animation');
       element.style.animationPlayState = this.status() === 'playing' ? 'running' : 'paused';
+    } else if (reindeer) {
+      this.fusionSpriteCanvas.nativeElement.style.display = 'none';
+      element.dataset['fusionPose'] = '';
+      // Keep every movement on the approved artwork. Bite/special uses the
+      // crouching feed poses; walk/jump keeps the upright idle pose.
+      const attacking = state.motion === 'attack';
+      const frame = attacking ? state.frame : 0;
+      element.style.removeProperty('background-image');
+      element.style.backgroundPosition = `${(frame * 100) / 3}% 0`;
+      element.style.backgroundSize = '400% 100%';
+      element.style.backgroundRepeat = 'no-repeat';
+      element.style.animation = 'none';
     } else {
       this.fusionSpriteCanvas.nativeElement.style.display = 'none';
       element.dataset['fusionPose'] = '';
@@ -685,7 +708,7 @@ export class KennyPlatformerComponent implements AfterViewInit, OnDestroy, OnCha
     fusion.style.top = element.style.top;
     fusion.style.width = element.style.width;
     fusion.style.height = element.style.height;
-    fusion.style.transform = `scaleX(${player.facing})`;
+    fusion.style.transform = `scaleX(${player.facing})${gait ? ` translateY(${gait * scale}px)` : ''}`;
     fusion.dataset['offense'] = this.world.offense || '';
     fusion.dataset['defense'] = this.world.defense || '';
     fusion.dataset['bite'] = element.dataset['bite'];

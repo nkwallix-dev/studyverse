@@ -412,8 +412,8 @@ export class KennyWorld {
         [9230, 120],
       ].map(([x, w]) => ({ x, y: 470, w, h: 70 })),
       // Short, telegraphed spike patches with clear approach/landing space.
-      { x: 3025, y: 432, w: 75, h: 18 },
-      { x: 7260, y: 432, w: 74, h: 18 },
+      { x: 2925, y: 432, w: 75, h: 18 },
+      { x: 7160, y: 432, w: 74, h: 18 },
     );
     this.gates[0] = { x: 4580, y: 140, w: 30, h: 310 };
     this.gates[1] = { x: 9930, y: 80, w: 30, h: 370 };
@@ -1041,6 +1041,7 @@ export class KennyWorld {
           elapsed >= 0.4 &&
           elapsed < 0.68 &&
           !enemy.tailHit &&
+          sameLevel &&
           reaches(enemy, this.player, BALANCE.tail.range, enemy.attackFacing)
         ) {
           if (this.hurt(enemy, 1, 'tail')) {

@@ -21,12 +21,24 @@ import {
   standalone: true,
   template: `
     <canvas #portrait [style.display]="hasFusion ? 'block' : 'none'" aria-hidden="true"></canvas>
-    <img
-      [style.display]="hasFusion ? 'none' : 'block'"
-      [src]="basePortrait"
-      alt=""
-      aria-hidden="true"
-    />
+    @if (skin === 'reindeer') {
+      <div class="reindeer-preview" aria-hidden="true">
+        <div class="kenny-mini-sprite" data-skin="reindeer"></div>
+        @if (offense) {
+          <img class="gear" [class]="offense" [src]="gearArt(offense)" alt="" />
+        }
+        @if (defense) {
+          <img class="gear" [class]="defense" [src]="gearArt(defense)" alt="" />
+        }
+      </div>
+    } @else {
+      <img
+        [style.display]="hasFusion ? 'none' : 'block'"
+        [src]="basePortrait"
+        alt=""
+        aria-hidden="true"
+      />
+    }
   `,
   styles: [
     `
@@ -43,6 +55,42 @@ import {
         height: 100%;
         object-fit: contain;
       }
+      .reindeer-preview {
+        position: relative;
+        height: 100%;
+        aspect-ratio: 541 / 727;
+        max-width: 100%;
+        margin: auto;
+      }
+      .gear {
+        position: absolute;
+        object-fit: contain;
+        pointer-events: none;
+      }
+      .gear.triceratops-horns {
+        width: 42%;
+        height: 30%;
+        top: 5%;
+        left: 58%;
+      }
+      .gear.triceratops-frill {
+        width: 51%;
+        height: 42%;
+        top: 19%;
+        left: 35%;
+      }
+      .gear.stegosaurus-plates {
+        width: 54%;
+        height: 34%;
+        top: 31%;
+        left: 12%;
+      }
+      .gear.stegosaurus-spikes {
+        width: 41%;
+        height: 38%;
+        top: 40%;
+        left: -9%;
+      }
     `,
   ],
 })
@@ -55,10 +103,13 @@ export class KennyFusionPreviewComponent implements AfterViewInit, OnChanges, On
   private renderSerial = 0;
 
   get hasFusion(): boolean {
-    return fusionRow(this.offense, this.defense) !== null;
+    return this.skin !== 'reindeer' && fusionRow(this.offense, this.defense) !== null;
   }
   get basePortrait(): string {
     return `kenny/skins/kenny-${normalizedKennySkin(this.skin)}-portrait.png`;
+  }
+  gearArt(item: ItemId): string {
+    return `kenny/hornweide/drops/${item === 'stegosaurus-spikes' ? 'stegosaurus-spikes-lowres' : item}.png`;
   }
   ngAfterViewInit(): void {
     this.viewReady = true;
@@ -72,8 +123,8 @@ export class KennyFusionPreviewComponent implements AfterViewInit, OnChanges, On
   }
 
   private async render(): Promise<void> {
-    if (!this.viewReady || !this.hasFusion) return;
     const serial = ++this.renderSerial;
+    if (!this.viewReady || !this.hasFusion) return;
     const row = fusionRow(this.offense, this.defense);
     if (row === null) return;
     try {
