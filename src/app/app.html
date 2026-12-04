@@ -197,7 +197,7 @@
           </ng-container>
           <ng-template #chosenSubjectTemplate>
             <button class="back" (click)="selected=null">← Alle Fächer</button>
-            <div class="subject-heading" *ngIf="selectedSubject as s" [style.--tilecolor]="s.color"><div class="subject-icon">{{s.icon}}</div><div><span class="eyebrow">{{s.short}} / LERNWELT</span><h2>{{s.name}}</h2><p>{{s.desc}}</p></div></div>
+            <div class="subject-heading" *ngIf="selectedSubject as s" [style.--tilecolor]="s.color"><div class="subject-heading-icon" aria-hidden="true">{{s.icon}}</div><div class="subject-heading-copy"><span class="eyebrow">{{s.short}} / LERNWELT</span><h2>{{s.name}}</h2><p>{{s.desc}}</p></div></div>
             <div class="section-heading lower"><h2>Deine Tests</h2></div>
             <div class="subject-test-list" role="region" aria-label="Deine Tests" tabindex="0">
             <article class="test-row" *ngFor="let trainer of getTrainerForSubject(selected || '')"><div class="test-ico">{{trainer.subjectId==='wmc'?'🌐':trainer.subjectId==='mat'?'🧮':trainer.subjectId==='pos'?'♯':trainer.subjectId==='dsai'?'🤖':'🧪'}}</div><div><small>{{trainer.subjectId==='wmc'?'1. PA · ANGULAR':trainer.subjectId==='mat'?'2. HAUSÜBUNGSWIEDERHOLUNG':trainer.subjectId==='pos'?'1. PA · C# & THREADING':trainer.subjectId==='dsai'?'1. TEST · DATA SCIENCE & AI' :trainer.id==='nawi-test-02'?'2. TEST · CHEMIE':'1. TEST · CHEMIE'}}</small><h3>{{trainer.title}}</h3><p>{{trainer.subtitle}}</p><span class="pill ready">● SPIELBEREIT</span></div><button class="btn primary" (click)="openTrainer(trainer.id)">Spielen ↗</button></article>

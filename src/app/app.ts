@@ -1213,18 +1213,18 @@ export class App implements OnInit,OnDestroy {
  }
  get kennyPoolPreview() {
    const pools = this.kennyPools;
+   const odds = actualDinoOdds(this.kennyLevel, pools);
    const categories = [
      { key: 'event', name: 'Saisonexklusiv' },
-      { key: 'reindeer', name: 'Rentier-Kenny' },
-     { key: 'large', name: 'Prestige-Items' },
-     { key: 'medium', name: 'Mittlere Items' },
-     { key: 'small', name: 'Kleine Items' },
+     { key: 'large', name: 'Banner, Hintergründe & Themes' },
+     { key: 'medium', name: 'Effekte & Rahmen' },
+     { key: 'small', name: 'Avatare & Titel' },
    ] as const;
 
    return categories.map((category) => ({
      ...category,
-     items: category.key === 'event' ? [...pools.event, ...pools.zebra] : pools[category.key],
-     chance: this.kennyOdds[category.key],
+     items: category.key === 'event' ? [...pools.event, ...pools.reindeer, ...pools.zebra] : pools[category.key],
+     chance: category.key === 'event' ? odds.event + odds.reindeer + odds.zebra : odds[category.key],
    }));
  }
  async setKennySkin(skin:string){

@@ -29,20 +29,26 @@
           1.000 TT · {{ kennyOdds.token1000 }} %
         </span>
       </div>
-      <div class="kenny-pool-section" *ngFor="let tier of kennyPoolPreview">
+      <div class="kenny-pool-section" *ngFor="let tier of kennyPoolPreview" [attr.data-tier]="tier.key">
         <strong>{{ tier.name }} · {{ tier.chance | number: '1.0-1' }} %</strong>
+        <span *ngIf="tier.key === 'event' && kennyOdds.event > 0">
+          Reguläre Saison-Drops · {{ kennyOdds.event | number: '1.0-1' }} %
+        </span>
         <div class="kenny-pool-items">
+          <small
+            class="kenny-pool-complete kenny-pool-complete-regular"
+            *ngIf="tier.key === 'event' && tier.items.length && kennyRegularExclusivesComplete"
+          >
+            Alle regulären Saison-Drops eingesammelt.
+          </small>
           <ng-container *ngFor="let item of tier.items">
-            <small
-              class="kenny-pool-complete kenny-pool-complete-regular"
-              *ngIf="item.id === 'kenny_skin_zebra' && kennyRegularExclusivesComplete"
-            >
-              Alles aus dieser Kategorie eingesammelt.
-            </small>
             <div class="kenny-pool-zebra-divider" *ngIf="item.id === 'kenny_skin_zebra'">
               Exklusiv ab Level 4 mit 0,5%
             </div>
-            <span [class.kenny-pool-zebra]="item.id === 'kenny_skin_zebra'">
+            <span
+              [class.kenny-pool-zebra]="item.id === 'kenny_skin_zebra'"
+              [attr.data-item]="item.id"
+            >
               <app-cosmetic-banner
                 *ngIf="item.group === 'banner'; else itemIcon"
                 class="prize-banner"
@@ -52,6 +58,9 @@
                 <app-cosmetic-icon [id]="item.id" [fallback]="item.icon" class="token-icon" />
               </ng-template>
               {{ item.name }}
+              <ng-container *ngIf="item.id === 'kenny_skin_reindeer'">
+                · {{ kennyOdds.reindeer | number: '1.0-1' }} %
+              </ng-container>
             </span>
           </ng-container>
           <ng-container
@@ -63,7 +72,7 @@
           >
             <div class="kenny-pool-zebra-divider">Exklusiv ab Level 4 mit 0,5%</div>
             <small class="kenny-pool-complete kenny-pool-complete-zebra">
-              Alles aus dieser Kategorie eingesammelt.
+              Kenny Weiß bereits eingesammelt.
             </small>
           </ng-container>
           <small class="kenny-pool-complete" *ngIf="!tier.items.length">

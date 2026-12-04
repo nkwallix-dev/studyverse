@@ -119,9 +119,10 @@ export function eligibleDinoItems(items:ShopItem[],owned:Set<string>):Record<'sm
     &&!(item.group==='title'&&item.requirement?.metric==='boss'&&item.requirement.value===100));
   // Perfect-boss professor titles are deliberately never in Kenny's pool.
   const learn=regular.filter(item=>!owned.has(item.id));
-  return {small:learn.filter(item=>item.cost<=300),
-    medium:learn.filter(item=>item.cost>300&&item.cost<=800),
-    large:learn.filter(item=>item.cost>800),
+  // Price changes must never move cosmetics between Kenny's reward categories.
+  return {small:learn.filter(item=>['avatar','title'].includes(item.group)),
+    medium:learn.filter(item=>['fx','frame'].includes(item.group)),
+    large:learn.filter(item=>['banner','atm','theme'].includes(item.group)),
     event:KENNY_EVENT_ITEMS.filter(item=>item.id!==KENNY_ZEBRA_SKIN.id&&item.id!=='kenny_skin_reindeer'&&!owned.has(item.id)),
     zebra:owned.has(KENNY_ZEBRA_SKIN.id)?[]:[KENNY_ZEBRA_SKIN],reindeer:KENNY_EVENT_ITEMS.filter(i=>i.id==='kenny_skin_reindeer'&&!owned.has(i.id))};
 }

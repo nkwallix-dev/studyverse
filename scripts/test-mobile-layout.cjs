@@ -701,8 +701,9 @@ async function main(){
    await poolPage.addInitScript(({owned,theme})=>{
     const collected = sessionStorage.getItem('studyverse_test_zebra_owned') === '1'
       ? [...owned, 'kenny_skin_zebra'] : owned;
-    const inventory = collected.filter(id => sessionStorage.getItem('studyverse_test_missing_green') !== '1' ||
-      id !== 'kenny_skin_green');
+    const inventory = collected.filter(id =>
+      (sessionStorage.getItem('studyverse_test_missing_green') !== '1' || id !== 'kenny_skin_green') &&
+      (sessionStorage.getItem('studyverse_test_missing_reindeer') !== '1' || id !== 'kenny_skin_reindeer'));
     localStorage.setItem('studyverse_import_prompt_seen_v1','1');
     localStorage.setItem('studyverse_profile_v1',JSON.stringify({
      xp:0,tokens:900,nickname:'PrizePreview',
@@ -818,7 +819,7 @@ async function main(){
       sectionCount:rows.length,contentBottom:Math.max(...rows.map(r=>r.bottom)),
       listBottom:listRect.bottom,overflow:document.documentElement.scrollHeight-innerHeight};
    });
-   assert(modal.sectionCount===6&&modal.modalTop>=-1&&modal.modalBottom<=modal.viewport+2&&
+   assert(modal.sectionCount===5&&modal.modalTop>=-1&&modal.modalBottom<=modal.viewport+2&&
      modal.modalScroll<=modal.modalClient+3&&modal.listScroll<=modal.listClient+3&&
      modal.contentBottom<=modal.listBottom+3&&modal.overflow<=3,
      'The compact full-prize popup must fit the whole viewport without scrolling at '+width+': '+JSON.stringify(modal));
@@ -855,6 +856,18 @@ async function main(){
    assert.equal(await partialSection.locator('.kenny-pool-complete-zebra').count(), 1,
      'Directly granted Zebra must complete only its own group while a missing regular skin stays listed');
    if(width>=1001){
+     await poolPage.evaluate(()=>sessionStorage.setItem('studyverse_test_missing_reindeer','1'));
+     await poolPage.reload({waitUntil:'load'});
+     await poolPage.locator('.navigation button[aria-label="Dino-Verse"]').click();
+     await poolPage.locator(prizeSelector).click();
+     const seasonSection=poolPage.locator('.kenny-pool-section[data-tier="event"]');
+     await seasonSection.waitFor();
+     assert((await seasonSection.locator('[data-item="kenny_skin_reindeer"]').innerText()).includes('5'));
+     assert((await seasonSection.locator(':scope > strong').innerText()).includes('14'));
+     assert.equal(await poolPage.locator('.kenny-pool-section[data-tier="reindeer"]').count(),0);
+     for(const label of ['Banner, Hintergründe & Themes','Effekte & Rahmen','Avatare & Titel']){
+       assert.equal(await poolPage.locator('.kenny-pool-section > strong').filter({hasText:label}).count(),1);
+     }
      await poolPage.locator('.kenny-dialog-close').click();
      await poolPage.locator('.kenny-action-row .kenny-style-btn').click();
      await poolPage.locator('.dino-designer-card').waitFor();
@@ -1639,9 +1652,12 @@ async function main(){
     assert.equal(await p.locator('.workspace>footer').count(),0,'No footer may exist on a selected subject page');
     const metrics=await list.evaluate(el=>{
      const r=el.getBoundingClientRect(),h=document.querySelector('.subject-heading').getBoundingClientRect(),root=document.scrollingElement;
-     return {height:r.height,bottom:r.bottom,viewport:innerHeight,overflow:getComputedStyle(el).overflowY,header:h.height,outer:root.scrollHeight,scrollWidth:root.scrollWidth,vw:innerWidth};
+     const icon=document.querySelector('.subject-heading-icon').getBoundingClientRect();
+     const copy=document.querySelector('.subject-heading-copy').getBoundingClientRect();
+     return {height:r.height,bottom:r.bottom,viewport:innerHeight,overflow:getComputedStyle(el).overflowY,header:h.height,outer:root.scrollHeight,scrollWidth:root.scrollWidth,vw:innerWidth,iconGap:copy.left-icon.right,iconWidth:icon.width,iconInside:icon.left>=h.left&&icon.right<=h.right&&icon.top>=h.top&&icon.bottom<=h.bottom};
     });
     assert(metrics.height>50&&metrics.bottom<=metrics.viewport+1&&metrics.outer<=metrics.viewport+1&&metrics.overflow==='auto'&&metrics.header<115&&metrics.scrollWidth<=metrics.vw+1,label+' must use a compact header and internal scrolling: '+JSON.stringify(metrics));
+    assert(metrics.iconGap>=5&&metrics.iconWidth<=50&&metrics.iconInside,label+' heading icon must not overlap its text: '+JSON.stringify(metrics));
     assert(await list.locator('.test-row').count()>0);
     if(label.includes('Chemie')){
      assert.equal(await list.locator('.test-row').count(),2);

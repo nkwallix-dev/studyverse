@@ -16,7 +16,7 @@ assert.deepEqual(Array.from(d.KENNY_ODDS,x=>x.token1000),[1,1,1,2,2]);
 assert.deepEqual(Array.from(d.KENNY_ODDS,x=>x.token500),[5,5,5,5,5]);
 assert.deepEqual(Array.from(d.KENNY_ODDS,x=>x.token100),[30,29,28,27,26]);
 const professors=['title_chaos','dsai_title_weber','sharp_title_spermann'].map(id=>({id,drop:id.startsWith('sharp_')?'pos-pa-01':id.startsWith('dsai_')?'dsai-test-01':'nawi-test-01',group:'title',requirement:{metric:'boss',value:100},cost:1200}));
-const ordinary=[{id:'small',drop:'nawi-test-01',group:'avatar',cost:200},{id:'medium',drop:'dsai-test-01',group:'banner',cost:500},{id:'large',drop:'nawi-test-01',group:'theme',cost:900}];
+const ordinary=[{id:'small',drop:'nawi-test-01',group:'avatar',cost:200},{id:'medium',drop:'dsai-test-01',group:'frame',cost:200},{id:'large',drop:'nawi-test-01',group:'theme',cost:900}];
 const pool=d.eligibleDinoItems([...professors,...ordinary],new Set());
 assert.equal(pool.event.length,5);
 assert.equal(pool.zebra.length,1);
@@ -40,6 +40,18 @@ for(const color of ['pink','green','red','zebra','reindeer']){
 }
 assert.equal(d.kennyAvatarSkin('🦖'),'blue','Existing blue equips must remain recognizable');
 assert.equal(pool.small.length,1);assert.equal(pool.medium.length,1);assert.equal(pool.large.length,1);
+const typedRewards=[
+ ['avatar','small',900],['title','small',800],['fx','medium',100],['frame','medium',200],
+ ['banner','large',200],['atm','large',100],['theme','large',300]
+].map(([group,tier,cost])=>({id:'type_'+group,drop:'nawi-test-01',group,tier,cost}));
+const typedPool=d.eligibleDinoItems(typedRewards,new Set());
+for(const item of typedRewards){
+ assert(typedPool[item.tier].some(x=>x.id===item.id),item.group+' must use its cosmetic category regardless of price');
+ assert.equal(Object.values(typedPool).flat().filter(x=>x.id===item.id).length,1);
+}
+const ownedTypes=d.eligibleDinoItems(typedRewards,new Set(['type_banner','type_fx','type_title']));
+for(const id of ['type_banner','type_fx','type_title'])assert(!Object.values(ownedTypes).flat().some(x=>x.id===id));
+assert.equal(d.actualDinoOdds(5,typedPool).reindeer,5,'Grouping must preserve the Reindeer drop chance');
 assert(!Object.values(pool).flat().some(x=>professors.some(p=>p.id===x.id)));
 assert.equal(d.drawDinoReward(5,pool,()=>.995).tokens,1000);
 assert.equal(d.drawDinoReward(1,pool,()=>0).item.id,'small');
@@ -116,6 +128,8 @@ assert(appTS.includes("item.group!=='dinoSkin'&&this.owns(item)"),
  'Dino skins are not regular Shop or Inventory cosmetics');
 assert(html.includes('<app-kenny-pool-dialog')&&poolDialog.includes('kenny-pool-dialog')&&!poolDialog.includes('Ein Futter kostet 300 TT. Du erhältst'),
  'Prize dialog must no longer waste vertical room on redundant instructions');
+assert(appTS.includes('Banner, Hintergründe & Themes')&&appTS.includes('Effekte & Rahmen')&&appTS.includes('Avatare & Titel'));
+assert(appTS.includes('[...pools.event, ...pools.reindeer, ...pools.zebra]'),'Rare skins belong to Saisonexklusiv');
 assert(html.includes('kenny-season-summary')&&html.includes('[kennyRegularExclusivesComplete]')&&
  poolDialog.includes('kenny-pool-complete-regular')&&poolDialog.includes('kenny-pool-complete-zebra')&&
  poolDialog.includes('(click)="closeRequested.emit()"'), 'Reward tiles and popup must retain parent data and close events');
