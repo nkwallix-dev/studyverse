@@ -1067,8 +1067,8 @@ html,body{margin:0;min-height:100%;background:#080d1c}body{font-family:Inter,"Se
 .kenny-stage.kenny-feeding .kenny-sprite[data-skin="red"]{background-image:url('assets/kenny/skins/kenny-red-feed-strip.png')}
 .kenny-sprite[data-skin="zebra"],.kenny-mini-sprite[data-skin="zebra"]{background-image:url('assets/kenny/skins/kenny-zebra-idle-strip.png')}
 .kenny-stage.kenny-feeding .kenny-sprite[data-skin="zebra"]{background-image:url('assets/kenny/skins/kenny-zebra-feed-strip.png')}
-.kenny-sprite[data-skin="reindeer"],.kenny-mini-sprite[data-skin="reindeer"]{background-image:url('assets/kenny/skins/reindeer-frames/kenny-reindeer-idle-strip.png')}
-.kenny-stage.kenny-feeding .kenny-sprite[data-skin="reindeer"]{background-image:url('assets/kenny/skins/reindeer-frames/kenny-reindeer-feed-strip.png')}
+.kenny-sprite[data-skin="reindeer"],.kenny-mini-sprite[data-skin="reindeer"]{background-image:url('assets/kenny/skins/kenny-reindeer-idle-strip.png')}
+.kenny-stage.kenny-feeding .kenny-sprite[data-skin="reindeer"]{background-image:url('assets/kenny/skins/kenny-reindeer-feed-strip.png')}
 @media(prefers-reduced-motion:reduce){.kenny-sprite{animation:none}.kenny-stage.kenny-feeding .kenny-sprite{animation:kenny-feed-frames 3.2s steps(1) both}.kenny-stage.kenny-feeding .kenny-drone,.kenny-stage.kenny-feeding .kenny-meat{animation:none}.kenny-stage.kenny-feeding .kenny-landing-pad{animation:none;opacity:1}}
 .kenny-stage-name{position:absolute;z-index:7;left:24px;right:145px;bottom:23px;display:grid;line-height:1.06;text-shadow:0 3px 14px #0a1019}
 .kenny-stage-name strong{font-size:clamp(26px,3vw,42px);letter-spacing:2px}.kenny-stage-name span{font-size:10px;line-height:1.25;letter-spacing:.2px;font-weight:900;color:#c9e7e7}

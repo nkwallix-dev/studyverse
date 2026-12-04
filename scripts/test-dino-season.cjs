@@ -134,16 +134,16 @@ assert(css.includes('kenny-drone-flight')&&css.includes('kenny-meat-drop'),
  'Feeding drone and meat animation must keep working');
 console.log('PASS: Kenny odds, professor exclusions, unique items, levels, cashback and one-time finale.');
 
-// Use the very same asset generator as npm prebuild, including in direct CI test runs.
+// Validate the committed artwork with the same checks as npm prebuild.
 require('node:child_process').execFileSync(process.execPath,['scripts/prepare-kenny-reindeer-frames.cjs'],{stdio:'inherit'});
 for(const anim of ['idle','feed']){
- const png=fs.readFileSync('src/assets/kenny/skins/reindeer-frames/kenny-reindeer-'+anim+'-strip.png');
+ const png=fs.readFileSync('src/assets/kenny/skins/kenny-reindeer-'+anim+'-strip.png');
  const blue=fs.readFileSync('src/assets/kenny/skins/kenny-blue-'+anim+'-strip.png');
  assert.equal(png.readUInt32BE(16),blue.readUInt32BE(16));
  assert.equal(png.readUInt32BE(20),blue.readUInt32BE(20));
  assert(d.isFourFrameKennyAtlas(png.readUInt32BE(16),png.readUInt32BE(20)));
  assert(png.length>100000&&!png.equals(blue),'Genuine new four-pose Reindeer artwork');
- assert(css.includes('kenny-reindeer-'+anim+'-strip.png'));
+ assert(css.includes('assets/kenny/skins/kenny-reindeer-'+anim+'-strip.png'));
 }
 const portrait=fs.readFileSync('public/kenny/skins/kenny-reindeer-portrait.png');
 const avatar=fs.readFileSync('public/cosmetics/avatars/kenny_reindeer_avatar.png');
@@ -153,4 +153,4 @@ assert.equal(d.kennyPortrait('reindeer'),'kenny/skins/kenny-reindeer-portrait.pn
 assert.equal(d.isFourFrameKennyAtlas(4096,688),false);
 assert(!css.includes('kenny-reindeer-idle-frames')&&!css.includes('kenny-reindeer-feed-frames'),'Use shared animations, not special timing');
 assert(!designer.includes('Rig testen')&&!designer.includes('app-kenny-rig-preview'),'Retired rig controls must not be in the designer');
-console.log('PASS: Reindeer regenerated with the same four original poses and shared animation timing.');
+console.log('PASS: Committed Reindeer artwork uses four poses and shared animation timing.');
