@@ -930,7 +930,10 @@ async function main(){
   await colorPage.locator('.locker-grid [data-slot="avatar"]').click();
   await colorPage.locator('.locker-choice').first().waitFor({state:'visible'});
   await colorPage.locator('.locker-filter-next').click();
-  assert.equal(await colorPage.locator('.locker-choice').filter({hasText:'Kenny Pink'}).count(),1,'The matching avatar remains in the avatar slot');
+  const pinkAvatar=colorPage.locator('.locker-choice[data-category="avatar"][data-item="kenny_avatar_pink"]');
+  await pinkAvatar.waitFor({state:'visible'});
+  assert.equal(await pinkAvatar.count(),1,'The matching avatar remains in the exclusive avatar slot');
+  assert.equal(await pinkAvatar.getAttribute('data-exclusive'),'true');
   assert.equal(await colorPage.locator('.locker-choice[data-category="dinoSkin"]').count(),0,'Dino skins use their own companion slot');
   await colorPage.locator('.locker-back').click();
   await colorPage.locator('.locker-companions [data-slot="skin"]').click();
@@ -1061,10 +1064,20 @@ async function main(){
   await maxPage.locator('.profile-style-link').click();
   await maxPage.locator('.locker-grid').waitFor();
   await maxPage.locator('.locker-grid [data-slot="avatar"]').click();
-  await maxPage.locator('.locker-choice[data-category="avatar"] .item-art').nth(3).waitFor({state:'visible'});
-  await maxPage.waitForFunction(()=>{const arts=[...document.querySelectorAll('.locker-choice[data-category="avatar"] .item-art')];const h=arts.map(el=>el.getBoundingClientRect().height);return h.length>=4&&h[0]>0&&h.every(v=>Math.abs(v-h[0])<=1);});
-  const lockerArtHeights=await maxPage.locator('.locker-choice .item-art').evaluateAll(elements=>elements.map(el=>el.getBoundingClientRect().height));
-  assert(lockerArtHeights.length>=4&&lockerArtHeights[0]>0&&lockerArtHeights.every(height=>Math.abs(height-lockerArtHeights[0])<=1),'Equal avatar thumbnail sizes: '+JSON.stringify(lockerArtHeights));
+  const avatarArt=maxPage.locator('.locker-choice[data-category="avatar"] .item-art');
+  async function assertAvatarThumbnails(minCount) {
+    await avatarArt.nth(minCount-1).waitFor({state:'visible'});
+    await maxPage.waitForFunction(min=>{const arts=[...document.querySelectorAll('.locker-choice[data-category="avatar"] .item-art')];const h=arts.map(el=>el.getBoundingClientRect().height);return h.length>=min&&h[0]>0&&h.every(v=>Math.abs(v-h[0])<=1);},minCount);
+    const heights=await avatarArt.evaluateAll(elements=>elements.map(el=>el.getBoundingClientRect().height));
+    assert(heights.length>=minCount&&heights[0]>0&&heights.every(height=>Math.abs(height-heights[0])<=1),'Equal avatar thumbnail sizes: '+JSON.stringify(heights));
+  }
+  await assertAvatarThumbnails(3);
+  await maxPage.locator('.locker-filter-next').click();
+  await maxPage.locator('.locker-choice[data-item="kenny_avatar"]').waitFor({state:'visible'});
+  await maxPage.locator('.locker-choice[data-item="kenny_avatar_pink"]').waitFor({state:'visible'});
+  await assertAvatarThumbnails(2);
+  await maxPage.locator('.locker-filter-prev').click();
+  await maxPage.locator('.locker-choice[data-item="dsai_panda"]').waitFor({state:'visible'});
   const lockerPanda=maxPage.locator('.locker-choice').filter({hasText:'Panda'});
   const lockerBefore=await maxPage.evaluate(()=>JSON.parse(localStorage.getItem('studyverse_profile_v1')));
   await lockerPanda.click();
