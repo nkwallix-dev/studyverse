@@ -1,7 +1,6 @@
 import { CommonModule } from '@angular/common';
 import { Component, EventEmitter, Input, Output, OnChanges, SimpleChanges } from '@angular/core';
 import { DinoSeasonState, kennyPortrait } from '../../../dino-season';
-import { KennyRigPreviewComponent } from './kenny-rig-preview.component';
 
 interface SkinChoice {
   id: string;
@@ -14,7 +13,7 @@ interface SkinChoice {
 @Component({
   selector: 'app-dino-designer',
   standalone: true,
-  imports: [CommonModule, KennyRigPreviewComponent],
+  imports: [CommonModule],
   templateUrl: './dino-designer.component.html',
   styleUrl: './dino-designer.component.scss',
 })
@@ -28,7 +27,6 @@ export class DinoDesignerComponent implements OnChanges {
   @Output() readonly skinSelected = new EventEmitter<string>();
 
   readonly kennyPortrait = kennyPortrait;
-  view: 'designer' | 'test' = 'designer';
   selected = '';
   get ownedSkins() { return this.kennySkins.filter(skin => skin.owned); }
   get selectedSkin() { return this.ownedSkins.find(skin => skin.id === this.selected); }

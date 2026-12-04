@@ -489,6 +489,7 @@ async function main(){
       const originalSizes=await cards.evaluateAll(nodes=>nodes.map(n=>[n.offsetWidth,n.offsetHeight]));
       await card.click();
       await card.and(comparisonPage.locator('.selected')).waitFor();
+      assert.equal(await comparisonPage.locator('.notice').filter({hasText:'Ausrüstung geändert'}).count(),0,'Equipping in Spind is silent');
       assert.deepEqual(await cards.evaluateAll(nodes=>nodes.map(n=>n.dataset.item)),originalOrder,'Equip keeps picker order');
       assert.deepEqual(await cards.evaluateAll(nodes=>nodes.map(n=>[n.offsetWidth,n.offsetHeight])),originalSizes,'Equip keeps tile dimensions');
       await card.locator('.equipped-status').waitFor();
@@ -956,20 +957,42 @@ async function main(){
    crypto.getRandomValues=array=>{if(array instanceof Uint32Array){array[0]=0;return array;}return original(array);};
   },[...allIds,'kenny_avatar'].filter(id=>!['kenny_skin_reindeer','kenny_avatar_reindeer','kenny_winter_banner'].includes(id)));
   await deerPage.goto(base,{waitUntil:'load'});
-  await deerPage.waitForFunction(()=>document.documentElement.hasAttribute('data-reindeer-idle-8')&&document.documentElement.hasAttribute('data-reindeer-feed-8'));
-  const deerAtlases=await deerPage.evaluate(()=>{
-    const stage=document.createElement('div'),sprite=document.createElement('div');
-    stage.className='kenny-stage';sprite.className='kenny-sprite';sprite.dataset.skin='reindeer';
-    stage.style.visibility='hidden';stage.append(sprite);document.body.append(stage);
+  // Sample every animation frame on the actual feeding stage selector.
+  const deerFrames=await deerPage.evaluate(async()=>{
+    const play=document.createElement('div'),stage=document.createElement('div'),sprite=document.createElement('div');
+    play.className='kenny-play';stage.className='kenny-stage';sprite.className='kenny-sprite';sprite.dataset.skin='reindeer';
+    play.style.cssText='position:absolute;width:420px;height:340px;visibility:hidden;pointer-events:none';
+    stage.style.height='340px';stage.append(sprite);play.append(stage);document.body.append(play);
     try {
-      const idle=[getComputedStyle(sprite).backgroundSize,getComputedStyle(sprite).animationName];
-      stage.classList.add('kenny-feeding');
-      const feed=[getComputedStyle(sprite).backgroundSize,getComputedStyle(sprite).animationName];
-      return {idle,feed};
-    } finally {stage.remove();}
+      const result={};
+      for(const [kind,times,duration] of [['idle',[0,12.5,25,37.5,50,62.5,75,87.5],6400],['feed',[0,30,43,52,60,69,79,90],3200]]){
+        stage.classList.toggle('kenny-feeding',kind==='feed');
+        getComputedStyle(sprite).animationName;
+        const animation=sprite.getAnimations().find(a=>a.animationName==='kenny-reindeer-'+kind+'-frames');
+        if(!animation)throw Error('Missing Reindeer '+kind+' animation');
+        animation.pause();
+        await animation.ready;
+        const frames=[];
+        for(let i=0;i<times.length;i++){
+          const next=times[i+1]??100;
+          animation.currentTime=(times[i]+next)/200*duration;
+          const style=getComputedStyle(sprite),url=style.backgroundImage.match(/^url\(["']?(.*?)["']?\)$/)?.[1];
+          if(!url)throw Error('Expected exactly one frame URL: '+style.backgroundImage);
+          const image=new Image();image.src=url;await image.decode();
+          frames.push({url,width:image.naturalWidth,height:image.naturalHeight,size:style.backgroundSize});
+        }
+        result[kind]=frames;
+      }
+      return result;
+    }finally{play.remove();}
   });
-  assert.equal(deerAtlases.idle[0],'800% 100%');assert(deerAtlases.idle[1].includes('kenny-reindeer-idle-frames'));
-  assert.equal(deerAtlases.feed[0],'800% 100%');assert(deerAtlases.feed[1].includes('kenny-reindeer-feed-frames'));
+  for(const kind of ['idle','feed']){
+    assert.equal(new Set(deerFrames[kind].map(f=>f.url)).size,8,'Eight distinct Reindeer '+kind+' frames');
+    deerFrames[kind].forEach((f,i)=>{
+      assert(f.url.includes('reindeer-'+kind+'-'+i),'Frame '+i+' must never show a neighboring pose: '+f.url);
+      assert.equal(f.width,512);assert.equal(f.height,688);assert.equal(f.size,'contain');
+    });
+  }
   await deerPage.locator('.navigation button[aria-label="Dino-Verse"]').click();
   await deerPage.locator('.kenny-feed-btn').click();
   await deerPage.locator('.notification-celebration').waitFor();
@@ -982,6 +1005,8 @@ async function main(){
   await deerPage.locator('.notification-bell').click();
   await deerPage.locator('.notification-entry[data-event="item:kenny_skin_reindeer"] .notification-action').click();
   const beforeSkin=await deerPage.evaluate(()=>JSON.parse(localStorage.getItem('studyverse_profile_v1')).dinoSeasons['kenny-2026'].skin);
+  assert.equal(await deerPage.getByRole('button',{name:'Rig testen'}).count(),0);
+  assert.equal(await deerPage.locator('app-kenny-rig-preview').count(),0);
   await deerPage.locator('.dino-designer-skin-grid button').filter({hasText:'Kenny Rentier'}).click();
   assert.equal(await deerPage.evaluate(()=>JSON.parse(localStorage.getItem('studyverse_profile_v1')).dinoSeasons['kenny-2026'].skin),beforeSkin);
   await deerPage.locator('.designer-equip').click();

@@ -59,62 +59,14 @@ function browserPath() {
     await page.locator('.kenny-page').waitFor({ state:'visible' });
     await page.locator('.kenny-action-row .kenny-style-btn').click();
     await page.locator('.dino-designer-grid').waitFor({ state: 'visible' });
-    const switcher = page.locator('.kenny-designer-mode');
-    assert(await switcher.isVisible(), 'Rig test navigation missing');
-    await switcher.getByRole('button', { name: /Test · Kenny-Rig/ }).click();
-    const rig = page.locator('app-kenny-rig-preview');
-    await rig.waitFor({ state: 'visible' });
-    await page.waitForTimeout(1700);
-    const debug = await page.evaluate(async () => {
-      const rig = document.querySelector('app-kenny-rig-preview');
-      const r = await fetch(new URL('kenny/rig/v1/manifest.json', document.baseURI));
-      return {
-        base: document.baseURI, imageCount: rig?.querySelectorAll('svg image').length,
-        error: rig?.querySelector('.rig-error')?.textContent,
-        src: [...(rig?.querySelectorAll('svg image') || [])].slice(0, 3).map(i => i.getAttribute('href')),
-        manifestStatus: r.status, manifestTypes: r.ok ? (await r.json()).parts?.length : null,
-      };
-    });
-    console.log('RIG_DIAGNOSTICS', JSON.stringify(debug), 'HTTP_ERRORS', JSON.stringify(missingRigImages), 'PAGE_ERRORS', JSON.stringify(errors));
-    await page.screenshot({path:path.join(shots,'kenny-rig-initial-state.png'),fullPage:true});
-    await page.waitForFunction(() => document.querySelectorAll('app-kenny-rig-preview svg image').length >= 19, null, {timeout: 12000});
-    assert((await rig.locator('svg image').count())>=19,'Expected 18 independent PNG parts plus underpaint');
-    assert((await rig.locator('svg image[href*="/parts/blue/"]').count())>=19,'Should begin with blue PNG parts plus underpaint');
-    assert.equal(missingRigImages.length,0,'Missing rig assets: '+JSON.stringify(missingRigImages));
-    await rig.getByRole('button',{name:'Pause'}).click();
-    // Allow any already-queued 10 FPS tick to settle before reading the paused frame.
-    await page.waitForTimeout(180);
-    const before=await rig.locator('.frame-meta').last().innerText();
-    const beforeFrame=Number(before.match(/Frame:\s*(\d+)/)?.[1]);
-    assert(Number.isInteger(beforeFrame), 'Could not parse paused frame counter');
-    await rig.getByRole('button',{name:'Ein Frame weiter'}).click();
-    await page.waitForFunction(previous => {
-      const nodes=document.querySelectorAll('app-kenny-rig-preview .frame-meta');
-      const match=nodes[nodes.length-1]?.textContent?.match(/Frame:\s*(\d+)/);
-      return match && Number(match[1]) === (previous+1)%64;
-    }, beforeFrame, {timeout: 5000});
-    const after=await rig.locator('.frame-meta').last().innerText();
-    assert.equal(Number(after.match(/Frame:\s*(\d+)/)?.[1]),(beforeFrame+1)%64,
-      'Frame step should advance exactly one frame');
-    await rig.getByRole('button',{name:'Pink',exact:true}).click();
-    await page.waitForFunction(()=>document.querySelector('app-kenny-rig-preview svg image[href*="/parts/pink/"]')!==null);
-    assert((await rig.locator('svg image[href*="/parts/pink/"]').count())>=19,'Pink reuses the identical 18 body parts');
-    await rig.getByRole('button',{name:'Weiß',exact:true}).click();
-    await page.waitForFunction(()=>document.querySelector('app-kenny-rig-preview svg image[href*="/parts/white/"]')!==null);
-    assert((await rig.locator('svg image[href*="/parts/white/"]').count())>=19,'Stored zebra ID maps to white');
-    await rig.getByRole('button',{name:/Gelenke/}).click();
-    await page.waitForFunction(() =>
-      document.querySelectorAll('app-kenny-rig-preview svg .rig-joint').length >= 17,
-      null, {timeout: 5000});
-    assert(await rig.locator('svg .rig-joint').count()>=17,'Joint debug controls must work');
-    await rig.getByRole('button',{name:'Blau',exact:true}).click();
-    await page.waitForFunction(()=>document.querySelector('app-kenny-rig-preview svg image[href*="/parts/blue/"]')!==null);
-    await page.screenshot({path:path.join(shots,'kenny-rig-approved-master-1280.png'),fullPage:true});
-    await page.setViewportSize({width:390,height:844});
-    await page.screenshot({path:path.join(shots,'kenny-rig-approved-master-390.png'),fullPage:true});
-    assert.equal(missingRigImages.length,0,'Rig PNG requests must resolve on GitHub Pages base path');
-    assert.deepEqual(errors,[],'Browser runtime error in rig');
-    console.log('OK: real Kenny rig renders from 18 original PNG parts, frame step and all skin palettes work.');
+    assert.equal(await page.getByRole('button',{name:/Rig testen|Test · Kenny-Rig|Skin-Auswahl/}).count(),0,'Retired test mode must not be exposed');
+    assert.equal(await page.locator('app-kenny-rig-preview').count(),0);
+    assert(await page.locator('.dino-designer-skin-grid button').count()>0,'Skin selection remains available');
+    await page.screenshot({path:path.join(shots,'kenny-rig-retired-designer-1280.png'),fullPage:true});
+    await page.locator('.designer-back').click();
+    assert.equal(missingRigImages.length,0);
+    assert.deepEqual(errors,[],'Browser runtime error in designer');
+    console.log('PASS: retired rig UI is absent; the regular skin designer remains available.');
     await context.close();
   } finally { await browser.close(); await new Promise(resolve=>server.close(resolve)); }
 })().catch(e=>{console.error(e);process.exitCode=1;});

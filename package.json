@@ -2,6 +2,12 @@
   "name": "studyverse",
   "version": "0.0.0",
   "scripts": {
+    "prepare:kenny-frames": "node scripts/prepare-kenny-reindeer-frames.cjs",
+    "preng": "npm run prepare:kenny-frames",
+    "prestart": "npm run prepare:kenny-frames",
+    "prebuild": "npm run prepare:kenny-frames",
+    "prewatch": "npm run prepare:kenny-frames",
+    "pretest": "npm run prepare:kenny-frames",
     "ng": "ng",
     "start": "ng serve",
     "build": "ng build",

@@ -22,7 +22,7 @@ import { TRAINERS, TrainerDef, achievementValue, mathsProgress, fossilQuizProgre
 import { StudyverseCloud, CloudSnapshot, PublicPlayer, PublicShowcase, PublicCourseProgress, AccountNotice, CLOUD_DAILY_KEY, CLOUD_SESSION_KEY, cloudError, isAllowedNickname } from './cloud';
 import { KENNY_SEASON, KENNY_THRESHOLDS, KENNY_ODDS, KENNY_ITEMS, KENNY_EVENT_ITEMS, KENNY_ZEBRA_SKIN, KENNY_BLUE_SKIN, KENNY_BLUE_AVATAR, KENNY_SKIN_AVATARS, DinoSeasonState,
   freshDinoState, normalizeDinoState, dinoLevel, nextDinoLevel, isKennyActive, cashbackDue, kennyCountdown,
-  eligibleDinoItems, actualDinoOdds, drawDinoReward, settleDinoSeason, hasKennyCompanion, kennyStaysAfterSeason, kennyAvatarForSkin, kennyAvatarSkin, kennyPortrait, isEightFrameReindeerAtlas } from './dino-season';
+  eligibleDinoItems, actualDinoOdds, drawDinoReward, settleDinoSeason, hasKennyCompanion, kennyStaysAfterSeason, kennyAvatarForSkin, kennyAvatarSkin, kennyPortrait } from './dino-season';
 
 type View =
   | 'dashboard'
@@ -185,33 +185,7 @@ export class App implements OnInit,OnDestroy {
      this.changeDetector.markForCheck();
    }
  }
- // Inspect the exact CSS URLs emitted by Angular (including hashed media paths).
- // The idle and feed atlases are independent so four-frame cached files still work.
- private detectReindeerAtlases():void {
-   const stage=document.createElement('div');
-   stage.className='kenny-stage';
-   stage.style.cssText='position:absolute;visibility:hidden;pointer-events:none;width:0;height:0;overflow:hidden';
-   const sprite=document.createElement('div');
-   sprite.className='kenny-sprite';
-   sprite.dataset['skin']='reindeer';
-   stage.append(sprite);
-   document.body.append(stage);
-   try {
-     for(const kind of ['idle','feed'] as const){
-       stage.classList.toggle('kenny-feeding',kind==='feed');
-       const background=getComputedStyle(sprite).backgroundImage;
-       if(!background.startsWith('url('))continue;
-       const url=background.slice(4,-1).replace(/^["']|["']$/g,'');
-       const atlas=new Image();
-       const flag='data-reindeer-'+kind+'-8';
-       atlas.onload=()=>document.documentElement.toggleAttribute(flag,isEightFrameReindeerAtlas(atlas.naturalWidth,atlas.naturalHeight));
-       atlas.onerror=()=>document.documentElement.removeAttribute(flag);
-       atlas.src=url;
-     }
-   } finally { stage.remove(); }
- }
  ngOnInit(){
-   this.detectReindeerAtlases();
    if (this.kennyPanel) {
      window.addEventListener('message', this.onKennyTab);
      void this.startKennyCollection();
@@ -1145,7 +1119,7 @@ export class App implements OnInit,OnDestroy {
 
  get lockerDefaults(){return defaultEquip();}
  get lockerCompanionItems(){return COMPANION_ITEMS.filter(item=>countItem(this.companionState,item.id)>=50);}
- equipLockerCosmetic(item:ShopItem){if(this.owns(item))this.buyOrEquip(item);}
+ equipLockerCosmetic(item:ShopItem){if(this.owns(item))this.buyOrEquip(item,false);}
  previewDropLabel(id:string):string {
    const labels:Record<string,string>={
      global:'STUDYVERSE GLOBAL',
@@ -1680,7 +1654,7 @@ export class App implements OnInit,OnDestroy {
      (item.group==='avatar'&&(item.id==='maths_avatar_pi'||item.id==='maths_owl')&&this.profile.equipped[key]===item.icon) ||
      item.id==='kenny_avatar'&&this.profile.equipped[key]==='🦖';
  }
- buyOrEquip(item:ShopItem){
+ buyOrEquip(item:ShopItem,notifyEquip=true){
   if(item.group==='dinoSkin'){
    if(this.owns(item))this.setKennySkin(this.active(item)?'blue':item.equip||'blue');
    return;
@@ -1703,7 +1677,7 @@ export class App implements OnInit,OnDestroy {
    const key=item.group,value=this.avatarEquipValue(item);
    this.profile.equipped[key]=this.active(item)?this.equipDefault(key):value;
    this.rememberEquipment(key);
-   this.alert(this.itemDisplayName(item)+' – Ausrüstung geändert.');
+   if(notifyEquip)this.alert(this.itemDisplayName(item)+' – Ausrüstung geändert.');
   }
   this.previewed=null;this.save();
  }

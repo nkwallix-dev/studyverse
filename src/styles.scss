@@ -2966,43 +2966,50 @@ html,body{margin:0;min-height:100%;background:#080d1c}body{font-family:Inter,"Se
 .shop-live-stage.miniature.effect[data-fx="maths_delta_fx"] .shop-live-fx span{font-size:14px}
 @media(prefers-reduced-motion:reduce){.shop-live-stage[data-fx="maths_chalk_fx"] .shop-live-fx span,.shop-live-stage[data-fx="maths_delta_fx"] .shop-live-fx span,.shop-live-stage .shop-live-fx span::before{animation:none!important}}
 
-.kenny-sprite[data-skin="reindeer"],.kenny-mini-sprite[data-skin="reindeer"]{background-image:url('assets/kenny/skins/kenny-reindeer-idle-strip.png')}
-.kenny-stage.kenny-feeding .kenny-sprite[data-skin="reindeer"]{background-image:url('assets/kenny/skins/kenny-reindeer-feed-strip.png')}
-
-/* The bundled Reindeer sheets contain eight frames. Always crop one frame, even before image decoding finishes. */
+/* Reindeer uses independently extracted, transparent frame images. A background
+   position is never animated for this skin, so a neighboring pose cannot leak in. */
 @keyframes kenny-reindeer-idle-frames{
-  0%{background-position:0% 0}
-  12.5%{background-position:14.285714% 0}
-  25%{background-position:28.571429% 0}
-  37.5%{background-position:42.857143% 0}
-  50%{background-position:57.142857% 0}
-  62.5%{background-position:71.428571% 0}
-  75%{background-position:85.714286% 0}
-  87.5%,100%{background-position:100% 0}
+  0%{background-image:url('assets/kenny/skins/reindeer-frames/reindeer-idle-0.png')}
+  12.5%{background-image:url('assets/kenny/skins/reindeer-frames/reindeer-idle-1.png')}
+  25%{background-image:url('assets/kenny/skins/reindeer-frames/reindeer-idle-2.png')}
+  37.5%{background-image:url('assets/kenny/skins/reindeer-frames/reindeer-idle-3.png')}
+  50%{background-image:url('assets/kenny/skins/reindeer-frames/reindeer-idle-4.png')}
+  62.5%{background-image:url('assets/kenny/skins/reindeer-frames/reindeer-idle-5.png')}
+  75%{background-image:url('assets/kenny/skins/reindeer-frames/reindeer-idle-6.png')}
+  87.5%,100%{background-image:url('assets/kenny/skins/reindeer-frames/reindeer-idle-7.png')}
 }
 @keyframes kenny-reindeer-feed-frames{
-  0%{background-position:0% 0}
-  30%{background-position:14.285714% 0}
-  43%{background-position:28.571429% 0}
-  52%{background-position:42.857143% 0}
-  60%{background-position:57.142857% 0}
-  69%{background-position:71.428571% 0}
-  79%{background-position:85.714286% 0}
-  90%,100%{background-position:100% 0}
+  0%{background-image:url('assets/kenny/skins/reindeer-frames/reindeer-feed-0.png')}
+  30%{background-image:url('assets/kenny/skins/reindeer-frames/reindeer-feed-1.png')}
+  43%{background-image:url('assets/kenny/skins/reindeer-frames/reindeer-feed-2.png')}
+  52%{background-image:url('assets/kenny/skins/reindeer-frames/reindeer-feed-3.png')}
+  60%{background-image:url('assets/kenny/skins/reindeer-frames/reindeer-feed-4.png')}
+  69%{background-image:url('assets/kenny/skins/reindeer-frames/reindeer-feed-5.png')}
+  79%{background-image:url('assets/kenny/skins/reindeer-frames/reindeer-feed-6.png')}
+  90%,100%{background-image:url('assets/kenny/skins/reindeer-frames/reindeer-feed-7.png')}
 }
 :is(.kenny-sprite,.kenny-mini-sprite)[data-skin="reindeer"]{
   aspect-ratio:512 / 688;
-  background-size:800% 100%;
-  animation-name:kenny-reindeer-idle-frames;
+  background-image:url('assets/kenny/skins/reindeer-frames/reindeer-idle-0.png');
+  background-size:contain;
+  background-position:center bottom;
+  animation:kenny-reindeer-idle-frames 6.4s steps(1,end) infinite;
 }
 .kenny-stage.kenny-feeding .kenny-sprite[data-skin="reindeer"]{
-  aspect-ratio:512 / 688;
-  background-size:800% 100%;
-  animation:kenny-reindeer-feed-frames 3.2s steps(1) both,kenny-feed-step 3.2s ease-in-out both;
+  background-image:url('assets/kenny/skins/reindeer-frames/reindeer-feed-0.png');
+  background-size:contain;
+  background-position:center bottom;
+  animation:kenny-reindeer-feed-frames 3.2s steps(1,end) both,kenny-feed-step 3.2s ease-in-out both;
+}
+/* Preload all 16 small frame images when a Reindeer sprite is mounted. */
+:is(.kenny-sprite,.kenny-mini-sprite)[data-skin="reindeer"]::before{
+  content:'';position:absolute;inset:0;opacity:0;pointer-events:none;
+  background-image:url('assets/kenny/skins/reindeer-frames/reindeer-idle-0.png'),url('assets/kenny/skins/reindeer-frames/reindeer-idle-1.png'),url('assets/kenny/skins/reindeer-frames/reindeer-idle-2.png'),url('assets/kenny/skins/reindeer-frames/reindeer-idle-3.png'),url('assets/kenny/skins/reindeer-frames/reindeer-idle-4.png'),url('assets/kenny/skins/reindeer-frames/reindeer-idle-5.png'),url('assets/kenny/skins/reindeer-frames/reindeer-idle-6.png'),url('assets/kenny/skins/reindeer-frames/reindeer-idle-7.png'),url('assets/kenny/skins/reindeer-frames/reindeer-feed-0.png'),url('assets/kenny/skins/reindeer-frames/reindeer-feed-1.png'),url('assets/kenny/skins/reindeer-frames/reindeer-feed-2.png'),url('assets/kenny/skins/reindeer-frames/reindeer-feed-3.png'),url('assets/kenny/skins/reindeer-frames/reindeer-feed-4.png'),url('assets/kenny/skins/reindeer-frames/reindeer-feed-5.png'),url('assets/kenny/skins/reindeer-frames/reindeer-feed-6.png'),url('assets/kenny/skins/reindeer-frames/reindeer-feed-7.png');
+  background-size:1px 1px;background-repeat:no-repeat;
 }
 @media(prefers-reduced-motion:reduce){
   :is(.kenny-sprite,.kenny-mini-sprite)[data-skin="reindeer"]{animation:none}
-  .kenny-stage.kenny-feeding .kenny-sprite[data-skin="reindeer"]{animation:kenny-reindeer-feed-frames 3.2s steps(1) both}
+  .kenny-stage.kenny-feeding .kenny-sprite[data-skin="reindeer"]{animation:kenny-reindeer-feed-frames 3.2s steps(1,end) both}
 }
 
 .universe[data-banner="christmas_fireplace"] .hero{background:linear-gradient(90deg,#280a14cc,transparent),url('/studyverse/cosmetics/banners/christmas_fireplace.jpg') center/cover!important}
