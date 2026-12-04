@@ -668,7 +668,6 @@
               <h2>{{profile.nickname}}</h2><p class="profile-current-title cosmetic-text" [attr.data-font]="profile.equipped['font'] || 'standard'">✦ {{title}}</p>
               <span class="pill">⚡ LEVEL {{level}}</span><div class="progress-track"><i [style.width.%]="levelProgress"></i></div>
               <div class="profile-stats"><div><b>{{profile.xp | number}}</b><small>Gesamt-XP</small></div><div><b>{{claimed}}</b><small>Cosmetics</small></div></div>
-              <div *ngIf="ownProfileEffect as effect" class="shop-live-stage own-profile-effect" [attr.data-fx]="effect.equip || effect.id" aria-hidden="true"><div class="shop-live-fx"><span *ngFor="let particle of previewParticleSlots" [style.--particle-index]="particle"><app-cosmetic-icon *ngIf="effect.id==='effect_coinrain';else ownEffectText" id="tasty_token" fallback="🪙" class="token-icon"/><ng-template #ownEffectText>{{previewParticle(effect,particle)}}</ng-template></span></div></div>
               <button type="button" class="btn secondary profile-style-link" (click)="openInventory()">🖌 Profil gestalten</button>
             </div>
             <section class="profile-panel profile-achievements-preview" aria-label="Achievement-Übersicht">

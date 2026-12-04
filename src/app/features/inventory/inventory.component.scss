@@ -108,3 +108,16 @@ button:disabled{opacity:.55;cursor:default}
 .locker-card-loadout strong{font-size:11px;line-height:1.25}
 .locker-origins{display:flex;flex-wrap:wrap;gap:6px}
 .locker-origins small{display:inline-flex;align-items:center;padding:4px 8px;border:1px solid var(--border);border-radius:7px;background:var(--card2);font-weight:700}
+
+/* Source pages use compact arrow navigation without moving the card grid. */
+.locker-heading{flex-wrap:wrap}
+.locker-collection-nav{display:grid;grid-template-columns:1fr minmax(0,auto) 1fr;align-items:center;gap:6px;flex:1 1 270px;min-width:0;text-align:center}
+.locker-collection-nav strong{font-size:clamp(11px,1vw,15px);overflow-wrap:anywhere}
+.locker-collection-nav button{white-space:nowrap;justify-self:start;padding:7px 8px}
+.locker-collection-nav .locker-filter-next{justify-self:end}
+.locker-collection-nav button:disabled{visibility:hidden}
+@media(max-width:600px){.locker-collection-nav{flex-basis:100%}.locker-collection-nav button{font-size:10px;padding:5px}}
+/* Banner names must fit on one line, including on narrow screens. */
+.locker-choices:has(>.locker-choice[data-category="banner"]){grid-template-columns:repeat(auto-fill,minmax(min(158px,100%),1fr))}
+.locker-choice[data-category="banner"]{container-type:inline-size}
+.locker-choice[data-category="banner"] .item-name{display:block;white-space:nowrap;overflow-wrap:normal;font-size:min(11px,4.7cqw)}

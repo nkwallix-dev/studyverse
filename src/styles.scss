@@ -2968,8 +2968,7 @@ html,body{margin:0;min-height:100%;background:#080d1c}body{font-family:Inter,"Se
 .kenny-sprite[data-skin="reindeer"],.kenny-mini-sprite[data-skin="reindeer"]{background-image:url('assets/kenny/skins/kenny-reindeer-idle-strip.png')}
 .kenny-stage.kenny-feeding .kenny-sprite[data-skin="reindeer"]{background-image:url('assets/kenny/skins/kenny-reindeer-feed-strip.png')}
 
-/* Reindeer has its own eight-frame timeline. Four-frame cached atlases retain
-   the original animation until the new PNG dimensions have been verified. */
+/* The bundled Reindeer sheets contain eight frames. Always crop one frame, even before image decoding finishes. */
 @keyframes kenny-reindeer-idle-frames{
   0%{background-position:0% 0}
   12.5%{background-position:14.285714% 0}
@@ -2990,24 +2989,19 @@ html,body{margin:0;min-height:100%;background:#080d1c}body{font-family:Inter,"Se
   79%{background-position:85.714286% 0}
   90%,100%{background-position:100% 0}
 }
-html[data-reindeer-idle-8] :is(.kenny-sprite,.kenny-mini-sprite)[data-skin="reindeer"]{
+:is(.kenny-sprite,.kenny-mini-sprite)[data-skin="reindeer"]{
   aspect-ratio:512 / 688;
   background-size:800% 100%;
   animation-name:kenny-reindeer-idle-frames;
 }
-html[data-reindeer-idle-8] .kenny-stage.kenny-feeding .kenny-sprite[data-skin="reindeer"]{
-  background-size:400% 100%;
-  animation:kenny-feed-frames 3.2s steps(1) both,kenny-feed-step 3.2s ease-in-out both;
-}
-html[data-reindeer-feed-8] .kenny-stage.kenny-feeding .kenny-sprite[data-skin="reindeer"]{
+.kenny-stage.kenny-feeding .kenny-sprite[data-skin="reindeer"]{
   aspect-ratio:512 / 688;
   background-size:800% 100%;
   animation:kenny-reindeer-feed-frames 3.2s steps(1) both,kenny-feed-step 3.2s ease-in-out both;
 }
 @media(prefers-reduced-motion:reduce){
-  html[data-reindeer-idle-8] :is(.kenny-sprite,.kenny-mini-sprite)[data-skin="reindeer"]{animation:none}
-  html[data-reindeer-idle-8] .kenny-stage.kenny-feeding .kenny-sprite[data-skin="reindeer"]{animation:kenny-feed-frames 3.2s steps(1) both}
-  html[data-reindeer-feed-8] .kenny-stage.kenny-feeding .kenny-sprite[data-skin="reindeer"]{animation:kenny-reindeer-feed-frames 3.2s steps(1) both}
+  :is(.kenny-sprite,.kenny-mini-sprite)[data-skin="reindeer"]{animation:none}
+  .kenny-stage.kenny-feeding .kenny-sprite[data-skin="reindeer"]{animation:kenny-reindeer-feed-frames 3.2s steps(1) both}
 }
 
 .universe[data-banner="christmas_fireplace"] .hero{background:linear-gradient(90deg,#280a14cc,transparent),url('/studyverse/cosmetics/banners/christmas_fireplace.jpg') center/cover!important}

@@ -65,12 +65,29 @@ export class InventoryComponent implements OnChanges {
   category = '';
   selectedId = '';
   private choiceOrder: string[] = [];
+  collectionFilter: 'learning' | 'exclusive' = 'learning';
+
+  isExclusive(card: InventoryCard): boolean {
+    return card.item.drop === 'kenny-2026' || card.item.drop === 'exclusive' || card.item.drop.startsWith('christmas-');
+  }
+
+  setCollectionFilter(filter: 'learning' | 'exclusive'): void {
+    this.collectionFilter = filter;
+  }
+
+  get visibleCards() {
+    return this.categoryCards.filter(card => this.isExclusive(card) === (this.collectionFilter === 'exclusive'));
+  }
   ngOnChanges(changes: SimpleChanges): void {
     if (changes['initialCategory'] || changes['initialItem']) {
       const group = this.initialCategory === 'dinoSkin' ? 'skin' : this.initialCategory;
       if (this.slots.some(slot => slot.id === group) || ['skin', 'offense', 'defense'].includes(group)) {
         this.open(group);
-        if (this.initialItem) this.selectedId = group === 'skin' ? this.initialItem.replace(/^kenny_skin_/, '') : this.initialItem;
+        if (this.initialItem) {
+          this.selectedId = group === 'skin' ? this.initialItem.replace(/^kenny_skin_/, '') : this.initialItem;
+          const card = this.categoryCards.find(c => c.item.id === this.initialItem);
+          if (card && this.isExclusive(card)) this.collectionFilter = 'exclusive';
+        }
       } else {
         this.back();
       }
@@ -113,6 +130,7 @@ export class InventoryComponent implements OnChanges {
   open(group: string): void {
     if(group==='skin'){this.designerRequested.emit();return;}
     this.category = group;
+    this.collectionFilter = 'learning';
     this.choiceOrder = [];
     this.refreshChoiceOrder();
     this.selectedId = group === 'skin' ? this.kennySkin : this.equipped(group)?.item.id || '';
@@ -129,7 +147,7 @@ export class InventoryComponent implements OnChanges {
     this.selectedId = equipped ? '' : item.id;
     this.companionRequested.emit({ item: equipped ? null : item.id, slot: slot.id });
   }
-  back(): void { this.category = ''; this.selectedId = ''; this.choiceOrder = []; }
+  back(): void { this.category = ''; this.selectedId = ''; this.choiceOrder = []; this.collectionFilter = 'learning'; }
   value(group: string): string {
     const item = this.candidate?.item;
     return item?.group === group && group !== 'avatar' ? item.equip || item.id : this.equipment[group] || this.defaults[group] || 'none';

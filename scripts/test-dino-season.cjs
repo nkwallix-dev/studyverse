@@ -144,7 +144,7 @@ for(const anim of ['idle','feed']){
 const portrait=fs.readFileSync('public/kenny/skins/kenny-reindeer-portrait.png');
 const avatar=fs.readFileSync('public/cosmetics/avatars/kenny_reindeer_avatar.png');
 assert(portrait.readUInt32BE(16)>=540&&avatar.readUInt32BE(16)>=540);
-assert(!portrait.equals(avatar),'Avatar and stage portrait are separate renders');
+assert(portrait.equals(avatar),'Reindeer avatar must use the approved full-body portrait, not the old close-up');
 assert.equal(d.kennyPortrait('reindeer'),'kenny/skins/kenny-reindeer-portrait.png');
 assert.equal(d.isEightFrameReindeerAtlas(4096,688),true);
 assert.equal(d.isEightFrameReindeerAtlas(4328,727),true);
@@ -152,4 +152,4 @@ assert.equal(d.isEightFrameReindeerAtlas(2164,727),false);
 assert.equal(d.isEightFrameReindeerAtlas(2048,688),false);
 assert(appTS.includes('getComputedStyle(sprite).backgroundImage'),'Detect the actual bundled CSS atlas URL');
 assert(css.includes('kenny-reindeer-idle-frames')&&css.includes('kenny-reindeer-feed-frames'));
-console.log('PASS: Reindeer eight-frame atlases, independent portrait/avatar and bundled asset detection.');
+console.log('PASS: Reindeer eight-frame atlases, full-body portrait/avatar and bundled asset detection.');

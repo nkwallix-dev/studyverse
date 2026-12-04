@@ -46,14 +46,21 @@
       }
     } @else {
       <div class="locker-heading">
-        <button type="button" class="locker-action" (click)="back()">← Zum Spind</button>
+        <button type="button" class="locker-action locker-back" (click)="back()">← Zum Spind</button>
         <h2>{{ selectedSlot?.label || companionCategory?.label || 'Kenny · Skins' }}</h2>
+        @if (selectedSlot) {
+          <nav class="locker-collection-nav" aria-label="Item-Herkunft">
+            <button type="button" class="locker-action locker-filter-prev" [disabled]="collectionFilter === 'learning'" (click)="setCollectionFilter('learning')" aria-label="Lernwelten anzeigen">← <span>Lernwelten</span></button>
+            <strong aria-live="polite">{{ collectionFilter === 'learning' ? 'Lernwelten' : 'Exklusive Gegenstände' }}</strong>
+            <button type="button" class="locker-action locker-filter-next" [disabled]="collectionFilter === 'exclusive'" (click)="setCollectionFilter('exclusive')" aria-label="Exklusive Gegenstände anzeigen"><span>Exklusiv</span> →</button>
+          </nav>
+        }
       </div>
       <div class="locker-picker" role="region" aria-label="Besessene Items" tabindex="0">
         @if (selectedSlot) {
-          <div class="locker-choices" *ngIf="categoryCards.length; else empty">
-            @for (card of categoryCards; track card.item.id) {
-              <button type="button" class="locker-choice locker-slot" [class.equipped]="card.equipped" [class.selected]="selectedId === card.item.id" [attr.aria-pressed]="selectedId === card.item.id" [attr.data-category]="card.item.group" [attr.data-item]="card.item.id" (click)="choose(card)">
+          <div class="locker-choices" *ngIf="visibleCards.length; else empty">
+            @for (card of visibleCards; track card.item.id) {
+              <button type="button" class="locker-choice locker-slot" [class.equipped]="card.equipped" [class.selected]="selectedId === card.item.id" [attr.data-exclusive]="isExclusive(card)" [attr.aria-pressed]="selectedId === card.item.id" [attr.data-category]="card.item.group" [attr.data-item]="card.item.id" (click)="choose(card)">
                 <span class="slot-art"><app-cosmetic-art [item]="card.item" [equippedTitle]="equippedTitle" [equippedFont]="equipment['font'] || 'standard'" /></span>
                 <span class="locker-item-detail"><strong class="item-name" [title]="card.item.name">{{ card.item.name }}</strong>
                   <small class="equipped-status" [class.status-placeholder]="!card.equipped" [attr.aria-hidden]="!card.equipped">✓ Ausgerüstet</small></span>
@@ -61,7 +68,7 @@
             }
           </div>
           <ng-template #empty>
-            <p>Du besitzt noch keine Items in dieser Kategorie.</p>
+            <p>Du besitzt noch keine Items in dieser Auswahl.</p>
             <button type="button" class="locker-action" (click)="shopRequested.emit()">Zum Item-Shop ↗</button>
           </ng-template>
         } @else {

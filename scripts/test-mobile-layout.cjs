@@ -315,7 +315,7 @@ async function main(){
      await page.locator('.locker-grid [data-slot="avatar"]').click();
      await page.locator('.locker-picker').waitFor();
      assert.equal(await page.locator('.locker-preview').count(),1);
-     await page.locator('.locker-heading button').click();
+     await page.locator('.locker-back').click();
      await page.locator('.locker-grid').waitFor();
      assert.equal(await page.locator('.locker-grid .locker-slot').count(),8);
      if(width===390)await page.screenshot({path:path.join(screenshots,'spind-390.png')});
@@ -482,11 +482,15 @@ async function main(){
         },null,{timeout:5000});
       }
       const beforeEquip=await comparisonPage.evaluate(()=>JSON.parse(localStorage.getItem('studyverse_profile_v1')));
-      const itemId=await cards.filter({hasNot:comparisonPage.locator('.equipped-status')}).first().getAttribute('data-item');
+      const itemId=await cards.filter({has:comparisonPage.locator('.status-placeholder')}).first().getAttribute('data-item');
       assert(itemId,'Unequipped cosmetic must have a stable ID');
       const card=cards.and(comparisonPage.locator('[data-item="'+itemId+'"]'));
+      const originalOrder=await cards.evaluateAll(nodes=>nodes.map(n=>n.dataset.item));
+      const originalSizes=await cards.evaluateAll(nodes=>nodes.map(n=>[n.offsetWidth,n.offsetHeight]));
       await card.click();
       await card.and(comparisonPage.locator('.selected')).waitFor();
+      assert.deepEqual(await cards.evaluateAll(nodes=>nodes.map(n=>n.dataset.item)),originalOrder,'Equip keeps picker order');
+      assert.deepEqual(await cards.evaluateAll(nodes=>nodes.map(n=>[n.offsetWidth,n.offsetHeight])),originalSizes,'Equip keeps tile dimensions');
       await card.locator('.equipped-status').waitFor();
       assert.equal(await comparisonPage.locator('.shop-preview-modal').count(),0,'Spind uses inline preview');
       const stage=comparisonPage.locator('.locker-stage');
@@ -505,7 +509,18 @@ async function main(){
       assert.deepEqual(saved.inventory,baseline.inventory);
       assert.equal(saved.tokens,baseline.tokens);
       if(width===390)await comparisonPage.screenshot({path:path.join(screenshots,'spind-'+group+'-390.png')});
-      await comparisonPage.locator('.locker-heading button').click();
+      await comparisonPage.locator('.locker-back').click();
+      await comparisonPage.locator('.locker-grid [data-slot="'+group+'"]').click();
+      assert.equal(await cards.first().getAttribute('data-item'),itemId,'Reopening pins equipped item');
+      if(group==='title'||group==='avatar'||group==='banner'){
+        await comparisonPage.locator('.locker-filter-next').click();
+        await cards.first().waitFor();
+        assert((await cards.evaluateAll(nodes=>nodes.map(n=>n.dataset.exclusive))).every(value=>value==='true'),'Only exclusive items on exclusive page');
+        await comparisonPage.locator('.locker-filter-prev').click();
+        assert((await cards.evaluateAll(nodes=>nodes.map(n=>n.dataset.exclusive))).every(value=>value==='false'),'Only nonexclusive items on learning page');
+      }
+      if(group==='banner')assert(await cards.evaluateAll(nodes=>nodes.every(n=>{const el=n.querySelector('.item-name');return getComputedStyle(el).whiteSpace==='nowrap'&&el.scrollWidth<=el.clientWidth+1;})),'Full banner name on one line');
+      await comparisonPage.locator('.locker-back').click();
     }
     await check(comparisonPage, 'Velvet Voltage inventory ' + width);
     await comparisonContext.close();
@@ -913,9 +928,10 @@ async function main(){
   await colorPage.locator('.navigation button[aria-label="Spind"]').click();
   await colorPage.locator('.locker-grid [data-slot="avatar"]').click();
   await colorPage.locator('.locker-choice').first().waitFor({state:'visible'});
+  await colorPage.locator('.locker-filter-next').click();
   assert.equal(await colorPage.locator('.locker-choice').filter({hasText:'Kenny Pink'}).count(),1,'The matching avatar remains in the avatar slot');
   assert.equal(await colorPage.locator('.locker-choice[data-category="dinoSkin"]').count(),0,'Dino skins use their own companion slot');
-  await colorPage.locator('.locker-heading button').click();
+  await colorPage.locator('.locker-back').click();
   await colorPage.locator('.locker-companions [data-slot="skin"]').click();
   await colorPage.locator('.dino-designer-skin-grid button').filter({hasText:'Kenny Pink'}).waitFor();
   await colorPage.locator('.designer-back').click();
@@ -1058,7 +1074,7 @@ async function main(){
   assert.notEqual(lockerAfter.equipped.avatar,lockerBefore.equipped.avatar);
   await lockerPanda.click();
   await lockerPanda.locator('.equipped-status').waitFor({state:'hidden'});
-  await maxPage.locator('.locker-heading button').click();
+  await maxPage.locator('.locker-back').click();
   await maxPage.locator('.locker-grid [data-slot="banner"]').click();
   const lockerThumb=maxPage.locator('.locker-choice[data-category="banner"] app-cosmetic-banner img').first();
   assert(await lockerThumb.evaluate(async el=>{await el.decode();return el.naturalWidth>el.naturalHeight;}),'Real banner asset');
@@ -1066,7 +1082,7 @@ async function main(){
   await maxPage.locator('.locker-choice.selected').filter({hasText:'Molekül-Matrix'}).waitFor();
   await maxPage.locator('.locker-source').filter({hasText:'Durch Kenny freigeschaltet'}).waitFor();
   assert((await maxPage.locator('.locker-source').innerText()).includes('Durch Kenny freigeschaltet'));
-  await maxPage.locator('.locker-heading button').click();
+  await maxPage.locator('.locker-back').click();
   await maxPage.locator('.locker-grid .locker-slot').first().waitFor({state:'visible'});
   for(const width of [320,390]) {
     await maxPage.setViewportSize({width,height:475});
