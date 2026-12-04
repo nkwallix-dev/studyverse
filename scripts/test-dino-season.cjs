@@ -134,25 +134,23 @@ assert(css.includes('kenny-drone-flight')&&css.includes('kenny-meat-drop'),
  'Feeding drone and meat animation must keep working');
 console.log('PASS: Kenny odds, professor exclusions, unique items, levels, cashback and one-time finale.');
 
+// Use the very same asset generator as npm prebuild, including in direct CI test runs.
+require('node:child_process').execFileSync(process.execPath,['scripts/prepare-kenny-reindeer-frames.cjs'],{stdio:'inherit'});
 for(const anim of ['idle','feed']){
- const png=fs.readFileSync('src/assets/kenny/skins/kenny-reindeer-'+anim+'-strip.png');
- // Independent eight-frame reindeer atlas, not the four-frame blue atlas.
- assert.equal(png.readUInt32BE(16),4096,'Eight 512px wide frames');
- assert.equal(png.readUInt32BE(20),688,'Matching frame height');
- assert(png.length>100000,'Rentier sheet must be genuine high-resolution artwork');
+ const png=fs.readFileSync('src/assets/kenny/skins/reindeer-frames/kenny-reindeer-'+anim+'-strip.png');
+ const blue=fs.readFileSync('src/assets/kenny/skins/kenny-blue-'+anim+'-strip.png');
+ assert.equal(png.readUInt32BE(16),blue.readUInt32BE(16));
+ assert.equal(png.readUInt32BE(20),blue.readUInt32BE(20));
+ assert(d.isFourFrameKennyAtlas(png.readUInt32BE(16),png.readUInt32BE(20)));
+ assert(png.length>100000&&!png.equals(blue),'Genuine new four-pose Reindeer artwork');
+ assert(css.includes('kenny-reindeer-'+anim+'-strip.png'));
 }
 const portrait=fs.readFileSync('public/kenny/skins/kenny-reindeer-portrait.png');
 const avatar=fs.readFileSync('public/cosmetics/avatars/kenny_reindeer_avatar.png');
 assert(portrait.readUInt32BE(16)>=540&&avatar.readUInt32BE(16)>=540);
-assert(portrait.equals(avatar),'Reindeer avatar must use the approved full-body portrait, not the old close-up');
+assert(portrait.equals(avatar),'Keep the approved Reindeer portrait/avatar unchanged');
 assert.equal(d.kennyPortrait('reindeer'),'kenny/skins/kenny-reindeer-portrait.png');
-assert.equal(d.isEightFrameReindeerAtlas(4096,688),true);
-assert.equal(d.isEightFrameReindeerAtlas(4328,727),true);
-assert.equal(d.isEightFrameReindeerAtlas(2164,727),false);
-assert.equal(d.isEightFrameReindeerAtlas(2048,688),false);
-const frameGenerator=fs.readFileSync('scripts/prepare-kenny-reindeer-frames.cjs','utf8');
-assert(frameGenerator.includes('transparent gutter')&&frameGenerator.includes('.extract('),'Extract complete poses before Angular builds');
-for(const kind of ['idle','feed'])for(let i=0;i<8;i++)assert(css.includes('reindeer-'+kind+'-'+i+'.png'),'Independent frame '+kind+i);
+assert.equal(d.isFourFrameKennyAtlas(4096,688),false);
+assert(!css.includes('kenny-reindeer-idle-frames')&&!css.includes('kenny-reindeer-feed-frames'),'Use shared animations, not special timing');
 assert(!designer.includes('Rig testen')&&!designer.includes('app-kenny-rig-preview'),'Retired rig controls must not be in the designer');
-assert(css.includes('kenny-reindeer-idle-frames')&&css.includes('kenny-reindeer-feed-frames'));
-console.log('PASS: Reindeer eight-frame atlases, full-body portrait/avatar and independent frame extraction.');
+console.log('PASS: Reindeer regenerated with the same four original poses and shared animation timing.');

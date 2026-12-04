@@ -51,9 +51,9 @@ export function kennyAvatarForSkin(id:string|undefined):ShopItem|undefined{
   return KENNY_SKIN_AVATARS.find(item=>id==='kenny_skin_'+item.id.slice('kenny_avatar_'.length));
 }
 export type KennySkin='blue'|'pink'|'green'|'red'|'zebra'|'reindeer';
-/** Reindeer uses a dedicated eight-frame sheet, with a legacy HD layout supported. */
-export function isEightFrameReindeerAtlas(width:number,height:number):boolean{
-  return (width===4096&&height===688)||(width===4328&&height===727);
+/** Every Kenny idle/feed atlas has four 541 × 727 cells. */
+export function isFourFrameKennyAtlas(width:number,height:number):boolean{
+  return width===2164&&height===727;
 }
 /** Keep the full-body Reindeer portrait separate from its close-up profile avatar. */
 export function kennyPortrait(skin:string|null):string{

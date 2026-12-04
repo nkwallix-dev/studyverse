@@ -957,40 +957,44 @@ async function main(){
    crypto.getRandomValues=array=>{if(array instanceof Uint32Array){array[0]=0;return array;}return original(array);};
   },[...allIds,'kenny_avatar'].filter(id=>!['kenny_skin_reindeer','kenny_avatar_reindeer','kenny_winter_banner'].includes(id)));
   await deerPage.goto(base,{waitUntil:'load'});
-  // Sample every animation frame on the actual feeding stage selector.
+  // Compare all four Reindeer poses to the shared Blue Kenny animation in Chromium.
   const deerFrames=await deerPage.evaluate(async()=>{
     const play=document.createElement('div'),stage=document.createElement('div'),sprite=document.createElement('div');
-    play.className='kenny-play';stage.className='kenny-stage';sprite.className='kenny-sprite';sprite.dataset.skin='reindeer';
+    play.className='kenny-play';stage.className='kenny-stage';sprite.className='kenny-sprite';
     play.style.cssText='position:absolute;width:420px;height:340px;visibility:hidden;pointer-events:none';
     stage.style.height='340px';stage.append(sprite);play.append(stage);document.body.append(play);
     try {
       const result={};
-      for(const [kind,times,duration] of [['idle',[0,12.5,25,37.5,50,62.5,75,87.5],6400],['feed',[0,30,43,52,60,69,79,90],3200]]){
-        stage.classList.toggle('kenny-feeding',kind==='feed');
-        getComputedStyle(sprite).animationName;
-        const animation=sprite.getAnimations().find(a=>a.animationName==='kenny-reindeer-'+kind+'-frames');
-        if(!animation)throw Error('Missing Reindeer '+kind+' animation');
-        animation.pause();
-        await animation.ready;
-        const frames=[];
-        for(let i=0;i<times.length;i++){
-          const next=times[i+1]??100;
-          animation.currentTime=(times[i]+next)/200*duration;
-          const style=getComputedStyle(sprite),url=style.backgroundImage.match(/^url\(["']?(.*?)["']?\)$/)?.[1];
-          if(!url)throw Error('Expected exactly one frame URL: '+style.backgroundImage);
-          const image=new Image();image.src=url;await image.decode();
-          frames.push({url,width:image.naturalWidth,height:image.naturalHeight,size:style.backgroundSize});
+      for(const [kind,times,duration,name] of [['idle',[10,35,58,85],6400,'kenny-look'],['feed',[10,45,68,90],3200,'kenny-feed-frames']]){
+        for(const skin of ['blue','reindeer']){
+          sprite.dataset.skin=skin;
+          stage.classList.toggle('kenny-feeding',kind==='feed');
+          getComputedStyle(sprite).animationName;
+          const animation=sprite.getAnimations().find(a=>a.animationName===name);
+          if(!animation)throw Error('Missing shared '+kind+' animation for '+skin);
+          animation.pause();await animation.ready;
+          const frames=[];
+          for(const time of times){
+            animation.currentTime=time/100*duration;
+            const style=getComputedStyle(sprite),url=style.backgroundImage.match(/^url\(["']?(.*?)["']?\)$/)?.[1];
+            if(!url)throw Error('Expected sprite strip: '+style.backgroundImage);
+            const image=new Image();image.src=url;await image.decode();
+            frames.push({url,width:image.naturalWidth,height:image.naturalHeight,size:style.backgroundSize,position:style.backgroundPosition,ratio:style.aspectRatio});
+          }
+          result[skin+'-'+kind]=frames;
         }
-        result[kind]=frames;
       }
       return result;
     }finally{play.remove();}
   });
   for(const kind of ['idle','feed']){
-    assert.equal(new Set(deerFrames[kind].map(f=>f.url)).size,8,'Eight distinct Reindeer '+kind+' frames');
-    deerFrames[kind].forEach((f,i)=>{
-      assert(f.url.includes('reindeer-'+kind+'-'+i),'Frame '+i+' must never show a neighboring pose: '+f.url);
-      assert.equal(f.width,512);assert.equal(f.height,688);assert.equal(f.size,'contain');
+    const frames=deerFrames['reindeer-'+kind],blue=deerFrames['blue-'+kind];
+    assert.equal(new Set(frames.map(f=>f.url)).size,1,'One shared-layout strip per animation');
+    assert.equal(new Set(frames.map(f=>f.position)).size,4,'Four distinct sprite positions');
+    frames.forEach((f,i)=>{
+      assert(f.url.includes('kenny-reindeer-'+kind+'-strip'),'Correct Reindeer sheet: '+f.url);
+      assert.equal(f.width,2164);assert.equal(f.height,727);
+      assert.equal(f.size,blue[i].size);assert.equal(f.position,blue[i].position);assert.equal(f.ratio,blue[i].ratio);
     });
   }
   await deerPage.locator('.navigation button[aria-label="Dino-Verse"]').click();
