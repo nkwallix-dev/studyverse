@@ -6,7 +6,9 @@ const {doc,getDoc,setDoc,updateDoc,deleteDoc,writeBatch,Timestamp}=require('fire
 const {splitSnapshot,joinSnapshot}=require('./firestore-snapshot-v2.cjs');
 async function run(){
   if(!process.env.FIRESTORE_EMULATOR_HOST)throw Error('Emulator required; no production tests');
-  const env=await initializeTestEnvironment({projectId:'demo-studyverse-v2',firestore:{rules:fs.readFileSync('firebase/firestore-v2.candidate.rules','utf8')}});
+  const rulesPath=process.env.FIRESTORE_RULES_FILE||'firebase/firestore-v2.candidate.rules';
+  if(!['firestore.rules','firebase/firestore-v2.candidate.rules'].includes(rulesPath))throw Error('Unexpected rules test file');
+  const env=await initializeTestEnvironment({projectId:'demo-studyverse-v2',firestore:{rules:fs.readFileSync(rulesPath,'utf8')}});
   try {
     await env.clearFirestore();
     const db=env.authenticatedContext('owner').firestore(),other=env.authenticatedContext('foreign').firestore(),anon=env.unauthenticatedContext().firestore();

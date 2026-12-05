@@ -32,7 +32,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: '22'
+          node-version: '24'
           cache: npm
       - uses: actions/setup-java@v4
         with:
@@ -46,8 +46,12 @@ jobs:
           node scripts/test-account-warning.cjs
       - name: Install Firebase CLI
         run: npm install --global firebase-tools
-      - name: Compile Firestore rules in the emulator
-        run: firebase emulators:exec --only firestore --project demo-studyverse-rules "node -e \"console.log('Firestore emulator started')\""
+      - name: Install emulator-only test SDK
+        run: npm install --no-save --package-lock=false firebase @firebase/rules-unit-testing
+      - name: Validate exact production Rules in an isolated demo project
+        env:
+          FIRESTORE_RULES_FILE: firestore.rules
+        run: firebase emulators:exec --only firestore --project demo-studyverse-v2 "node scripts/test-firestore-v2-rules.cjs"
 
   deploy:
     needs: validate
@@ -63,7 +67,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: '22'
+          node-version: '24'
       - name: Authenticate via GitHub OIDC
         uses: google-github-actions/auth@v2
         with:

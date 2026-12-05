@@ -137,9 +137,10 @@ async function run({token,fetcher=fetch,base=BASE,project=PROJECT,readOnly=false
    if(schema!=='2'||!validUid(uid||'')){skipped++;continue;}
    const ownerUrl=base+'/users/'+encodeURIComponent(uid);
    const getRawPart=async path=>{
+    if(typeof path!=='string'||! /^(state\/[a-z-]+|(?:learning|seasons|segments)\/id-[A-Za-z0-9_.!~*'()%\-]*|companions\/kenny-2026)$/.test(path))throw Error('Invalid v2 rank part path');
     const d=await api(ownerUrl+'/'+path.split('/').map(encodeURIComponent).join('/'));
     if(!d)return null;
-    if(d.fields?.schemaVersion?.integerValue!=='2'||typeof d.fields?.payload?.stringValue!=='string')throw Error('Invalid v2 rank part');
+    if(d.name!==doc.name+'/'+path||d.fields?.schemaVersion?.integerValue!=='2'||typeof d.fields?.payload?.stringValue!=='string')throw Error('Invalid v2 rank part');
     return d.fields.payload.stringValue;
    };
    const getPart=async path=>{
