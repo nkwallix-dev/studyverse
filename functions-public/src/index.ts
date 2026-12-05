@@ -13,7 +13,11 @@ async function projectLevel(uid:string):Promise<void>{
   await db.runTransaction(async tx=>{
     const [userSnap,cardSnap]=await tx.getAll(user,card);
     if(!userSnap.exists||!cardSnap.exists)return;
-    const xp=provisionalXp(userSnap.data());
+    let xp=provisionalXp(userSnap.data());
+    if(userSnap.get('schemaVersion')===2){
+      const wallet=await tx.get(user.collection('state').doc('wallet'));
+      try{const value=JSON.parse(wallet.get('payload'))?.xp;xp=Number.isSafeInteger(value)&&value>=0?value:null;}catch{xp=null;}
+    }
     if(xp===null)return;
     const level=levelFor(xp);
     if(cardSnap.get('level')===level)return;
@@ -24,7 +28,7 @@ async function projectLevel(uid:string):Promise<void>{
 /** Progress updates become visible without waiting for an unreliable cron run. */
 export const projectLevelOnSave=onDocumentWritten(
   {document:'users/{uid}',region},async event=>{
-    if(provisionalXp(event.data?.before.data())===provisionalXp(event.data?.after.data()))return;
+    if(event.data?.after.get('schemaVersion')!==2&&provisionalXp(event.data?.before.data())===provisionalXp(event.data?.after.data()))return;
     await projectLevel(event.params.uid);
   });
 

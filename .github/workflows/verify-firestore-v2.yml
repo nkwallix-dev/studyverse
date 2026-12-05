@@ -1,0 +1,32 @@
+name: Verify Firestore v2 candidate (emulator only)
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'firebase/firestore-v2.*'
+      - 'firebase-v2-emulator.json'
+      - 'scripts/*firestore*.cjs'
+      - 'public/shared/firestore-data.js'
+      - '.github/workflows/verify-firestore-v2.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  candidate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Install emulator-only test tools
+        run: npm install --no-save --package-lock=false firebase-tools firebase @firebase/rules-unit-testing
+      - name: Test Firestore v2 without production credentials
+        run: npx firebase emulators:exec --config firebase-v2-emulator.json --only firestore --project demo-studyverse-v2 "node scripts/test-firestore-v2-rules.cjs"

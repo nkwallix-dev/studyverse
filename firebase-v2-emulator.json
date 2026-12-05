@@ -1,0 +1,15 @@
+{
+  "firestore": {
+    "rules": "firebase/firestore-v2.candidate.rules",
+    "indexes": "firebase/firestore-v2.indexes.json"
+  },
+  "emulators": {
+    "firestore": {
+      "port": 8080
+    },
+    "ui": {
+      "enabled": false
+    },
+    "singleProjectMode": true
+  }
+}

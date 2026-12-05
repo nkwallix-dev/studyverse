@@ -1,7 +1,9 @@
 /** Legacy XP is client-editable, so this is a provisional display level only. */
 export function provisionalXp(data:unknown):number|null{
   if(!data||typeof data!=='object')return null;
-  const raw=(data as Record<string,unknown>)['profile'];
+  const record=data as Record<string,unknown>;
+  if(record['schemaVersion']!==undefined)return null; // v2 root contains only a frozen legacy backup
+  const raw=record['profile'];
   if(typeof raw!=='string')return null;
   try{
     const xp=JSON.parse(raw)?.profile?.xp;

@@ -1,0 +1,30 @@
+{
+  "indexes": [],
+  "fieldOverrides": [
+    {
+      "collectionGroup": "users",
+      "fieldPath": "profile",
+      "indexes": []
+    },
+    {
+      "collectionGroup": "state",
+      "fieldPath": "payload",
+      "indexes": []
+    },
+    {
+      "collectionGroup": "learning",
+      "fieldPath": "payload",
+      "indexes": []
+    },
+    {
+      "collectionGroup": "seasons",
+      "fieldPath": "payload",
+      "indexes": []
+    },
+    {
+      "collectionGroup": "companions",
+      "fieldPath": "payload",
+      "indexes": []
+    }
+  ]
+}

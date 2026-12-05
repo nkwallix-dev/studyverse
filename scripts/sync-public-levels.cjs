@@ -7,6 +7,7 @@
  * PROVISIONAL display level, not a verified anti-cheat score.
  * GitHub OIDC obtains short-lived access tokens; no service account JSON keys.
  */
+const {joinSnapshot}=require('./firestore-snapshot-v2.cjs');
 const PROJECT='studyverse-logins';
 const BASE='https://firestore.googleapis.com/v1/projects/'+PROJECT+'/databases/(default)/documents';
 const levelFor=xp=>1+Math.floor(Math.sqrt(xp/110));
@@ -98,8 +99,49 @@ async function run({token,fetcher=fetch,base=BASE,project=PROJECT,readOnly=false
  let patched=0,created=0,skipped=0,pendingVerse=0,showcasesBackfilled=0;
  const globalLevels={},projectedLevels={},publicLevels={};
  const count=(counts,level)=>{counts[level]=(counts[level]||0)+1};
- for(const doc of users){
-  const uid=doc.name?.split('/').pop(),p=profileFromDoc(doc);
+ for(let doc of users){
+  const uid=doc.name?.split('/').pop();
+  // Never publish the frozen legacy backup as a current v2 rank.
+  // Read only the wallet, envelope and the pending trainer for normal v2 sync.
+  const schema=doc.fields?.schemaVersion?.integerValue;
+  if(schema!==undefined){
+   if(schema!=='2'||!validUid(uid||'')){skipped++;continue;}
+   const ownerUrl=base+'/users/'+encodeURIComponent(uid);
+   const getPart=async path=>{
+    const d=await api(ownerUrl+'/'+path.split('/').map(encodeURIComponent).join('/'));
+    if(!d)return null;
+    if(d.fields?.schemaVersion?.integerValue!=='2'||typeof d.fields?.payload?.stringValue!=='string')throw Error('Invalid v2 rank part');
+    return JSON.parse(d.fields.payload.stringValue);
+   };
+   const wallet=await getPart('state/wallet'),envelope=await getPart('state/envelope');
+   if(!wallet||!Number.isSafeInteger(wallet.xp)||!envelope){skipped++;continue;}
+   const p={...wallet},trainers={};
+   if(typeof envelope.bridge?.id==='string'&&Object.hasOwn(trainerKeys,envelope.bridge.id)){
+    const id=envelope.bridge.id,part=await getPart('learning/id-'+encodeURIComponent(id));
+    if(part?.inTop)trainers[id]=part.value;
+    if(part?.inProfile)p.trainerSaves={[id]:Object.hasOwn(part,'profileValue')?part.profileValue:part.value};
+   }
+   const existing=await api(base+'/publicProfiles/'+encodeURIComponent(uid));
+   if(!existing||existing.fields?.showcase?.stringValue===undefined){
+    const manifest=await getPart('state/manifest');
+    if(!Array.isArray(manifest?.paths)||manifest.paths.length>99)throw Error('Invalid v2 rank manifest');
+    const parts={'state/manifest':JSON.stringify(manifest)};
+    for(const path of manifest.paths){
+     const part=await getPart(path);
+     if(!part)throw Error('Incomplete v2 rank snapshot');
+     // Codec payloads are canonical strings. Fetch raw below if serialization differs.
+     parts[path]=JSON.stringify(part);
+    }
+    // Use the canonical codec to reconstruct an envelope for existing display helpers.
+    const decoded=joinSnapshot(parts);
+    doc={...doc,fields:{...doc.fields,profile:{stringValue:JSON.stringify(decoded)}}};
+   }else{
+    doc={...doc,fields:{...doc.fields,profile:{stringValue:JSON.stringify({...envelope,profile:p,trainers})}}};
+   }
+   const latest=await api(ownerUrl+'?mask.fieldPaths=revision');
+   if(latest?.updateTime!==doc.updateTime){skipped++;continue;}
+  }
+  const p=profileFromDoc(doc);
   if(!validUid(uid||'')||!p){skipped++;continue;}
   const url=base+'/publicProfiles/'+encodeURIComponent(uid);
   const existing=await api(url);

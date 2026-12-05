@@ -9,7 +9,7 @@ function runPlanTests(api,codec,assert){
   const legacy={name:root,updateTime:revision,fields:{profile:{stringValue:JSON.stringify(data)},updatedAt:{timestampValue:revision}}};
   const plan=api.planMigration(project,uid,legacy),writes=plan.request.writes;
   assert.equal(writes.length,Object.keys(plan.documents).length+1);
-  assert.deepEqual(writes.at(-1),{update:{name:root,fields:{schemaVersion:{integerValue:'2'}}},updateMask:{fieldPaths:['schemaVersion']},currentDocument:{updateTime:revision}});
+  assert.deepEqual(writes.at(-1),{update:{name:root,fields:{schemaVersion:{integerValue:'2'},revision:{integerValue:'0'}}},updateMask:{fieldPaths:['schemaVersion','revision']},currentDocument:{updateTime:revision}});
   for(const w of writes.slice(0,-1))assert.deepEqual(w.currentDocument,{exists:false});
   // Model preconditions and atomicity; not a substitute for Firebase emulator.
   function commit(current,existing){
@@ -20,7 +20,7 @@ function runPlanTests(api,codec,assert){
       }else if(next.has(w.update.name))throw Error('already exists');
       else next.set(w.update.name,w.update);
     }
-    return {rootDoc:{...current,fields:{...current.fields,schemaVersion:{integerValue:'2'}}},children:[...next.values()]};
+    return {rootDoc:{...current,fields:{...current.fields,schemaVersion:{integerValue:'2'},revision:{integerValue:'0'}}},children:[...next.values()]};
   }
   const existing=new Map();
   assert.throws(()=>commit({...legacy,updateTime:'2026-12-05T13:00:01Z'},existing),/stale/);
@@ -44,6 +44,16 @@ function runPlanTests(api,codec,assert){
   assert.equal(recovered.profile.tokens,300);
   assert.equal(recovered.profile.xp,175);
   assert.deepEqual(recovered.trainers,data.trainers);
+  const fresh=api.planNewAccount(project,'fresh-user',data,revision);
+  assert.deepEqual(fresh.request.writes.at(-1).currentDocument,{exists:false});
+  assert.equal(fresh.request.writes.at(-1).update.fields.profile,undefined);
+  assert.equal(fresh.request.writes.at(-1).update.fields.revision.integerValue,'0');
+  const rollback=api.planRollback(project,uid,v2.rootDoc,currentChildren,revision);
+  assert.deepEqual(JSON.parse(rollback.currentBackup),recovered);
+  assert.equal(rollback.legacyBackup,legacy.fields.profile.stringValue);
+  assert.equal(rollback.request.writes[0].currentDocument.updateTime,revision);
+  assert.equal(rollback.request.writes.length,1,'Retain v2 children for recovery; no destructive cleanup');
+  assert(rollback.request.writes[0].updateMask.fieldPaths.includes('schemaVersion'));
   const huge={version:1,profile:{},trainers:Object.fromEntries(Array.from({length:101},(_,i)=>['test-'+i,{xp:i}]))};
   assert.throws(()=>api.planMigration(project,uid,{...legacy,fields:{...legacy.fields,profile:{stringValue:JSON.stringify(huge)}}}),/budget exceeded/);
   return 'PASS: atomic plan, stale revision, collision, repeat guard, readback and current-state recovery';
