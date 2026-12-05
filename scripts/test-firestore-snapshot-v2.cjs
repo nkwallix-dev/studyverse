@@ -21,7 +21,20 @@ function runTests(codec, assert) {
   const partial={...d};delete partial['state/wallet'];
   assert.throws(()=>joinSnapshot(partial),/Incomplete/);
   assert.throws(()=>joinSnapshot({...d,'state/unexpected':'{}'}),/unexpected/);
-  assert.throws(()=>splitSnapshot({version:1,profile:{unknown:'x'.repeat(400001)},trainers:{}}),/segmentation/);
+  const largeTrainer={xp:123,history:'ä🦖'.repeat(100000)};
+  const large={version:1,profile:{unknown:'x'.repeat(400001),companions:{receipts:'🦖'.repeat(110000)},trainerSaves:{big:largeTrainer}},trainers:{big:largeTrainer}};
+  const segmented=splitSnapshot(large),manifest=JSON.parse(segmented['state/manifest']);
+  assert(manifest.segments['learning/id-big'].length>=2);
+  assert(manifest.segments['companions/kenny-2026'].length>=2);
+  assert(manifest.segments['state/legacy-extra'].length>=2);
+  assert.deepEqual(joinSnapshot(segmented),large,'Unicode-heavy domains round-trip without truncation');
+  assert(measure(large).largestPayloadBytes<=400000);
+  assert.deepEqual(splitSnapshot(joinSnapshot(segmented)),segmented);
+  const missingSegment={...segmented};delete missingSegment[manifest.segments['learning/id-big'][0]];
+  assert.throws(()=>joinSnapshot(missingSegment),/Incomplete/);
+  const wrongSegment={...segmented,[manifest.segments['learning/id-big'][0]]:'invalid'};
+  assert.throws(()=>joinSnapshot(wrongSegment));
+  assert.throws(()=>splitSnapshot({version:1,profile:{inventory:['x'.repeat(400001)]},trainers:{}}),/segmentation/);
   assert.throws(()=>splitSnapshot({version:2,profile:{},trainers:{}}),/Invalid legacy/);
   return measure(legacy);
 }

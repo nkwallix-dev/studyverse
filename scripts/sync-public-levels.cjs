@@ -7,7 +7,7 @@
  * PROVISIONAL display level, not a verified anti-cheat score.
  * GitHub OIDC obtains short-lived access tokens; no service account JSON keys.
  */
-const {joinSnapshot}=require('./firestore-snapshot-v2.cjs');
+const {joinSnapshot,decodePart}=require('./firestore-snapshot-v2.cjs');
 const PROJECT='studyverse-logins';
 const BASE='https://firestore.googleapis.com/v1/projects/'+PROJECT+'/databases/(default)/documents';
 const levelFor=xp=>1+Math.floor(Math.sqrt(xp/110));
@@ -136,11 +136,29 @@ async function run({token,fetcher=fetch,base=BASE,project=PROJECT,readOnly=false
   if(schema!==undefined){
    if(schema!=='2'||!validUid(uid||'')){skipped++;continue;}
    const ownerUrl=base+'/users/'+encodeURIComponent(uid);
-   const getPart=async path=>{
+   const getRawPart=async path=>{
     const d=await api(ownerUrl+'/'+path.split('/').map(encodeURIComponent).join('/'));
     if(!d)return null;
     if(d.fields?.schemaVersion?.integerValue!=='2'||typeof d.fields?.payload?.stringValue!=='string')throw Error('Invalid v2 rank part');
-    return JSON.parse(d.fields.payload.stringValue);
+    return d.fields.payload.stringValue;
+   };
+   const getPart=async path=>{
+    const raw=await getRawPart(path);
+    if(raw===null)return null;
+    const value=JSON.parse(raw);
+    if(path.startsWith('learning/')&&Number.isSafeInteger(value?.segmentCount)){
+      const manifestRaw=await getRawPart('state/manifest'),manifest=JSON.parse(manifestRaw||'null');
+      const paths=manifest?.segments?.[path];
+      if(!Array.isArray(paths)||paths.length<2||paths.length>98)throw Error('Invalid v2 rank segments');
+      const parts={[path]:raw};
+      for(const key of paths){
+        if(typeof key!=='string'||!key.startsWith('segments/id-'))throw Error('Invalid rank segment path');
+        const segment=await getRawPart(key);if(segment===null)throw Error('Missing rank segment');
+        parts[key]=segment;
+      }
+      return decodePart(parts,path,manifest);
+    }
+    return value;
    };
    const wallet=await getPart('state/wallet'),envelope=await getPart('state/envelope');
    if(!wallet||!Number.isSafeInteger(wallet.xp)||!envelope){skipped++;continue;}
@@ -152,14 +170,14 @@ async function run({token,fetcher=fetch,base=BASE,project=PROJECT,readOnly=false
    }
    const existing=await api(base+'/publicProfiles/'+encodeURIComponent(uid));
    if(!existing||existing.fields?.showcase?.stringValue===undefined){
-    const manifest=await getPart('state/manifest');
+    const manifestRaw=await getRawPart('state/manifest'),manifest=JSON.parse(manifestRaw||'null');
     if(!Array.isArray(manifest?.paths)||manifest.paths.length>99)throw Error('Invalid v2 rank manifest');
-    const parts={'state/manifest':JSON.stringify(manifest)};
+    const parts={'state/manifest':manifestRaw};
     for(const path of manifest.paths){
-     const part=await getPart(path);
-     if(!part)throw Error('Incomplete v2 rank snapshot');
-     // Codec payloads are canonical strings. Fetch raw below if serialization differs.
-     parts[path]=JSON.stringify(part);
+     if(typeof path!=='string'||! /^(state\/[a-z-]+|(?:learning|seasons|segments)\/id-[A-Za-z0-9_.!~*'()%\-]*|companions\/kenny-2026)$/.test(path))throw Error('Invalid v2 rank part path');
+     const part=await getRawPart(path);
+     if(part===null)throw Error('Incomplete v2 rank snapshot');
+     parts[path]=part;
     }
     // Use the canonical codec to reconstruct an envelope for existing display helpers.
     const decoded=joinSnapshot(parts);

@@ -25,6 +25,11 @@
       "collectionGroup": "companions",
       "fieldPath": "payload",
       "indexes": []
+    },
+    {
+      "collectionGroup": "segments",
+      "fieldPath": "payload",
+      "indexes": []
     }
   ]
 }

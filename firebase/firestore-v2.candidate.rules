@@ -80,7 +80,7 @@ service cloud.firestore {
       function validPath(group, part) {
         return (group == 'state' && part in ['profile','wallet','inventory','loadout','rewards','activity','notices','legacy-learning','legacy-extra','envelope','manifest'])
           || (group == 'companions' && part == 'kenny-2026')
-          || ((group == 'learning' || group == 'seasons') && part.size() <= 1400 && part.matches('^id-.*$'));
+          || ((group == 'learning' || group == 'seasons' || group == 'segments') && part.size() <= 1400 && part.matches('^id-.*$'));
       }
       function validPart() {
         return request.resource.data.keys().hasAll(['schemaVersion','payload'])

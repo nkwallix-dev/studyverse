@@ -29,14 +29,47 @@ function createCodec() {
     if(bytes(encoded)>1400)throw Error('Document ID exceeds staging limit');
     return encoded;
   }
+  const segmentable=path=>path.startsWith('learning/')||path.startsWith('seasons/')||
+    path==='companions/kenny-2026'||['state/activity','state/legacy-extra','state/legacy-learning'].includes(path);
+  const segmentKey=(path,index)=>'segments/'+id(path)+'-part-'+String(index).padStart(3,'0');
+  function chunks(payload){
+    const result=[];let start=0,offset=0,size=0;
+    for(const c of payload){
+      const x=c.codePointAt(0),n=x<=127?1:x<=2047?2:x<=65535?3:4;
+      if(size+n>maxBytes){result.push(payload.slice(start,offset));start=offset;size=0;}
+      size+=n;offset+=c.length;
+    }
+    if(offset>start)result.push(payload.slice(start,offset));
+    return result;
+  }
+  function rawPart(documents,path){
+    if(!own(documents,path)||typeof documents[path]!=='string'||bytes(documents[path])>maxBytes)throw Error('Invalid or missing document: '+path);
+    return documents[path];
+  }
+  function decodePart(documents,path,manifest){
+    const raw=rawPart(documents,path),list=manifest.segments&&own(manifest.segments,path)?manifest.segments[path]:undefined;
+    if(list===undefined)return JSON.parse(raw);
+    if(!segmentable(path)||!Array.isArray(list)||list.length<2||list.length>98||
+      list.some((key,i)=>key!==segmentKey(path,i))||json(JSON.parse(raw))!==json({segmentCount:list.length}))
+      throw Error('Invalid segment manifest: '+path);
+    return JSON.parse(list.map(key=>rawPart(documents,key)).join(''));
+  }
   function splitSnapshot(snapshot) {
     if(!obj(snapshot)||snapshot.version!==1||!obj(snapshot.profile)||!obj(snapshot.trainers))throw Error('Invalid legacy snapshot');
-    const data=canonical(snapshot), p=data.profile, docs=new Map(), used=new Set();
+    const data=canonical(snapshot), p=data.profile, docs=new Map(), used=new Set(), segments=new Map();
     function add(path,value) {
       if(docs.has(path))throw Error('Duplicate document: '+path);
       const payload=json(value);
-      if(bytes(payload)>maxBytes)throw Error('Document requires further segmentation: '+path);
-      docs.set(path,payload);
+      if(bytes(payload)<=maxBytes){docs.set(path,payload);return;}
+      if(!segmentable(path))throw Error('Document requires further segmentation: '+path);
+      const pieces=chunks(payload);
+      if(pieces.length>98)throw Error('Document budget exceeded');
+      const paths=pieces.map((piece,i)=>{
+        const key=segmentKey(path,i);
+        if(docs.has(key))throw Error('Duplicate segment');
+        docs.set(key,piece);return key;
+      });
+      docs.set(path,json({segmentCount:paths.length}));segments.set(path,paths);
     }
     for(const [path,keys] of Object.entries(groups)){
       const fields=Object.fromEntries(keys.filter(k=>own(p,k)).map(k=>{used.add(k);return [k,p[k]]}));
@@ -64,19 +97,24 @@ function createCodec() {
     if(Object.keys(other).length)add('state/legacy-extra',other);
     const envelope=Object.fromEntries(Object.entries(data).filter(([k])=>k!=='profile'&&k!=='trainers'));
     add('state/envelope',envelope);
-    const manifest={schemaVersion:2,sourceVersion:1,hasSeasonMap:used.has('dinoSeasons'),hasTrainerMirror:mirrored,paths:[...docs.keys()].sort()};
+    if(docs.size>98)throw Error('Document budget exceeded; requires explicit staging review');
+    const manifest={schemaVersion:2,sourceVersion:1,hasSeasonMap:used.has('dinoSeasons'),hasTrainerMirror:mirrored,paths:[...docs.keys()].sort(),...(segments.size?{segments:Object.fromEntries(segments)}:{})};
     add('state/manifest',manifest);
     return Object.fromEntries([...docs.entries()].sort(([a],[b])=>a<b?-1:a>b?1:0));
   }
   function joinSnapshot(documents) {
     if(!obj(documents)||!own(documents,'state/manifest'))throw Error('Missing manifest');
-    const read=path=>{
-      if(!own(documents,path)||typeof documents[path]!=='string'||bytes(documents[path])>maxBytes)throw Error('Invalid or missing document: '+path);
-      return JSON.parse(documents[path]);
-    };
-    const m=read('state/manifest');
+    const m=JSON.parse(rawPart(documents,'state/manifest'));
     if(!obj(m)||m.schemaVersion!==2||m.sourceVersion!==1||!Array.isArray(m.paths)||typeof m.hasSeasonMap!=='boolean'||typeof m.hasTrainerMirror!=='boolean')throw Error('Invalid manifest');
     if(json(Object.keys(documents).filter(k=>k!=='state/manifest').sort())!==json(m.paths))throw Error('Incomplete or unexpected documents');
+    const segmentPaths=new Set();
+    if(own(m,'segments')){
+      if(!obj(m.segments))throw Error('Invalid segment manifest');
+      for(const [path,list] of Object.entries(m.segments)){
+        if(!m.paths.includes(path)||!Array.isArray(list)||!segmentable(path)||list.length<2||list.some((key,i)=>key!==segmentKey(path,i)||!m.paths.includes(key)||segmentPaths.has(key)))throw Error('Invalid segment manifest: '+path);
+        for(const key of list)segmentPaths.add(key);
+      }
+    }
     const profile=new Map(),trainers=new Map(),mirror=new Map(),seasons=new Map();
     function put(map,key,value) {
       if(typeof key!=='string'||map.has(key))throw Error('Duplicate or invalid key');
@@ -84,7 +122,8 @@ function createCodec() {
     }
     let envelope;
     for(const path of m.paths){
-      const value=read(path);
+      if(segmentPaths.has(path))continue;
+      const value=decodePart(documents,path,m);
       if(!obj(value))throw Error('Invalid document');
       if(path==='state/envelope')envelope=value;
       else if(path.startsWith('learning/')){
@@ -110,7 +149,7 @@ function createCodec() {
     const sizes=Object.fromEntries(Object.entries(docs).map(([k,v])=>[k,bytes(v)]));
     return {legacyJsonBytes:bytes(json(snapshot)),splitPayloadBytes:Object.values(sizes).reduce((a,b)=>a+b,0),documentCount:Object.keys(sizes).length,largestPayloadBytes:Math.max(...Object.values(sizes)),sizes};
   }
-  return {splitSnapshot,joinSnapshot,measure};
+  return {splitSnapshot,joinSnapshot,measure,decodePart};
 }
 
 function createPlanApi(codec){
@@ -284,7 +323,7 @@ function createStore(codec) {
     return result;
   }
   function childPath(path){
-    if(typeof path!=='string'||! /^(state\/[a-z-]+|(?:learning|seasons)\/id-[A-Za-z0-9_.!~*'()%\-]*|companions\/kenny-2026)$/.test(path))throw Error('Invalid cloud document path');
+    if(typeof path!=='string'||! /^(state\/[a-z-]+|(?:learning|seasons|segments)\/id-[A-Za-z0-9_.!~*'()%\-]*|companions\/kenny-2026)$/.test(path))throw Error('Invalid cloud document path');
     return path.split('/').map(encodeURIComponent).join('/');
   }
   function childPayload(doc,path,name){

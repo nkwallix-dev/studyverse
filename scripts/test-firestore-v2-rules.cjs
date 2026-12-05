@@ -11,9 +11,10 @@ async function run(){
     await env.clearFirestore();
     const db=env.authenticatedContext('owner').firestore(),other=env.authenticatedContext('foreign').firestore(),anon=env.unauthenticatedContext().firestore();
     const root=doc(db,'users/owner'),child=p=>doc(db,'users/owner/'+p);
-    const fixture={version:1,profile:{nickname:'Synthetic',xp:150,tokens:450,inventory:['kenny_skin_zebra','kenny_skin_reindeer'],equipped:{avatar:'kenny'},activity:[],claimedLevels:{a:true},companions:{version:1,pickups:{a:'triceratops-frill'}},dinoSeasons:{'kenny-2026':{level:5}},notifications:[{id:'one',read:false}],trainerSaves:{test:{xp:21}},unknown:{preserve:true}},trainers:{test:{xp:21}},daily:{claimed:true},bridge:{id:'test'}};
+    const fixture={version:1,profile:{nickname:'Synthetic',xp:150,tokens:450,inventory:['kenny_skin_zebra','kenny_skin_reindeer'],equipped:{avatar:'kenny'},activity:[],claimedLevels:{a:true},companions:{version:1,pickups:{a:'triceratops-frill'}},dinoSeasons:{'kenny-2026':{level:5}},notifications:[{id:'one',read:false}],trainerSaves:{test:{xp:21}},unknown:{preserve:true}},trainers:{test:{xp:21},large:{xp:42,history:'ä🦖'.repeat(70000)}},daily:{claimed:true},bridge:{id:'test'}};
     const legacy={profile:JSON.stringify(fixture),updatedAt:Timestamp.fromMillis(1760000000000)};
     const parts=splitSnapshot(fixture);
+    assert(JSON.parse(parts['state/manifest']).segments['learning/id-large'].length>=2);
     await assertSucceeds(setDoc(root,legacy));
     await assertSucceeds(getDoc(root));
     await assertFails(getDoc(doc(other,'users/owner')));
