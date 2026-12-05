@@ -33,7 +33,7 @@ async function exercise(expired){
     throw new Error('Unexpected URL '+url);
   };
   const storage={getItem:k=>values.get(k)||null,setItem:(k,v)=>values.set(k,v),removeItem:k=>values.delete(k)};
-  const browser={window:{STUDYVERSE_NOTIFICATIONS:require('../public/shared/notifications.js')},document:{currentScript:{src:'https://example.com/studyverse/shared/cloud-progress.js'},addEventListener(){}},
+  const browser={window:{STUDYVERSE_FIRESTORE_DATA:require('../public/shared/firestore-data.js'),STUDYVERSE_NOTIFICATIONS:require('../public/shared/notifications.js')},document:{currentScript:{src:'https://example.com/studyverse/shared/cloud-progress.js'},addEventListener(){}},
     localStorage:storage,fetch,URL,URLSearchParams,Date,JSON,Promise,
     setTimeout:fn=>{scheduled=fn;return 123},clearTimeout:()=>{scheduled=null},console};
   vm.runInNewContext(source,browser);

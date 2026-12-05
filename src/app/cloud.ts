@@ -88,6 +88,20 @@ interface CloudConfig{apiKey:string;projectId:string}
 export interface CloudSession{uid:string;username:string;idToken:string;refreshToken:string;expiresAt:number}
 interface AuthResult{localId:string;idToken:string;refreshToken:string;expiresIn:string}
 interface FirestoreDocument{updateTime?:string;fields?:{profile?:{stringValue?:string}}}
+interface CloudReadState {root:FirestoreDocument|null;snapshot:CloudSnapshot|null;parts:Record<string,string>|null}
+interface CloudStoreContext {endpoint:string;token:string;fetcher:typeof fetchCloud;isCurrent:()=>boolean}
+interface CloudDataStore {
+  read(ctx:CloudStoreContext):Promise<CloudReadState>;
+  write(ctx:CloudStoreContext,state:CloudReadState,snapshot:CloudSnapshot):Promise<Response>;
+  mergeChanges(base:CloudSnapshot,local:CloudSnapshot,remote:CloudSnapshot):CloudSnapshot;
+  clone(snapshot:CloudSnapshot):CloudSnapshot;
+  clear(endpoint?:string):void;
+}
+function cloudDataStore():CloudDataStore {
+  const store=(globalThis as unknown as {STUDYVERSE_FIRESTORE_DATA?:CloudDataStore}).STUDYVERSE_FIRESTORE_DATA;
+  if(!store)throw Error('Cloud-Datenzugriff nicht geladen. Bitte neu laden.');
+  return store;
+}
 async function fetchCloud(url:string,init:RequestInit={},timeoutMs=16000):Promise<Response>{
   const controller=new AbortController();
   const timeout=setTimeout(()=>controller.abort(),timeoutMs);
@@ -204,7 +218,7 @@ export class StudyverseCloud{
       expiresAt:Date.now()+Math.max(60,Number(changed.expiresIn)||3600)*1000};
     this.persist();
   }
-  signOut(){this.session=null;localStorage.removeItem(SESSION_KEY);}
+  signOut(){this.versionedBase=null;this.session=null;localStorage.removeItem(SESSION_KEY);}
   async token():Promise<string>{
     if(!this.session)throw Error('Bitte zuerst anmelden.');
     if(this.session.expiresAt>Date.now()+60_000&&this.session.idToken)return this.session.idToken;
@@ -224,32 +238,43 @@ export class StudyverseCloud{
     return 'https://firestore.googleapis.com/v1/projects/'+encodeURIComponent(this.settings.projectId)+
       '/databases/(default)/documents/users/'+encodeURIComponent(this.session.uid);
   }
+  private versionedBase:{uid:string;snapshot:CloudSnapshot}|null=null;
+  private async dataContext():Promise<CloudStoreContext>{
+    const uid=this.session?.uid,endpoint=this.endpoint(),token=await this.token();
+    if(!uid||this.session?.uid!==uid)throw Error('Konto gewechselt');
+    return {endpoint,token,fetcher:fetchCloud,isCurrent:()=>this.session?.uid===uid};
+  }
   async load():Promise<CloudSnapshot|null>{
-    const response=await fetchCloud(this.endpoint(),{headers:{Authorization:'Bearer '+await this.token()}});
-    if(response.status===404)return null;
-    const result=await response.json() as FirestoreDocument&{error?:{message?:string}};
-    if(!response.ok)throw Error(result.error?.message||'Cloud-Stand konnte nicht geladen werden ('+response.status+').');
-    const profile=result.fields?.profile?.stringValue;
-    if(!profile)return null;
-    const snapshot=parseJson<CloudSnapshot>(profile);
-    if(!snapshot||!snapshot.profile||typeof snapshot.profile!=='object'||!snapshot.trainers||typeof snapshot.trainers!=='object')
-      throw Error('Der gespeicherte Cloud-Spielstand ist ungültig.');
-    return snapshot;
+    const store=cloudDataStore(),ctx=await this.dataContext(),state=await store.read(ctx);
+    if(!ctx.isCurrent())throw Error('Konto gewechselt');
+    this.versionedBase=state.parts&&state.snapshot&&this.session?{uid:this.session.uid,snapshot:store.clone(state.snapshot)}:null;
+    return state.snapshot;
   }
   async save(snapshot:CloudSnapshot, companionOnly = false, skin?: string, noticeOnly=false):Promise<void>{
     const uid=this.session?.uid;
     // Read/merge/conditional write prevents concurrent devices losing companion pickups.
     // The existing profile envelope and owner-only rules remain unchanged.
     for (let attempt = 0; attempt < 4; attempt++) {
-      const token = await this.token();
+      const store=cloudDataStore(),ctx=await this.dataContext();
       if(this.session?.uid!==uid)throw Error('Konto gewechselt');
-      const current = await fetchCloud(this.endpoint(), { headers: { Authorization: 'Bearer ' + token } });
-      if (!current.ok && current.status !== 404) throw Error('Cloud-Abgleich fehlgeschlagen (' + current.status + ').');
-      const document = current.ok ? await current.json() as FirestoreDocument : null;
-      const remote = parseJson<CloudSnapshot>(document?.fields?.profile?.stringValue || null);
+      const state=await store.read(ctx),remote=state.snapshot;
+      let local=snapshot;
+      if(state.parts&&remote&&!companionOnly&&skin===undefined&&!noticeOnly){
+        if(!this.versionedBase||this.versionedBase.uid!==uid)throw Error('Cloud-Stand nicht geladen. Bitte neu laden.');
+        const baseline=store.clone(this.versionedBase.snapshot);
+        const input=store.clone(snapshot);
+        // Companion receipts and notices have their own monotonic merge below.
+        for(const key of ['companions','notifications','notificationOwner']){
+          if(Object.hasOwn(remote.profile,key))input.profile[key]=remote.profile[key];
+          else delete input.profile[key];
+          if(Object.hasOwn(remote.profile,key))baseline.profile[key]=remote.profile[key];
+          else delete baseline.profile[key];
+        }
+        local=store.mergeChanges(baseline,input,remote);
+      }
       const companions = mergeCompanions(remote?.profile?.['companions'], snapshot.profile['companions']);
       if(noticeOnly&&!remote)throw Error('Cloud-Spielstand nicht verfügbar');
-      const base = (companionOnly || skin !== undefined || noticeOnly) && remote ? remote : snapshot;
+      const base = (companionOnly || skin !== undefined || noticeOnly) && remote ? remote : local;
       const outgoing:CloudSnapshot = { ...base, profile: noticeOnly?{...base.profile}:{ ...base.profile, companions } };
       if(skin !== undefined){
         // Skin-only patch over the latest remote snapshot. No daily, currency or run data is replaced.
@@ -261,17 +286,8 @@ export class StudyverseCloud{
       outgoing.profile['notifications']=notices.merge(remote?.profile?.['notifications'],snapshot.profile['notificationOwner']===this.session?.uid?snapshot.profile['notifications']:[]);
       outgoing.profile['notificationOwner']=this.session?.uid||null;
       notices.fit(outgoing);
-      const text = JSON.stringify(outgoing);
-      if (text.length > 700000) throw Error('Cloud-Spielstand zu groß. Exportiere zuerst ein JSON-Backup.');
-      const precondition = document?.updateTime
-        ? '&currentDocument.updateTime=' + encodeURIComponent(document.updateTime)
-        : '&currentDocument.exists=false';
       if(this.session?.uid!==uid)throw Error('Konto gewechselt');
-      const url = this.endpoint() + '?updateMask.fieldPaths=profile&updateMask.fieldPaths=updatedAt' + precondition;
-      const response = await fetchCloud(url, {
-        method: 'PATCH', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token },
-        body: JSON.stringify({ fields: { profile: { stringValue: text }, updatedAt: { timestampValue: new Date().toISOString() } } })
-      });
+      const response=await store.write(ctx,state,outgoing);
       if (response.status === 409 || response.status === 412) continue;
       if (!response.ok) {
         const failure = await response.json() as { error?: { status?: string } };
@@ -280,6 +296,9 @@ export class StudyverseCloud{
       }
       snapshot.profile['notifications']=outgoing.profile['notifications'];
       snapshot.profile['companions'] = companions;
+      if(state.parts&&uid&&!companionOnly&&skin===undefined&&!noticeOnly){
+        this.versionedBase={uid,snapshot:store.clone(snapshot)};
+      }
       return;
     }
     throw Error('Gleichzeitige Cloud-Änderung. Bitte erneut synchronisieren.');

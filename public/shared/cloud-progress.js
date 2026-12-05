@@ -43,6 +43,10 @@
     const bridge=parse(BRIDGE);if(obj(bridge))data.bridge=bridge;
     return data;
   }
+  // Captured before trainer scripts mutate their local saves. Never reuse another UID's baseline.
+  let baselineOwner=parse(SESSION)?.uid, baseline=snapshot();
+  function store(){const api=window.STUDYVERSE_FIRESTORE_DATA;if(!api)throw Error('Cloud-Datenzugriff nicht geladen. Bitte neu laden.');return api;}
+  function context(endpoint,authenticated){return {endpoint,token:authenticated.token,fetcher:fetch,isCurrent:()=>parse(SESSION)?.uid===authenticated.session.uid};}
   async function upload(){
     const config=await configPromise;
     if(!config||!config.apiKey||!config.projectId)return;
@@ -51,24 +55,27 @@
     const data=snapshot();if(!data)return;
     const endpoint='https://firestore.googleapis.com/v1/projects/'+encodeURIComponent(config.projectId)
       +'/databases/(default)/documents/users/'+encodeURIComponent(authenticated.session.uid);
+    const api=store(),ctx=context(endpoint,authenticated);
     for(let attempt=0;attempt<4;attempt++){
-      const current=await fetch(endpoint,{headers:{Authorization:'Bearer '+authenticated.token}});
-      if(!current.ok&&current.status!==404)throw Error('Cloud read failed: '+current.status);
-      const doc=current.ok?await current.json():null;
-      let remote=null;try{remote=JSON.parse(doc?.fields?.profile?.stringValue||'null')}catch{}
+      const state=await api.read(ctx),remote=state.snapshot;
+      let outgoing=data;
+      if(state.parts){
+        if(!baseline||baselineOwner!==authenticated.session.uid)throw Error('Konto nicht abgeglichen');
+        const base=api.clone(baseline),local=api.clone(data);
+        for(const key of ['notifications','notificationOwner']){
+          if(Object.hasOwn(remote.profile,key)){base.profile[key]=remote.profile[key];local.profile[key]=remote.profile[key];}
+          else{delete base.profile[key];delete local.profile[key];}
+        }
+        outgoing=api.mergeChanges(base,local,remote);
+      }
       const model=window.STUDYVERSE_NOTIFICATIONS;
-      if(model){data.profile.notifications=model.merge(remote?.profile?.notifications,data.profile.notificationOwner===authenticated.session.uid?data.profile.notifications:[]);data.profile.notificationOwner=authenticated.session.uid;model.fit(data);}
-      else if(remote?.profile?.notifications)data.profile.notifications=remote.profile.notifications;
-      const body=JSON.stringify(data);
-      if(body.length>700000)throw Error('Cloud snapshot over size limit');
-      const condition=doc?.updateTime?'&currentDocument.updateTime='+encodeURIComponent(doc.updateTime):'&currentDocument.exists=false';
+      if(model){outgoing.profile.notifications=model.merge(remote?.profile?.notifications,data.profile.notificationOwner===authenticated.session.uid?data.profile.notifications:[]);outgoing.profile.notificationOwner=authenticated.session.uid;model.fit(outgoing);}
+      else if(remote?.profile?.notifications)outgoing.profile.notifications=remote.profile.notifications;
       if(parse(SESSION)?.uid!==authenticated.session.uid)return;
-      const reply=await fetch(endpoint+'?updateMask.fieldPaths=profile&updateMask.fieldPaths=updatedAt'+condition,{
-        method:'PATCH',headers:{'Content-Type':'application/json',Authorization:'Bearer '+authenticated.token},
-        body:JSON.stringify({fields:{profile:{stringValue:body},updatedAt:{timestampValue:new Date().toISOString()}}})
-      });
+      const reply=await api.write(ctx,state,outgoing);
       if(reply.status===409||reply.status===412)continue;
       if(!reply.ok)throw Error('Cloud upload failed: '+reply.status);
+      baselineOwner=authenticated.session.uid;baseline=api.clone(data);
       return;
     }
     throw Error('Concurrent cloud update');
@@ -85,11 +92,10 @@
         +'/databases/(default)/documents/users/'+encodeURIComponent(owner);
       const model=window.STUDYVERSE_NOTIFICATIONS;
       if(!model)throw Error('Benachrichtigungsmodell nicht geladen');
+      const api=store(),ctx=context(endpoint,authenticated);
       for(let attempt=0;attempt<4;attempt++){
-        const reply=await fetch(endpoint,{headers:{Authorization:'Bearer '+authenticated.token}});
-        if(!reply.ok)throw Error('Historie konnte nicht geladen werden ('+reply.status+')');
-        const doc=await reply.json(),remote=JSON.parse(doc?.fields?.profile?.stringValue||'null');
-        if(!obj(remote?.profile)||!doc.updateTime)throw Error('Ungültiger Cloud-Spielstand');
+        const state=await api.read(ctx),remote=state.snapshot;
+        if(!obj(remote?.profile)||!state.root?.updateTime)throw Error('Ungültiger Cloud-Spielstand');
         if(parse(SESSION)?.uid!==owner)throw Error('Konto gewechselt');
         const local=parse(PROFILE);
         if(!obj(local)||local.notificationOwner!==owner)throw Error('Lokales Konto nicht abgeglichen');
@@ -97,10 +103,7 @@
         remote.profile.notificationOwner=owner;
         if(!write)return remote.profile.notifications;
         model.fit(remote);
-        const saved=await fetch(endpoint+'?updateMask.fieldPaths=profile&updateMask.fieldPaths=updatedAt&currentDocument.updateTime='+encodeURIComponent(doc.updateTime),{
-          method:'PATCH',headers:{'Content-Type':'application/json',Authorization:'Bearer '+authenticated.token},
-          body:JSON.stringify({fields:{profile:{stringValue:JSON.stringify(remote)},updatedAt:{timestampValue:new Date().toISOString()}}})
-        });
+        const saved=await api.write(ctx,state,remote);
         if(saved.status===409||saved.status===412)continue;
         if(!saved.ok)throw Error('Gelesen-Status konnte nicht gespeichert werden ('+saved.status+')');
         return remote.profile.notifications;
