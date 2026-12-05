@@ -94,19 +94,20 @@
       if(!model)throw Error('Benachrichtigungsmodell nicht geladen');
       const api=store(),ctx=context(endpoint,authenticated);
       for(let attempt=0;attempt<4;attempt++){
-        const state=await api.read(ctx),remote=state.snapshot;
-        if(!obj(remote?.profile)||!state.root?.updateTime)throw Error('Ungültiger Cloud-Spielstand');
+        const state=await api.readNotice(ctx),remote=state.snapshot;
+        if((!state.notice&&!obj(remote?.profile))||!state.root?.updateTime)throw Error('Ungültiger Cloud-Spielstand');
         if(parse(SESSION)?.uid!==owner)throw Error('Konto gewechselt');
         const local=parse(PROFILE);
         if(!obj(local)||local.notificationOwner!==owner)throw Error('Lokales Konto nicht abgeglichen');
-        remote.profile.notifications=model.merge(remote.profile.notifications,local.notifications);
-        remote.profile.notificationOwner=owner;
-        if(!write)return remote.profile.notifications;
-        model.fit(remote);
-        const saved=await api.write(ctx,state,remote);
+        const profile=state.notice?JSON.parse(state.notice.payload||'{}'):remote.profile;
+        profile.notifications=model.merge(profile.notifications,local.notifications);
+        profile.notificationOwner=owner;
+        if(!write)return profile.notifications;
+        if(!state.notice)model.fit(remote);
+        const saved=state.notice?await api.writeNotice(ctx,state,profile):await api.write(ctx,state,remote);
         if(saved.status===409||saved.status===412)continue;
         if(!saved.ok)throw Error('Gelesen-Status konnte nicht gespeichert werden ('+saved.status+')');
-        return remote.profile.notifications;
+        return profile.notifications;
       }
       throw Error('Gleichzeitige Cloud-Änderung. Bitte erneut versuchen.');
     });

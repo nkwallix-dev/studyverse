@@ -20,6 +20,14 @@ async function run(){
     await assertFails(getDoc(doc(anon,'users/owner')));
     await assertFails(setDoc(child('state/wallet'),{schemaVersion:2,payload:'{}'}));
     await assertFails(updateDoc(root,{schemaVersion:2,revision:0}));
+    await assertFails(setDoc(doc(db,'schemaMigrations/v2'),{enabled:true,allowNew:true,allowExisting:true}));
+    await assertFails(setDoc(doc(db,'migrationApprovals/owner'),{approved:true}));
+    await env.withSecurityRulesDisabled(async context=>{
+      const admin=context.firestore();
+      await setDoc(doc(admin,'schemaMigrations/v2'),{enabled:true,allowNew:true,allowExisting:false});
+      await setDoc(doc(admin,'migrationApprovals/owner'),{approved:true});
+    });
+    await assertFails(getDoc(doc(other,'migrationApprovals/owner')));
     const migration=writeBatch(db);
     for(const [path,payload] of Object.entries(parts))migration.set(child(path),{schemaVersion:2,payload});
     migration.update(root,{schemaVersion:2,revision:0});
@@ -58,6 +66,16 @@ async function run(){
     await assertFails(deleteDoc(child('state/manifest')));
     await assertFails(setDoc(doc(db,'verifiedProfiles/owner'),{level:99}));
     await assertFails(setDoc(doc(db,'accountNotices/owner'),{id:'warning'}));
+    await env.withSecurityRulesDisabled(async context=>{
+      await updateDoc(doc(context.firestore(),'schemaMigrations/v2'),{enabled:false});
+    });
+    const stillWritable=writeBatch(db);
+    stillWritable.update(root,{revision:2,updatedAt:Timestamp.now()});
+    stillWritable.update(child('state/wallet'),{payload:'{"tokens":249,"xp":150}'});
+    await assertSucceeds(stillWritable.commit());
+    await env.withSecurityRulesDisabled(async context=>{
+      await updateDoc(doc(context.firestore(),'schemaMigrations/v2'),{enabled:true});
+    });
     const freshDb=env.authenticatedContext('fresh').firestore(),freshRoot=doc(freshDb,'users/fresh');
     const fresh=writeBatch(freshDb);
     for(const [path,payload] of Object.entries(splitSnapshot({version:1,profile:{xp:0,tokens:0},trainers:{}})))fresh.set(doc(freshDb,'users/fresh/'+path),{schemaVersion:2,payload});

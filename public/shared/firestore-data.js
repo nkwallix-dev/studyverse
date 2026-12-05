@@ -113,7 +113,91 @@ function createCodec() {
   return {splitSnapshot,joinSnapshot,measure};
 }
 
+function createPlanApi(codec){
+  const maxWrites=100,maxRequestBytes=4*1024*1024;
+  const bytes=s=>Array.from(s).reduce((n,c)=>{const x=c.codePointAt(0);return n+(x<=127?1:x<=2047?2:x<=65535?3:4)},0);
+  const own=(v,k)=>Object.prototype.hasOwnProperty.call(v,k);
+  function rootName(projectId,uid){
+    if(typeof projectId!=='string'||!/^[a-z][a-z0-9-]{4,62}$/.test(projectId))throw Error('Invalid project ID');
+    if(typeof uid!=='string'||!/^[A-Za-z0-9_-]{1,128}$/.test(uid))throw Error('Invalid UID');
+    return 'projects/'+projectId+'/databases/(default)/documents/users/'+uid;
+  }
+  function checkRoot(doc,root){
+    if(!doc||doc.name!==root||!doc.fields||typeof doc.updateTime!=='string'||!/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d{1,9})?Z$/.test(doc.updateTime))throw Error('Invalid or mismatched legacy document');
+    if(!doc.fields.updatedAt?.timestampValue)throw Error('Missing legacy timestamp');
+    return doc.fields;
+  }
+  function planMigration(projectId,uid,legacyDoc){
+    const root=rootName(projectId,uid),fields=checkRoot(legacyDoc,root);
+    if(own(fields,'schemaVersion'))throw Error('Already versioned: verify existing documents instead of migrating again');
+    if(typeof fields.profile?.stringValue!=='string')throw Error('Missing legacy snapshot');
+    if(Object.keys(fields).some(k=>!['profile','updatedAt'].includes(k)))throw Error('Unexpected root fields: manual review required');
+    const snapshot=JSON.parse(fields.profile.stringValue);
+    const documents=codec.splitSnapshot(snapshot);
+    codec.joinSnapshot(documents);
+    const writes=Object.entries(documents).map(([path,payload])=>({
+      update:{name:root+'/'+path,fields:{schemaVersion:{integerValue:'2'},payload:{stringValue:payload}}},
+      currentDocument:{exists:false}
+    }));
+    // This must be the same atomic commit as the initial document creation.
+    // The marker changes neither the legacy JSON nor its updatedAt.
+    writes.push({update:{name:root,fields:{schemaVersion:{integerValue:'2'},revision:{integerValue:'0'}}},updateMask:{fieldPaths:['schemaVersion','revision']},currentDocument:{updateTime:legacyDoc.updateTime}});
+    if(writes.length>maxWrites||bytes(JSON.stringify({writes}))>maxRequestBytes)throw Error('Atomic migration budget exceeded; requires segmented staging design');
+    return {root,legacyUpdateTime:legacyDoc.updateTime,legacyPayload:fields.profile.stringValue,legacyUpdatedAt:fields.updatedAt.timestampValue,documents,request:{writes}};
+  }
+  function planNewAccount(projectId,uid,snapshot,now=new Date().toISOString()){
+    const root=rootName(projectId,uid),documents=codec.splitSnapshot(snapshot);
+    codec.joinSnapshot(documents);
+    const writes=Object.entries(documents).map(([path,payload])=>({update:{name:root+'/'+path,fields:{schemaVersion:{integerValue:'2'},payload:{stringValue:payload}}},currentDocument:{exists:false}}));
+    writes.push({update:{name:root,fields:{schemaVersion:{integerValue:'2'},revision:{integerValue:'0'},updatedAt:{timestampValue:now}}},currentDocument:{exists:false}});
+    if(writes.length>maxWrites||bytes(JSON.stringify({writes}))>maxRequestBytes)throw Error('Atomic migration budget exceeded');
+    return {root,documents,request:{writes}};
+  }
+  function readVersioned(projectId,uid,rootDoc,childDocs){
+    const root=rootName(projectId,uid),fields=checkRoot(rootDoc,root);
+    if(fields.schemaVersion?.integerValue!=='2'||!/^\d+$/.test(fields.revision?.integerValue||''))throw Error('Not a committed v2 account');
+    if(!Array.isArray(childDocs))throw Error('Expected complete child document array');
+    const entries=new Map();
+    for(const doc of childDocs){
+      if(typeof doc?.name!=='string'||!doc.name.startsWith(root+'/')||doc.fields?.schemaVersion?.integerValue!=='2'||typeof doc.fields.payload?.stringValue!=='string')throw Error('Foreign or invalid child document');
+      const path=doc.name.slice(root.length+1);
+      if(entries.has(path))throw Error('Duplicate child document');
+      entries.set(path,doc.fields.payload.stringValue);
+    }
+    const documents=Object.fromEntries(entries);
+    return {documents,snapshot:codec.joinSnapshot(documents)};
+  }
+  function verifyInitialCommit(projectId,uid,plan,rootDoc,childDocs){
+    const root=rootName(projectId,uid);
+    if(plan.root!==root)throw Error('Mismatched plan');
+    const fields=checkRoot(rootDoc,root);
+    if(fields.revision?.integerValue!=='0'||fields.profile?.stringValue!==plan.legacyPayload||fields.updatedAt.timestampValue!==plan.legacyUpdatedAt)throw Error('Legacy recovery baseline changed');
+    const result=readVersioned(projectId,uid,rootDoc,childDocs);
+    const expected=Object.entries(plan.documents).sort(([a],[b])=>a.localeCompare(b));
+    const actual=Object.entries(result.documents).sort(([a],[b])=>a.localeCompare(b));
+    if(JSON.stringify(expected)!==JSON.stringify(actual))throw Error('Initial migration readback mismatch');
+    return result.snapshot;
+  }
+  // Recovery is an export of current v2 state, NOT a restoration of stale v1 JSON.
+  // An authorized operator must still quiesce writers and perform verified reverse cutover.
+  function exportRecovery(projectId,uid,rootDoc,childDocs){
+    return JSON.stringify(readVersioned(projectId,uid,rootDoc,childDocs).snapshot);
+  }
+  // Offline operator recovery plan. Requires a consistent root + children read and
+  // a secure export of both the frozen original and the current v2 save first.
+  // Client rules intentionally reject this privileged reverse transition.
+  function planRollback(projectId,uid,rootDoc,childDocs,now=new Date().toISOString()){
+    const root=rootName(projectId,uid),payload=exportRecovery(projectId,uid,rootDoc,childDocs);
+    if(bytes(payload)>700000)throw Error('Current v2 state cannot safely fit in legacy schema');
+    return {root,legacyBackup:rootDoc.fields.profile?.stringValue??null,currentBackup:payload,
+      request:{writes:[{update:{name:root,fields:{profile:{stringValue:payload},updatedAt:{timestampValue:now}}},
+        updateMask:{fieldPaths:['profile','updatedAt','schemaVersion','revision']},currentDocument:{updateTime:rootDoc.updateTime}}]}};
+  }
+  return {planMigration,planNewAccount,verifyInitialCommit,readVersioned,exportRecovery,planRollback};
+}
+
 function createStore(codec) {
+  const planner=createPlanApi(codec);
   const versions=new Map(), owns=(v,k)=>Object.prototype.hasOwnProperty.call(v,k);
   const object=v=>v!==null&&typeof v==='object'&&!Array.isArray(v);
   const canonical=v=>Array.isArray(v)?v.map(canonical):object(v)?Object.fromEntries(Object.keys(v).sort().map(k=>[k,canonical(v[k])])):v;
@@ -123,7 +207,7 @@ function createStore(codec) {
   const same=(a,b)=>a===missing||b===missing?a===b:equal(a,b);
   function mergeChanges(base,local,remote,path='snapshot'){
     if(same(base,local))return remote;
-    if(same(local,remote)||same(base,remote))return local;
+    if(same(base,remote))return local;
     if(object(base)&&object(local)&&object(remote)){
       const keys=new Set([...Object.keys(base),...Object.keys(local),...Object.keys(remote)]);
       const entries=[];
@@ -133,6 +217,7 @@ function createStore(codec) {
       }
       return Object.fromEntries(entries);
     }
+    if(same(local,remote)&&typeof local!=='number'&&!object(local))return local;
     throw Error('Concurrent cloud change: '+path+'; reload before saving');
   }
   const bytes=s=>new TextEncoder().encode(s).length;
@@ -175,7 +260,7 @@ function createStore(codec) {
     return result;
   }
   function childPath(path){
-    if(typeof path!=='string'||! /^(state\/[a-z-]+|(?:learning|seasons)\/id-[A-Za-z0-9_.!~*'()%\-]+|companions\/kenny-2026)$/.test(path))throw Error('Invalid cloud document path');
+    if(typeof path!=='string'||! /^(state\/[a-z-]+|(?:learning|seasons)\/id-[A-Za-z0-9_.!~*'()%\-]*|companions\/kenny-2026)$/.test(path))throw Error('Invalid cloud document path');
     return path.split('/').map(encodeURIComponent).join('/');
   }
   function childPayload(doc,path,name){
@@ -213,9 +298,109 @@ function createStore(codec) {
     }
     throw Error('Concurrent cloud read; reload before saving');
   }
+  function commitUrl(ctx){return ctx.endpoint.slice(0,ctx.endpoint.indexOf('/documents/users/'))+'/documents:commit';}
+  function ownerInfo(ctx){const name=rootName(ctx.endpoint),p=name.split('/');return {project:p[1],uid:p.at(-1),base:ctx.endpoint.slice(0,ctx.endpoint.indexOf('/users/'))};}
+  function validAccount(snapshot){
+    const p=snapshot?.profile;
+    return snapshot?.version===1&&object(p)&&object(snapshot.trainers)&&
+      typeof p.nickname==='string'&&p.nickname.trim().length>0&&
+      Number.isFinite(p.xp)&&p.xp>=0&&Number.isFinite(p.tokens)&&p.tokens>=0&&
+      Array.isArray(p.inventory)&&p.inventory.every(x=>typeof x==='string')&&object(p.equipped);
+  }
+  async function approved(ctx,fresh){
+    if(ctx.migrationEnabled!==true)return false;
+    const {base,uid}=ownerInfo(ctx);
+    const config=await get(ctx,base+'/schemaMigrations/v2',true);
+    if(config?.fields?.enabled?.booleanValue!==true)return false;
+    if(fresh)return config.fields.allowNew?.booleanValue===true;
+    if(config.fields.allowExisting?.booleanValue===true)return true;
+    const approval=await get(ctx,base+'/migrationApprovals/'+encodeURIComponent(uid),true);
+    return approval?.fields?.approved?.booleanValue===true;
+  }
+  async function conflict(response){
+    if(response.status===409||response.status===412)return true;
+    if(response.ok)return false;
+    try{const b=await response.json();return ['FAILED_PRECONDITION','ABORTED','ALREADY_EXISTS'].includes(b.error?.status);}
+    catch{return false;}
+  }
+  async function migrateIfAllowed(ctx,state){
+    if(!state.root||state.parts||!await approved(ctx,false))return state;
+    const {project,uid}=ownerInfo(ctx);
+    for(let i=0;i<3;i++){
+      if(state.parts)return state;
+      if(!state.root||!validAccount(state.snapshot))throw Error('Legacy account requires migration review');
+      const plan=planner.planMigration(project,uid,state.root);
+      const response=await request(ctx,commitUrl(ctx),'POST',plan.request);
+      if(!response.ok){
+        if(await conflict(response)){state=await read(ctx);continue;}
+        throw Error('Firestore migration failed ('+response.status+')');
+      }
+      const confirmed=await read(ctx);
+      if(!confirmed.parts)throw Error('Migration readback missing');
+      if(revision(confirmed.root)===0&&!equal(plan.documents,confirmed.parts))throw Error('Migration readback mismatch');
+      return confirmed;
+    }
+    throw Error('Concurrent migration; reload before saving');
+  }
+  // Existing Angular screens can use the full compatibility facade. Independent
+  // notice operations need only the manifest, notices document and root revision.
+  async function readNotice(ctx){
+    const name=rootName(ctx.endpoint),path='state/notices',manifestPath='state/manifest';
+    for(let attempt=0;attempt<4;attempt++){
+      const masked=versions.get(ctx.endpoint)===2;
+      let root=await get(ctx,ctx.endpoint+(masked?metadata:''),true);
+      if(!root)return {root:null,snapshot:null,parts:null,notice:null};
+      if(version(root)===1){
+        if(masked)root=await get(ctx,ctx.endpoint);
+        if(version(root)!==1)continue;
+        versions.delete(ctx.endpoint);
+        return {root,snapshot:parseLegacy(root),parts:null,notice:null};
+      }
+      if(root.name!==name||typeof root.updateTime!=='string')throw Error('Invalid cloud root');
+      versions.set(ctx.endpoint,2);revision(root);
+      const manifest=childPayload(await get(ctx,ctx.endpoint+'/'+manifestPath),manifestPath,name);
+      const m=JSON.parse(manifest);
+      if(m.schemaVersion!==2||!Array.isArray(m.paths)||m.paths.length>99||new Set(m.paths).size!==m.paths.length||m.paths.includes(manifestPath))throw Error('Invalid cloud manifest');
+      const payload=m.paths.includes(path)?childPayload(await get(ctx,ctx.endpoint+'/'+path),path,name):null;
+      const latest=await get(ctx,ctx.endpoint+metadata);
+      if(version(latest)!==2||latest.updateTime!==root.updateTime)continue;
+      if(payload!==null&&!object(JSON.parse(payload)))throw Error('Invalid notice document');
+      return {root,snapshot:null,parts:null,notice:{payload,manifest}};
+    }
+    throw Error('Concurrent notice read');
+  }
+  async function writeNotice(ctx,state,profile){
+    if(!state.notice||version(state.root)!==2||state.root.name!==rootName(ctx.endpoint))throw Error('Invalid notice state');
+    const {uid}=ownerInfo(ctx);
+    if(!object(profile)||Object.keys(profile).some(k=>!['notifications','notificationOwner','noticeBackfillV1'].includes(k))||profile.notificationOwner!==uid||!Array.isArray(profile.notifications))throw Error('Invalid notice payload');
+    const path='state/notices',root=state.root.name,notice=state.notice,payload=JSON.stringify(canonical(profile));
+    if(bytes(payload)>400000)throw Error('Notice payload too large');
+    if(notice.payload===payload)return {ok:true,status:200};
+    const writes=[{update:{name:root+'/'+path,fields:{schemaVersion:{integerValue:'2'},payload:{stringValue:payload}}},currentDocument:{exists:notice.payload!==null}}];
+    if(notice.payload===null){
+      const m=JSON.parse(notice.manifest);m.paths=[...m.paths,path].sort();
+      if(m.paths.length>99)throw Error('Manifest budget exceeded');
+      writes.push({update:{name:root+'/state/manifest',fields:{schemaVersion:{integerValue:'2'},payload:{stringValue:JSON.stringify(canonical(m))}}},currentDocument:{exists:true}});
+    }
+    writes.push({update:{name:root,fields:{revision:{integerValue:String(revision(state.root)+1)},updatedAt:{timestampValue:new Date().toISOString()}}},updateMask:{fieldPaths:['revision','updatedAt']},currentDocument:{updateTime:state.root.updateTime}});
+    return request(ctx,commitUrl(ctx),'POST',{writes});
+  }
   async function write(ctx,state,snapshot){
     check(ctx);
     if(!state.parts){
+      if(!state.root&&await approved(ctx,true)){
+        if(!validAccount(snapshot))throw Error('Invalid new v2 account');
+        const {project,uid}=ownerInfo(ctx),plan=planner.planNewAccount(project,uid,snapshot);
+        const response=await request(ctx,commitUrl(ctx),'POST',plan.request);
+        if(response.ok){
+          const confirmed=await read(ctx);
+          if(!confirmed.parts||!equal(plan.documents,confirmed.parts))throw Error('New account readback mismatch');
+          state.parts=confirmed.parts;
+        }
+        // Never retry a failed create as a replacement write to another existing account.
+        if(!response.ok)throw Error('New v2 account creation failed ('+response.status+')');
+        return response;
+      }
       if(state.root&&version(state.root)!==1)throw Error('Legacy write forbidden');
       const payload=JSON.stringify(snapshot);
       if(payload.length>700000)throw Error('Cloud-Spielstand zu groß. Exportiere zuerst ein JSON-Backup.');
@@ -240,7 +425,7 @@ function createStore(codec) {
     return request(ctx,ctx.endpoint.slice(0,ctx.endpoint.indexOf('/documents/users/'))+'/documents:commit','POST',{writes});
   }
   function clear(endpoint){if(endpoint)versions.delete(endpoint);else versions.clear();}
-  return {read,write,mergeChanges,clone,clear,codec};
+  return {read,write,readNotice,writeNotice,migrateIfAllowed,mergeChanges,clone,clear,codec,planner};
 }
 const api=createStore(createCodec());
 if(typeof module==='object'&&module.exports)module.exports=api;

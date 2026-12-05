@@ -84,14 +84,17 @@ export function visiblePublicTitle(fields:PublicTitleFields|undefined):string{
 /** Moderator-controlled notice. No client can write or choose who gets one. */
 export interface AccountNotice {id:string;kind:'fairplay-warning'}
 
-interface CloudConfig{apiKey:string;projectId:string}
+interface CloudConfig{apiKey:string;projectId:string;migrationV2?:boolean}
 export interface CloudSession{uid:string;username:string;idToken:string;refreshToken:string;expiresAt:number}
 interface AuthResult{localId:string;idToken:string;refreshToken:string;expiresIn:string}
 interface FirestoreDocument{updateTime?:string;fields?:{profile?:{stringValue?:string}}}
-interface CloudReadState {root:FirestoreDocument|null;snapshot:CloudSnapshot|null;parts:Record<string,string>|null}
-interface CloudStoreContext {endpoint:string;token:string;fetcher:typeof fetchCloud;isCurrent:()=>boolean}
+interface CloudReadState {root:FirestoreDocument|null;snapshot:CloudSnapshot|null;parts:Record<string,string>|null;notice?:{payload:string|null;manifest:string}|null}
+interface CloudStoreContext {endpoint:string;token:string;fetcher:typeof fetchCloud;isCurrent:()=>boolean;migrationEnabled?:boolean}
 interface CloudDataStore {
   read(ctx:CloudStoreContext):Promise<CloudReadState>;
+  readNotice(ctx:CloudStoreContext):Promise<CloudReadState>;
+  writeNotice(ctx:CloudStoreContext,state:CloudReadState,profile:Record<string,unknown>):Promise<Response>;
+  migrateIfAllowed(ctx:CloudStoreContext,state:CloudReadState):Promise<CloudReadState>;
   write(ctx:CloudStoreContext,state:CloudReadState,snapshot:CloudSnapshot):Promise<Response>;
   mergeChanges(base:CloudSnapshot,local:CloudSnapshot,remote:CloudSnapshot):CloudSnapshot;
   clone(snapshot:CloudSnapshot):CloudSnapshot;
@@ -153,7 +156,7 @@ export class StudyverseCloud{
       if(!response.ok)return;
       const raw=await response.json() as Partial<CloudConfig>;
       if(typeof raw.apiKey!=='string'||raw.apiKey.length<15||typeof raw.projectId!=='string'||!/^[a-z][a-z0-9-]{4,60}$/.test(raw.projectId))return;
-      this.config={apiKey:raw.apiKey,projectId:raw.projectId};
+      this.config={apiKey:raw.apiKey,projectId:raw.projectId,migrationV2:raw.migrationV2===true};
     }catch{return;}
     const saved=parseJson<CloudSession>(localStorage.getItem(SESSION_KEY));
     if(!saved||!saved.uid||!saved.refreshToken||!saved.username)return;
@@ -242,10 +245,11 @@ export class StudyverseCloud{
   private async dataContext():Promise<CloudStoreContext>{
     const uid=this.session?.uid,endpoint=this.endpoint(),token=await this.token();
     if(!uid||this.session?.uid!==uid)throw Error('Konto gewechselt');
-    return {endpoint,token,fetcher:fetchCloud,isCurrent:()=>this.session?.uid===uid};
+    return {endpoint,token,fetcher:fetchCloud,isCurrent:()=>this.session?.uid===uid,migrationEnabled:this.settings.migrationV2===true};
   }
   async load():Promise<CloudSnapshot|null>{
-    const store=cloudDataStore(),ctx=await this.dataContext(),state=await store.read(ctx);
+    const store=cloudDataStore(),ctx=await this.dataContext();
+    const state=await store.migrateIfAllowed(ctx,await store.read(ctx));
     if(!ctx.isCurrent())throw Error('Konto gewechselt');
     this.versionedBase=state.parts&&state.snapshot&&this.session?{uid:this.session.uid,snapshot:store.clone(state.snapshot)}:null;
     return state.snapshot;
@@ -257,7 +261,21 @@ export class StudyverseCloud{
     for (let attempt = 0; attempt < 4; attempt++) {
       const store=cloudDataStore(),ctx=await this.dataContext();
       if(this.session?.uid!==uid)throw Error('Konto gewechselt');
-      const state=await store.read(ctx),remote=state.snapshot;
+      const state=noticeOnly?await store.readNotice(ctx):await store.read(ctx);
+      if(noticeOnly&&state.notice){
+        const previous=JSON.parse(state.notice.payload||'{}') as Record<string,unknown>;
+        const profile={...previous,notifications:notices.merge(previous['notifications'],snapshot.profile['notificationOwner']===uid?snapshot.profile['notifications']:[]),notificationOwner:uid};
+        const response=await store.writeNotice(ctx,state,profile);
+        if(response.status===409||response.status===412)continue;
+        if(!response.ok){
+          const failure=await response.json() as {error?:{status?:string}};
+          if(failure.error?.status==='FAILED_PRECONDITION'||failure.error?.status==='ABORTED')continue;
+          throw Error('Cloud konnte Benachrichtigungen nicht speichern ('+response.status+').');
+        }
+        snapshot.profile['notifications']=profile.notifications;
+        return;
+      }
+      const remote=state.snapshot;
       let local=snapshot;
       if(state.parts&&remote&&!companionOnly&&skin===undefined&&!noticeOnly){
         if(!this.versionedBase||this.versionedBase.uid!==uid)throw Error('Cloud-Stand nicht geladen. Bitte neu laden.');

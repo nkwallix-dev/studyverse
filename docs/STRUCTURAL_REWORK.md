@@ -1,13 +1,13 @@
 # Studyverse structural rework
 
-## Phase 0 — IN PROGRESS (checkpoint D; cutover blocked)
+## Phase 0 — IN PROGRESS (checkpoint E; cutover blocked)
 Baseline main: 896b8fa7da688e9f0a215975b524d25ab145ff6b. All three push workflows reported success. Work limited to Phase 0.
 - Added offline migration codec and synthetic round-trip/size/incomplete-document tests, and integrated the test into Pages CI (checkpoint A: dc681e241a99820ee6e64ccc046d2ba0547cd28d; codec test and Angular build passed).
 - Added atomic REST migration request planner, precondition/readback and current-state recovery export tests (checkpoint B). No request execution or runtime activation. CI must verify B.
 - Documented observed legacy fields and access paths, tentative document layout, free-tier constraints, remaining tasks and rollout gates in [DATA_ARCHITECTURE.md](DATA_ARCHITECTURE.md).
 - Shared browser runtime adapter is now integrated. No production rules/index/data changes. Existing schema remains authoritative. No destructive operation or billing change.
 - Local git clone unavailable (DNS/network restricted); repository read/write through GitHub connector. Isolated JS codec tests passed. Node/Angular/Pages results require checking the checkpoint commit's GitHub Actions run. Firebase access/actual usage and emulator validation not established.
-- Next: read DATA_ARCHITECTURE.md, inspect current main and CI, continue checkpoint E (verify candidate emulator and browser CI, targeted domain operations, guarded activation and quota assessment). Do not repeat checkpoints A/B/C/D or start Phase 1 until Phase 0 gates are satisfied. If a chat ends, resume from actual main; this file is the handoff.
+- Next: read DATA_ARCHITECTURE.md, inspect current main and CI, continue checkpoint F (verify new emulator and Pages CI, resolve any failures, feature-lazy hydration, measure quota, authorize gated production rollout). Do not repeat checkpoints A/B/C/D/E or start Phase 1 until Phase 0 gates are satisfied. If a chat ends, resume from actual main; this file is the handoff.
 - Phases 1–8: open, dependent on Phase 0.
 
 ## Commit verification
@@ -16,3 +16,5 @@ This document is committed together with the checkpoint; use git log or GitHub c
 Checkpoint C: browser codec and shared REST layer wired into Angular and standalone entry points. Legacy contract retained; v2 runtime gated by existing root marker and still inaccessible under production rules. Test bootstrap loads the shared adapter. Verify CI before cutover. No automatic migration.
 
 Checkpoint D: candidate rules/indexes/emulator workflow, revision-aware migration/new-account/recovery planner, compatible rank readers. Candidate only, no production deployment or schema changes. Checkpoint B Pages succeeded; checkpoint C Angular and existing regression tests passed before mobile browser step. Check D's actual workflow results. No paid services enabled. Activation still blocked by actual production quota/authorization, emulator/rollback and client integration gates.
+
+Checkpoint E: guarded browser migration/fresh creation, shared planner, independent notice reads/writes, REST mock regression suite, candidate Rules RE2 fix. No migration activation. Production config explicitly false. Candidate Rules and indexes are separate from deployed firebase.json. C Pages and MathsVerse succeeded, D rank workflow succeeded; D first candidate emulator failed RE2 compilation, fixed here. Check E CI and emulator independently. Do not claim Phase 0 complete until all source-prompt gates are satisfied.

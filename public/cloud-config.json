@@ -1,4 +1,5 @@
 {
   "apiKey": "",
-  "projectId": "studyverse-logins"
+  "projectId": "studyverse-logins",
+  "migrationV2": false
 }

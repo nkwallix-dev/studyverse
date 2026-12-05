@@ -22,5 +22,5 @@ if(typeof config.projectId!=='string'||!/^[a-z][a-z0-9-]{4,60}$/.test(config.pro
   console.error('Firebase projectId missing or invalid in cloud-config.json');
   process.exit(1);
 }
-fs.writeFileSync(file,JSON.stringify({apiKey:key,projectId:config.projectId},null,2)+'\n');
+fs.writeFileSync(file,JSON.stringify({apiKey:key,projectId:config.projectId,migrationV2:config.migrationV2===true},null,2)+'\n');
 console.log('Firebase web config injected into deployment artifact (key not logged).');

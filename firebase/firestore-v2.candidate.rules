@@ -31,13 +31,32 @@ service cloud.firestore {
         && request.resource.data.revision < 9007199254740991
         && request.resource.data.updatedAt is timestamp;
     }
+    function migrationConfig() {
+      return get(/databases/$(database)/documents/schemaMigrations/v2).data;
+    }
+    function migrationEnabled() {
+      return migrationConfig().enabled == true;
+    }
+    function allowedExisting(userId) {
+      return migrationEnabled() && (migrationConfig().allowExisting == true
+        || get(/databases/$(database)/documents/migrationApprovals/$(userId)).data.approved == true);
+    }
+    match /schemaMigrations/v2 {
+      allow get: if request.auth != null;
+      allow list, create, update, delete: if false;
+    }
+    match /migrationApprovals/{userId} {
+      allow get: if owner(userId);
+      allow list, create, update, delete: if false;
+    }
     function freshV2(userId) {
-      return validRootV2() && !('profile' in request.resource.data)
+      return migrationEnabled() && migrationConfig().allowNew == true
+        && validRootV2() && !('profile' in request.resource.data)
         && request.resource.data.revision == 0
         && existsAfter(manifestPath(userId));
     }
     function transitionV2(userId) {
-      return !('schemaVersion' in resource.data)
+      return !('schemaVersion' in resource.data) && allowedExisting(userId)
         && validRootV2() && request.resource.data.revision == 0
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['schemaVersion','revision'])
         && existsAfter(manifestPath(userId));
@@ -61,7 +80,101 @@ service cloud.firestore {
       function validPath(group, part) {
         return (group == 'state' && part in ['profile','wallet','inventory','loadout','rewards','activity','notices','legacy-learning','legacy-extra','envelope','manifest'])
           || (group == 'companions' && part == 'kenny-2026')
-          || ((group == 'learning' || group == 'seasons') && part.matches('^id-.{1,1397}$'));
+          || ((group == 'learning' || group == 'seasons') && part.size() <= 1400 && part.matches('^id-.*);
+      }
+      function validPart() {
+        return request.resource.data.keys().hasAll(['schemaVersion','payload'])
+          && request.resource.data.keys().hasOnly(['schemaVersion','payload'])
+          && request.resource.data.schemaVersion == 2
+          && request.resource.data.payload is string
+          && request.resource.data.payload.size() <= 400000;
+      }
+      function atomicV2Write() {
+        let after = getAfter(rootPath(userId)).data;
+        return after.schemaVersion == 2 && (
+          (!exists(rootPath(userId)) && after.revision == 0)
+          || (exists(rootPath(userId)) && (
+            (!('schemaVersion' in get(rootPath(userId)).data) && after.revision == 0)
+            || (get(rootPath(userId)).data.schemaVersion == 2
+                && after.revision == get(rootPath(userId)).data.revision + 1)
+          ))
+        );
+      }
+      match /{group}/{part} {
+        allow get: if owner(userId) && validPath(group,part)
+          && get(rootPath(userId)).data.schemaVersion == 2;
+        allow list: if false;
+        allow create, update: if owner(userId) && validPath(group,part) && validPart() && atomicV2Write();
+        allow delete: if owner(userId) && validPath(group,part)
+          && !(group == 'state' && part == 'manifest')
+          && get(rootPath(userId)).data.schemaVersion == 2 && atomicV2Write();
+      }
+    }
+
+    function validFriendProfile() {
+      return request.resource.data.keys().hasAll(['nickname', 'avatar', 'selectedTitle', 'showcase', 'updatedAt'])
+        && request.resource.data.nickname is string
+        && request.resource.data.nickname.size() >= 2
+        && request.resource.data.nickname.size() <= 24
+        && request.resource.data.avatar is string
+        && request.resource.data.avatar.size() > 0
+        && request.resource.data.avatar.size() <= 20
+        && request.resource.data.selectedTitle is string
+        && request.resource.data.selectedTitle.size() > 0
+        && request.resource.data.selectedTitle.size() <= 80
+        && request.resource.data.showcase is string
+        && request.resource.data.showcase.size() <= 3000
+        && request.resource.data.updatedAt is timestamp;
+    }
+
+    match /publicProfiles/{userId} {
+      // Signed-in classmates can view friend cards, never legacy ranks.
+      allow get, list: if request.auth != null;
+      // New cards contain only display fields and no scores.
+      allow create: if request.auth != null
+        && request.auth.uid == userId
+        && request.resource.data.keys().hasOnly(['nickname', 'avatar', 'selectedTitle', 'showcase', 'updatedAt'])
+        && validFriendProfile();
+      // Updates cannot modify legacy level/title or any other admin fields.
+      allow update: if request.auth != null
+        && request.auth.uid == userId
+        && request.resource.data.diff(resource.data).affectedKeys()
+            .hasOnly(['nickname', 'avatar', 'selectedTitle', 'showcase', 'updatedAt'])
+        && validFriendProfile();
+      allow delete: if false;
+    }
+
+    match /accountNotices/{userId} {
+      // Moderation notices are created/updated by administrators only.
+      allow get: if request.auth != null && request.auth.uid == userId;
+      allow list, create, update, delete: if false;
+    }
+
+    match /accountNoticeAcks/{userId} {
+      // Recipient-owned acknowledgement; this is not proof of guilt.
+      allow get: if request.auth != null && request.auth.uid == userId;
+      allow list, delete: if false;
+      allow create, update: if request.auth != null
+        && request.auth.uid == userId
+        && request.resource.data.keys().hasOnly(['noticeId','acknowledgedAt'])
+        && request.resource.data.keys().hasAll(['noticeId','acknowledgedAt'])
+        && request.resource.data.noticeId is string
+        && request.resource.data.noticeId.matches('^[a-z0-9][a-z0-9-]{4,79}$')
+        && request.resource.data.acknowledgedAt is timestamp;
+    }
+
+    match /verifiedProfiles/{userId} {
+      allow get, list: if request.auth != null;
+      // Only trusted backend credentials can write verified ranks.
+      allow create, update, delete: if false;
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
+));
       }
       function validPart() {
         return request.resource.data.keys().hasAll(['schemaVersion','payload'])
