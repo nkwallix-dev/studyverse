@@ -1,4 +1,4 @@
-# Firestore data architecture — Phase 0, checkpoint A
+# Firestore data architecture — Phase 0, checkpoint B
 
 Status: **in progress; production cutover blocked**. No production data, rules, auth, billing or client runtime changed. This checkpoint introduces an executable, offline, reversible migration codec and a CI test; it is not an active migration.
 
@@ -42,10 +42,16 @@ Official https://firebase.google.com/docs/firestore/quotas and https://firebase.
 
 Root firestore.rules and firebase/firestore.rules are identical in the baseline and deny unlisted paths. .github/workflows/firebase-rules.yml auto-deploys rules on main via OIDC, so do not edit production rule files until compatibility and authorization are checked. Candidate rule tests must cover foreign UID, unauthenticated access, malformed fields, immutable cutover and old-client writes. Existing workflow only compiles rules; add actual emulator assertions. Verified ranks and moderation must remain protected.
 
+## Atomic migration request planner (checkpoint B)
+
+`scripts/firestore-migration-plan.cjs` builds, but never sends, a Firestore REST atomic commit request. New relative documents are create-only (`exists:false`); the root marker `schemaVersion:2` is the final write in the same commit, conditional on the source's exact `updateTime`. The old JSON and timestamp are untouched. A stale legacy read or existing child must abort the complete request. Caps: 100 writes and 4 MiB JSON request; oversized profiles fail closed, not partially migrate. Root fields other than the observed legacy contract require manual review. Readback validates owner path, unique children, schema and exact payloads against the initial plan. Already-versioned roots are not remigrated. Recovery export reconstructs *current* v2 values from all children. It does not activate reverse cutover. Tests simulate atomic preconditions; real Firestore emulator and rule tests remain mandatory. No production transport invokes this planner.
+
+Rules still deny v2 paths and reject the marker, so the planned request cannot succeed under the current rules. A tested candidate ruleset must make v1→v2 an owner-only atomic transition and reject all legacy writes after transition; do not activate that ruleset until clients, recovery and release gates are ready. The manifest is a completeness check, not an authorization boundary. Payload strings are owner-controlled and not verified economy data.
+
 ## Required next checkpoint (not done)
 
 1. Complete all writer/reader matrix including standalone scripts, admin level sync and offline import. Decide bounded partitioning of large histories and receipt maps; benchmark all real-shaped synthetic flows.
 2. Implement shared REST adapter, version checks, owner-scoped cache and per-domain read/write/atomic operations for both clients. Preserve existing behavior and never save unloaded defaults. Test retries, UID changes, offline and reward idempotency.
-3. Build staged migration tied to the exact legacy updateTime, verify full round trip; atomically switch only with a rule-enforced legacy write lock and durable manifest. Never use a client-set marker to unlock another UID. New clients must support both versions until cutover. Old tabs must fail safely after cutover. No automatic active migration in this checkpoint.
+3. Integrate the offline atomic planner with a shared authenticated REST adapter and candidate emulator-tested Rules; atomically switch only with a rule-enforced legacy write lock and durable manifest. Never use a client-set marker to unlock another UID. New clients must support both versions until cutover. Old tabs must fail safely after cutover. No automatic active migration in this checkpoint.
 4. Implement and test reverse migration/recovery preserving *post-cutover* changes, not merely restoring stale legacy data. Keep the old document and do not delete any production data.
 5. Verify production authorization, quota, emulator suite and compatible release order before enabling v2. A green Pages deployment alone does not establish a successful migration. Phase 1 must not proceed as if Phase 0 were complete.
