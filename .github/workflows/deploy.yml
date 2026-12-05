@@ -85,6 +85,7 @@ jobs:
           node scripts/test-firestore-snapshot-v2.cjs
           node scripts/test-firestore-migration-plan.cjs
           node scripts/test-firestore-data-v2.cjs
+          node scripts/test-rank-incremental.cjs
 
       - name: Test account cloud mirror and session refresh
         if: ${{ !cancelled() && steps.dependencies.outcome == 'success' }}

@@ -27,6 +27,9 @@
     });
     const data=await reply.json();
     if(!reply.ok||!data.id_token)throw Error(data.error?.message||'Cloud session expired');
+    const latest=parse(SESSION);
+    if(latest?.uid!==session.uid)throw Error('Konto gewechselt');
+    if(latest.refreshToken!==session.refreshToken){if(latest.idToken&&latest.expiresAt>Date.now()+60000)return {session:latest,token:latest.idToken};throw Error('Sitzung hat sich geändert');}
     session={...session,idToken:data.id_token,refreshToken:data.refresh_token||session.refreshToken,
       expiresAt:Date.now()+Math.max(60,Number(data.expires_in)||3600)*1000};
     localStorage.setItem(SESSION,JSON.stringify(session));
@@ -52,6 +55,7 @@
     if(!config||!config.apiKey||!config.projectId)return;
     const authenticated=await authToken(config);
     if(!authenticated)return;
+    if(baselineOwner!==authenticated.session.uid){store().clear();throw Error('Konto gewechselt. Bitte Seite neu laden.');}
     const data=snapshot();if(!data)return;
     const endpoint='https://firestore.googleapis.com/v1/projects/'+encodeURIComponent(config.projectId)
       +'/databases/(default)/documents/users/'+encodeURIComponent(authenticated.session.uid);
@@ -69,7 +73,7 @@
         outgoing=api.mergeChanges(base,local,remote);
       }
       const model=window.STUDYVERSE_NOTIFICATIONS;
-      if(model){outgoing.profile.notifications=model.merge(remote?.profile?.notifications,data.profile.notificationOwner===authenticated.session.uid?data.profile.notifications:[]);outgoing.profile.notificationOwner=authenticated.session.uid;model.fit(outgoing);}
+      if(model){outgoing.profile.notifications=model.merge(remote?.profile?.notifications,data.profile.notificationOwner===authenticated.session.uid?data.profile.notifications:[]);outgoing.profile.notificationOwner=authenticated.session.uid;if(!state.parts)model.fit(outgoing);}
       else if(remote?.profile?.notifications)outgoing.profile.notifications=remote.profile.notifications;
       if(parse(SESSION)?.uid!==authenticated.session.uid)return;
       const reply=await api.write(ctx,state,outgoing);

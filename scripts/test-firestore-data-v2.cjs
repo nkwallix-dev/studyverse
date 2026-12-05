@@ -24,17 +24,17 @@ const fetcher=async(url,init)=>{
   assert.equal(init.method,'POST');
   assert(name.endsWith('/documents:commit'));
   const {writes}=JSON.parse(init.body);
-  const next=new Map(docs);
+  const next=new Map(docs),writeResults=[];
   for(const w of writes){
     const path=w.update?.name||w.delete,previous=next.get(path),condition=w.currentDocument;
     if(condition?.updateTime!==undefined&&previous?.updateTime!==condition.updateTime)return response(412,{});
     if(condition?.exists!==undefined&&condition.exists!==!!previous)return response(412,{});
-    if(w.delete){next.delete(path);continue;}
+    if(w.delete){next.delete(path);writeResults.push({});continue;}
     const fields=w.updateMask?{...previous?.fields,...w.update.fields}:w.update.fields;
-    next.set(path,{name:path,fields,updateTime:timestamp()});
+    const updateTime=timestamp();next.set(path,{name:path,fields,updateTime});writeResults.push({updateTime});
   }
   docs.clear();for(const [k,v] of next)docs.set(k,v);
-  return response(200,{});
+  return response(200,{writeResults});
 };
 const ctx={endpoint:prefix+root,token:'mock-id-token',fetcher,isCurrent:()=>owner,migrationEnabled:false};
 async function run(){
@@ -58,9 +58,11 @@ async function run(){
   const saved=await api.write(ctx,state,next);assert(saved.ok);
   assert.equal(docs.get(root+'/learning/id-test').updateTime,before,'Unrelated learning data not written');
   assert.equal(docs.get(root).fields.revision.integerValue,'1');
-  const reloaded=await api.read(ctx);assert.deepEqual(reloaded.snapshot,next);
+  calls=[];const reloaded=await api.read(ctx);assert.deepEqual(reloaded.snapshot,next);
+  assert.equal(calls.length,1,'Unchanged root revision reuses the owner-scoped cache');
+  reloaded.snapshot.profile.tokens=0;assert.equal((await api.read(ctx)).snapshot.profile.tokens,250,'UI mutations cannot corrupt the cache');
   assert.equal((await api.write(ctx,state,{...snapshot,profile:{...snapshot.profile,tokens:1}})).status,412,'Stale revision aborts entire write');
-  calls=[];const notices=await api.readNotice(ctx);assert.equal(calls.length,4,'Root, manifest, notices, consistency check only');
+  api.clear(ctx.endpoint);calls=[];const notices=await api.readNotice(ctx);assert.equal(calls.length,4,'Root, manifest, notices, consistency check only');
   assert(!calls.some(c=>c.name.includes('/learning/')));
   const profile={...JSON.parse(notices.notice.payload),notifications:[{id:'one',read:true}],notificationOwner:'test-owner'};
   assert((await api.writeNotice(ctx,notices,profile)).ok);
@@ -74,6 +76,7 @@ async function run(){
   const both=structuredClone(next);both.profile.tokens=10;
   assert.throws(()=>api.mergeChanges(next,both,both),/Concurrent/,'Equal numeric concurrent changes cannot silently collapse separate rewards');
   owner=false;await assert.rejects(()=>api.read(ctx),/Konto gewechselt/);owner=true;
+  api.clear();calls=[];await api.read(ctx);assert(calls.length>1,'Logout clears the owner cache');
   const freshRoot=root.replace('test-owner','fresh-owner');
   const freshCtx={...ctx,endpoint:prefix+freshRoot};
   const empty=await api.read(freshCtx);

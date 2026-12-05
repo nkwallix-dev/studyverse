@@ -79,7 +79,7 @@ function fieldsForNewCard(p,doc){
   selectedTitle:{stringValue:'Weltenentdecker'},showcase:{stringValue:showcaseFromDoc(doc,p)},updatedAt:{timestampValue:new Date().toISOString()},
   level:{integerValue:String(levelFor(p.xp))}};
 }
-async function run({token,fetcher=fetch,base=BASE,project=PROJECT,readOnly=false}){
+async function run({token,fetcher=fetch,base=BASE,project=PROJECT,readOnly=false,since=null}){
  if(!token||token.length<30)throw Error('Missing short-lived OIDC access token');
  if(project!==PROJECT)throw Error('Unexpected Firebase project');
  const api=async(url,method='GET',body)=>{
@@ -89,12 +89,41 @@ async function run({token,fetcher=fetch,base=BASE,project=PROJECT,readOnly=false
   if(!r.ok){const msg=await r.text();throw Error('Firestore '+method+' '+r.status+': '+msg.slice(0,350));}
   return r.json();
  };
- const users=[];let cursor='';
- for(let page=0;page<100;page++){
-  const data=await api(base+'/users?pageSize=100'+(cursor?'&pageToken='+encodeURIComponent(cursor):''));
-  if(!data)break;
-  users.push(...(data.documents||[]));cursor=data.nextPageToken||'';if(!cursor)break;
-  if(page===99)throw Error('User pagination safety cap reached');
+ const users=[];
+ if(since!==null){
+  if(typeof since!=='string'||!Number.isFinite(Date.parse(since)))throw Error('Invalid rank sync checkpoint');
+  // Durable checkpoint from the previous successful Actions run, with overlap.
+  // The root updatedAt field is a legacy client timestamp; manual full backfill
+  // remains available for anomalous clocks or old accounts missing that field.
+  const lower=new Date(Date.parse(since)-10*60*1000).toISOString();
+  const upper=new Date().toISOString();
+  let startAt;
+  for(let page=0;page<10;page++){
+   const structuredQuery={from:[{collectionId:'users'}],
+    where:{compositeFilter:{op:'AND',filters:[
+      {fieldFilter:{field:{fieldPath:'updatedAt'},op:'GREATER_THAN_OR_EQUAL',value:{timestampValue:lower}}},
+      {fieldFilter:{field:{fieldPath:'updatedAt'},op:'LESS_THAN_OR_EQUAL',value:{timestampValue:upper}}}
+    ]}},
+    orderBy:[{field:{fieldPath:'updatedAt'},direction:'ASCENDING'},{field:{fieldPath:'__name__'},direction:'ASCENDING'}],
+    limit:100,...(startAt?{startAt}:{})};
+   const result=await api(base+':runQuery','POST',{structuredQuery});
+   if(!Array.isArray(result))throw Error('Invalid Firestore incremental query response');
+   const batch=result.map(row=>row.document).filter(Boolean);
+   users.push(...batch);
+   if(batch.length<100)break;
+   if(page===9)throw Error('Rank sync budget cap reached; manual checkpoint review required');
+   const last=batch.at(-1),stamp=last.fields?.updatedAt?.timestampValue;
+   if(!stamp||!last.name)throw Error('Invalid rank cursor');
+   startAt={values:[{timestampValue:stamp},{referenceValue:last.name}],before:false};
+  }
+ }else{
+  let cursor='';
+  for(let page=0;page<100;page++){
+   const data=await api(base+'/users?pageSize=100'+(cursor?'&pageToken='+encodeURIComponent(cursor):''));
+   if(!data)break;
+   users.push(...(data.documents||[]));cursor=data.nextPageToken||'';if(!cursor)break;
+   if(page===99)throw Error('User pagination safety cap reached');
+  }
  }
  let patched=0,created=0,skipped=0,pendingVerse=0,showcasesBackfilled=0;
  const globalLevels={},projectedLevels={},publicLevels={};
@@ -180,6 +209,9 @@ async function run({token,fetcher=fetch,base=BASE,project=PROJECT,readOnly=false
 }
 if(require.main===module){
  const token=process.env.GCLOUD_ACCESS_TOKEN;
- run({token,readOnly:process.argv.includes('--dry-run')}).catch(e=>{console.error('Rank sync failed:',e.message);process.exitCode=1});
+ const sinceArg=process.argv.indexOf('--since');
+ const since=sinceArg>=0?process.argv[sinceArg+1]:null;
+ if(sinceArg>=0&&!since)throw Error('Missing --since timestamp');
+ run({token,readOnly:process.argv.includes('--dry-run'),since}).catch(e=>{console.error('Rank sync failed:',e.message);process.exitCode=1});
 }
 module.exports={levelFor,profileFromDoc,displayXpFromDoc,allowedName,showcaseFromDoc,fieldsForNewCard,run};

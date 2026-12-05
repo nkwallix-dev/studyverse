@@ -174,6 +174,8 @@ export class StudyverseCloud{
   }
   private persist(){if(this.session)localStorage.setItem(SESSION_KEY,JSON.stringify(this.session));}
   private applyAuth(username:string,response:AuthResult){
+    this.versionedBase=null;
+    (globalThis as unknown as {STUDYVERSE_FIRESTORE_DATA?:CloudDataStore}).STUDYVERSE_FIRESTORE_DATA?.clear();
     this.session={uid:response.localId,username,idToken:response.idToken,refreshToken:response.refreshToken,
       expiresAt:Date.now()+Math.max(60,Number(response.expiresIn)||3600)*1000};
     this.persist();
@@ -221,16 +223,22 @@ export class StudyverseCloud{
       expiresAt:Date.now()+Math.max(60,Number(changed.expiresIn)||3600)*1000};
     this.persist();
   }
-  signOut(){this.versionedBase=null;this.session=null;localStorage.removeItem(SESSION_KEY);}
+  signOut(){this.versionedBase=null;(globalThis as unknown as {STUDYVERSE_FIRESTORE_DATA?:CloudDataStore}).STUDYVERSE_FIRESTORE_DATA?.clear();this.session=null;localStorage.removeItem(SESSION_KEY);}
   async token():Promise<string>{
     if(!this.session)throw Error('Bitte zuerst anmelden.');
     if(this.session.expiresAt>Date.now()+60_000&&this.session.idToken)return this.session.idToken;
+    const startingSession=this.session;
     const response=await fetchCloud('https://securetoken.googleapis.com/v1/token?key='+encodeURIComponent(this.settings.apiKey),{
       method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},
-      body:new URLSearchParams({grant_type:'refresh_token',refresh_token:this.session.refreshToken})
+      body:new URLSearchParams({grant_type:'refresh_token',refresh_token:startingSession.refreshToken})
     });
     const result=await response.json() as {id_token?:string;refresh_token?:string;expires_in?:string;error?:{message?:string}};
     if(!response.ok||!result.id_token)throw Error(result.error?.message||'Sitzung konnte nicht erneuert werden.');
+    if(!this.session||this.session.uid!==startingSession.uid)throw Error('Konto gewechselt');
+    if(this.session.refreshToken!==startingSession.refreshToken){
+      if(this.session.idToken&&this.session.expiresAt>Date.now()+60_000)return this.session.idToken;
+      throw Error('Sitzung hat sich geändert. Bitte erneut versuchen.');
+    }
     this.session={...this.session,idToken:result.id_token,refreshToken:result.refresh_token||this.session.refreshToken,
       expiresAt:Date.now()+Math.max(60,Number(result.expires_in)||3600)*1000};
     this.persist();
@@ -303,7 +311,7 @@ export class StudyverseCloud{
       }
       outgoing.profile['notifications']=notices.merge(remote?.profile?.['notifications'],snapshot.profile['notificationOwner']===this.session?.uid?snapshot.profile['notifications']:[]);
       outgoing.profile['notificationOwner']=this.session?.uid||null;
-      notices.fit(outgoing);
+      if(!state.parts)notices.fit(outgoing);
       if(this.session?.uid!==uid)throw Error('Konto gewechselt');
       const response=await store.write(ctx,state,outgoing);
       if (response.status === 409 || response.status === 412) continue;

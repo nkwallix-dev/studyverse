@@ -2,11 +2,8 @@ name: Sync Studyverse public display levels
 
 on:
   schedule:
-    # GitHub may drop scheduled jobs during peak load at the top of the hour.
-    # Offset the five-minute sync and refresh its scheduled-workflow actor.
+    # One incremental run every five minutes; no duplicate full-account scans.
     - cron: '3-59/5 * * * *'
-    # A second offset gives a skipped scheduled run another chance shortly after.
-    - cron: '1-59/5 * * * *'
   push:
     branches: [main]
     paths:
@@ -20,6 +17,7 @@ concurrency:
 
 permissions:
   contents: read
+  actions: read
   id-token: write
 
 jobs:
@@ -42,4 +40,12 @@ jobs:
       - name: Backfill missing profiles and refresh public display levels
         env:
           GCLOUD_ACCESS_TOKEN: ${{ steps.auth.outputs.access_token }}
-        run: node scripts/sync-public-levels.cjs
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ "$GITHUB_EVENT_NAME" = "workflow_dispatch" ]; then
+            node scripts/sync-public-levels.cjs
+          else
+            since="$(gh run list --workflow sync-public-levels.yml --status success --limit 1 --json createdAt --jq '.[0].createdAt // empty')"
+            if [ -z "$since" ]; then echo "Missing prior successful rank checkpoint; use manual backfill"; exit 1; fi
+            node scripts/sync-public-levels.cjs --since "$since"
+          fi

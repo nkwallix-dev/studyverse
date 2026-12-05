@@ -198,7 +198,7 @@ function createPlanApi(codec){
 
 function createStore(codec) {
   const planner=createPlanApi(codec);
-  const versions=new Map(), owns=(v,k)=>Object.prototype.hasOwnProperty.call(v,k);
+  const versions=new Map(), caches=new Map(), owns=(v,k)=>Object.prototype.hasOwnProperty.call(v,k);
   const object=v=>v!==null&&typeof v==='object'&&!Array.isArray(v);
   const canonical=v=>Array.isArray(v)?v.map(canonical):object(v)?Object.fromEntries(Object.keys(v).sort().map(k=>[k,canonical(v[k])])):v;
   const equal=(a,b)=>JSON.stringify(canonical(a))===JSON.stringify(canonical(b));
@@ -239,6 +239,30 @@ function createStore(codec) {
     return Number(v);
   }
   function check(ctx){if(!ctx.isCurrent())throw Error('Konto gewechselt');}
+  function cached(ctx,root){
+    check(ctx);
+    const value=caches.get(ctx.endpoint);
+    return value&&value.root.updateTime===root.updateTime?clone(value):null;
+  }
+  function remember(ctx,root,snapshot,parts){
+    check(ctx);
+    const {schemaVersion,revision,updatedAt}=root.fields||{};
+    const state={root:{name:root.name,updateTime:root.updateTime,fields:{schemaVersion,revision,updatedAt}},snapshot,parts};
+    caches.set(ctx.endpoint,clone(state));
+    return clone(state);
+  }
+  async function rememberWrite(ctx,root,next,response){
+    if(!response.ok)return response;
+    caches.delete(ctx.endpoint);
+    if(!next)return response;
+    let result=null;
+    try{result=await response.json();}catch{}
+    const updateTime=result?.writeResults?.at(-1)?.updateTime;
+    if(typeof updateTime!=='string')return response;
+    check(ctx);
+    remember(ctx,{name:root.name,updateTime,fields:{schemaVersion:{integerValue:'2'},revision:{integerValue:String(revision(root)+1)},updatedAt:{timestampValue:updateTime}}},codec.joinSnapshot(next),next);
+    return response;
+  }
   async function request(ctx,url,method,body){
     check(ctx);
     const response=await ctx.fetcher(url,{headers:{Authorization:'Bearer '+ctx.token,...(body?{'Content-Type':'application/json'}:{})},...(method?{method}:{}),...(body?{body:JSON.stringify(body)}:{})});
@@ -272,15 +296,17 @@ function createStore(codec) {
     for(let attempt=0;attempt<4;attempt++){
       const masked=versions.get(ctx.endpoint)===2;
       let root=await get(ctx,ctx.endpoint+(masked?metadata:''),true);
-      if(!root){versions.delete(ctx.endpoint);return {root:null,snapshot:null,parts:null};}
+      if(!root){versions.delete(ctx.endpoint);caches.delete(ctx.endpoint);return {root:null,snapshot:null,parts:null};}
       if(version(root)===1){
         if(masked)root=await get(ctx,ctx.endpoint);
         if(version(root)!==1)continue;
-        versions.delete(ctx.endpoint);
+        versions.delete(ctx.endpoint);caches.delete(ctx.endpoint);
         return {root,snapshot:parseLegacy(root),parts:null};
       }
       if(root.name!==name||typeof root.updateTime!=='string')throw Error('Invalid cloud root');
       versions.set(ctx.endpoint,2);revision(root);
+      const hit=cached(ctx,root);if(hit)return hit;
+      caches.delete(ctx.endpoint);
       const manifestPath='state/manifest';
       const manifest=childPayload(await get(ctx,ctx.endpoint+'/'+manifestPath),manifestPath,name);
       const m=JSON.parse(manifest);
@@ -294,7 +320,7 @@ function createStore(codec) {
       const latest=await get(ctx,ctx.endpoint+metadata);
       if(version(latest)!==2||latest.updateTime!==root.updateTime)continue;
       const parts=Object.fromEntries(entries);
-      return {root,snapshot:codec.joinSnapshot(parts),parts};
+      return remember(ctx,root,codec.joinSnapshot(parts),parts);
     }
     throw Error('Concurrent cloud read; reload before saving');
   }
@@ -349,15 +375,18 @@ function createStore(codec) {
     for(let attempt=0;attempt<4;attempt++){
       const masked=versions.get(ctx.endpoint)===2;
       let root=await get(ctx,ctx.endpoint+(masked?metadata:''),true);
-      if(!root)return {root:null,snapshot:null,parts:null,notice:null};
+      if(!root){versions.delete(ctx.endpoint);caches.delete(ctx.endpoint);return {root:null,snapshot:null,parts:null,notice:null};}
       if(version(root)===1){
         if(masked)root=await get(ctx,ctx.endpoint);
         if(version(root)!==1)continue;
-        versions.delete(ctx.endpoint);
+        versions.delete(ctx.endpoint);caches.delete(ctx.endpoint);
         return {root,snapshot:parseLegacy(root),parts:null,notice:null};
       }
       if(root.name!==name||typeof root.updateTime!=='string')throw Error('Invalid cloud root');
       versions.set(ctx.endpoint,2);revision(root);
+      const hit=cached(ctx,root);
+      if(hit)return {root:hit.root,snapshot:null,parts:null,notice:{payload:hit.parts[path]??null,manifest:hit.parts[manifestPath]}};
+      caches.delete(ctx.endpoint);
       const manifest=childPayload(await get(ctx,ctx.endpoint+'/'+manifestPath),manifestPath,name);
       const m=JSON.parse(manifest);
       if(m.schemaVersion!==2||!Array.isArray(m.paths)||m.paths.length>99||new Set(m.paths).size!==m.paths.length||m.paths.includes(manifestPath))throw Error('Invalid cloud manifest');
@@ -383,7 +412,14 @@ function createStore(codec) {
       writes.push({update:{name:root+'/state/manifest',fields:{schemaVersion:{integerValue:'2'},payload:{stringValue:JSON.stringify(canonical(m))}}},currentDocument:{exists:true}});
     }
     writes.push({update:{name:root,fields:{revision:{integerValue:String(revision(state.root)+1)},updatedAt:{timestampValue:new Date().toISOString()}}},updateMask:{fieldPaths:['revision','updatedAt']},currentDocument:{updateTime:state.root.updateTime}});
-    return request(ctx,commitUrl(ctx),'POST',{writes});
+    const hit=cached(ctx,state.root);
+    let next=null;
+    if(hit){
+      next={...hit.parts,[path]:payload};
+      if(notice.payload===null)next['state/manifest']=writes[1].update.fields.payload.stringValue;
+    }
+    const response=await request(ctx,commitUrl(ctx),'POST',{writes});
+    return rememberWrite(ctx,state.root,next,response);
   }
   async function write(ctx,state,snapshot){
     check(ctx);
@@ -422,9 +458,10 @@ function createStore(codec) {
     if(!writes.length)return {ok:true,status:200};
     writes.push({update:{name:root,fields:{revision:{integerValue:String(revision(state.root)+1)},updatedAt:{timestampValue:new Date().toISOString()}}},updateMask:{fieldPaths:['revision','updatedAt']},currentDocument:{updateTime:state.root.updateTime}});
     if(writes.length>100||bytes(JSON.stringify({writes}))>4*1024*1024)throw Error('Atomic cloud update exceeds budget');
-    return request(ctx,ctx.endpoint.slice(0,ctx.endpoint.indexOf('/documents/users/'))+'/documents:commit','POST',{writes});
+    const response=await request(ctx,commitUrl(ctx),'POST',{writes});
+    return rememberWrite(ctx,state.root,next,response);
   }
-  function clear(endpoint){if(endpoint)versions.delete(endpoint);else versions.clear();}
+  function clear(endpoint){if(endpoint){versions.delete(endpoint);caches.delete(endpoint);}else{versions.clear();caches.clear();}}
   return {read,write,readNotice,writeNotice,migrateIfAllowed,mergeChanges,clone,clear,codec,planner};
 }
 const api=createStore(createCodec());
