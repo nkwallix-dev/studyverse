@@ -1,0 +1,51 @@
+# Firestore data architecture — Phase 0, checkpoint A
+
+Status: **in progress; production cutover blocked**. No production data, rules, auth, billing or client runtime changed. This checkpoint introduces an executable, offline, reversible migration codec and a CI test; it is not an active migration.
+
+Baseline: 896b8fa7da688e9f0a215975b524d25ab145ff6b, Deploy Studyverse / Verify global cosmetics and navigation / Verify MathsVerse SA1 all successful.
+
+## Observed legacy paths and responsibilities
+
+| Existing location | Actual behavior | Candidate destination |
+| --- | --- | --- |
+| users/{uid}.profile (JSON string), updatedAt | Angular cloud.ts load/save; public/shared/cloud-progress.js upload and notice sync. CAS via updateTime; both write whole profile | Keep as authoritative legacy until safe cutover |
+| profile.xp, tokens, claimedLevels, achievementTokenClaims | app.ts economy/reward claims | state/wallet; atomic with affected domain |
+| profile.nickname, customSubjects, legacyImportedAt | profile & custom subjects | state/profile |
+| inventory, shopDropMigrationV1, christmas2026Granted, kennyWonItems, kennySharpRefundedIds | ownership and grants/refunds | state/inventory; preserve markers and ownership |
+| equipped | player cosmetics plus current dinoSkin compatibility slot | state/loadout; separation in later phase |
+| rewardSeen, rewardQueue, rewardBatchTotal, rewardBatchPosition, christmas2026PopupSeen | reward presentation state | state/rewards |
+| activity | profile history | state/activity; future bounded partitions |
+| notifications, notificationOwner, noticeBackfillV1 | Angular and standalone owner-scoped merge, dedupe, fit | state/notices; later bounded notification pages |
+| companions, companionOwnerUid, kennyTutorialSeen | current Kenny run receipts, pickup union, equipment timestamps; not a map by companion | companions/kenny-2026; later receipt segmentation |
+| dinoSeasons | keyed event state, independent of permanent companions | seasons/id-{encoded stable ID} |
+| trainers and profile.trainerSaves | duplicate snapshots, app.ts cloudSnapshot and standalone snapshot; conflicting values must not silently collapse | learning/id-{encoded stable ID}; single value if identical; keep both if divergent |
+| chemverseSave | older fallback | state/legacy-learning |
+| daily, bridge, version and unknown envelope fields | daily reward and trainer XP bridge, preserve original meaning | state/envelope |
+| unknown profile fields | future or historical fields | state/legacy-extra, never discard |
+| publicProfiles/{uid} | signed-in directory, safe social fields; historical level immutable by client | unchanged |
+| verifiedProfiles/{uid} | admin-only writes, verified ranking | unchanged |
+| accountNotices/{uid}, accountNoticeAcks/{uid} | admin-only moderation, own ack | unchanged |
+
+Local keys: studyverse_profile_v1, studyverse_cloud_session_v1, studyverse_trainer_launch_v2, studyverse_shared_daily_v1, per-trainer registry save keys, restore/archive and pending equipment buffers. Do not upload session tokens or archives; codec input must be the existing CloudSnapshot, not raw localStorage.
+
+The Angular bootstrap loads the entire snapshot before allowing writes, and queues another save after hydration. Standalone trainer uploads and notice reads/writes read the whole users document and conditional PATCH it. Existing cloud.ts special save modes preserve companion unions, owner-filtered notices and skin-only updates; app.ts preserves pending trainer bridge and pending equipment. Preserve all of these semantics. Public directory currently pages up to 50*100 entries; no client-supplied verified XP. Audit additional trainer, admin scripts and local import/save paths before cutover.
+
+## Executable checkpoint
+
+scripts/firestore-snapshot-v2.cjs provides splitSnapshot, joinSnapshot, measure. It produces a deterministic map of relative document paths -> canonical JSON payload strings. state/manifest enumerates expected paths; it is an offline completeness manifest, NOT an authoritative schemaVersion marker. Unknown fields, distinct mirror values, absent vs empty maps, IDs, reward claims and legacy data round-trip. No reward logic runs. Oversize (>400,000 UTF-8 payload bytes) or invalid input throws; do not truncate. This conservative guard is not an exact Firestore document-size calculator. No automatic subdivision yet. Equal trainer copies are deduplicated. The codec is not imported by the live app.
+
+Test: node scripts/test-firestore-snapshot-v2.cjs. Synthetic fixture metrics: legacy JSON 324860 bytes, split payload total 163304 bytes, 14 documents, largest 162115 bytes. Excludes REST envelope, Firestore field/path and index overhead. No actual user profile was read. Node execution and browser build belong to CI; the same codec/test logic was exercised in an isolated JS environment before commit.
+
+## Quota and cutover constraints
+
+Official https://firebase.google.com/docs/firestore/quotas and https://firebase.google.com/docs/firestore/pricing: free Standard quota 1 GiB storage, 50k reads / 20k writes / 20k deletes daily; 1 MiB maximum document. Production plan/usage not accessible here. A legacy save is one read + one write before retries, regardless of bytes; reading all split docs on every login/save would increase operation count. Target a small cached shell, lazy domain reads, only changed writes. A wallet+inventory purchase requires at least two document writes; a trainer save should touch its trainer and required reward/bridge docs only; no permanent dual writes. Initial staging adds one legacy read, one write per staged doc, verification reads and cutover marker; quantify against actual console usage before activation. Add index exemptions for unqueried large payloads when implementing schema. No paid backup, billing or scheduled services.
+
+Root firestore.rules and firebase/firestore.rules are identical in the baseline and deny unlisted paths. .github/workflows/firebase-rules.yml auto-deploys rules on main via OIDC, so do not edit production rule files until compatibility and authorization are checked. Candidate rule tests must cover foreign UID, unauthenticated access, malformed fields, immutable cutover and old-client writes. Existing workflow only compiles rules; add actual emulator assertions. Verified ranks and moderation must remain protected.
+
+## Required next checkpoint (not done)
+
+1. Complete all writer/reader matrix including standalone scripts, admin level sync and offline import. Decide bounded partitioning of large histories and receipt maps; benchmark all real-shaped synthetic flows.
+2. Implement shared REST adapter, version checks, owner-scoped cache and per-domain read/write/atomic operations for both clients. Preserve existing behavior and never save unloaded defaults. Test retries, UID changes, offline and reward idempotency.
+3. Build staged migration tied to the exact legacy updateTime, verify full round trip; atomically switch only with a rule-enforced legacy write lock and durable manifest. Never use a client-set marker to unlock another UID. New clients must support both versions until cutover. Old tabs must fail safely after cutover. No automatic active migration in this checkpoint.
+4. Implement and test reverse migration/recovery preserving *post-cutover* changes, not merely restoring stale legacy data. Keep the old document and do not delete any production data.
+5. Verify production authorization, quota, emulator suite and compatible release order before enabling v2. A green Pages deployment alone does not establish a successful migration. Phase 1 must not proceed as if Phase 0 were complete.

@@ -79,6 +79,10 @@ jobs:
         if: ${{ !cancelled() && steps.dependencies.outcome == 'success' }}
         run: node scripts/test-daily.cjs
 
+      - name: Test inactive Firestore v2 migration codec
+        if: ${{ !cancelled() && steps.dependencies.outcome == 'success' }}
+        run: node scripts/test-firestore-snapshot-v2.cjs
+
       - name: Test account cloud mirror and session refresh
         if: ${{ !cancelled() && steps.dependencies.outcome == 'success' }}
         run: node scripts/test-cloud-sync.cjs
