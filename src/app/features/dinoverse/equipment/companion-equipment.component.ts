@@ -97,6 +97,8 @@ export class CompanionEquipmentComponent {
     return itemSlot(id) === 'offense' ? 'Offensiv · L' : 'Defensiv · Schild';
   }
   @Input() tab: 'inventory' | 'achievements' = 'inventory';
+  @Output() readonly tabRequested = new EventEmitter<'inventory'|'achievements'>();
+  selectTab(tab:'inventory'|'achievements'):void{this.tab=tab;this.tabRequested.emit(tab);}
   count(id: ItemId): number {
     return countItem(this.state, id);
   }

@@ -17,6 +17,7 @@
   </main>
 </ng-container>
 <ng-template #fullStudyverse>
+<router-outlet />
 <app-kenny-platformer
   *ngIf="view === 'platformer'"
   [skin]="kennySkin"
@@ -42,13 +43,13 @@
     </button>
     <div class="menu-label">DEIN UNIVERSUM</div>
     <nav class="navigation" aria-label="Hauptnavigation">
-      <button [class.active]="view==='dashboard'" [attr.aria-current]="(view==='dashboard') ? 'page' : null" (click)="go('dashboard')" aria-label="Dashboard"><span>◈</span> Dashboard <small class="mobile-nav-label">Home</small><b>↗</b></button>
-      <button [class.active]="view==='subjects'" [attr.aria-current]="(view==='subjects') ? 'page' : null" (click)="go('subjects')" aria-label="Lernwelten"><span>▦</span> Lernwelten <small class="mobile-nav-label">Welten</small><em>{{subjectsAll.length}}</em></button>
-      <button [class.active]="view==='shop'&&shopTab==='catalog'" [attr.aria-current]="(view==='shop'&&shopTab==='catalog') ? 'page' : null" (click)="go('shop')" aria-label="Item-Shop"><span>◇</span> Item-Shop <small class="mobile-nav-label">Shop</small> </button>
-      <button class="sidebar-inventory-link" [class.active]="view==='shop'&&shopTab==='inventory'" [attr.aria-current]="(view==='shop'&&shopTab==='inventory') ? 'page' : null" (click)="openInventory()" aria-label="Spind"><span aria-hidden="true"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M10 6a2 2 0 1 1 3 1.7c-.7.4-1 1-1 2.3l9 5.5a1.4 1.4 0 0 1-.7 2.5H3.7a1.4 1.4 0 0 1-.7-2.5L12 10"/></svg></span> Spind <small class="mobile-nav-label">Spind</small></button>
-      <button class="sidebar-dino-link" [class.active]="view==='shop'&&shopTab==='kenny'" [attr.aria-current]="(view==='shop'&&shopTab==='kenny') ? 'page' : null" (click)="openDinoVerse()" aria-label="Dino-Verse"><span>🌋</span> Dino-Verse <small class="mobile-nav-label">Dino</small><b>↗</b></button>
-      <button [class.active]="view==='companions'||view==='companion-equipment'||(view==='shop'&&shopTab==='designer')" [attr.aria-current]="(view==='companions'||view==='companion-equipment'||(view==='shop'&&shopTab==='designer')) ? 'page' : null" (click)="openCompanions()" aria-label="Begleiter"><span>🦖</span> Begleiter <small class="mobile-nav-label">Begleiter</small><b>↗</b></button>
+      <button routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{exact:true}" ariaCurrentWhenActive="page" aria-label="Dashboard"><span>◈</span> Dashboard <small class="mobile-nav-label">Home</small><b>↗</b></button>
+      <button routerLink="/learning" routerLinkActive="active" [routerLinkActiveOptions]="{exact:false}" ariaCurrentWhenActive="page" aria-label="Lernwelten"><span>▦</span> Lernwelten <small class="mobile-nav-label">Welten</small><em>{{subjectsAll.length}}</em></button>
+      <button routerLink="/shop" routerLinkActive="active" [routerLinkActiveOptions]="{exact:true}" ariaCurrentWhenActive="page" aria-label="Item-Shop"><span>◇</span> Item-Shop <small class="mobile-nav-label">Shop</small> </button>
+      <button class="sidebar-inventory-link" routerLink="/locker" routerLinkActive="active" [routerLinkActiveOptions]="{exact:false}" ariaCurrentWhenActive="page" aria-label="Spind"><span aria-hidden="true"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M10 6a2 2 0 1 1 3 1.7c-.7.4-1 1-1 2.3l9 5.5a1.4 1.4 0 0 1-.7 2.5H3.7a1.4 1.4 0 0 1-.7-2.5L12 10"/></svg></span> Spind <small class="mobile-nav-label">Spind</small></button>
+      <button routerLink="/companions" [class.active]="currentPage.main==='companions'" [attr.aria-current]="currentPage.main==='companions'?'page':null" aria-label="Begleiter"><span>🦖</span> Begleiter <small class="mobile-nav-label">Begleiter</small><b>↗</b></button>
     </nav>
+    <button *ngIf="kennyActive" class="sidebar-season-link season-link" routerLink="/season" routerLinkActive="active" ariaCurrentWhenActive="page" aria-label="Dino-Verse" title="Aktuelle Season"><span>🌋</span><strong>Aktuelle Season</strong><small>Kenny · Season 1</small></button>
 
   </aside>
 
@@ -56,10 +57,11 @@
     <header class="topbar">
       <div class="topbar-left">
         <div class="breadcrumbs"><span>✧</span><span class="top-brand-name">STUDYVERSE</span><span class="slash">/</span>
-          <strong>{{view==='dashboard'?'Dashboard':view==='subjects'?'Lernwelten':view==='shop'?(shopTab==='inventory'?'Spind':shopTab==='kenny'?'Kenny':shopTab==='designer'?'Dino-Designer':'Item-Shop'):view==='profile'&&profileTab==='achievements'?'Mein Profil / Achievements':view==='profile'&&profileTab==='settings'?'Mein Profil / Einstellungen':view==='companions'?'Begleiter':view==='companion-equipment'?'Begleiter-Skillbaum':view==='friends'?'Freunde':'Mein Profil'}}</strong>
+          <strong>{{routeTitle}}</strong>
         </div>
       </div>
       <div class="top-pills">
+        <button *ngIf="kennyActive" type="button" class="top-season-link season-link" routerLink="/season" routerLinkActive="active" ariaCurrentWhenActive="page" aria-label="Dino-Verse" title="Aktuelle Season">🌋</button>
         <div class="top-pill lev"><span>⚡</span> Level {{level}} <div class="tiny-track"><i [style.width.%]="levelProgress"></i></div></div>
         <button class="top-pill token" title="TastyTokens (TT)" (click)="go('shop')"><app-cosmetic-icon id="tasty_token" fallback="◉" class="token-icon"/> {{profile.tokens | number}} TT</button>
         <button type="button" class="top-friends-link" [class.active]="view==='friends'" [attr.aria-current]="(view==='friends') ? 'page' : null" (click)="go('friends')" aria-label="Freunde und Spielerliste öffnen" title="Alle Spieler anzeigen">
@@ -138,10 +140,11 @@
 
         <ng-container *ngSwitchCase="'companion-equipment'">
           <button type="button" class="rail-button" (click)="openCompanions()">Meine Begleiter</button>
-          <app-companion-equipment (playRequested)="go('platformer')" [state]="companionState" [skin]="kennySkin" (kitRequested)="equipCompanionKit($event)" (equipRequested)="equipCompanionItem($event)" (seenRequested)="acknowledgeCompanion($event)" />
+          <app-companion-equipment (playRequested)="go('platformer')" [tab]="currentPage.companionTab" (tabRequested)="openCompanionTab($event)" [state]="companionState" [skin]="kennySkin" (kitRequested)="equipCompanionKit($event)" (equipRequested)="equipCompanionItem($event)" (seenRequested)="acknowledgeCompanion($event)" />
         </ng-container>
         <ng-container *ngSwitchCase="'companions'">
           <section class="companions-page" [class.has-kenny]="kennyPresent">
+            <div *ngIf="currentPage.play&&kennyPresent" class="route-play-entry"><h2>Kennyverse</h2><p>Öffne die bestehende Spielwelt oder starte eine Expedition.</p><button class="btn primary" (click)="openKennyVerse()">Kennyverse betreten ↗</button><button class="btn secondary" (click)="go('platformer')">Expedition</button></div>
             <h1 class="page-title">Meine <span>Begleiter.</span></h1>
             <div class="companions-grid">
               <article class="companion-card companion-kenny" *ngIf="kennyPresent">
@@ -200,7 +203,7 @@
             <div class="subject-heading" *ngIf="selectedSubject as s" [style.--tilecolor]="s.color"><div class="subject-heading-icon" aria-hidden="true">{{s.icon}}</div><div class="subject-heading-copy"><span class="eyebrow">{{s.short}} / LERNWELT</span><h2>{{s.name}}</h2><p>{{s.desc}}</p></div></div>
             <div class="section-heading lower"><h2>Deine Tests</h2></div>
             <div class="subject-test-list" role="region" aria-label="Deine Tests" tabindex="0">
-            <article class="test-row" *ngFor="let trainer of getTrainerForSubject(selected || '')"><div class="test-ico">{{trainer.subjectId==='wmc'?'🌐':trainer.subjectId==='mat'?'🧮':trainer.subjectId==='pos'?'♯':trainer.subjectId==='dsai'?'🤖':'🧪'}}</div><div><small>{{trainer.subjectId==='wmc'?'1. PA · ANGULAR':trainer.subjectId==='mat'?'2. HAUSÜBUNGSWIEDERHOLUNG':trainer.subjectId==='pos'?'1. PA · C# & THREADING':trainer.subjectId==='dsai'?'1. TEST · DATA SCIENCE & AI' :trainer.id==='nawi-test-02'?'2. TEST · CHEMIE':'1. TEST · CHEMIE'}}</small><h3>{{trainer.title}}</h3><p>{{trainer.subtitle}}</p><span class="pill ready">● SPIELBEREIT</span></div><button class="btn primary" (click)="openTrainer(trainer.id)">Spielen ↗</button></article>
+            <article class="test-row" *ngFor="let trainer of getTrainerForSubject(selected || '')" [hidden]="!!routeChapter&&trainer.id!==routeChapter"><div class="test-ico">{{trainer.subjectId==='wmc'?'🌐':trainer.subjectId==='mat'?'🧮':trainer.subjectId==='pos'?'♯':trainer.subjectId==='dsai'?'🤖':'🧪'}}</div><div><small>{{trainer.subjectId==='wmc'?'1. PA · ANGULAR':trainer.subjectId==='mat'?'2. HAUSÜBUNGSWIEDERHOLUNG':trainer.subjectId==='pos'?'1. PA · C# & THREADING':trainer.subjectId==='dsai'?'1. TEST · DATA SCIENCE & AI' :trainer.id==='nawi-test-02'?'2. TEST · CHEMIE':'1. TEST · CHEMIE'}}</small><h3>{{trainer.title}}</h3><p>{{trainer.subtitle}}</p><span class="pill ready">● SPIELBEREIT</span></div><button class="btn primary" (click)="openTrainer(trainer.id)">Spielen ↗</button></article>
             <div class="empty-tests" *ngIf="getTrainerForSubject(selected || '').length===0"><span>🪐</span><h3>Diese Lernwelt wartet auf ihren ersten Test.</h3><p>Hier können wir später für jeden Test einen eigenen Angular- oder HTML-Trainer hinzufügen.</p><span class="pill">IN VORBEREITUNG</span></div>
             </div>
           </ng-template>
@@ -548,7 +551,7 @@
             @defer (when shopTab === 'inventory') {
           <app-inventory
             [cards]="inventoryCards"
-            [initialCategory]="inventoryGroup"
+            [initialCategory]="inventoryGroup" (categoryRequested)="openLockerCategory($event)"
             [initialItem]="inventorySearch"
             [equipment]="profile.equipped"
             [defaults]="lockerDefaults"
@@ -569,7 +572,8 @@
               <p role="status">Spind wird geladen …</p>
             }
           }
-          <section class="kenny-page" *ngIf="shopTab==='kenny'" aria-label="Kennys Dino-Season">
+          <section *ngIf="shopTab==='kenny'&&!kennyActive" class="season-empty"><h1>Keine aktive Season</h1><p>Deine bisherigen Belohnungen bleiben erhalten.</p><button class="btn secondary" (click)="openCompanions()">Zu meinen Begleitern</button></section>
+          <section class="kenny-page" *ngIf="shopTab==='kenny'&&kennyActive" aria-label="Kennys Dino-Season">
             <div class="kenny-play">
               <div class="kenny-stage" [class.kenny-feeding]="kennyFeeding" [style.--kenny-scale]="1+(kennyVisualLevel-1)*0.07">
                 <div class="kenny-sun"></div><div class="kenny-mountain left"></div><div class="kenny-mountain right"></div>

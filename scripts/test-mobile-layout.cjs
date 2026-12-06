@@ -91,7 +91,7 @@ async function main(){
    });
    const baseline=await geometry();
    for(const name of ['Lernwelten','Mein Profil','Item-Shop','Spind','Dino-Verse','Begleiter']){
-    await page.locator(name==='Mein Profil'?'.top-profile-link':'.navigation button[aria-label="'+name+'"]').click();
+    await page.locator(name==='Mein Profil'?'.top-profile-link':name==='Dino-Verse'?'.season-link:visible':'.navigation button[aria-label="'+name+'"]').click();
     const actual=await geometry();
     assert(Math.abs(actual.top-baseline.top)<=1&&Math.abs(actual.height-baseline.height)<=1&&Math.abs(actual.left-baseline.left)<=1&&Math.abs(actual.sideWidth-baseline.sideWidth)<=1&&Math.abs(actual.sideTop-baseline.sideTop)<=1,'Phase 1 shell geometry '+name+': '+JSON.stringify(actual));
     assert(actual.pageHeight<=actual.viewport+3,'Phase 1 root document must not scroll: '+name);
@@ -241,7 +241,7 @@ async function main(){
     ['Lernwelten','Lernwelten'],['Achievements','Mein Profil'],['Item-Shop','Item-Shop'],
     ['Spind','Spind'],['Dino-Verse','Dino-Verse'],['Begleiter','Begleiter']]){
     // Inventory stays inside the Shop; companions are a full destination.
-    const button=page.locator(nav==='Mein Profil'?'.top-profile-link':'.navigation button[aria-label="'+nav+'"]');
+    const button=page.locator(nav==='Mein Profil'?'.top-profile-link':nav==='Dino-Verse'?'.season-link:visible':'.navigation button[aria-label="'+nav+'"]');
     await button.waitFor({state:'visible',timeout:5000});
     await button.click();
     if(label==='Achievements')await page.getByRole('button',{name:'Alle Achievements ↗',exact:true}).click();
@@ -366,7 +366,7 @@ async function main(){
      await page.locator('.store-grid').waitFor({state:'visible'});
      await check(page,'Studyverse Shop-Drop-Selector '+width);
      if(width===390)await page.screenshot({path:path.join(screenshots,'studyverse-item-shop-390.png'),fullPage:true});
-     await page.locator('.navigation button[aria-label="Dino-Verse"]').click();
+     await page.locator('.season-link:visible').click();
      await page.locator('.kenny-page .kenny-stage').waitFor({state:'visible'});
      const dinoLayout=await page.evaluate(()=>({
       viewport:innerHeight,scroll:document.documentElement.scrollHeight,
@@ -396,9 +396,10 @@ async function main(){
    assert.equal(await page.locator('.navigation button[aria-label="Mein Profil"]').count(),0,'Only topbar opens the profile');
    const navLabels=await page.locator('.navigation button .mobile-nav-label:visible').count();
    if(width<=430){
-    assert.equal(navLabels,6,'Phone navigation must include separate Spind, Dino-Verse and Begleiter destinations');
+    assert.equal(navLabels,5,'Phone navigation has exactly five permanent destinations');
+    assert.equal(await page.locator('.top-season-link:visible').count(),1,'Active event remains reachable through the topbar');
     const visibleNavButtons=await page.locator('.navigation button:visible').count();
-    assert.equal(visibleNavButtons,6,'Spind has its own mobile navigation destination');
+    assert.equal(visibleNavButtons,5,'Spind has its own mobile navigation destination; season is separate');
    }
    assert(!errors.length,'Studyverse script errors at '+width+': '+errors.join('; '));
    await context.close();
@@ -713,7 +714,7 @@ async function main(){
     }));
    },{owned:allIds.filter(id=>id!=='kenny_skin_zebra'),theme});
    await poolPage.goto(base,{waitUntil:'load'});
-   await poolPage.locator('.navigation button[aria-label="Dino-Verse"]').click();
+   await poolPage.locator('.season-link:visible').click();
    await poolPage.locator('.kenny-page').waitFor({state:'visible'});
    await poolPage.waitForFunction(()=>document.querySelector('.universe')?.classList.contains('kenny-mode'));
    assert.equal(await poolPage.locator('.kenny-test-unlock').count(),0,
@@ -830,7 +831,7 @@ async function main(){
    // state via sessionStorage so the next document loads Zebra as owned.
    await poolPage.evaluate(()=>sessionStorage.setItem('studyverse_test_zebra_owned','1'));
    await poolPage.reload({waitUntil:'load'});
-   await poolPage.locator('.navigation button[aria-label="Dino-Verse"]').click();
+   await poolPage.locator('.season-link:visible').click();
    await poolPage.locator(prizeSelector).click();
    await poolPage.locator('.kenny-pool-dialog').waitFor({state:'visible'});
    const completeSection = poolPage.locator('.kenny-pool-section')
@@ -845,7 +846,7 @@ async function main(){
    }
    await poolPage.evaluate(() => sessionStorage.setItem('studyverse_test_missing_green', '1'));
    await poolPage.reload({ waitUntil: 'load' });
-   await poolPage.locator('.navigation button[aria-label="Dino-Verse"]').click();
+   await poolPage.locator('.season-link:visible').click();
    await poolPage.locator(prizeSelector).click();
    const partialSection = poolPage.locator('.kenny-pool-section')
      .filter({ hasText: 'Saisonexklusiv' }).first();
@@ -858,7 +859,7 @@ async function main(){
    if(width>=1001){
      await poolPage.evaluate(()=>sessionStorage.setItem('studyverse_test_missing_reindeer','1'));
      await poolPage.reload({waitUntil:'load'});
-     await poolPage.locator('.navigation button[aria-label="Dino-Verse"]').click();
+     await poolPage.locator('.season-link:visible').click();
      await poolPage.locator(prizeSelector).click();
      const seasonSection=poolPage.locator('.kenny-pool-section[data-tier="event"]');
      await seasonSection.waitFor();
@@ -1010,7 +1011,7 @@ async function main(){
       assert.equal(f.size,blue[i].size);assert.equal(f.position,blue[i].position);assert.equal(f.ratio,blue[i].ratio);
     });
   }
-  await deerPage.locator('.navigation button[aria-label="Dino-Verse"]').click();
+  await deerPage.locator('.season-link:visible').click();
   await deerPage.locator('.kenny-feed-btn').click();
   await deerPage.locator('.notification-celebration').waitFor();
   const deerSave=await deerPage.evaluate(()=>JSON.parse(localStorage.getItem('studyverse_profile_v1')));
@@ -1046,7 +1047,7 @@ async function main(){
     };
   }, allIds.filter((id) => id !== 'dsai_bot'));
   await botPage.goto(base, { waitUntil: 'load' });
-  await botPage.locator('.navigation button[aria-label="Dino-Verse"]').click();
+  await botPage.locator('.season-link:visible').click();
   await botPage.locator('.kenny-feed-btn').click();
   await botPage.locator('.notification-celebration').waitFor();
   const botSave=await botPage.evaluate(()=>JSON.parse(localStorage.getItem('studyverse_profile_v1')));
@@ -1073,7 +1074,7 @@ async function main(){
    crypto.getRandomValues=array=>{if(array instanceof Uint32Array){array[0]=0;return array;}return original(array)};
   },allIds.filter(id=>id!=='bubbles'));
   await itemPage.goto(base,{waitUntil:'load'});
-  await itemPage.locator('.navigation button[aria-label="Dino-Verse"]').click();
+  await itemPage.locator('.season-link:visible').click();
   await itemPage.locator('.kenny-feed-btn').click();
   await itemPage.locator('.notification-celebration').waitFor({state:'visible'});
   const itemSave=await itemPage.evaluate(()=>JSON.parse(localStorage.getItem('studyverse_profile_v1')));
@@ -1151,9 +1152,9 @@ async function main(){
   await maxPage.setViewportSize({width:1200,height:850});
   const sidebarAlignment=await maxPage.locator('.navigation button').evaluateAll(buttons=>
    buttons.map(button=>({name:button.getAttribute('aria-label'),left:button.getBoundingClientRect().left})))
-  assert(sidebarAlignment.some(button=>button.name==='Begleiter')&&sidebarAlignment.some(button=>button.name==='Dino-Verse')&&
+  assert(sidebarAlignment.length===5&&sidebarAlignment.some(button=>button.name==='Begleiter')&&!sidebarAlignment.some(button=>button.name==='Dino-Verse')&&
    sidebarAlignment.every(button=>Math.abs(button.left-sidebarAlignment[0].left)<=1),
-   'Shop, Inventory, Dino-Verse and Begleiter must align as peer sidebar destinations: '+JSON.stringify(sidebarAlignment));
+   'Five permanent sidebar destinations align; Season remains separate: '+JSON.stringify(sidebarAlignment));
   await maxPage.locator('.navigation button[aria-label="Begleiter"]').click();
   await maxPage.locator('.companion-stage').waitFor({state:'visible'});
   await maxPage.locator('.navigation button[aria-label="Dashboard"]').click();
@@ -2005,7 +2006,7 @@ async function main(){
   const shopDetailSize=await desktopPage.locator('.store-detail').evaluate(el=>({height:el.clientHeight,scroll:el.scrollHeight}));
   assert(shopDetailSize.scroll<=shopDetailSize.height+2,'Normal desktop shop detail must fit without scrolling: '+JSON.stringify(shopDetailSize));
   await desktopPage.screenshot({path:path.join(screenshots,'studyverse-shop-desktop.png')});
-  await desktopPage.locator('.navigation button[aria-label="Dino-Verse"]').click();
+  await desktopPage.locator('.season-link:visible').click();
   await desktopPage.getByRole('button',{name:/Season-Regeln/}).click();
   const helpDialog=desktopPage.getByRole('dialog',{name:'Season-Regeln'});
   await helpDialog.waitFor({state:'visible'});

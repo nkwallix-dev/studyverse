@@ -47,6 +47,7 @@ export class InventoryComponent implements OnChanges {
   @Output() readonly designerRequested = new EventEmitter<void>();
   @Output() readonly companionsRequested = new EventEmitter<void>();
   @Output() readonly shopRequested = new EventEmitter<void>();
+  @Output() readonly categoryRequested = new EventEmitter<string>();
 
   readonly slots = [
     { id: 'avatar', label: 'Avatar', icon: '♙', empty: 'Standardavatar' },
@@ -82,14 +83,14 @@ export class InventoryComponent implements OnChanges {
     if (changes['initialCategory'] || changes['initialItem']) {
       const group = this.initialCategory === 'dinoSkin' ? 'skin' : this.initialCategory;
       if (this.slots.some(slot => slot.id === group) || ['skin', 'offense', 'defense'].includes(group)) {
-        this.open(group);
+        this.open(group, false);
         if (this.initialItem) {
           this.selectedId = group === 'skin' ? this.initialItem.replace(/^kenny_skin_/, '') : this.initialItem;
           const card = this.categoryCards.find(c => c.item.id === this.initialItem);
           if (card && this.isExclusive(card)) this.collectionFilter = 'exclusive';
         }
       } else {
-        this.back();
+        this.back(false);
       }
     }
     if (this.category && (changes['cards'] || changes['companionItems'])) {
@@ -127,7 +128,7 @@ export class InventoryComponent implements OnChanges {
   companion(slot: ItemSlot) { return COMPANION_ITEMS.find(item => item.id === this.companionSlots[slot]); }
   portrait(skin: string) { return 'kenny/skins/kenny-' + skin + '-portrait.png'; }
   companionArt(id: ItemId) { return 'kenny/hornweide/drops/' + (id === 'stegosaurus-spikes' ? 'stegosaurus-spikes-lowres' : id) + '.png'; }
-  open(group: string): void {
+  open(group: string, notify = true): void {
     if(group==='skin'){this.designerRequested.emit();return;}
     this.category = group;
     this.collectionFilter = 'learning';
@@ -135,6 +136,7 @@ export class InventoryComponent implements OnChanges {
     this.refreshChoiceOrder();
     this.selectedId = group === 'skin' ? this.kennySkin : this.equipped(group)?.item.id || '';
     if (group === 'offense' || group === 'defense') this.selectedId = this.companionSlots[group] || '';
+    if(notify)this.categoryRequested.emit(group);
   }
   choose(card: InventoryCard): void {
     this.selectedId = card.equipped ? '' : card.item.id;
@@ -147,7 +149,7 @@ export class InventoryComponent implements OnChanges {
     this.selectedId = equipped ? '' : item.id;
     this.companionRequested.emit({ item: equipped ? null : item.id, slot: slot.id });
   }
-  back(): void { this.category = ''; this.selectedId = ''; this.choiceOrder = []; this.collectionFilter = 'learning'; }
+  back(notify = true): void { this.category = ''; this.selectedId = ''; this.choiceOrder = []; this.collectionFilter = 'learning'; if(notify)this.categoryRequested.emit(''); }
   value(group: string): string {
     const item = this.candidate?.item;
     return item?.group === group && group !== 'avatar' ? item.equip || item.id : this.equipment[group] || this.defaults[group] || 'none';

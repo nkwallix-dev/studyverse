@@ -1,10 +1,10 @@
 <section class="equipment" [class.embedded]="!showNavigation" aria-label="Begleiter-Ausrüstung">
   <ng-container *ngIf="!popupOnly">
     <nav *ngIf="showNavigation" aria-label="Begleiter-Skillbaum">
-      <button type="button" [class.active]="tab === 'inventory'" (click)="tab = 'inventory'">
+      <button type="button" [class.active]="tab === 'inventory'" (click)="selectTab('inventory')">
         🌿 Skillbaum
       </button>
-      <button type="button" [class.active]="tab === 'achievements'" (click)="tab = 'achievements'">
+      <button type="button" [class.active]="tab === 'achievements'" (click)="selectTab('achievements')">
         🏆 Achievements
       </button>
       <button type="button" (click)="playRequested.emit()">🦖 Expedition</button>

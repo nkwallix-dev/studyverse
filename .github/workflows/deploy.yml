@@ -59,6 +59,10 @@ jobs:
         if: ${{ !cancelled() && steps.dependencies.outcome == 'success' }}
         run: node scripts/test-save-transfer.cjs
 
+      - name: Test structural route model and legacy aliases
+        if: ${{ !cancelled() && steps.dependencies.outcome == 'success' }}
+        run: node scripts/test-structural-routes.cjs
+
       - name: Test live cosmetics preview and locked learning worlds
         if: ${{ !cancelled() && steps.dependencies.outcome == 'success' }}
         run: node scripts/test-shop-preview.cjs

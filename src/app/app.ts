@@ -6,6 +6,9 @@ import { CompanionState, EquipmentSlots, FusionId, FUSION_GOALS, ItemId, ItemSlo
 import { CommonModule } from '@angular/common';
 import { ChangeDetectorRef, Component, OnInit, OnDestroy, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { Router, RouterOutlet, RouterLink, RouterLinkActive, NavigationEnd } from '@angular/router';
+import { Subscription } from 'rxjs';
+import { View, PageRoute, resolvePage, VIEW_PATH, normalizeLegacyHash } from './layout/page-routes';
 import { ContextHelpComponent } from './features/shared/context-help.component';
 import { DinoDesignerComponent } from './features/dinoverse/dino-designer/dino-designer.component';
 import { KennyPlatformerComponent } from './features/dinoverse/platformer/kenny-platformer.component';
@@ -24,16 +27,6 @@ import { KENNY_SEASON, KENNY_THRESHOLDS, KENNY_ODDS, KENNY_ITEMS, KENNY_EVENT_IT
   freshDinoState, normalizeDinoState, dinoLevel, nextDinoLevel, isKennyActive, cashbackDue, kennyCountdown,
   eligibleDinoItems, actualDinoOdds, drawDinoReward, settleDinoSeason, hasKennyCompanion, kennyStaysAfterSeason, kennyAvatarForSkin, kennyAvatarSkin, kennyPortrait } from './dino-season';
 
-type View =
-  | 'dashboard'
-  | 'subjects'
-  | 'shop'
-  | 'profile'
-  | 'achievements'
-  | 'friends'
-  | 'companions'
-  | 'companion-equipment'
-  | 'platformer';
 interface Subject { id:string; short:string; name:string; icon:string; group:string; color:string; desc:string; }
 interface Activity {label:string;date:string;amount?:number}
 interface Profile {
@@ -87,6 +80,7 @@ export const SUBJECTS:Subject[]=[
     KennyPlatformerComponent,
     CommonModule,
     FormsModule,
+    RouterOutlet, RouterLink, RouterLinkActive,
     ContextHelpComponent,
     CosmeticIconComponent,
     CosmeticArtComponent,
@@ -103,6 +97,46 @@ export const SUBJECTS:Subject[]=[
 })
 export class App implements OnInit,OnDestroy {
  private readonly changeDetector=inject(ChangeDetectorRef);
+ private readonly router=inject(Router);
+ private routeSubscription?:Subscription;
+ private routePath='';
+ private routeNoticeId=new URLSearchParams(normalizeLegacyHash(window.location.hash).split('?')[1]||'').get('notice');
+ currentPage:PageRoute=resolvePage('/',()=>false,()=>false,KENNY_SEASON.id);
+ get routeTitle(){return this.currentPage.title;}
+ get routeChapter(){return this.currentPage.chapter;}
+ private pageFor(url:string){return resolvePage(url,id=>this.subjectHasTrainer(id),(world,id)=>TRAINERS.some(t=>t.id===id&&t.subjectId===world),KENNY_SEASON.id);}
+ private applyRoute(url:string,force=false):void{
+   let page=this.pageFor(url);
+   if(page.requiresKenny&&this.cloudReady&&!this.kennyPresent)page=this.pageFor('/companions');
+   if(!force&&this.routePath===page.path)return;
+   this.routePath=page.path;this.currentPage=page;
+   this.view=page.view;this.selected=page.world;this.profileTab=page.profileTab;
+   this.shopTab=page.shopTab;this.kennyAutoTutorial=page.tutorial;this.previewed=null;
+   if(page.path==='/shop'){this.shopMode='buyable';this.resetShopFilters();}
+   if(page.shopTab==='inventory'){this.inventoryGroup=page.category;this.inventorySearch='';}
+   if(page.profileTab==='achievements')this.achievementStatus='all';
+   if(page.profileTab==='settings')this.nicknameEdit=this.profile.nickname;
+   if(page.view==='friends')void this.refreshFriends();
+   document.querySelector('.ux-shell > .workspace > main')?.scrollTo({top:0,behavior:'instant'});
+   window.scrollTo({top:0,behavior:'instant'});
+   this.changeDetector.markForCheck();
+ }
+ private navigate(path:string,replaceUrl=false):void{
+   this.applyRoute(path,true);
+   void this.router.navigateByUrl(this.currentPage.path,{replaceUrl});
+ }
+ private onRoute(url:string):void{
+   if(this.kennyPanel)return;
+   this.applyRoute(url);
+   if(url.includes('?notice='))return;
+   if(this.currentPage.path!==url)void this.router.navigateByUrl(this.currentPage.path,{replaceUrl:true});
+ }
+ openLockerCategory(category:string):void{
+   const path=category?'/locker/'+encodeURIComponent(category):'/locker';
+   if(this.currentPage.path!==path)this.navigate(path);
+ }
+ openCompanionTab(tab:'inventory'|'achievements'):void{this.navigate('/companions/kenny/'+(tab==='inventory'?'skills':'achievements'));}
+
  readonly subjects=SUBJECTS;
  readonly items=[...SHOP_ITEMS,...KENNY_ITEMS];
  view:View='dashboard'; selected:string|null=null; search=''; group='Alle'; shopGroup='Alle';
@@ -193,26 +227,12 @@ export class App implements OnInit,OnDestroy {
    }
    this.kennyTimer=setInterval(()=>{
      this.kennyClock=Date.now();this.settleKennyIfExpired();
-     if(this.view==='shop'&&(this.shopTab==='kenny'||this.shopTab==='designer')&&!this.kennyPresent)this.view='companions';
+     if(this.currentPage.requiresKenny&&!this.kennyPresent)this.navigate('/companions',true);
      this.changeDetector.markForCheck();
    },60_000);
    this.nicknameEdit=this.profile.nickname;
-   // Standalone Verses link to the shared player profile; resolve the hash
-   // without changing the single-page app's existing navigation model.
-   if (window.location.hash === '#kenny-platformer' || window.location.hash === '#kenny-platformer-tutorial') {
-     this.kennyAutoTutorial = window.location.hash === '#kenny-platformer-tutorial';
-     this.view = 'platformer';
-   }
-   if(['#inventory','#inventar','#spind','#locker'].includes(window.location.hash.toLowerCase())){
-     this.view='shop';this.shopTab='inventory';
-   }
-   if(['#achievements','#profile/achievements','#profile-achievements','#erfolge','#profile/settings','#settings'].includes(window.location.hash.toLowerCase())){
-     this.view='profile';this.profileTab=window.location.hash.toLowerCase().includes('settings')?'settings':'achievements';
-   }
-   if(window.location.hash==='#profile'||window.location.hash==='#companions'){
-     this.view=window.location.hash==='#profile'?'profile':'companions';
-     window.history.replaceState(null,'',window.location.pathname+window.location.search);
-   }
+   this.applyRoute(normalizeLegacyHash(window.location.hash),true);
+   this.routeSubscription=this.router.events.subscribe(event=>{if(event instanceof NavigationEnd)this.onRoute(event.urlAfterRedirects);});
    // Only offline profiles sync immediately. For signed-in profiles the remote
    // save must load before the Verse bridge is consumed and rewards are queued.
    if(!read(CLOUD_SESSION_KEY)){
@@ -226,7 +246,7 @@ export class App implements OnInit,OnDestroy {
    window.addEventListener('storage',this.onNoticeStorage);
    void this.startCloud();
  }
- ngOnDestroy(){window.removeEventListener('storage',this.onNoticeStorage);if(this.toastTimer)clearTimeout(this.toastTimer);window.removeEventListener('message',this.onKennyTab);window.removeEventListener('pageshow',this.onReturn);if(this.kennyTimer)clearInterval(this.kennyTimer);}
+ ngOnDestroy(){this.routeSubscription?.unsubscribe();window.removeEventListener('storage',this.onNoticeStorage);if(this.toastTimer)clearTimeout(this.toastTimer);window.removeEventListener('message',this.onKennyTab);window.removeEventListener('pageshow',this.onReturn);if(this.kennyTimer)clearInterval(this.kennyTimer);}
  private load():Profile {
    const raw=parse(read(KEY));const fresh=initial();
    if(!isObj(raw))return fresh;
@@ -462,7 +482,7 @@ export class App implements OnInit,OnDestroy {
    if(event.target==='season'){this.openDinoVerse();return;}
    if(event.target==='companions'){this.openCompanions();return;}
    if(event.target==='skill'){this.go('companion-equipment');return;}
-   if(item&&this.owns(item)){this.openInventory();this.inventoryGroup=item.group;this.inventorySearch=item.id;return;}
+   if(item&&this.owns(item)){this.openLockerCategory(item.group);this.inventorySearch=item.id;return;}
    if(event.target==='shop'){this.go('shop');this.shopMode='discover';if(item&&this.shopUnowned.some(i=>i.id===item.id))this.preview(item);return;}
    if(event.target==='locker'){this.openInventory();return;}
    if(event.id.startsWith('level:'))this.go('profile');else this.go('achievements');
@@ -829,12 +849,11 @@ export class App implements OnInit,OnDestroy {
        void this.refreshExclusiveTitle().then(()=>this.publishFriendCard());
        this.queueCloudSave();
      }
-     const hash=window.location.hash;
-     if(hash.startsWith('#notification=')&&(!this.cloudConfigured||this.cloudMaySave)){
-       const id=new URLSearchParams(hash.slice(1)).get('notification');
-       const event=this.notificationEvents.find(e=>e.id===id);
-       window.history.replaceState(null,'',window.location.pathname+window.location.search);
-       if(event)this.openNotice(event);
+     if(this.currentPage.requiresKenny&&!this.kennyPresent)this.navigate('/companions',true);
+     if(this.routeNoticeId&&(!this.cloudConfigured||this.cloudMaySave)){
+       const event=this.notificationEvents.find(e=>e.id===this.routeNoticeId);
+       this.routeNoticeId=null;
+       if(event)this.openNotice(event);else this.navigate('/',true);
      }
      this.changeDetector.markForCheck();
    }
@@ -953,7 +972,7 @@ export class App implements OnInit,OnDestroy {
    this.notificationsOpen=false;this.celebration=[];this.cloud.signOut();this.cloudMaySave=false;this.publicPlayers=[];this.selectedPlayer=null;this.friendsError='';this.friendProfileStamp='';this.exclusiveCheaterTitle=false;this.moderationNotice=null;this.noticePreview=false;this.noticeError='';this.noticeCheckId++;this.clearDeviceProgress();
    this.profile=initial();this.nicknameEdit=this.profile.nickname;
    this.cloudMode='login';this.cloudStatus='Abgemeldet';this.cloudMessage='';
-   this.view='dashboard';this.intro=false;write(INTRO,'1');
+   this.navigate('/',true);this.intro=false;write(INTRO,'1');
    this.changeDetector.markForCheck();
  }
 
@@ -1143,29 +1162,16 @@ export class App implements OnInit,OnDestroy {
    return names[id]||this.drops.find(drop=>drop.id===id)?.title||
      (id==='maths-hw-02'?'MathsVerse · Archiv':id==='maths-sa-01'?'MathsVerse · 1. SA':id==='exclusive'?'Exklusiv':id);
  }
- setShopTab(tab:'catalog'|'inventory'|'kenny'|'designer'){
-   this.shopTab=tab;this.previewed=null;this.kennyClock=Date.now();if(tab==='catalog'){this.shopMode='buyable';this.resetShopFilters();}
-   if(tab==='inventory'){this.inventoryGroup='Alle';this.inventorySearch='';}
-   if(tab==='kenny')this.settleKennyIfExpired();
-   window.scrollTo({top:0,behavior:'instant'});
- }
- openInventory(){this.go('shop');this.setShopTab('inventory');}
- openCompanions(){this.go('companions');}
- closeKennyPlatformer(): void {
-   this.openCompanions();
-   history.replaceState(null, '', window.location.pathname + window.location.search);
- }
- openDinoVerse(){
-   this.kennyClock=Date.now();
-   if(!this.kennyPresent){this.openCompanions();return;}
-   this.go('shop');this.setShopTab('kenny');
- }
+ setShopTab(tab:'catalog'|'inventory'|'kenny'|'designer'){this.navigate(({catalog:'/shop',inventory:'/locker',kenny:'/season',designer:'/companions/kenny/skins'})[tab]);}
+ openInventory(){this.navigate('/locker');}
+ openCompanions(){this.navigate('/companions');}
+ closeKennyPlatformer(): void {this.openCompanions();}
+ openDinoVerse(){this.navigate('/season');}
  openDinoDesigner(){
-   this.kennyClock=Date.now();
    if(!this.kennyPresent){this.openCompanions();return;}
    if(this.view==='shop'&&this.shopTab==='designer')return;
    this.kennyDesignerReturn=this.view==='shop'&&this.shopTab==='inventory'?'inventory':this.view==='shop'&&this.shopTab==='kenny'?'kenny':'companions';
-   this.go('shop');this.setShopTab('designer');
+   this.navigate('/companions/kenny/skins');
  }
  closeDinoDesigner(){
    if(this.kennySkinSaving)return;
@@ -1377,7 +1383,7 @@ export class App implements OnInit,OnDestroy {
    return [...dated,...companions].sort((a,b)=>(Date.parse(b.date)||0)-(Date.parse(a.date)||0)).slice(0,4);
  }
  get ownProfileEffect(){return this.items.find(item=>item.group==='fx'&&(item.equip||item.id)===this.profile.equipped['fx']);}
- openProfileSettings(){this.go('profile');this.profileTab='settings';this.nicknameEdit=this.profile.nickname;}
+ openProfileSettings(){this.navigate('/profile/settings');}
  getTrainerForSubject(id:string){return TRAINERS.filter(t=>t.subjectId===id);}
  subjectHasTrainer(id:string):boolean{return TRAINERS.some(t=>t.subjectId===id && !!t.path);}
  subjectCountLabel(id:string):string{
@@ -1480,8 +1486,8 @@ export class App implements OnInit,OnDestroy {
  kennyAvatarForSkin(id:string|undefined){return kennyAvatarForSkin(id);}
 
  avatarEquipValue(item:ShopItem):string{return item.group==='avatar'?(kennyAvatarSkin(item.id)||item.id==='maths_avatar_pi'||item.id==='maths_owl'||item.id==='web_avatar_bug'?item.id:item.icon):(item.equip||item.id);}
- go(page:View){if(page==='achievements'||page==='shop'||page==='profile')this.syncTrainer();this.profileTab=page==='achievements'?'achievements':'overview';if(page==='achievements')this.achievementStatus='all';this.view=page==='achievements'?'profile':page;this.selected=null;this.previewed=null;if(page==='shop'){this.shopTab='catalog';this.shopMode='buyable';this.resetShopFilters();}if(page==='companions'){this.kennyClock=Date.now();this.settleKennyIfExpired();}if(page==='friends')void this.refreshFriends();document.querySelector('.ux-shell > .workspace > main')?.scrollTo({top:0,behavior:'instant'});window.scrollTo({top:0,behavior:'smooth'});}
- choose(id:string){if(!this.subjectHasTrainer(id))return;this.selected=id;this.view='subjects';document.querySelector('.ux-shell > .workspace > main')?.scrollTo({top:0,behavior:'instant'});window.scrollTo({top:0,behavior:'smooth'});}
+ go(page:View){this.navigate(VIEW_PATH[page]);}
+ choose(id:string){if(!this.subjectHasTrainer(id))return;this.navigate('/learning/'+encodeURIComponent(id));}
  startImport(){if(this.rejectUnsafeBackupRestore())return;this.intro=false;this.importOpen=true;write(INTRO,'1');}
  skipIntro(){this.intro=false;write(INTRO,'1');}
  // JSON backups are for personal offline recovery, not authoritative cloud scores.
@@ -1565,7 +1571,7 @@ export class App implements OnInit,OnDestroy {
      return;
    }
    this.profile=this.load();this.nicknameEdit=this.profile.nickname;
-   this.intro=false;this.importOpen=false;this.view='profile';this.queueCloudSave();
+   this.intro=false;this.importOpen=false;this.navigate('/profile');this.queueCloudSave();
    this.alert('✅ STUDYVERSE-Backup wiederhergestellt! '+this.profile.xp+' XP, '+this.profile.tokens+' TT und '+this.profile.inventory.length+' Items sind da.'+
      (Object.keys(snapshots).length?' Lernstände wurden ebenfalls übertragen.':' Achtung: Diese Datei enthält keine gespeicherten Lernwelten.'));
  }

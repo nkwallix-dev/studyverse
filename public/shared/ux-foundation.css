@@ -201,7 +201,7 @@
 .ux-shell .store-detail p,.ux-shell .store-detail-meta{font-size:12px;color:var(--muted);margin:0}
 .ux-shell .store-detail .btn{flex-shrink:0;min-height:38px}
 @media(max-width:850px){.ux-shell .store-layout.has-detail{grid-template-columns:minmax(0,1fr)}.ux-shell .store-layout.has-detail>.store-grid{display:none}.ux-shell .store-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.ux-shell .store-detail.shop-preview-modal{width:100%;height:100%}}
-@media(max-width:700px){.universe.ux-shell .sidebar .navigation button.sidebar-inventory-link{display:flex!important;min-width:0;width:100%;padding:4px 1px;font-size:0}.universe.ux-shell .sidebar .navigation{grid-template-columns:repeat(6,minmax(0,1fr))!important}.universe.ux-shell .sidebar .navigation button{min-width:0}.ux-shell .store-item{padding:6px}.ux-shell .store-tabs button,.ux-shell .store-filters summary{padding:7px 9px}}
+@media(max-width:700px){.universe.ux-shell .sidebar .navigation button.sidebar-inventory-link{display:flex!important;min-width:0;width:100%;padding:4px 1px;font-size:0}.universe.ux-shell .sidebar .navigation{grid-template-columns:repeat(5,minmax(0,1fr))!important}.universe.ux-shell .sidebar .navigation button{min-width:0}.ux-shell .store-item{padding:6px}.ux-shell .store-tabs button,.ux-shell .store-filters summary{padding:7px 9px}}
 
 /* Isolate new store cards from the retired large drop-item rules. */
 .ux-shell .store-item{min-height:0;align-items:stretch}
