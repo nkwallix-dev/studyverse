@@ -15,14 +15,18 @@ const permissions=[
 async function api(url,body){
  try{
   const response=await fetch(url,{headers:{Authorization:'Bearer '+token,...(body?{'Content-Type':'application/json'}:{})},...(body?{method:'POST',body:JSON.stringify(body)}:{}),signal:AbortSignal.timeout(30000)});
-  if(!response.ok)return {ok:false,status:response.status};
+  if(!response.ok){
+   let error;try{error=(await response.json()).error;}catch{}
+   const reasons=(error?.details||[]).map(d=>d.reason).filter(r=>typeof r==='string'&&/^[A-Z_]{1,60}$/.test(r));
+   return {ok:false,status:response.status,errorStatus:typeof error?.status==='string'&&/^[A-Z_]{1,60}$/.test(error.status)?error.status:undefined,reasons:[...new Set(reasons)]};
+  }
   return {ok:true,status:response.status,data:await response.json()};
  }catch{return {ok:false,status:'network_or_invalid_response'};}
 }
 function report(name,value){console.log('AUDIT '+JSON.stringify({account:label,name,...value}));}
 async function inspect(name,url,transform,body){
  const r=await api(url,body);
- if(!r.ok){report(name,{status:r.status});return;}
+ if(!r.ok){report(name,{status:r.status,errorStatus:r.errorStatus,reasons:r.reasons});return;}
  try{report(name,{status:200,...transform(r.data)});}catch{report(name,{status:'unexpected_response'});}
 }
 async function indexList(kind,filter){
@@ -30,7 +34,7 @@ async function indexList(kind,filter){
  for(let i=0;i<10;i++){
   const q=new URLSearchParams({pageSize:'100',...(filter?{filter}:{}),...(next?{pageToken:next}:{})});
   const r=await api(firestore+'/collectionGroups/-/'+kind+'?'+q);
-  if(!r.ok){report(kind,{status:r.status});return;}
+  if(!r.ok){report(kind,{status:r.status,errorStatus:r.errorStatus,reasons:r.reasons});return;}
   if(!Array.isArray(r.data[kind])&&r.data[kind]!==undefined){report(kind,{status:'unexpected_response'});return;}
   count+=(r.data[kind]||[]).length;
   next=r.data.nextPageToken||'';
@@ -64,7 +68,15 @@ async function metric(metricType,gauge=false){
  });
 }
 async function run(){
- await inspect('projectPermissions','https://cloudresourcemanager.googleapis.com/v3/projects/'+project+':testIamPermissions',d=>({granted:permissions.filter(p=>(d.permissions||[]).includes(p)),notReturned:permissions.filter(p=>!(d.permissions||[]).includes(p))}),{permissions});
+ // Separate permissions so an unsupported permission cannot invalidate all results.
+ const results={};
+ for(const permission of permissions){
+  const payload={permissions:[permission]};
+  let r=await api('https://cloudresourcemanager.googleapis.com/v1/projects/'+project+':testIamPermissions',payload);
+  if(r.status===400)r=await api('https://cloudresourcemanager.googleapis.com/v3/projects/916949777071:testIamPermissions',payload);
+  results[permission]=r.ok?((r.data.permissions||[]).includes(permission)?'granted':'not_returned'):{status:r.status,errorStatus:r.errorStatus,reasons:r.reasons};
+ }
+ report('projectPermissions',{results});
  await inspect('billing','https://cloudbilling.googleapis.com/v1/projects/'+project+'/billingInfo',d=>({billingEnabled:d.billingEnabled===true,linkedBillingAccount:!!d.billingAccountName}));
  await inspect('database',firestore,d=>({type:d.type||null,edition:d.databaseEdition||null,deleteProtection:d.deleteProtectionState||null}));
  await indexList('indexes');
