@@ -107,7 +107,7 @@ export class App implements OnInit,OnDestroy {
  private pageFor(url:string){return resolvePage(url,id=>this.subjectHasTrainer(id),(world,id)=>TRAINERS.some(t=>t.id===id&&t.subjectId===world),KENNY_SEASON.id);}
  private applyRoute(url:string,force=false):void{
    let page=this.pageFor(url);
-   if(page.requiresKenny&&this.cloudReady&&!this.kennyPresent)page=this.pageFor('/companions');
+   if(page.requiresKenny&&page.view!=='platformer'&&this.cloudReady&&!this.kennyPresent)page=this.pageFor('/companions');
    if(!force&&this.routePath===page.path)return;
    this.routePath=page.path;this.currentPage=page;
    this.view=page.view;this.selected=page.world;this.profileTab=page.profileTab;
@@ -132,7 +132,7 @@ export class App implements OnInit,OnDestroy {
    if(this.currentPage.path!==url)void this.router.navigateByUrl(this.currentPage.path,{replaceUrl:true});
  }
  openLockerCategory(category:string):void{
-   const path=category?'/locker/'+encodeURIComponent(category):'/locker';
+   const path=category==='dinoSkin'?'/companions/kenny/skins':category?'/locker/'+encodeURIComponent(category):'/locker';
    if(this.currentPage.path!==path)this.navigate(path);
  }
  openCompanionTab(tab:'inventory'|'achievements'):void{this.navigate('/companions/kenny/'+(tab==='inventory'?'skills':'achievements'));}
@@ -227,7 +227,7 @@ export class App implements OnInit,OnDestroy {
    }
    this.kennyTimer=setInterval(()=>{
      this.kennyClock=Date.now();this.settleKennyIfExpired();
-     if(this.currentPage.requiresKenny&&!this.kennyPresent)this.navigate('/companions',true);
+     if(this.currentPage.requiresKenny&&this.currentPage.view!=='platformer'&&!this.kennyPresent)this.navigate('/companions',true);
      this.changeDetector.markForCheck();
    },60_000);
    this.nicknameEdit=this.profile.nickname;
@@ -849,7 +849,7 @@ export class App implements OnInit,OnDestroy {
        void this.refreshExclusiveTitle().then(()=>this.publishFriendCard());
        this.queueCloudSave();
      }
-     if(this.currentPage.requiresKenny&&!this.kennyPresent)this.navigate('/companions',true);
+     if(this.currentPage.requiresKenny&&this.currentPage.view!=='platformer'&&!this.kennyPresent)this.navigate('/companions',true);
      if(this.routeNoticeId&&(!this.cloudConfigured||this.cloudMaySave)){
        const event=this.notificationEvents.find(e=>e.id===this.routeNoticeId);
        this.routeNoticeId=null;

@@ -199,7 +199,7 @@
             <div class="all-subjects"><button class="subject-card detailed" *ngFor="let s of filteredSubjects" [disabled]="!subjectHasTrainer(s.id)" [class.subject-locked]="!subjectHasTrainer(s.id)" (click)="choose(s.id)" [style.--tilecolor]="s.color" [attr.aria-label]="subjectHasTrainer(s.id)?s.name+' öffnen':s.name+' – noch gesperrt'"><span class="subject-icon">{{s.icon}}</span><span class="card-arrow" *ngIf="subjectHasTrainer(s.id)">↗</span><small>{{s.short}} · {{s.group}}</small><strong>{{s.name}}</strong><p>{{s.desc}}</p><span class="tile-bottom">{{subjectCountLabel(s.id)}} <span *ngIf="subjectHasTrainer(s.id)">→</span></span><span class="subject-lock-overlay" *ngIf="!subjectHasTrainer(s.id)" aria-hidden="true"><span class="subject-lock-symbol">🔒</span><strong>LOCKED</strong><small>COMING SOON</small></span></button></div>
           </ng-container>
           <ng-template #chosenSubjectTemplate>
-            <button class="back" (click)="selected=null">← Alle Fächer</button>
+            <button class="back" (click)="go('subjects')">← Alle Fächer</button>
             <div class="subject-heading" *ngIf="selectedSubject as s" [style.--tilecolor]="s.color"><div class="subject-heading-icon" aria-hidden="true">{{s.icon}}</div><div class="subject-heading-copy"><span class="eyebrow">{{s.short}} / LERNWELT</span><h2>{{s.name}}</h2><p>{{s.desc}}</p></div></div>
             <div class="section-heading lower"><h2>Deine Tests</h2></div>
             <div class="subject-test-list" role="region" aria-label="Deine Tests" tabindex="0">
