@@ -219,7 +219,7 @@ console.log('Reaction Finish tests passed: 10/12 -> two missing missions -> all 
 const inventoryAppTs=fs.readFileSync('src/app/app.ts','utf8');
 const inventoryHtml=fs.readFileSync('src/app/app.html','utf8');
 const inventoryTemplate=fs.readFileSync('src/app/features/inventory/inventory.component.html','utf8');
-const inventoryStyles=fs.readFileSync('src/app/app.scss','utf8');
+const inventoryStyles=fs.readFileSync('src/app/app.scss','utf8')+'\n'+fs.readFileSync('src/app/layout/shell.scss','utf8');
 assert(inventoryAppTs.includes("shopTab:'catalog'|'inventory'"),'Shop and inventory must be separate tabs');
 const lockerTs=fs.readFileSync('src/app/features/inventory/inventory.component.ts','utf8');
 assert(inventoryAppTs.includes('get inventoryCards()')&&inventoryAppTs.includes('this.ownedCatalogItems.slice()'),'Spind must list owned items only');
