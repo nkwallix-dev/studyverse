@@ -431,6 +431,62 @@ async function main(){
    assert.equal(await p.locator('.navigation button').count(),5);
    await context.close();
   }
+  // Structural Phase 1: authenticated v2 hydration and navigation, isolated from production.
+  {
+   const context=await browser.newContext({viewport:{width:1366,height:850}});
+   const p=await context.newPage();
+   const errors=[];p.on('pageerror',e=>errors.push(String(e)));
+   const uid='route-test-owner',project='demo-studyverse-v2';
+   const accountRoot='projects/'+project+'/databases/(default)/documents/users/'+uid;
+   const updateTime='2026-01-02T03:04:05.000Z';
+   const save={version:1,profile:{nickname:'RouteTester',xp:0,tokens:777,inventory:[],equipped:{theme:'base',banner:'default'},claimedLevels:{},activity:[],trainerSaves:{},christmas2026Granted:true,christmas2026PopupSeen:true,noticeBackfillV1:true,rewardSeen:{},rewardQueue:[],shopDropMigrationV1:true},trainers:{}};
+   const {splitSnapshot}=require('../scripts/firestore-snapshot-v2.cjs');
+   const parts=splitSnapshot(save);
+   const docs=new Map([[accountRoot,{name:accountRoot,updateTime,fields:{schemaVersion:{integerValue:'2'},revision:{integerValue:'0'},updatedAt:{timestampValue:updateTime}}}]]);
+   for(const [key,payload] of Object.entries(parts))docs.set(accountRoot+'/'+key,{name:accountRoot+'/'+key,updateTime,fields:{schemaVersion:{integerValue:'2'},payload:{stringValue:payload}}});
+   let commits=0,seq=0;
+   await context.route('**/cloud-config.json',r=>r.fulfill({json:{apiKey:'synthetic-test-api-key',projectId:project,migrationV2:true}}));
+   await context.route('https://firestore.googleapis.com/**',async r=>{
+    const u=new URL(r.request().url()),name=decodeURIComponent(u.pathname.slice(4)),method=r.request().method();
+    if(method==='POST'&&name.endsWith('/documents:commit')){
+     const {writes}=r.request().postDataJSON();const writeResults=[];
+     commits++;
+     for(const w of writes){
+      const key=w.update?.name||w.delete;
+      if(w.delete){docs.delete(key);writeResults.push({});continue;}
+      const old=docs.get(key);
+      const time=new Date(Date.parse(updateTime)+ ++seq*1000).toISOString();
+      docs.set(key,{name:key,updateTime:time,fields:w.updateMask?{...old?.fields,...w.update.fields}:w.update.fields});
+      writeResults.push({updateTime:time});
+     }
+     return r.fulfill({json:{writeResults}});
+    }
+    if(method==='GET'&&docs.has(name))return r.fulfill({json:docs.get(name)});
+    if(method==='GET'&&name.endsWith('/publicProfiles'))return r.fulfill({json:{documents:[]}});
+    if(method==='PATCH'&&name.includes('/publicProfiles/'))return r.fulfill({json:{name,fields:{}}});
+    return r.fulfill({status:404,json:{error:{status:'NOT_FOUND'}}});
+   });
+   await p.addInitScript(({uid})=>{
+    localStorage.setItem('studyverse_import_prompt_seen_v1','1');
+    localStorage.setItem('studyverse_cloud_session_v1',JSON.stringify({uid,username:'routetester',idToken:'mock-id-token',refreshToken:'mock-refresh-token',expiresAt:Date.now()+3600000}));
+   },{uid});
+   await p.goto(base+'#/profile/settings');
+   await p.locator('#profile-name-input').waitFor();
+   await p.waitForFunction(()=>document.querySelector('#profile-name-input')?.value==='RouteTester'&&!document.querySelector('.cloud-auth-veil'));
+   // Wait for the existing one-time post-hydration save before measuring navigation.
+   await p.waitForFunction(()=>document.body.textContent.includes('Online gespeichert'),{},{timeout:20000});
+   const values=()=>p.evaluate(()=>{const s=JSON.parse(localStorage.getItem('studyverse_profile_v1'));return {xp:s.xp,tokens:s.tokens,inventory:s.inventory,equipped:s.equipped};});
+   const initial=await values(),initialCommits=commits;
+   for(const [label,url,selector] of [['Lernwelten','/learning','.all-subjects'],['Item-Shop','/shop','.store-grid'],['Spind','/locker','.locker-grid'],['Begleiter','/companions','.companions-page'],['Dashboard','/','.dashboard-grid']]){
+    await p.locator('.navigation button[aria-label="'+label+'"]').click();
+    await p.waitForURL('**/#'+url);await p.locator(selector).waitFor();
+    assert.deepEqual(await values(),initial,'Navigation must not mutate hydrated economy or equipped items');
+   }
+   await p.waitForTimeout(1200);
+   assert.equal(commits,initialCommits,'Navigation must not write an unchanged v2 account');
+   assert(!errors.length,'Authenticated route errors: '+errors.join('; '));
+   await context.close();
+  }
   // Phase 4: a real purchase uses the existing price exactly once and never equips.
   const shopContext=await browser.newContext({viewport:{width:1366,height:768}});
   const shopPage=await shopContext.newPage();

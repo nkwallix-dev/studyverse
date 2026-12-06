@@ -30,3 +30,22 @@ assert(!nav.includes('Dino-Verse'));
 assert(sidebar.includes('sidebar-season-link')&&topbar.includes('top-season-link')&&html.includes('<router-outlet'));
 assert(html.includes('studyverseSidebar')&&html.includes('studyverseTopbar'));
 console.log('PASS: routing model, aliases, invalid IDs, five destinations and separate season');
+
+// Verify every registered trainer remains available and old external links have a route.
+const path=require('node:path');
+const registry=sourceFor('src/app/trainer-registry.ts');
+const trainers=[...registry.matchAll(/\bpath:\s*'([^']+\/index\.html)'/g)].map(m=>m[1]);
+assert.equal(trainers.length,6,'All six current trainers remain registered');
+for(const trainer of trainers)assert(fs.existsSync(path.join('public',trainer)),trainer+' entry missing');
+const legacySources=[...trainers.map(p=>'public/'+p),'public/daily/app.js','public/kennyverse/index.html','public/pos/pa-01/app.js'];
+for(const p of legacySources){
+ const source=sourceFor(p);
+ for(const m of source.matchAll(/(?:\.\.\/)+#([a-z][a-z0-9/-]*)/gi)){
+  const alias=m[1];
+  assert(Object.hasOwn(mod.exports.LEGACY_HASHES,alias),'Unregistered standalone return link: '+p+' #'+alias);
+ }
+}
+assert(sourceFor('public/daily/index.html').includes("../kennyverse/index.html'+location.search+location.hash"));
+assert(sourceFor('public/daily/app.js').includes('?kenny-panel=designer'));
+assert(sourceFor('public/shared/notifications.js').includes("'#notification='+encodeURIComponent(event.id)"));
+console.log('PASS: six trainer entry points, standalone return aliases, daily redirect and panel/notification entry points');

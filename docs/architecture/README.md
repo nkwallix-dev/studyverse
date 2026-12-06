@@ -9,7 +9,7 @@ trainer bridges. The feature extraction is ongoing; see [roadmap.md](roadmap.md)
 
 | Area | Current owner | Data boundary |
 | --- | --- | --- |
-| Shell and navigation | `src/app/app.ts`, `app.html` | `View` / `shopTab` are local UI state |
+| Shell and navigation | `src/app/layout/`, `app.routes.ts`, root projection | Angular hash routes; `layout/page-routes.ts` projects independent `View` values |
 | Dino Designer | `features/dinoverse/dino-designer/` | Inputs are current skin, level, availability and choices; outputs request navigation or a skin selection |
 | Kenny rewards | `features/dinoverse/rewards/` | Overview and pool popup receive effective odds, catalog tiers and owned IDs; only request opening/closing the popup |
 | Kenny season | `dino-season.ts` and orchestration in `app.ts` | `profile.dinoSeasons['kenny-2026']`; keep saved IDs and odds stable |
@@ -84,3 +84,23 @@ they pass. A push to `main` runs `.github/workflows/deploy.yml`, builds with
 `/studyverse/`, injects the Firebase web config into the Pages artifact,
 checks mobile layouts again, and publishes GitHub Pages. Verify that run and
 the live page before starting the next extraction.
+
+## Structural rework target boundaries
+
+The permanent navigation order is Dashboard, Lernwelten, Item-Shop, Spind, Begleiter. Season is a separate contextual access point below desktop navigation and in the mobile topbar, and profile/community/notifications live in the topbar. The authoritative route model is `layout/page-routes.ts`; the root still projects legacy feature markup, but no shopTab controller remains. The standalone trainers and embedded Kenny panels retain their public URLs. Feature extraction is staged rather than a big-bang rewrite.
+
+| Target module | Responsibility / existing owner |
+| --- | --- |
+| core | Authentication, Firestore v2 shared transport, profile/economy; currently cloud.ts, shared/firestore-data.js and root orchestration; do not create a second store |
+| layout | Sidebar, Topbar, route model and shell styles; extracted in Phase 1 |
+| features/dashboard | Entry and next actions (Phase 6) |
+| features/learning | Permanent learning worlds and chapter selection (Phase 7), existing trainer registry |
+| features/shop | Player-cosmetic catalog and purchase, no season/companion routing |
+| features/locker | Player-cosmetic loadout; existing inventory component, temporary companion equipment adapter until Phase 5 |
+| features/seasons | Independent season route, current Kenny season adapter; dynamic catalog in Phase 2 |
+| features/companions | Hub, character detail, skins, equipment, achievements; reuse existing designer/equipment (Phase 3) |
+| features/gameplay | Companion play entry, existing expedition and standalone Kennyverse; missions/research in Phase 4 |
+| features/profile, features/community | Account, achievements, settings, public directory; existing root views |
+| shared | UI/cosmetic renderers, models and common styles; consolidation in Phase 8 |
+
+No duplicate global state or Firebase migration is part of Phase 1. See [STRUCTURAL_REWORK.md](../STRUCTURAL_REWORK.md) for the phase handoff.
