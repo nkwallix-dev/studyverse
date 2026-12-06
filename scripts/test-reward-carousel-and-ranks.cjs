@@ -72,7 +72,7 @@ const pages=async(url,options)=>{
  assert.equal(JSON.parse(fresh.body.fields.showcase.stringValue).theme,'base');
  assert(!requests.some(r=>r.url.includes('wallet/')||r.url.includes('tokens')));
  assert(host.includes('recordNotice')&&host.includes('showNoticeGroup'));
- assert(html.includes('notification-bell')&&html.includes('[celebration]="true"'));
+ assert(fs.readFileSync('src/app/layout/topbar.component.html','utf8').includes('notification-bell')&&html.includes('[celebration]="true"'));
  assert(!html.includes('(click)="buyAndEquipReward()"'),'Celebrations never buy/equip items');
  console.log('PASS: Julian & future accounts get admin-written provisional level; TT/inventory untouched; reward carousel displays every unlocked item.');
 })().catch(e=>{console.error(e);process.exitCode=1});

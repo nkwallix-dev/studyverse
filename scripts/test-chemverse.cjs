@@ -223,7 +223,7 @@ const inventoryStyles=fs.readFileSync('src/app/app.scss','utf8');
 assert(inventoryAppTs.includes("shopTab:'catalog'|'inventory'"),'Shop and inventory must be separate tabs');
 const lockerTs=fs.readFileSync('src/app/features/inventory/inventory.component.ts','utf8');
 assert(inventoryAppTs.includes('get inventoryCards()')&&inventoryAppTs.includes('this.ownedCatalogItems.slice()'),'Spind must list owned items only');
-assert(inventoryHtml.includes('aria-label="Spind"')&&inventoryHtml.includes('<app-inventory')&&inventoryTemplate.includes('class="locker-grid"'),'Spind navigation and slot grid missing');
+assert(fs.readFileSync('src/app/layout/sidebar.component.html','utf8').includes('aria-label="Spind"')&&inventoryHtml.includes('<app-inventory')&&inventoryTemplate.includes('class="locker-grid"'),'Spind navigation and slot grid missing');
 const order=[...lockerTs.matchAll(/\{ id: '(avatar|title|theme|banner|atm|fx|frame|font)', label:/g)].map(x=>x[1]);
 assert.deepEqual(order,['avatar','title','theme','banner','atm','fx','frame','font'],'Eight fixed loadout slots in the requested order');
 assert(lockerTs.includes('card.item.group === this.category')&&inventoryAppTs.includes('if(this.owns(item))this.buyOrEquip(item,false)'),'Only owned category items may be equipped');
@@ -243,9 +243,9 @@ assert(shopTs.includes("setShopTab(tab:'catalog'|'inventory'|'kenny'|'designer')
  'Shop keeps Inventory and supports dedicated companion pages without the removed Earn tab');
 assert(shopTemplate.includes('Kennyverse betreten')&&shopTemplate.includes('Meine <span>Begleiter.'),
  'Companions hub must be discoverable and launch Kennyverse');
-assert(shopTemplate.includes('TastyTokens (TT)'),'Wallet must explain the renamed currency');
-assert(!shopTemplate.includes(' Tokens'),'Use TT, not old Tokens, in visible wallet UI');
-assert(!shopTemplate.includes('TastyTT'),'Do not corrupt full currency name when shortening the label');
+assert(fs.readFileSync('src/app/layout/topbar.component.html','utf8').includes('TastyTokens (TT)'),'Wallet must explain the renamed currency');
+assert(!(shopTemplate+fs.readFileSync('src/app/layout/topbar.component.html','utf8')).includes(' Tokens'),'Use TT, not old Tokens, in visible wallet UI');
+assert(!(shopTemplate+fs.readFileSync('src/app/layout/topbar.component.html','utf8')).includes('TastyTT'),'Do not corrupt full currency name when shortening the label');
 assert(!shopTemplate.includes("shopTab==='earn'")&&!shopTemplate.includes('coin-earning-station'),
  'The removed TastyTokens earning page must not remain in the shop');
 assert(!shopTemplate.includes('openTokenEarning()'),'No obsolete earn navigation may remain');
@@ -259,13 +259,13 @@ assert(settingsHtml.includes('profile-style-link')&&settingsHtml.includes('(clic
 assert(!settingsHtml.includes('profile-title-select')&&!settingsHtml.includes('avatar-picker-modal'),'No duplicate cosmetics controls');
 assert(settingsHtml.includes('profile-settings-link')&&settingsHtml.includes('profile-name-input'),'Existing account settings remain reachable');
 assert(settingsTs.includes('recentProfileAchievements')&&settingsTs.includes('visibleAchievementGroups'),'Shared achievements data for overview and detail');
-assert(!settingsHtml.includes('aria-label="Achievements"><span>🏆</span> Achievements'),'No separate achievements sidebar destination');
+assert(!fs.readFileSync('src/app/layout/sidebar.component.html','utf8').includes('aria-label="Achievements"'),'No separate achievements sidebar destination');
 const routeModel=fs.readFileSync('src/app/layout/page-routes.ts','utf8');
 assert(routeModel.includes("achievements:'/profile/achievements'")&&routeModel.includes("view:'profile'")&&routeModel.includes("profileTab"),'Legacy achievement links open profile subview');
 const topbarHtml=fs.readFileSync('src/app/layout/topbar.component.html','utf8');
 assert(topbarHtml.includes('class="top-profile-link"') && topbarHtml.includes('Mein Profil</span>'),
  'Studyverse must show the avatar and Mein Profil together in the top-right');
-assert(!settingsHtml.includes('class="sidebar-bottom"'),
+assert(!fs.readFileSync('src/app/layout/sidebar.component.html','utf8').includes('class="sidebar-bottom"'),
  'Duplicate profile info should not consume the Studyverse sidebar');
 assert(routeModel.includes("profile:'/profile'")&&settingsTs.includes('normalizeLegacyHash(window.location.hash)'),
  'Standalone learning worlds must open the central account page via #profile');
