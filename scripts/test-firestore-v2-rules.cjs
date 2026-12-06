@@ -31,6 +31,8 @@ async function run(){
       await setDoc(doc(admin,'migrationApprovals/owner'),{approved:true});
     });
     await assertFails(getDoc(doc(other,'migrationApprovals/owner')));
+    const oldDb=env.authenticatedContext('old-client').firestore();
+    await assertFails(setDoc(doc(oldDb,'users/old-client'),legacy));
     const migration=writeBatch(db);
     for(const [path,payload] of Object.entries(parts))migration.set(child(path),{schemaVersion:2,payload});
     migration.update(root,{schemaVersion:2,revision:0});
@@ -85,6 +87,27 @@ async function run(){
     fresh.set(freshRoot,{schemaVersion:2,revision:0,updatedAt:Timestamp.now()});
     await assertSucceeds(fresh.commit());
     assert.equal((await getDoc(freshRoot)).data().profile,undefined);
+    // The production administrative cutover archives the original separately
+    // and removes the large profile field from the active root.
+    await env.withSecurityRulesDisabled(async context=>{
+      const admin=context.firestore(),batch=writeBatch(admin);
+      const save={version:1,profile:{nickname:'Archived',xp:150,tokens:450,inventory:[],equipped:{}},trainers:{}};
+      batch.set(doc(admin,'migrationBackups/archived'),{profile:JSON.stringify(save),schemaVersion:1,updatedAt:Timestamp.now()});
+      for(const [path,payload] of Object.entries(splitSnapshot(save)))batch.set(doc(admin,'users/archived/'+path),{schemaVersion:2,payload});
+      batch.set(doc(admin,'users/archived'),{schemaVersion:2,revision:0,updatedAt:Timestamp.now()});
+      await batch.commit();
+    });
+    const archiveDb=env.authenticatedContext('archived').firestore();
+    const archivedRoot=doc(archiveDb,'users/archived');
+    assert.equal((await assertSucceeds(getDoc(archivedRoot))).data().profile,undefined);
+    await assertFails(getDoc(doc(archiveDb,'migrationBackups/archived')));
+    await assertFails(getDoc(doc(other,'migrationBackups/archived')));
+    await assertFails(setDoc(doc(archiveDb,'migrationBackups/archived'),legacy));
+    const archivedUpdate=writeBatch(archiveDb);
+    archivedUpdate.update(archivedRoot,{revision:1,updatedAt:Timestamp.now()});
+    archivedUpdate.update(doc(archiveDb,'users/archived/state/wallet'),{payload:'{"tokens":400,"xp":150}'});
+    await assertSucceeds(archivedUpdate.commit());
+    await assertFails(setDoc(archivedRoot,legacy));
     console.log('PASS: v2 emulator owner isolation, legacy compatibility, atomic migration, old-client lock, atomic purchase, fresh profile and protected moderation/ranks');
   } finally {await env.cleanup();}
 }

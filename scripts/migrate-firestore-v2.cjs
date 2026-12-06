@@ -91,8 +91,19 @@ async function commit(requestBody){
  if(!r.commitTime||r.writeResults?.length!==n)fail('COMMIT_RESPONSE');
  return r.commitTime;
 }
+async function activateNewAccounts(){
+ const name=db+'/schemaMigrations/v2';
+ const fields={enabled:{booleanValue:true},allowNew:{booleanValue:true},allowExisting:{booleanValue:false}};
+ let current=null;
+ try{current=await get(name);}catch(e){if(e.http!==404)throw e;}
+ if(current&&!equal(current.fields,fields))fail('UNEXPECTED_MIGRATION_CONTROL');
+ if(!current)await commit({writes:[{update:{name,fields},currentDocument:{exists:false}}]});
+ const confirmed=await get(name);
+ if(!equal(confirmed.fields,fields))fail('CONTROL_VERIFICATION');
+ log({stage:'new_accounts_enabled',enabled:true,allowNew:true,allowExisting:false});
+}
 async function run(){
- if(!token||!['check','apply'].includes(mode))fail('CONFIG');
+ if(!token||!['check','apply','activate'].includes(mode))fail('CONFIG');
  const docs=await list();
  const plans=[];let existing=0,bad=0,legacyBytes=0,splitBytes=0,parts=0,largest=0;
  for(const doc of docs){
@@ -126,6 +137,7 @@ async function run(){
    fail('MIGRATION_STOPPED');
   }
  }
+ if(mode==='activate')await activateNewAccounts();
  const final=await list();let verified=0;
  for(const d of final){
   if(d.fields.schemaVersion?.integerValue!=='2')fail('LEGACY_REMAINS');

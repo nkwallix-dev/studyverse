@@ -34,6 +34,13 @@ service cloud.firestore {
     function migrationConfig() {
       return get(/databases/$(database)/documents/schemaMigrations/v2).data;
     }
+    // Once new v2 accounts are enabled, old clients cannot create new legacy roots.
+    // The disabled/missing control still permits a deliberate legacy fallback.
+    function legacyCreationAllowed() {
+      let control = /databases/$(database)/documents/schemaMigrations/v2;
+      return !exists(control) || get(control).data.get('enabled', false) != true
+        || get(control).data.get('allowNew', false) != true;
+    }
     function migrationEnabled() {
       return migrationConfig().enabled == true;
     }
@@ -71,7 +78,7 @@ service cloud.firestore {
     match /users/{userId} {
       allow get: if owner(userId);
       allow list, delete: if false;
-      allow create: if owner(userId) && (validLegacy() || freshV2(userId));
+      allow create: if owner(userId) && ((validLegacy() && legacyCreationAllowed()) || freshV2(userId));
       allow update: if owner(userId) && (
         (!('schemaVersion' in resource.data) && validLegacy())
         || transitionV2(userId)

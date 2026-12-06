@@ -45,5 +45,5 @@ jobs:
       - name: Validate existing saves and operation budget
         env:
           GCLOUD_ACCESS_TOKEN: ${{ steps.auth.outputs.access_token }}
-          MIGRATION_MODE: "${{ github.event_name == 'push' && github.event.head_commit.message == 'Phase 0 execute verified production cutover' && 'apply' || 'check' }}"
+          MIGRATION_MODE: "${{ github.event_name == 'push' && github.event.head_commit.message == 'Phase 0 activate new v2 accounts' && 'activate' || 'check' }}"
         run: node scripts/migrate-firestore-v2.cjs
