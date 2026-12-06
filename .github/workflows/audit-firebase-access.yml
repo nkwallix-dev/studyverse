@@ -1,0 +1,48 @@
+name: Audit Firebase migration access (read only)
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/audit-firebase-access.yml'
+      - 'scripts/audit-firebase-access.cjs'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - label: deploy
+            service_account: studyverse-github-deploy@studyverse-logins.iam.gserviceaccount.com
+          - label: ranks
+            service_account: studyverse-public-ranks@studyverse-logins.iam.gserviceaccount.com
+    environment: firebase-production
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Authenticate using existing WIF
+        id: auth
+        uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: projects/916949777071/locations/global/workloadIdentityPools/github-pool/providers/github-provider
+          service_account: ${{ matrix.service_account }}
+          project_id: studyverse-logins
+          token_format: access_token
+          access_token_lifetime: 600s
+          create_credentials_file: false
+          export_environment_variables: false
+      - name: Read-only permissions, billing and quota metadata
+        env:
+          AUDIT_ACCOUNT: ${{ matrix.label }}
+          GCLOUD_ACCESS_TOKEN: ${{ steps.auth.outputs.access_token }}
+        run: node scripts/audit-firebase-access.cjs
