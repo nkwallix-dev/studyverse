@@ -260,12 +260,13 @@ assert(!settingsHtml.includes('profile-title-select')&&!settingsHtml.includes('a
 assert(settingsHtml.includes('profile-settings-link')&&settingsHtml.includes('profile-name-input'),'Existing account settings remain reachable');
 assert(settingsTs.includes('recentProfileAchievements')&&settingsTs.includes('visibleAchievementGroups'),'Shared achievements data for overview and detail');
 assert(!settingsHtml.includes('aria-label="Achievements"><span>🏆</span> Achievements'),'No separate achievements sidebar destination');
-assert(settingsTs.includes("'#achievements'")&&settingsTs.includes("page==='achievements'?'profile':page"),'Legacy achievement links open profile subview');
+const routeModel=fs.readFileSync('src/app/layout/page-routes.ts','utf8');
+assert(routeModel.includes("achievements:'/profile/achievements'")&&routeModel.includes("view:'profile'")&&routeModel.includes("profileTab"),'Legacy achievement links open profile subview');
 assert(settingsHtml.includes('class="top-profile-link"') && settingsHtml.includes('Mein Profil</span>'),
  'Studyverse must show the avatar and Mein Profil together in the top-right');
 assert(!settingsHtml.includes('class="sidebar-bottom"'),
  'Duplicate profile info should not consume the Studyverse sidebar');
-assert(settingsTs.includes("window.location.hash==='#profile'"),
+assert(routeModel.includes("profile:'/profile'")&&settingsTs.includes('normalizeLegacyHash(window.location.hash)'),
  'Standalone learning worlds must open the central account page via #profile');
 const chemverseHeader=fs.readFileSync('public/nawi/test-01/index.html','utf8');
 const dsaiverseHeader=fs.readFileSync('public/dsai/test-01/index.html','utf8');

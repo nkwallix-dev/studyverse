@@ -155,7 +155,7 @@ async function initialize(context, retained = true, companions = undefined, skin
     await page.goto(base + 'kennyverse/index.html');
     await page.locator('.side .kenny-platformer-link').click();
     await page.getByRole('button', { name: 'Expedition starten' }).waitFor();
-    assert(page.url().endsWith('#kenny-platformer'));
+    assert(page.url().endsWith('#/play/kenny/expeditions'),'Legacy expedition link resolves to canonical route');
     await page.clock.install();
     await page.clock.pauseAt(new Date(Date.now() + 1000));
     // Pump real browser animation callbacks at a fixed cadence. Production code

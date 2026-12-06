@@ -404,6 +404,33 @@ async function main(){
    assert(!errors.length,'Studyverse script errors at '+width+': '+errors.join('; '));
    await context.close();
   }
+  // Structural Phase 1: real hash navigation, reload, history and legacy aliases.
+  {
+   const context=await browser.newContext({viewport:{width:1366,height:850}});
+   const p=await context.newPage();
+   await p.addInitScript(()=>localStorage.setItem('studyverse_import_prompt_seen_v1','1'));
+   await p.goto(base+'#/learning/mat/maths-sa-01');
+   await p.locator('.subject-heading').waitFor();
+   assert.equal(await p.locator('.test-row:visible').count(),1);
+   await p.locator('.navigation button[aria-label="Lernwelten"][aria-current="page"]').waitFor();
+   await p.reload();await p.locator('.subject-heading').waitFor();
+   assert(p.url().endsWith('#/learning/mat/maths-sa-01'));
+   await p.locator('.navigation button[aria-label="Item-Shop"]').click();
+   await p.waitForURL('**/#/shop');await p.locator('.store-grid').waitFor();
+   await p.locator('.navigation button[aria-label="Spind"]').click();
+   await p.waitForURL('**/#/locker');await p.locator('.locker-grid').waitFor();
+   await p.goBack();await p.waitForURL('**/#/shop');await p.locator('.store-grid').waitFor();
+   await p.goForward();await p.waitForURL('**/#/locker');await p.locator('.locker-grid').waitFor();
+   await p.goto(base+'#profile/achievements');
+   await p.waitForURL('**/#/profile/achievements');await p.locator('.achievement-results').waitFor();
+   await p.goto(base+'#/learning/unknown');
+   await p.waitForURL('**/#/learning');await p.locator('.all-subjects').waitFor();
+   await p.goto(base+'#/companions/unknown/skins');
+   await p.waitForURL('**/#/companions');await p.locator('.companions-page').waitFor();
+   await p.goto(base+'#spind');await p.waitForURL('**/#/locker');await p.locator('.locker-grid').waitFor();
+   assert.equal(await p.locator('.navigation button').count(),5);
+   await context.close();
+  }
   // Phase 4: a real purchase uses the existing price exactly once and never equips.
   const shopContext=await browser.newContext({viewport:{width:1366,height:768}});
   const shopPage=await shopContext.newPage();
