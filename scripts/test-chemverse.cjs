@@ -262,7 +262,8 @@ assert(settingsTs.includes('recentProfileAchievements')&&settingsTs.includes('vi
 assert(!settingsHtml.includes('aria-label="Achievements"><span>🏆</span> Achievements'),'No separate achievements sidebar destination');
 const routeModel=fs.readFileSync('src/app/layout/page-routes.ts','utf8');
 assert(routeModel.includes("achievements:'/profile/achievements'")&&routeModel.includes("view:'profile'")&&routeModel.includes("profileTab"),'Legacy achievement links open profile subview');
-assert(settingsHtml.includes('class="top-profile-link"') && settingsHtml.includes('Mein Profil</span>'),
+const topbarHtml=fs.readFileSync('src/app/layout/topbar.component.html','utf8');
+assert(topbarHtml.includes('class="top-profile-link"') && topbarHtml.includes('Mein Profil</span>'),
  'Studyverse must show the avatar and Mein Profil together in the top-right');
 assert(!settingsHtml.includes('class="sidebar-bottom"'),
  'Duplicate profile info should not consume the Studyverse sidebar');

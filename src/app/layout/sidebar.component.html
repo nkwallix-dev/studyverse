@@ -1,0 +1,13 @@
+<button class="brand" routerLink="/">
+      <span class="brand-icon">✦</span>
+      <span><strong>STUDY<span>VERSE</span></strong><small>YOUR LEARNING UNIVERSE</small></span>
+    </button>
+    <div class="menu-label">DEIN UNIVERSUM</div>
+    <nav class="navigation" aria-label="Hauptnavigation">
+      <button routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{exact:true}" ariaCurrentWhenActive="page" aria-label="Dashboard"><span>◈</span> Dashboard <small class="mobile-nav-label">Home</small><b>↗</b></button>
+      <button routerLink="/learning" routerLinkActive="active" [routerLinkActiveOptions]="{exact:false}" ariaCurrentWhenActive="page" aria-label="Lernwelten"><span>▦</span> Lernwelten <small class="mobile-nav-label">Welten</small><em>{{subjectCount}}</em></button>
+      <button routerLink="/shop" routerLinkActive="active" [routerLinkActiveOptions]="{exact:true}" ariaCurrentWhenActive="page" aria-label="Item-Shop"><span>◇</span> Item-Shop <small class="mobile-nav-label">Shop</small> </button>
+      <button class="sidebar-inventory-link" routerLink="/locker" routerLinkActive="active" [routerLinkActiveOptions]="{exact:false}" ariaCurrentWhenActive="page" aria-label="Spind"><span aria-hidden="true"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M10 6a2 2 0 1 1 3 1.7c-.7.4-1 1-1 2.3l9 5.5a1.4 1.4 0 0 1-.7 2.5H3.7a1.4 1.4 0 0 1-.7-2.5L12 10"/></svg></span> Spind <small class="mobile-nav-label">Spind</small></button>
+      <button routerLink="/companions" [class.active]="activeMain==='companions'" [attr.aria-current]="activeMain==='companions'?'page':null" aria-label="Begleiter"><span>🦖</span> Begleiter <small class="mobile-nav-label">Begleiter</small><b>↗</b></button>
+    </nav>
+    <button *ngIf="seasonActive" class="sidebar-season-link season-link" routerLink="/season" routerLinkActive="active" ariaCurrentWhenActive="page" aria-label="Dino-Verse" title="Aktuelle Season"><span>🌋</span><strong>Aktuelle Season</strong><small>Kenny · Season 1</small></button>

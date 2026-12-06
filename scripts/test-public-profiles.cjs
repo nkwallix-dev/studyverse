@@ -7,6 +7,7 @@ const rules=fs.readFileSync('firestore.rules','utf8');
 const mirror=fs.readFileSync('firebase/firestore.rules','utf8');
 const angular=fs.readFileSync('src/app/app.ts','utf8');
 const html=fs.readFileSync('src/app/app.html','utf8');
+const topbarHtml=fs.readFileSync('src/app/layout/topbar.component.html','utf8');
 const css=fs.readFileSync('src/app/app.scss','utf8');
 const shopCss=fs.readFileSync('src/styles.scss','utf8');
 assert.equal(rules,mirror,'The repository and Firebase rules copies must stay identical');
@@ -38,7 +39,7 @@ assert(!html.includes('friends-summary')&&!html.includes('friends-directory-note
  'Friends page removes clutter and manual refresh button');
 assert(html.includes('friends-list')&&html.includes('friend-character'),
  'Friend character cards remain visible');
-assert(/<div class="top-pills">[\s\S]*?class="top-pill token"[\s\S]*?class="top-friends-link"[\s\S]*?class="top-profile-link"/.test(html),
+assert(/<div class="top-pills">[\s\S]*?class="top-pill token"[\s\S]*?class="top-friends-link"[\s\S]*?class="top-profile-link"/.test(topbarHtml),
  'Friends button must be in the right header between TastyTokens and Mein Profil');
 assert(!/<div class="topbar-left">[\s\S]*?class="top-friends-link"[\s\S]*?<\/div>\s*<div class="top-pills">/.test(html),
  'Friends button must not remain among the left breadcrumbs');

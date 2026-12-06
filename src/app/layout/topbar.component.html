@@ -1,0 +1,17 @@
+<div class="topbar-left">
+        <div class="breadcrumbs"><span>✧</span><span class="top-brand-name">STUDYVERSE</span><span class="slash">/</span>
+          <strong>{{routeTitle}}</strong>
+        </div>
+      </div>
+      <div class="top-pills">
+        <button *ngIf="seasonActive" type="button" class="top-season-link season-link" routerLink="/season" routerLinkActive="active" ariaCurrentWhenActive="page" aria-label="Dino-Verse" title="Aktuelle Season">🌋</button>
+        <div class="top-pill lev"><span>⚡</span> Level {{level}} <div class="tiny-track"><i [style.width.%]="levelProgress"></i></div></div>
+        <button class="top-pill token" title="TastyTokens (TT)" routerLink="/shop"><app-cosmetic-icon id="tasty_token" fallback="◉" class="token-icon"/> {{tokens | number}} TT</button>
+        <button type="button" class="top-friends-link" routerLink="/community" routerLinkActive="active" ariaCurrentWhenActive="page" aria-label="Freunde und Spielerliste öffnen" title="Alle Spieler anzeigen">
+          <span>👥</span><span class="top-friends-text">Freunde</span>
+        </button>
+        <button type="button" class="notification-bell" (click)="toggleNotifications.emit()" [attr.aria-expanded]="notificationsOpen" [attr.aria-label]="'Benachrichtigungen'+(unreadNotifications?', '+unreadNotifications+' ungelesen':'')" title="Benachrichtigungen"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4" stroke-linecap="round" stroke-linejoin="round"/></svg><span *ngIf="unreadNotifications">{{unreadNotifications>9?'9+':unreadNotifications}}</span></button>
+        <button type="button" class="top-profile-link" routerLink="/profile" routerLinkActive="active" ariaCurrentWhenActive="page" aria-label="Mein Profil öffnen" title="Mein Profil">
+          <span class="top-profile-avatar"><app-cosmetic-icon [id]="currentAvatar" [avatar]="true" [fallback]="currentAvatar || '🧪'" label="Mein Avatar" [decorative]="false" [lazy]="false" class="avatar-icon"/></span><span class="top-profile-text">Mein Profil</span>
+        </button>
+      </div>

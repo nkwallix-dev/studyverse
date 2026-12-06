@@ -6,7 +6,9 @@ import { CompanionState, EquipmentSlots, FusionId, FUSION_GOALS, ItemId, ItemSlo
 import { CommonModule } from '@angular/common';
 import { ChangeDetectorRef, Component, OnInit, OnDestroy, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { Router, RouterOutlet, RouterLink, RouterLinkActive, NavigationEnd } from '@angular/router';
+import { Router, RouterOutlet, NavigationEnd } from '@angular/router';
+import { SidebarComponent } from './layout/sidebar.component';
+import { TopbarComponent } from './layout/topbar.component';
 import { Subscription } from 'rxjs';
 import { View, PageRoute, resolvePage, VIEW_PATH, normalizeLegacyHash } from './layout/page-routes';
 import { ContextHelpComponent } from './features/shared/context-help.component';
@@ -80,7 +82,7 @@ export const SUBJECTS:Subject[]=[
     KennyPlatformerComponent,
     CommonModule,
     FormsModule,
-    RouterOutlet, RouterLink, RouterLinkActive,
+    RouterOutlet, SidebarComponent, TopbarComponent,
     ContextHelpComponent,
     CosmeticIconComponent,
     CosmeticArtComponent,
