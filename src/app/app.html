@@ -34,7 +34,7 @@
   [available]="kennyPresent && (!cloud.session || cloudMaySave)"
   (exitRequested)="closeKennyPlatformer()"
 ></app-kenny-platformer>
-<div class="universe ux-shell" [attr.inert]="view==='platformer'?'':null" [class.kenny-mode]="view==='shop' && (shopTab==='kenny'||shopTab==='designer')" [class.shop-mode]="view==='shop' && (shopTab==='catalog'||shopTab==='inventory')" [class.locker-mode]="view==='shop' && shopTab==='inventory'" [class.store-mode]="view==='shop' && shopTab==='catalog'" [class.friends-mode]="view==='friends'" [class.subject-detail-mode]="view==='subjects' && !!selectedSubject" [class.designer-mode]="view==='shop' && shopTab==='designer'" [class.companions-mode]="view==='companions'" [attr.data-theme]="previewTheme" [attr.data-atm]="previewSlot('atm')" [attr.data-frame]="previewSlot('frame')" [attr.data-font]="previewSlot('font')" [attr.data-banner]="previewSlot('banner')" [attr.data-fx]="'none'">
+<div class="universe ux-shell" [attr.inert]="view==='platformer'?'':null" [class.kenny-mode]="view==='season'||view==='companion-designer'" [class.shop-mode]="view==='shop'||view==='locker'" [class.locker-mode]="view==='locker'" [class.store-mode]="view==='shop'" [class.friends-mode]="view==='friends'" [class.subject-detail-mode]="view==='subjects' && !!selectedSubject" [class.designer-mode]="view==='companion-designer'" [class.companions-mode]="view==='companions'" [attr.data-theme]="previewTheme" [attr.data-atm]="previewSlot('atm')" [attr.data-frame]="previewSlot('frame')" [attr.data-font]="previewSlot('font')" [attr.data-banner]="previewSlot('banner')" [attr.data-fx]="'none'">
   <div class="ambient a"></div><div class="ambient b"></div>
   <aside class="sidebar" studyverseSidebar [subjectCount]="subjectsAll.length" [seasonActive]="kennyActive" [activeMain]="currentPage.main"></aside>
 
@@ -221,16 +221,7 @@
         </ng-container>
 
         <ng-container *ngSwitchCase="'shop'">
-          <h1 class="page-title" *ngIf="shopTab==='catalog'">Der <span>Item-Shop.</span></h1>
-          <h1 class="page-title" *ngIf="shopTab==='inventory'">Dein <span>Spind.</span></h1>
-          <header class="kenny-page-heading" *ngIf="shopTab==='kenny'">
-            <h1 class="page-title">{{kennyActive?'Begleiter':'Dein'}} <span>{{kennyActive?'füttern.':'Begleiter.'}}</span></h1>
-            <div class="companion-kenny-back"><button type="button" (click)="openCompanions()">Meine Begleiter</button><button type="button" (click)="openKennyVerse()" aria-label="Kennyverse betreten"><span class="kennyverse-action-full">Kennyverse betreten ↗</span><span class="kennyverse-action-compact">Kennyverse ↗</span></button></div>
-          </header>
-          
-          
-
-          <ng-container *ngIf="shopTab==='catalog'">
+          <h1 class="page-title">Der <span>Item-Shop.</span></h1>
             <div class="store-toolbar">
               <div class="store-tabs" role="tablist" aria-label="Shop-Ansicht">
                 <button type="button" role="tab" [attr.aria-selected]="shopMode==='buyable'" (click)="setShopMode('buyable')">Kaufbar</button>
@@ -513,9 +504,12 @@
   </aside>
 
             </div>
-          </ng-container>
-          @if (shopTab === 'inventory') {
-            @defer (when shopTab === 'inventory') {
+
+        </ng-container>
+
+        <ng-container *ngSwitchCase="'locker'">
+          <h1 class="page-title">Dein <span>Spind.</span></h1>
+            @defer {
           <app-inventory
             [cards]="inventoryCards"
             [initialCategory]="inventoryGroup" (categoryRequested)="openLockerCategory($event)"
@@ -533,14 +527,20 @@
             (companionRequested)="equipCompanionItem($event)"
             (designerRequested)="openDinoDesigner()"
             (companionsRequested)="openCompanions()"
-            (shopRequested)="setShopTab('catalog')"
+            (shopRequested)="go('shop')"
           />
             } @placeholder {
               <p role="status">Spind wird geladen …</p>
             }
-          }
-          <section *ngIf="shopTab==='kenny'&&!kennyActive" class="season-empty"><h1>Keine aktive Season</h1><p>Deine bisherigen Belohnungen bleiben erhalten.</p><button class="btn secondary" (click)="openCompanions()">Zu meinen Begleitern</button></section>
-          <section class="kenny-page" *ngIf="shopTab==='kenny'&&kennyActive" aria-label="Kennys Dino-Season">
+        </ng-container>
+
+        <ng-container *ngSwitchCase="'season'">
+          <header class="kenny-page-heading">
+            <h1 class="page-title">{{kennyActive?'Begleiter':'Dein'}} <span>{{kennyActive?'füttern.':'Begleiter.'}}</span></h1>
+            <div class="companion-kenny-back"><button type="button" (click)="openCompanions()">Meine Begleiter</button><button type="button" (click)="openKennyVerse()" aria-label="Kennyverse betreten"><span class="kennyverse-action-full">Kennyverse betreten ↗</span><span class="kennyverse-action-compact">Kennyverse ↗</span></button></div>
+          </header>
+          <section *ngIf="!kennyActive" class="season-empty"><h1>Keine aktive Season</h1><p>Deine bisherigen Belohnungen bleiben erhalten.</p><button class="btn secondary" (click)="openCompanions()">Zu meinen Begleitern</button></section>
+          <section class="kenny-page" *ngIf="kennyActive" aria-label="Kennys Dino-Season">
             <div class="kenny-play">
               <div class="kenny-stage" [class.kenny-feeding]="kennyFeeding" [style.--kenny-scale]="1+(kennyVisualLevel-1)*0.07">
                 <div class="kenny-sun"></div><div class="kenny-mountain left"></div><div class="kenny-mountain right"></div>
@@ -594,17 +594,17 @@
               </button>
             </div>
           </section>
-          @if (shopTab === 'designer') {
-            @defer (when shopTab === 'designer') {
+        </ng-container>
+
+        <ng-container *ngSwitchCase="'companion-designer'">
+            @defer {
           <app-dino-designer
             [kennySkin]="kennySkin" [kennyLevel]="kennyLevel" [kennySkins]="kennySkins" [busy]="kennySkinSaving"
             (closeRequested)="closeDinoDesigner()" (skinSelected)="setKennySkin($event)"/>
             } @placeholder {
               <p role="status">Dino-Designer wird geladen …</p>
             }
-          }
         </ng-container>
-
 
         <ng-container *ngSwitchCase="'friends'">
           <section class="friends-page">

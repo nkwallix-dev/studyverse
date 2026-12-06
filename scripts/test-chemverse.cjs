@@ -220,7 +220,7 @@ const inventoryAppTs=fs.readFileSync('src/app/app.ts','utf8');
 const inventoryHtml=fs.readFileSync('src/app/app.html','utf8');
 const inventoryTemplate=fs.readFileSync('src/app/features/inventory/inventory.component.html','utf8');
 const inventoryStyles=fs.readFileSync('src/app/app.scss','utf8')+'\n'+fs.readFileSync('src/app/layout/shell.scss','utf8');
-assert(inventoryAppTs.includes("shopTab:'catalog'|'inventory'"),'Shop and inventory must be separate tabs');
+assert(inventoryHtml.includes("*ngSwitchCase=\"'locker'\"")&&inventoryHtml.includes("*ngSwitchCase=\"'shop'\""),'Shop and inventory must be independent pages');
 const lockerTs=fs.readFileSync('src/app/features/inventory/inventory.component.ts','utf8');
 assert(inventoryAppTs.includes('get inventoryCards()')&&inventoryAppTs.includes('this.ownedCatalogItems.slice()'),'Spind must list owned items only');
 assert(fs.readFileSync('src/app/layout/sidebar.component.html','utf8').includes('aria-label="Spind"')&&inventoryHtml.includes('<app-inventory')&&inventoryTemplate.includes('class="locker-grid"'),'Spind navigation and slot grid missing');
@@ -239,8 +239,8 @@ const shopTemplate=fs.readFileSync('src/app/app.html','utf8');
 assert(shopTs.includes('get dailyChem()'),'Kennyverse hub must preserve shared daily quotas');
 assert(shopTs.includes('openKennyVerse(mode:')&&shopTs.includes("new URL('kennyverse/index.html',document.baseURI)"),
  'Daily missions must open the companion-specific Kennyverse');
-assert(shopTs.includes("setShopTab(tab:'catalog'|'inventory'|'kenny'|'designer')"),
- 'Shop keeps Inventory and supports dedicated companion pages without the removed Earn tab');
+assert(shopTemplate.includes("*ngSwitchCase=\"'season'\"")&&shopTemplate.includes("*ngSwitchCase=\"'companion-designer'\"")&&!shopTs.includes('setShopTab('),
+ 'Season and companion designer have independent pages; no obsolete shop tab controller');
 assert(shopTemplate.includes('Kennyverse betreten')&&shopTemplate.includes('Meine <span>Begleiter.'),
  'Companions hub must be discoverable and launch Kennyverse');
 assert(fs.readFileSync('src/app/layout/topbar.component.html','utf8').includes('TastyTokens (TT)'),'Wallet must explain the renamed currency');

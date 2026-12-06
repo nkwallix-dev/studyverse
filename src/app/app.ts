@@ -113,9 +113,9 @@ export class App implements OnInit,OnDestroy {
    if(!force&&this.routePath===page.path)return;
    this.routePath=page.path;this.currentPage=page;
    this.view=page.view;this.selected=page.world;this.profileTab=page.profileTab;
-   this.shopTab=page.shopTab;this.kennyAutoTutorial=page.tutorial;this.previewed=null;
+   this.kennyAutoTutorial=page.tutorial;this.previewed=null;
    if(page.path==='/shop'){this.shopMode='buyable';this.resetShopFilters();}
-   if(page.shopTab==='inventory'){this.inventoryGroup=page.category;this.inventorySearch='';}
+   if(page.view==='locker'){this.inventoryGroup=page.category;this.inventorySearch='';}
    if(page.profileTab==='achievements')this.achievementStatus='all';
    if(page.profileTab==='settings')this.nicknameEdit=this.profile.nickname;
    if(page.view==='friends')void this.refreshFriends();
@@ -142,7 +142,7 @@ export class App implements OnInit,OnDestroy {
  readonly subjects=SUBJECTS;
  readonly items=[...SHOP_ITEMS,...KENNY_ITEMS];
  view:View='dashboard'; selected:string|null=null; search=''; group='Alle'; shopGroup='Alle';
- shopDrop='Alle'; shopMode:'buyable'|'discover'='buyable'; shopSort='default'; shopTab:'catalog'|'inventory'|'kenny'|'designer'='catalog'; inventoryGroup='Alle'; inventorySearch=''; previewed:ShopItem|null=null; profileTab:'overview'|'achievements'|'settings'='overview';
+ shopDrop='Alle'; shopMode:'buyable'|'discover'='buyable'; shopSort='default'; inventoryGroup='Alle'; inventorySearch=''; previewed:ShopItem|null=null; profileTab:'overview'|'achievements'|'settings'='overview';
  kennyAutoTutorial = false;
   kennyClock=Date.now();kennyBusy=false;kennyFeeding=false;kennyVisibleFeeds:number|null=null;kennyError='';kennyDesignerReturn:'inventory'|'companions'|'kenny'='companions';kennySkinSaving=false;kennyPoolOpen=false;
  notificationsOpen=false; noticeSaveError=''; celebration:NoticeEvent[]=[]; private noticeGroup=''; private toastTimer:ReturnType<typeof setTimeout>|null=null;
@@ -1164,15 +1164,14 @@ export class App implements OnInit,OnDestroy {
    return names[id]||this.drops.find(drop=>drop.id===id)?.title||
      (id==='maths-hw-02'?'MathsVerse · Archiv':id==='maths-sa-01'?'MathsVerse · 1. SA':id==='exclusive'?'Exklusiv':id);
  }
- setShopTab(tab:'catalog'|'inventory'|'kenny'|'designer'){this.navigate(({catalog:'/shop',inventory:'/locker',kenny:'/season',designer:'/companions/kenny/skins'})[tab]);}
  openInventory(){this.navigate('/locker');}
  openCompanions(){this.navigate('/companions');}
  closeKennyPlatformer(): void {this.openCompanions();}
  openDinoVerse(){this.navigate('/season');}
  openDinoDesigner(){
    if(!this.kennyPresent){this.openCompanions();return;}
-   if(this.view==='shop'&&this.shopTab==='designer')return;
-   this.kennyDesignerReturn=this.view==='shop'&&this.shopTab==='inventory'?'inventory':this.view==='shop'&&this.shopTab==='kenny'?'kenny':'companions';
+   if(this.view==='companion-designer')return;
+   this.kennyDesignerReturn=this.view==='locker'?'inventory':this.view==='season'?'kenny':'companions';
    this.navigate('/companions/kenny/skins');
  }
  closeDinoDesigner(){

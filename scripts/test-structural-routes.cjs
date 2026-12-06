@@ -12,9 +12,13 @@ assert.equal(resolve('/learning/mat/maths-sa-01').chapter,'maths-sa-01');
 assert.equal(resolve('/learning/mat/wrong').path,'/learning/mat');
 assert.equal(resolve('/learning/wrong').path,'/learning');
 assert.equal(resolve('/companions/missing').path,'/companions');
-assert.equal(resolve('/companions/kenny/skins').shopTab,'designer');
+assert.equal(resolve('/companions/kenny/skins').view,'companion-designer');
 assert.equal(resolve('/companions/kenny/achievements').companionTab,'achievements');
 assert.equal(resolve('/season/missing').path,'/season');
+assert.equal(resolve('/season').view,'season');
+assert.equal(resolve('/locker').view,'locker');
+assert(!/shopTab|setShopTab/.test(sourceFor('src/app/app.ts')+sourceFor('src/app/app.html')+sourceFor('src/app/layout/page-routes.ts')));
+function sourceFor(path){return fs.readFileSync(path,'utf8');}
 assert.equal(resolve('/season/kenny-2026').season,true);
 assert.equal(resolve('/play/kenny/expeditions?tutorial=1').tutorial,true);
 assert.equal(resolve('/play/kenny/research').path,'/play/kenny');

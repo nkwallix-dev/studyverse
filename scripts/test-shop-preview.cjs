@@ -6,7 +6,7 @@ const t=fs.readFileSync('src/app/app.ts','utf8');
 const c=fs.readFileSync('src/styles.scss','utf8');
 const registry=fs.readFileSync('src/app/trainer-registry.ts','utf8');
 const items=fs.readFileSync('src/app/shop-items.ts','utf8');
-const preview=h.slice(h.indexOf('class="store-detail shop-preview-modal"'),h.indexOf('@if (shopTab === \'inventory\')'));
+const preview=h.slice(h.indexOf('class="store-detail shop-preview-modal"'),h.indexOf("*ngSwitchCase=\"'locker'\""));
 
 assert(t.includes("get shopUnowned()")&&t.includes("i.cost>0")&&t.includes("!this.owns(i)"),'Only unowned regular paid catalog items');
 assert(t.includes("shopMode==='discover'||this.isUnlocked(i)"),'Buyable and Discover differ by unlock, not funds');
