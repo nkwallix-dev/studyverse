@@ -1,0 +1,14 @@
+<h1 class="page-title">Deine <span>Lernwelten.</span></h1>
+<div class="filterbar"><input [ngModel]="search" (ngModelChange)="searchChange.emit($event)" placeholder="🔎  Fach suchen ..."><button class="btn secondary" (click)="customRequested.emit()">+ Eigenes Fach</button></div>
+            <div class="chips subject-category-chips"><button *ngFor="let g of categories" (click)="groupChange.emit(g)" [class.selected]="group===g">{{g}}</button></div>
+            <select
+              class="mobile-category-filter"
+              aria-label="Lernwelten nach Kategorie filtern"
+              [ngModel]="group" (ngModelChange)="groupChange.emit($event)"
+            >
+              <option *ngFor="let category of categories" [value]="category">
+                {{ category === 'Alle' ? 'Alle Kategorien' : category }}
+              </option>
+            </select>
+            <div class="all-subjects"><button class="subject-card detailed" *ngFor="let s of filteredSubjects" [disabled]="!subjectHasTrainer(s.id)" [class.subject-locked]="!subjectHasTrainer(s.id)" (click)="choose(s.id)" [style.--tilecolor]="s.color" [attr.aria-label]="subjectHasTrainer(s.id)?s.name+' öffnen':s.name+' – noch gesperrt'"><span class="subject-icon">{{s.icon}}</span><span class="card-arrow" *ngIf="subjectHasTrainer(s.id)">↗</span><small>{{s.short}} · {{s.group}}</small><strong>{{worldName(s)}}</strong><span class="world-subject" *ngIf="worldName(s)!==s.name">{{s.name}}</span><p>{{s.desc}}</p><span class="tile-bottom">{{subjectCountLabel(s.id)}} <span *ngIf="subjectHasTrainer(s.id)">→</span></span><span class="subject-lock-overlay" *ngIf="!subjectHasTrainer(s.id)" aria-hidden="true"><span class="subject-lock-symbol">🔒</span><strong>LOCKED</strong><small>COMING SOON</small></span></button></div>
+<p class="empty-tests" *ngIf="!filteredSubjects.length">Keine passenden Lernwelten gefunden.</p>

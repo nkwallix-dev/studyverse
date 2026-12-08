@@ -3052,9 +3052,9 @@ html,body{margin:0;min-height:100%;background:#080d1c}body{font-family:Inter,"Se
 .universe.subject-detail-mode>.workspace>.topbar{flex:0 0 auto}
 .universe.subject-detail-mode>.workspace>main{width:100%;min-height:0;flex:1;display:flex;flex-direction:column;overflow:hidden;padding-top:clamp(12px,2vh,24px);padding-bottom:12px}
 .universe.subject-detail-mode footer{display:none}
-.universe.subject-detail-mode main>:not(.subject-test-list){flex:0 0 auto}
-.universe.subject-detail-mode main>.page-title{margin:4px 0 6px;font-size:clamp(28px,3.8vw,50px)}
-.universe.subject-detail-mode main>.page-subtitle{margin:0 0 8px}
+.universe.subject-detail-mode .learning-page>:not(.subject-test-list){flex:0 0 auto}
+.universe.subject-detail-mode .learning-page>.page-title{margin:4px 0 6px;font-size:clamp(28px,3.8vw,50px)}
+.universe.subject-detail-mode .learning-page>.page-subtitle{margin:0 0 8px}
 .universe.subject-detail-mode .back{align-self:flex-start;margin:5px 0 10px}
 .universe.subject-detail-mode .subject-heading{padding:clamp(10px,1.3vh,16px) clamp(12px,2vw,24px);gap:14px;min-height:0}
 .universe.subject-detail-mode .subject-heading .subject-heading-icon{width:48px;height:48px;font-size:27px;flex-shrink:0}
@@ -3067,7 +3067,7 @@ html,body{margin:0;min-height:100%;background:#080d1c}body{font-family:Inter,"Se
 @media(max-width:700px){
  .universe.subject-detail-mode>.workspace{height:calc(100dvh - 68px - env(safe-area-inset-bottom,0px))}
  .universe.subject-detail-mode>.workspace>main{padding:9px 12px 5px}
- .universe.subject-detail-mode main>.page-subtitle{font-size:11px;line-height:1.3}
+ .universe.subject-detail-mode .learning-page>.page-subtitle{font-size:11px;line-height:1.3}
  .universe.subject-detail-mode .subject-heading{padding:9px 12px;gap:10px}
  .universe.subject-detail-mode .subject-heading .subject-heading-icon{width:42px;height:42px;font-size:24px}
  .universe.subject-detail-mode .section-heading.lower{margin:7px 0 4px}
@@ -3083,10 +3083,10 @@ html:has(.universe.subject-detail-mode),body:has(.universe.subject-detail-mode){
 .universe.subject-detail-mode{position:fixed;inset:0;width:100%;height:100dvh;max-height:100dvh}
 .universe.subject-detail-mode>.workspace{flex:1 1 0;max-height:100dvh}
 .universe.subject-detail-mode>.workspace>main.learning-worlds-view{padding-block:clamp(7px,1.3dvh,15px) 7px;gap:0}
-.universe.subject-detail-mode>.workspace>main.learning-worlds-view>.page-title{font-size:clamp(27px,3.2vw,44px);line-height:1.08;margin:3px 0 5px}
-.universe.subject-detail-mode>.workspace>main.learning-worlds-view>.page-subtitle{font-size:clamp(11px,1.1vw,13px);line-height:1.3;margin:0 0 5px}
-.universe.subject-detail-mode>.workspace>main.learning-worlds-view>.back{margin:4px 0 7px;padding:3px 5px}
-.universe.subject-detail-mode>.workspace>main.learning-worlds-view>.subject-heading{display:grid;grid-template-columns:clamp(36px,4vw,48px) minmax(0,1fr);align-items:center;gap:10px;padding:8px 14px;min-height:0;border-radius:15px}
+.universe.subject-detail-mode>.workspace>main.learning-worlds-view>.learning-page>.page-title{font-size:clamp(27px,3.2vw,44px);line-height:1.08;margin:3px 0 5px}
+.universe.subject-detail-mode>.workspace>main.learning-worlds-view>.learning-page>.page-subtitle{font-size:clamp(11px,1.1vw,13px);line-height:1.3;margin:0 0 5px}
+.universe.subject-detail-mode>.workspace>main.learning-worlds-view>.learning-page>.back{margin:4px 0 7px;padding:3px 5px}
+.universe.subject-detail-mode>.workspace>main.learning-worlds-view>.learning-page>.subject-heading{display:grid;grid-template-columns:clamp(36px,4vw,48px) minmax(0,1fr);align-items:center;gap:10px;padding:8px 14px;min-height:0;border-radius:15px}
 .universe.subject-detail-mode .subject-heading>div:last-child{min-width:0}
 .universe.subject-detail-mode .subject-heading .subject-heading-icon{width:100%;height:clamp(36px,4vw,48px);font-size:clamp(21px,2.1vw,27px);margin:0}
 .universe.subject-detail-mode .subject-heading .eyebrow{display:block;font-size:9px;line-height:1.1;letter-spacing:1px;margin:0}
@@ -3104,28 +3104,28 @@ html:has(.universe.subject-detail-mode),body:has(.universe.subject-detail-mode){
 .universe.subject-detail-mode[data-frame="christmas_icicles"] .subject-test-list>.test-row{padding-top:25px}
 @media(max-width:700px){
  .universe.subject-detail-mode>.workspace>main.learning-worlds-view{padding:7px 12px 4px}
- .universe.subject-detail-mode>.workspace>main.learning-worlds-view>.page-title{font-size:clamp(24px,6.5vw,32px)}
- .universe.subject-detail-mode>.workspace>main.learning-worlds-view>.subject-heading{padding:7px 10px;gap:8px}
+ .universe.subject-detail-mode>.workspace>main.learning-worlds-view>.learning-page>.page-title{font-size:clamp(24px,6.5vw,32px)}
+ .universe.subject-detail-mode>.workspace>main.learning-worlds-view>.learning-page>.subject-heading{padding:7px 10px;gap:8px}
  .universe.subject-detail-mode .subject-test-list>.test-row{grid-template-columns:38px minmax(0,1fr);gap:6px 9px;padding:9px 10px}
  .universe.subject-detail-mode .test-row>.btn{grid-column:2;justify-self:start;min-height:32px;padding:5px 12px}
  .universe.subject-detail-mode[data-frame="christmas_icicles"] .subject-test-list>.test-row{padding-top:23px}
 }
 @media(max-height:520px){
- .universe.subject-detail-mode main.learning-worlds-view>.eyebrow,.universe.subject-detail-mode main.learning-worlds-view>.page-subtitle{display:none}
+ .universe.subject-detail-mode main.learning-worlds-view>.learning-page>.eyebrow,.universe.subject-detail-mode main.learning-worlds-view>.learning-page>.page-subtitle{display:none}
 }
 
 /* The selected subject has no document footer; maintain a compact header even
    for long subject names at narrow viewport widths and with equipped fonts. */
-.universe.subject-detail-mode>.workspace>main.learning-worlds-view>.subject-heading{grid-template-columns:clamp(34px,4vw,48px) minmax(0,1fr);padding-block:8px;align-content:center}
-.universe.subject-detail-mode>.workspace>main.learning-worlds-view>.subject-heading>div:last-child{min-width:0;max-width:100%;margin:0}
-.universe.subject-detail-mode>.workspace>main.learning-worlds-view>.subject-heading .eyebrow{font-size:9px!important;line-height:11px!important;letter-spacing:1px!important;margin:0!important}
-.universe.subject-detail-mode>.workspace>main.learning-worlds-view>.subject-heading h2{font-size:clamp(17px,2vw,24px)!important;line-height:1.15!important;margin:2px 0!important;overflow-wrap:anywhere}
-.universe.subject-detail-mode>.workspace>main.learning-worlds-view>.subject-heading p{font-size:12px!important;line-height:15px!important;margin:0!important}
+.universe.subject-detail-mode>.workspace>main.learning-worlds-view>.learning-page>.subject-heading{grid-template-columns:clamp(34px,4vw,48px) minmax(0,1fr);padding-block:8px;align-content:center}
+.universe.subject-detail-mode>.workspace>main.learning-worlds-view>.learning-page>.subject-heading>div:last-child{min-width:0;max-width:100%;margin:0}
+.universe.subject-detail-mode>.workspace>main.learning-worlds-view>.learning-page>.subject-heading .eyebrow{font-size:9px!important;line-height:11px!important;letter-spacing:1px!important;margin:0!important}
+.universe.subject-detail-mode>.workspace>main.learning-worlds-view>.learning-page>.subject-heading h2{font-size:clamp(17px,2vw,24px)!important;line-height:1.15!important;margin:2px 0!important;overflow-wrap:anywhere}
+.universe.subject-detail-mode>.workspace>main.learning-worlds-view>.learning-page>.subject-heading p{font-size:12px!important;line-height:15px!important;margin:0!important}
 @media(max-width:700px){
- .universe.subject-detail-mode>.workspace>main.learning-worlds-view>.subject-heading{padding:7px 10px!important;gap:8px!important;grid-template-columns:34px minmax(0,1fr)}
- .universe.subject-detail-mode>.workspace>main.learning-worlds-view>.subject-heading .subject-heading-icon{width:34px!important;height:34px!important;font-size:21px!important;margin:0!important}
- .universe.subject-detail-mode>.workspace>main.learning-worlds-view>.subject-heading h2{font-size:17px!important;line-height:20px!important}
- .universe.subject-detail-mode>.workspace>main.learning-worlds-view>.subject-heading p{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;font-size:11px!important;line-height:14px!important}
+ .universe.subject-detail-mode>.workspace>main.learning-worlds-view>.learning-page>.subject-heading{padding:7px 10px!important;gap:8px!important;grid-template-columns:34px minmax(0,1fr)}
+ .universe.subject-detail-mode>.workspace>main.learning-worlds-view>.learning-page>.subject-heading .subject-heading-icon{width:34px!important;height:34px!important;font-size:21px!important;margin:0!important}
+ .universe.subject-detail-mode>.workspace>main.learning-worlds-view>.learning-page>.subject-heading h2{font-size:17px!important;line-height:20px!important}
+ .universe.subject-detail-mode>.workspace>main.learning-worlds-view>.learning-page>.subject-heading p{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;font-size:11px!important;line-height:14px!important}
 }
 
 .universe[data-theme="web_theme"]{--bg:#141722;--sidebar:#201b22;--card:#292332;--card2:#201e2b;--border:#72503c;--text:#fff1df;--muted:#d0b8a5;--accent:#ffad66;--accent2:#8ce5cb;--glow:#d98246}
@@ -3171,8 +3171,8 @@ html:has(.universe.subject-detail-mode),body:has(.universe.subject-detail-mode){
   .universe.ux-shell > .workspace > main:has(> .profile-view) {
     display:flex; flex-direction:column; overflow:hidden
   }
-  .universe.ux-shell > .workspace > main:is(.learning-worlds-view,.achievements-view) > :not(.all-subjects,.subject-test-list,.achievement-results) { flex-shrink:0 }
-  .universe.ux-shell > .workspace > main.learning-worlds-view > .all-subjects,
+  .universe.ux-shell > .workspace > main.achievements-view > :not(.achievement-results) { flex-shrink:0 }
+  .universe.ux-shell > .workspace > main.learning-worlds-view > .learning-page > .all-subjects,
   .universe.ux-shell .ux-content-scroll {
     flex:1 1 0; min-height:0; overflow-y:auto; overflow-x:hidden; overscroll-behavior:contain
   }
@@ -3196,11 +3196,11 @@ html:has(.universe.subject-detail-mode),body:has(.universe.subject-detail-mode){
 }
 
 /* Subject heading icon is not a subject-card tile: never let it overflow its grid track. */
-.universe.subject-detail-mode > .workspace > main.learning-worlds-view > .subject-heading > .subject-heading-icon {
+.universe.subject-detail-mode > .workspace > main.learning-worlds-view > .learning-page > .subject-heading > .subject-heading-icon {
   position: static; box-sizing: border-box; width: 100%; max-width: 100%; height: auto; aspect-ratio: 1;
   min-width: 0; min-height: 0; margin: 0; justify-self: stretch; align-self: center; overflow: hidden;
 }
-.universe.subject-detail-mode > .workspace > main.learning-worlds-view > .subject-heading > .subject-heading-copy {
+.universe.subject-detail-mode > .workspace > main.learning-worlds-view > .learning-page > .subject-heading > .subject-heading-copy {
   grid-column: 2; min-width: 0; margin: 0; overflow-wrap: anywhere;
 }
 
@@ -3256,3 +3256,6 @@ html:has(.universe.subject-detail-mode),body:has(.universe.subject-detail-mode){
 .dashboard-news .btn{align-self:start;padding:5px 0;min-height:25px}.dashboard-done{color:var(--accent)}
 @media(max-width:700px){.universe.ux-shell .dashboard-view .dashboard-actions{grid-template-columns:minmax(0,1fr);gap:8px}.universe.ux-shell .dashboard-view .dashboard-hero{height:auto;min-height:128px;padding:12px 14px}.dashboard-view .hero-copy{max-width:100%}.dashboard-view .dashboard-hero h1{font-size:clamp(25px,7vw,34px)}.dashboard-view .planet-stage{right:-90px;opacity:.24;transform:translateY(-50%) scale(.65)}.universe.ux-shell .dashboard-view .activity-card{padding:10px;gap:6px}.dashboard-view .activity-card h2{font-size:16px}}
 @media(min-width:1001px) and (max-height:760px){.universe.ux-shell .dashboard-view .dashboard-hero{height:clamp(115px,21dvh,150px)}.universe.ux-shell .dashboard-view .activity-card{padding:9px;gap:5px}}
+
+/* Phase 7: extracted learning surfaces retain the existing shell scroll boundaries. */
+.universe.subject-detail-mode>.workspace>main>.learning-page{flex:1 1 0;min-height:0;overflow:hidden}

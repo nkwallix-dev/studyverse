@@ -422,6 +422,10 @@ async function main(){
    await p.waitForURL('**/#/learning/mat/maths-sa-01');
    await p.getByText('Prüfungstermin:',{exact:false}).waitFor();
    assert.equal(await p.locator('.test-row:visible').count(),1);
+   await p.getByRole('button',{name:/MathsVerse.*Prüfung öffnen/}).click();
+   await p.waitForURL('**/#/learning/mat/assessment/maths-sa-01');
+   await p.getByText('Prüfungstermin:',{exact:false}).waitFor();
+   await p.goBack();await p.waitForURL('**/#/learning/mat/maths-sa-01');
    await p.goBack();await p.waitForURL('**/#/learning/mat');
    await p.locator('.navigation button[aria-label="Item-Shop"]').click();
    await p.waitForURL('**/#/shop');await p.locator('.store-grid').waitFor();

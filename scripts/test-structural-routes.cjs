@@ -9,6 +9,8 @@ for(const [view,path] of Object.entries(VIEW_PATH))assert.equal(resolve(path).vi
 for(const category of LOCKER_CATEGORIES)assert.equal(resolve('/locker/'+category).category,category);
 assert.equal(resolve('/locker/not-real').path,'/locker');
 assert.equal(resolve('/learning/mat/maths-sa-01').chapter,'maths-sa-01');
+assert.equal(resolve('/learning/mat/assessment/maths-sa-01').assessment,'maths-sa-01');
+assert.equal(resolve('/learning/mat/assessment/unknown').path,'/learning/mat');
 assert.equal(resolve('/learning/mat/wrong').path,'/learning/mat');
 assert.equal(resolve('/learning/wrong').path,'/learning');
 assert.equal(resolve('/companions/missing').path,'/companions');

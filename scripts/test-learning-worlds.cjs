@@ -1,7 +1,7 @@
 'use strict';
 const fs=require('node:fs'),assert=require('node:assert/strict'),ts=require('typescript');
 function load(path){const m={exports:{}};new Function('module','exports',ts.transpileModule(fs.readFileSync(path,'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText)(m,m.exports);return m.exports;}
-const {TRAINERS}=load('src/app/trainer-registry.ts'),{SUBJECTS,packagesForWorld,learningPackageMetadata,packageKindLabel}=load('src/app/features/learning/learning-registry.ts');
+const {TRAINERS}=load('src/app/trainer-registry.ts'),{SUBJECTS,packagesForWorld,learningPackageMetadata,packageKindLabel,learningChapter,learningAssessment,chapterRoute,assessmentRoute}=load('src/app/features/learning/learning-registry.ts');
 const {trainerProgress}=load('src/app/features/learning/learning-progress.ts');
 assert.equal(new Set(SUBJECTS.map(s=>s.id)).size,SUBJECTS.length);
 assert.equal(new Set(TRAINERS.map(t=>t.id)).size,TRAINERS.length);
@@ -10,6 +10,11 @@ for(const trainer of TRAINERS){
  assert(SUBJECTS.some(s=>s.id===trainer.subjectId));assert(fs.existsSync('public/'+trainer.path));
  assert(packagesForWorld(TRAINERS,trainer.subjectId).includes(trainer));
  assert(learningPackageMetadata(trainer).topic);assert(packageKindLabel(learningPackageMetadata(trainer).kind));
+ const chapter=learningChapter(trainer),assessment=learningAssessment(trainer);
+ assert.equal(chapter.trainerId,trainer.id);assert.equal(assessment.trainerId,trainer.id);assert.deepEqual(assessment.chapterIds,[chapter.id]);
+ assert(chapter.modes.includes('Bosskampf')&&chapter.modes.includes('Quellen'));
+ assert.equal(chapterRoute(trainer),'/learning/'+trainer.subjectId+'/'+trainer.id);
+ assert.equal(assessmentRoute(trainer),'/learning/'+trainer.subjectId+'/assessment/'+trainer.id);
 }
 assert.equal(packagesForWorld(TRAINERS,'nawi').length,2);
 assert.equal(packagesForWorld(TRAINERS,'dbi').length,0);
@@ -24,3 +29,5 @@ const synthetic={...maths,id:'maths-sa-02',path:'future/index.html',saveKey:'fut
 assert.equal(packagesForWorld([...TRAINERS,synthetic],'mat').length,2);
 assert.equal(learningPackageMetadata(synthetic).kind,'schoolwork');
 console.log('PASS: permanent worlds, stable trainer IDs/save keys, package grouping, past exams remain available and read-only progress.');
+
+for(const trainer of TRAINERS){const source=fs.readFileSync('public/'+trainer.path,'utf8')+(trainer.subjectId==='pos'?fs.readFileSync('public/pos/pa-01/app.js','utf8'):'');assert(source.includes('href="../../#/learning/'+trainer.subjectId+'"'),'Return route missing '+trainer.id);assert(source.includes('href="../../#profile"'),'Separate profile link missing '+trainer.id);}

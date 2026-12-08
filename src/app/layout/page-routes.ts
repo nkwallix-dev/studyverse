@@ -4,7 +4,7 @@ export type ProfileTab='overview'|'achievements'|'settings';
 export type MainDestination='dashboard'|'learning'|'shop'|'locker'|'companions';
 export interface PageRoute {
  path:string; view:View; title:string; main:MainDestination|null; profileTab:ProfileTab;
- world:string|null; chapter:string|null; category:string; companionTab:'inventory'|'achievements'; tutorial:boolean; companionId:string|null; companionSection:'equipment'|'skills'|'achievements'|'skins'|null; season:boolean; play:boolean;
+ world:string|null; chapter:string|null; assessment:string|null; category:string; companionTab:'inventory'|'achievements'; tutorial:boolean; companionId:string|null; companionSection:'equipment'|'skills'|'achievements'|'skins'|null; season:boolean; play:boolean;
 }
 export const LEGACY_HASHES:Readonly<Record<string,string>>={
  dashboard:'/',home:'/',subjects:'/learning',learning:'/learning',shop:'/shop',inventory:'/locker',inventar:'/locker',spind:'/locker',locker:'/locker',
@@ -24,18 +24,20 @@ export function normalizeLegacyHash(hash:string):string{
 }
 export function resolvePage(url:string,hasWorld:(id:string)=>boolean,hasChapter:(world:string,id:string)=>boolean,seasonId:string|readonly string[],hasCompanion:(id:string)=>boolean=id=>id==='kenny'):PageRoute{
  const [raw,query='']=url.split('?'),path=raw.replace(/\/$/,'')||'/';
- const base:PageRoute={path:'/',view:'dashboard',title:'Dashboard',main:'dashboard',profileTab:'overview',world:null,chapter:null,category:'Alle',companionTab:'inventory',tutorial:false,companionId:null,companionSection:null,season:false,play:false};
+ const base:PageRoute={path:'/',view:'dashboard',title:'Dashboard',main:'dashboard',profileTab:'overview',world:null,chapter:null,assessment:null,category:'Alle',companionTab:'inventory',tutorial:false,companionId:null,companionSection:null,season:false,play:false};
  const page=(v:Partial<PageRoute>)=>({...base,...v});
  const learning=()=>page({path:'/learning',view:'subjects',title:'Lernwelten',main:'learning'});
  const companion=()=>page({path:'/companions',view:'companions',title:'Begleiter',main:'companions'});
  const locker=()=>page({path:'/locker',view:'locker',title:'Spind',main:'locker'});
  const [area,id,section,...rest]=path.split('/').slice(1);
- if(rest.length)return base;
  if(area==='learning'){
   if(!id||!hasWorld(id))return learning();
   const p={...learning(),path:'/learning/'+id,world:id};
+  if(section==='assessment'&&rest.length===1&&hasChapter(id,rest[0]))return {...p,path:p.path+'/assessment/'+rest[0],chapter:rest[0],assessment:rest[0]};
+  if(rest.length)return p;
   return section&&hasChapter(id,section)?{...p,path:p.path+'/'+section,chapter:section}:p;
  }
+ if(rest.length)return base;
  if(path==='/shop')return page({path,view:'shop',title:'Item-Shop',main:'shop'});
  if(area==='locker'){
   if(!section&&(id==='skin'||id==='dinoSkin'))return resolvePage('/companions/kenny/skins',hasWorld,hasChapter,seasonId,hasCompanion);

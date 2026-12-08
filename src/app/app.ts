@@ -38,7 +38,9 @@ import { KENNY_SEASON, KENNY_THRESHOLDS, KENNY_ODDS, KENNY_ITEMS, KENNY_EVENT_IT
   freshDinoState, normalizeDinoState, dinoLevel, nextDinoLevel, isKennyActive, cashbackDue, kennyCountdown,
   eligibleDinoItems, actualDinoOdds, drawDinoReward, settleDinoSeason, hasKennyCompanion, kennyStaysAfterSeason, kennyAvatarForSkin, kennyAvatarSkin, kennyPortrait } from './dino-season';
 
-import { SUBJECTS, Subject, learningPackageMetadata, packageKindLabel, packagesForWorld } from './features/learning/learning-registry';
+import { SUBJECTS, Subject, learningChapter, learningAssessment, packagesForWorld, chapterRoute, assessmentRoute, findLearningTrainer } from './features/learning/learning-registry';
+import { LearningWorldsPage, LearningWorldDetailPage } from './features/learning/learning-pages.component';
+import type { LearningDetailCard } from './features/learning/learning-pages.component';
 import { trainerProgress } from './features/learning/learning-progress';
 export { SUBJECTS } from './features/learning/learning-registry';
 interface Activity {label:string;date:string;amount?:number}
@@ -83,7 +85,7 @@ const levelFor=(xp:number)=>1+Math.floor(Math.sqrt(xp/110));
     CommonModule,
     FormsModule,
     RouterOutlet, SidebarComponent, TopbarComponent,
-    SeasonPageComponent, CompanionHubComponent, DashboardPageComponent,
+    SeasonPageComponent, CompanionHubComponent, DashboardPageComponent, LearningWorldsPage, LearningWorldDetailPage,
     CosmeticIconComponent,
     CosmeticArtComponent,
     FitCosmeticTextDirective,
@@ -133,7 +135,7 @@ export class App implements OnInit,OnDestroy {
    if(!force&&this.routePath===page.path)return;
    if(page.view==='companion-designer'&&this.currentPage.view!=='companion-designer')this.designerReturnPath=this.currentPage.view==='locker'||this.currentPage.view==='season'?this.currentPage.path:'/companions/'+(page.companionId||'kenny');
    this.routePath=page.path;this.currentPage=page;if(page.view!=='season')this.kennyPoolOpen=false;
-   this.view=page.view;this.selected=page.world;this.profileTab=page.profileTab;
+   this.view=page.view;this.profileTab=page.profileTab;
    this.kennyAutoTutorial=page.tutorial;this.previewed=null;
    if(page.path==='/shop'){this.shopMode='buyable';this.resetShopFilters();}
    if(page.view==='locker'){
@@ -165,7 +167,7 @@ export class App implements OnInit,OnDestroy {
 
  readonly subjects=SUBJECTS;
  readonly items=[...SHOP_ITEMS,...KENNY_ITEMS];
- view:View='dashboard'; selected:string|null=null; search=''; group='Alle'; shopGroup='Alle';
+ view:View='dashboard'; search=''; group='Alle'; shopGroup='Alle';
  shopDrop='Alle'; shopMode:'buyable'|'discover'='buyable'; shopSort='default'; inventoryGroup='Alle'; inventorySearch=''; previewed:ShopItem|null=null; profileTab:'overview'|'achievements'|'settings'='overview';
  kennyAutoTutorial = false;
   kennyClock=Date.now();kennyBusy=false;kennyFeeding=false;kennyVisibleFeeds:number|null=null;kennyError='';private designerReturnPath='/companions/kenny';kennySkinSaving=false;kennyPoolOpen=false;
@@ -516,6 +518,7 @@ export class App implements OnInit,OnDestroy {
    }
    if(event.target==='shop'){this.go('shop');this.shopMode='discover';if(item&&this.shopUnowned.some(i=>i.id===item.id))this.preview(item);return;}
    if(event.target==='locker'){this.openInventory();return;}
+   if(event.target==='none'&&event.id.startsWith('trainer:')){const trainer=findLearningTrainer(TRAINERS,event.id.split(':')[1]);if(trainer){this.navigate(chapterRoute(trainer));return;}}
    if(event.id.startsWith('level:'))this.go('profile');else this.go('achievements');
  }
  private readonly onNoticeStorage=(event:StorageEvent)=>{
@@ -1015,7 +1018,10 @@ export class App implements OnInit,OnDestroy {
  get subjectsAll():Subject[]{
    return [...SUBJECTS,...(this.profile.customSubjects||[]).map(s=>({id:s.id,name:s.name,short:s.name.slice(0,4).toUpperCase(),icon:s.emoji,group:'Andere',color:'#c6a7ff',desc:'Deine eigene Lernwelt.'}))];
  }
+ get selected(){return this.currentPage.world;}
  get selectedSubject(){return this.subjectsAll.find(s=>s.id===this.selected);}
+ get learningCounts(){return Object.fromEntries(this.subjectsAll.map(s=>[s.id,this.getTrainerForSubject(s.id).length]));}
+ get learningDetailCards():LearningDetailCard[]{return this.getTrainerForSubject(this.selected||'').map(trainer=>({trainer,chapter:learningChapter(trainer),assessment:learningAssessment(trainer),progress:this.learningPackageProgress(trainer)}));}
  // Playable worlds always lead. Chemverse, Dsaiverse and the next-up C# world
  // retain their intended positions; newly registered trainers become visible automatically.
  get orderedSubjects():Subject[]{
@@ -1386,18 +1392,14 @@ export class App implements OnInit,OnDestroy {
  get ownProfileEffect(){return this.items.find(item=>item.group==='fx'&&(item.equip||item.id)===this.profile.equipped['fx']);}
  openProfileSettings(){this.navigate('/profile/settings');}
  getTrainerForSubject(id:string){return packagesForWorld(TRAINERS,id);}
-  learningPackageTopic(trainer:TrainerDef){return learningPackageMetadata(trainer).topic;}
-  learningPackageKind(trainer:TrainerDef){return packageKindLabel(learningPackageMetadata(trainer).kind);}
+
   learningPackageProgress(trainer:TrainerDef){
     if(!this.cloudReady||this.cloudHydrating||(this.cloudConfigured&&(!this.cloud.session||!this.cloudMaySave)))return null;
     return trainerProgress(trainer,this.snapshot(trainer));
   }
-  openLearningChapter(id:string){const trainer=this.getTrainerForSubject(this.selected||'').find(t=>t.id===id);if(trainer)this.navigate('/learning/'+trainer.subjectId+'/'+trainer.id);}
+  openLearningChapter(id:string){const trainer=this.getTrainerForSubject(this.selected||'').find(t=>t.id===id);if(trainer)this.navigate(chapterRoute(trainer));}
+  openLearningAssessment(id:string){const trainer=this.getTrainerForSubject(this.selected||'').find(t=>t.id===id);if(trainer)this.navigate(assessmentRoute(trainer));}
  subjectHasTrainer(id:string):boolean{return TRAINERS.some(t=>t.subjectId===id && !!t.path);}
- subjectCountLabel(id:string):string{
-   const count=this.getTrainerForSubject(id).length;
-   return count===1?'1 Lernpaket verfügbar':count>1?count+' Lernpakete verfügbar':'Noch nicht verfügbar';
- }
  private snapshot(t:TrainerDef):Record<string,unknown>{const local=parse(read(t.saveKey));if(isObj(local))return local;const saved=this.profile.trainerSaves?.[t.id];if(isObj(saved))return saved;if(t.id==='nawi-test-01'&&isObj(this.profile.chemverseSave))return this.profile.chemverseSave;return {};}
  private grantAchievementTokens():number{
    const ledger:Record<string,boolean>=this.profile.achievementTokenClaims || {};
@@ -1715,7 +1717,7 @@ export class App implements OnInit,OnDestroy {
    URL.revokeObjectURL(url);
  }
  openTrainer(id:string,mode?:'quiz'|'boss'){
-   const trainer=TRAINERS.find(t=>t.id===id);if(!trainer){this.alert('Diese Lernwelt ist noch nicht verfügbar.');return;}
+   const trainer=findLearningTrainer(TRAINERS,id);if(!trainer){this.alert('Diese Lernwelt ist noch nicht verfügbar.');return;}
    const oldRaw=parse(read(trainer.saveKey));
    const old:Record<string,unknown>=isObj(oldRaw)?{...oldRaw}:isObj(this.profile.trainerSaves?.[id])?{...this.profile.trainerSaves![id]}:id==='nawi-test-01'&&validChem(this.profile.chemverseSave)?{...this.profile.chemverseSave}:{xp:0,coins:0,purchased:{},earned:{},solved:{},learned:{}};
    const purchased=isObj(old['purchased'])?old['purchased']:{};

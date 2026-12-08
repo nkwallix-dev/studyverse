@@ -1,5 +1,8 @@
 import type { TrainerDef } from '../../trainer-registry';
-export interface Subject { id:string; short:string; name:string; icon:string; group:string; color:string; desc:string; }
+export interface LearningWorld { id:string; short:string; name:string; icon:string; group:string; color:string; desc:string; }
+export type Subject=LearningWorld;
+export const WORLD_NAMES:Readonly<Record<string,string>>={nawi:'Chemverse',dsai:'Dsaiverse',pos:'Sharpverse',mat:'MathsVerse',wmc:'Webverse'};
+export function worldName(world:LearningWorld):string{return WORLD_NAMES[world.id]||world.name;}
 export const SUBJECTS:Subject[]=[
   {id:'wmc',short:'WMC',name:'Website Design & Mobile Computing',icon:'🌐',group:'Informatik',color:'#ffad66',desc:'Webverse · Angular, Signals, Signal Forms, HTTP und Routing.'},
   {id:'bwm',short:'BWM',name:'Betriebswirtschaft',icon:'📊',group:'Wirtschaft',color:'#ffd18d',desc:'Unternehmen, Märkte und wirtschaftliche Entscheidungen.'},
@@ -34,3 +37,25 @@ export function packageKindLabel(kind:LearningPackageKind):string{
 export function packagesForWorld(trainers:readonly TrainerDef[],id:string):TrainerDef[]{
  return trainers.filter(t=>t.subjectId===id&&!!t.path);
 }
+
+// One chapter per existing trainer until finer content boundaries are defined. Both
+// chapter and assessment refer to the SAME trainer; IDs, save keys and rewards remain there.
+export interface LearningChapter {id:string;worldId:string;trainerId:string;title:string;modes:readonly string[];}
+export interface LearningAssessment {id:string;worldId:string;trainerId:string;chapterIds:readonly string[];kind:LearningPackageKind;date?:string;}
+const MODES:Readonly<Record<string,readonly string[]>>={
+ 'nawi-test-01':['Lernakademie','Nachschlageatlas','Karteikarten','Quiz','Molekül-Werkstatt','Namen-Duell','Reaktionslabor','Isomerie-Garage','Bosskampf','Quellen'],
+ 'nawi-test-02':['Lernakademie','Quiz','Oktanzahl-Labor','Stundenwiederholung','Bosskampf','Quellen'],
+ 'dsai-test-01':['Lernakademie','Nachschlageatlas','Quiz','Code-Detective','Data-Sorter','Pipeline-Puzzle','Festival-Forecast','Bosskampf','Quellen'],
+ 'pos-pa-01':['Lernlektionen','Code- und Transferfragen','Schreibaufgaben','Threading-Labor','Bosskampf','Quellen'],
+ 'maths-sa-01':['Lernakademie','Buchbeispiele','4. Deskriptor','Cheat Sheet','Bosskampf','Quellen'],
+ 'wmc-pa-01':['Lernakademie','Code-Werkstatt','Signal-Labor','Cheat Sheet','Bosskampf','Quellen']
+};
+export function learningChapter(trainer:TrainerDef):LearningChapter{
+ return {id:trainer.id,worldId:trainer.subjectId,trainerId:trainer.id,title:learningPackageMetadata(trainer).topic,modes:MODES[trainer.id]||[]};
+}
+export function learningAssessment(trainer:TrainerDef):LearningAssessment{
+ return {id:trainer.id,worldId:trainer.subjectId,trainerId:trainer.id,chapterIds:[learningChapter(trainer).id],kind:learningPackageMetadata(trainer).kind,date:trainer.examDate};
+}
+export function chapterRoute(trainer:TrainerDef):string{return '/learning/'+trainer.subjectId+'/'+learningChapter(trainer).id;}
+export function assessmentRoute(trainer:TrainerDef):string{return '/learning/'+trainer.subjectId+'/assessment/'+learningAssessment(trainer).id;}
+export function findLearningTrainer(trainers:readonly TrainerDef[],id:string):TrainerDef|undefined{return trainers.find(t=>t.id===id&&!!t.path);}

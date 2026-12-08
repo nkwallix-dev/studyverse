@@ -1,0 +1,58 @@
+/* Scoped feature styles. Shell and cosmetic overrides remain global. */
+.learning-page{display:flex;flex-direction:column;min-width:0;min-height:0;flex:1 1 0}
+.learning-page *{box-sizing:border-box}
+.learning-page button,.learning-page input{font:inherit}
+.learning-page button{cursor:pointer}
+.learning-page button:disabled{cursor:not-allowed}
+.learning-page button:focus-visible,.learning-page input:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.learning-page .page-title{font-size:clamp(28px,5vw,60px);letter-spacing:-2px;line-height:1.07;margin:15px 0 10px}
+.learning-page .page-title span{color:var(--accent)}
+.learning-page .filterbar{display:flex;gap:12px;flex-wrap:wrap;margin:25px 0 18px}
+.learning-page .filterbar input{background:var(--card);border:1px solid var(--border);border-radius:12px;color:var(--text);padding:13px 16px;flex:1;min-width:190px}
+.learning-page .chips{display:flex;flex-wrap:wrap;gap:9px;margin:12px 0}
+.learning-page .chips button{border-radius:40px;border:1px solid var(--border);background:var(--card);padding:8px 14px;color:var(--muted);font-size:12px;font-weight:800}
+.learning-page .chips button.selected{background:var(--accent);color:#101429;border-color:transparent}
+.learning-page .all-subjects{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px;align-content:start}
+.learning-page .subject-card{min-width:0;text-align:left;position:relative;display:flex;flex-direction:column;min-height:190px;overflow:hidden;border:1px solid var(--border);border-radius:17px;padding:18px;background:linear-gradient(135deg,color-mix(in srgb,var(--tilecolor),transparent 89%),var(--card) 65%);color:var(--text);transition:.19s}
+.learning-page .subject-card:not(:disabled):hover{transform:translateY(-2px);border-color:var(--tilecolor);box-shadow:0 12px 20px #0003}
+.learning-page .subject-icon{display:grid;place-items:center;font-size:26px;width:48px;height:48px;border-radius:15px;background:color-mix(in srgb,var(--tilecolor),transparent 84%);margin-bottom:12px}
+.learning-page .card-arrow{position:absolute;right:18px;top:15px;color:var(--tilecolor)}
+.learning-page .subject-card small{font-size:9px;color:var(--tilecolor);font-weight:900;letter-spacing:1px}
+.learning-page .subject-card strong{font-size:14px;margin-top:4px;overflow-wrap:anywhere}
+.learning-page .world-subject{font-size:11px;color:var(--muted);overflow-wrap:anywhere}
+.learning-page .subject-card p{color:var(--muted);font-size:11px;margin:9px 0}
+.learning-page .tile-bottom{margin-top:auto;padding-top:10px;font-size:10px;color:var(--muted);display:flex;justify-content:space-between}
+.learning-page .tile-bottom>span{color:var(--tilecolor)}
+.learning-page .subject-card.subject-locked{min-height:135px}
+.learning-page .back,.learning-page .learning-package-details{background:none;border:0;color:var(--accent);font-size:12px;font-weight:800}
+.learning-page .back{align-self:flex-start;margin:5px 0 10px}
+.learning-page .learning-package-details{padding:3px 4px;white-space:normal;text-align:left}
+.learning-page .learning-package-actions{display:flex;flex-wrap:wrap;gap:5px;align-items:center}
+.learning-page .subject-heading{padding:12px 14px;border:1px solid var(--tilecolor);border-radius:15px;background:linear-gradient(110deg,color-mix(in srgb,var(--tilecolor),transparent 83%),var(--card));display:grid;grid-template-columns:48px minmax(0,1fr);align-items:center;gap:10px}
+.learning-page .subject-heading-icon{display:grid;place-items:center;width:100%;aspect-ratio:1;border-radius:12px;background:color-mix(in srgb,var(--tilecolor),transparent 84%);font-size:26px;line-height:1}
+.learning-page .subject-heading-copy{min-width:0;overflow-wrap:anywhere}
+.learning-page .eyebrow{font-size:9px;letter-spacing:1px;font-weight:900;color:var(--accent);text-transform:uppercase}
+.learning-page .subject-heading h2{margin:2px 0;font-size:24px;line-height:1.15}
+.learning-page .subject-heading p{margin:0;color:var(--muted);font-size:12px}
+.learning-page .section-heading{display:flex;align-items:center;margin:7px 0 4px;gap:10px}
+.learning-page .section-heading h2{font-size:20px;margin:0}
+.learning-page .test-row{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--border);border-radius:17px;padding:12px;min-width:0}
+.learning-page .test-row[hidden]{display:none!important}
+.learning-page .test-ico{width:48px;height:48px;display:grid;place-items:center;border-radius:12px;background:#53edbf22;font-size:26px}
+.learning-page .learning-package-copy{flex:1;min-width:0}
+.learning-page .test-row small{font-size:10px;color:var(--accent);font-weight:900;letter-spacing:.8px}
+.learning-page .test-row h3{margin:3px 0;font-size:17px;overflow-wrap:anywhere}
+.learning-page .test-row p{margin:3px 0 6px;font-size:12px;color:var(--muted)}
+.learning-page .pill{font-size:10px;border-radius:25px;padding:5px 9px;background:var(--card2);border:1px solid var(--border);color:var(--muted);font-weight:800}
+.learning-page .pill.ready{color:#8efabf;background:#4aa87921;border-color:#4aa87944}
+.learning-page .btn{border:0;border-radius:12px;padding:12px 20px;font-size:13px;font-weight:850;display:inline-flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap}
+.learning-page .btn.primary{background:linear-gradient(110deg,var(--accent),var(--accent2));color:#10142a}
+.learning-page .btn.secondary{background:#ffffff0d;color:var(--text);border:1px solid var(--border)}
+.learning-page .empty-tests{text-align:center;padding:20px;background:var(--card);border:1px dashed var(--border);border-radius:16px}
+.learning-detail{overflow:hidden}
+.learning-detail>.subject-test-list{flex:1 1 0;min-height:0;overflow-y:auto;overflow-x:hidden;display:flex;flex-direction:column;gap:10px}
+.learning-detail>.subject-test-list>.test-row{flex:0 0 auto}
+.learning-detail>:not(.subject-test-list){flex-shrink:0}
+@media(min-width:1001px){.learning-directory{overflow:hidden}.learning-directory>.all-subjects{flex:1 1 0;min-height:0;overflow:auto}.learning-directory>:not(.all-subjects){flex-shrink:0}}
+@media(max-width:1250px){.learning-page .all-subjects{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:700px){.learning-page .filterbar input{flex:1 1 100%;min-width:0;width:100%}.learning-page .filterbar .btn{width:100%}.learning-page .page-title{font-size:clamp(24px,6.5vw,32px)}.learning-page .world-subject{font-size:9px}.learning-page .learning-package-details{font-size:10px}}

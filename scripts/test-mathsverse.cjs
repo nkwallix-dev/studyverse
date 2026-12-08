@@ -30,7 +30,7 @@ for(const g of ['theme','atm','frame','avatar','title','font','banner','fx']){
 }
 assert(app.includes("if(drop==='maths-sa-01')")&&app.includes('return mathsProgress(save,metric)'), 'Maths cosmetics must use current book and descriptor completion metrics');
 assert(read('src/app/features/learning/learning-registry.ts').includes("id:'mat',short:'AM'"), 'Mathematics must retain the permanent AM subject identity');
-assert(html.includes('[disabled]="!subjectHasTrainer(s.id)"'));
+assert(read('src/app/features/learning/learning-worlds.component.html').includes('[disabled]="!subjectHasTrainer(s.id)"'));
 assert(mhtml.includes('../../shared/verse-cosmetics.js'));
 assert(mhtml.includes('../../shared/cloud-progress.js'));
 assert(mcss.includes('--bg:#102c1f')&&mcss.includes('--card:#204c32'),'Default MathsVerse must use dark emerald instead of white');

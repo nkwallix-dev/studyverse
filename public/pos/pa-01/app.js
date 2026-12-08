@@ -181,10 +181,10 @@ function endgameLink(name,label,icon){
 }
 function header(){
  return '<header class="topbar"><button type="button" class="mobile-menu" data-action="menu">☰</button><div class="breadcrumbs">✦ SHARPVERSE <span>/</span> <b>1. PA</b></div>'+
- '<div class="top-info"><a class="studyverse-back" href="../../" title="Zur Studyverse-Homepage"><span>↩</span><span>STUDYVERSE</span></a><a class="profile-link" href="../../#profile"><span class="avatar">🐑</span> Mein Profil</a></div></header>';
+ '<div class="top-info"><a class="studyverse-back" href="../../#/learning/pos" title="Zur Lernwelt"><span>↩</span><span>STUDYVERSE</span></a><a class="profile-link" href="../../#profile"><span class="avatar">🐑</span> Mein Profil</a></div></header>';
 }
 function sidebar(){
- return '<aside class="sidebar'+(menuOpen?' open':'')+'"><a class="brand" href="../../"><span class="logo">♯</span><span><b>Sharpverse</b><small>1. PA · C# &amp; THREADING</small></span></a>'+
+ return '<aside class="sidebar'+(menuOpen?' open':'')+'"><a class="brand" href="../../#/learning/pos"><span class="logo">♯</span><span><b>Sharpverse</b><small>1. PA · C# &amp; THREADING</small></span></a>'+
  '<p class="nav-title">DEIN PROGRAMMIER-UNIVERSUM</p>'+navLink('home','Kommandozentrale','◈')+
  '<p class="nav-title">LERNEN</p>'+navLink('academy','Lernakademie','📘')+navLink('vs','Visual Studio Crashkurs','🖥️')+navLink('lab','Threading-Labor','⚡')+navLink('bridgeguide','Brückenbeispiel','🌉')+navLink('scaling','GUI skalieren','📐')+
  '<p class="nav-title">ANWENDEN</p>'+navLink('code','Code-Detective','🧩')+navLink('writing','Code-Schreibtrainer','✍️')+navLink('transfer','PA-Transferaufgaben','🧠')+navLink('extras','Extra Extensions','🔥')+

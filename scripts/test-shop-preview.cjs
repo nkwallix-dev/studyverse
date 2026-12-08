@@ -5,6 +5,7 @@ const h=fs.readFileSync('src/app/app.html','utf8');
 const t=fs.readFileSync('src/app/app.ts','utf8');
 const c=fs.readFileSync('src/styles.scss','utf8');
 const registry=fs.readFileSync('src/app/trainer-registry.ts','utf8');
+const learningDirectory=fs.readFileSync('src/app/features/learning/learning-worlds.component.html','utf8'),learningDetail=fs.readFileSync('src/app/features/learning/learning-world-detail.component.html','utf8');
 const items=fs.readFileSync('src/app/shop-items.ts','utf8');
 const preview=h.slice(h.indexOf('class="store-detail shop-preview-modal"'),h.indexOf("*ngSwitchCase=\"'locker'\""));
 
@@ -59,10 +60,10 @@ assert(!preview.includes('Vorschau ohne Kauf')&&!preview.includes('Lernziel in A
 for(const category of ['theme','atm','frame','font','banner','fx']){
  assert(items.includes("group:'"+category+"'"),'Shop must contain '+category+' products');
 }
-assert(h.includes('[disabled]="!subjectHasTrainer(s.id)"'),'Unavailable subject tiles must be actually disabled');
-assert(h.includes('class="subject-lock-overlay"'),'Unavailable subjects need a visible LOCKED overlay');
-assert(h.includes('COMING SOON'),'Unavailable subject label should be obvious');
-assert(h.includes('{{subjectCountLabel(s.id)}}'),'Available labels derive from registry, not hardcoded subject ids');
+assert(learningDirectory.includes('[disabled]="!subjectHasTrainer(s.id)"'),'Unavailable subject tiles must be actually disabled');
+assert(learningDirectory.includes('class="subject-lock-overlay"'),'Unavailable subjects need a visible LOCKED overlay');
+assert(learningDirectory.includes('COMING SOON'),'Unavailable subject label should be obvious');
+assert(learningDirectory.includes('{{subjectCountLabel(s.id)}}'),'Available labels derive from registry, not hardcoded subject ids');
 assert(t.includes("choose(id:string){if(!this.subjectHasTrainer(id))return;"),'Direct navigation to a locked subject must be guarded');
 assert(t.includes('subjectHasTrainer(id:string):boolean{return TRAINERS.some'),'Subjects must unlock based on a trainer registry entry');
 for(const [subject,path] of [['nawi','public/nawi/test-01/index.html'],['dsai','public/dsai/test-01/index.html'],['pos','public/pos/pa-01/index.html'],['wmc','public/wmc/pa-01/index.html']]){
@@ -96,9 +97,9 @@ console.log('PASS: clean item art; statuses next to titles; inventory-only owner
 const newShop=fs.readFileSync('src/app/shop-items.ts','utf8');
 assert(!h.includes('class="sidebar-live-courses"')&&!h.includes('sidebar-live-label'),
  'Home sidebar must not duplicate the Lernwelten navigation with LIVE shortcuts');
-assert(h.includes('(click)="choose(s.id)" [style.--tilecolor]="s.color"'),
+assert(learningDirectory.includes('(click)="choose(s.id)" [style.--tilecolor]="s.color"'),
  'Subject tiles must open their subject directory');
-assert(h.includes('(click)="openTrainer(trainer.id)">Spielen'),
+assert(learningDetail.includes('(click)="trainerRequested.emit(card.trainer.id)">Spielen')&&h.includes('(trainerRequested)="openTrainer($event)"'),
  'Selected subject detail keeps its Spielen button');
 const dashViews=fs.readFileSync('src/app/features/dashboard/dashboard-views.ts','utf8'),dashHero=fs.readFileSync('src/app/features/dashboard/dashboard-hero.component.html','utf8');
 assert(h.includes('(trainerRequested)="openTrainer($event)"')&&dashViews.includes('trainerRequested.emit(entry.trainer.id)')&&t.includes('resumeEntries(TRAINERS'), 'Only the resume section directly opens saved learning activities');
@@ -138,7 +139,7 @@ assert(t.includes("const pinned:Record<string,number>={nawi:0,dsai:1,pos:2,mat:3
 assert(t.includes('Number(this.subjectHasTrainer(b.id))-Number(this.subjectHasTrainer(a.id))'),
  'Playable worlds must appear ahead of all locked worlds');
 assert(!h.includes('*ngFor="let s of activeSubjects"')&&h.includes("(learningRequested)=\"go('subjects')\"")&&dashHero.includes('Lernwelten entdecken'), 'Dashboard links to Lernwelten without repeating its tiles');
-assert(h.includes('*ngFor="let s of filteredSubjects"'),
+assert(learningDirectory.includes('*ngFor="let s of filteredSubjects"'),
  'Full Lernwelten page must preserve locked subjects');
 assert(!h.includes('Dein nächster Boss'),
  'Fixed next boss teaser should not appear in the dashboard');

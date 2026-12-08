@@ -4,6 +4,7 @@ import { LEGACY_HASHES } from './layout/page-routes';
 const surface=()=>import('./layout/route-surface.component').then(m=>m.RouteSurfaceComponent);
 export const routes:Routes=[
  {path:'',pathMatch:'full',loadComponent:surface},
+ {path:'learning/:worldId/assessment/:assessmentId',loadComponent:surface},
  {path:'learning/:worldId/:chapterId',loadComponent:surface},
  {path:'learning/:worldId',loadComponent:surface},
  {path:'learning',loadComponent:surface},
