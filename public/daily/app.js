@@ -64,7 +64,7 @@ window.addEventListener("message",event=>{
 });
 function showCollection(tab,update=true){
  if(tab!=="inventory")return;
- if(screen!=='inventory')collectionReturn=screen==='play'||screen==='result'?mode:screen;
+ if(screen!=='inventory'&&(screen!=='overview'||update))collectionReturn=screen==='play'||screen==='result'?mode:screen;
  screen=tab;
  if(update)setUrl(tab);
  render();
@@ -88,7 +88,7 @@ function syncCollectionTab(){
  collectionFrame.contentWindow?.postMessage({type:"studyverse-kenny-tab",tab:screen},location.origin);
 }
 window.addEventListener("message",event=>{
- if(event.origin!==location.origin||event.source!==collectionFrame?.contentWindow||event.data?.type!=="studyverse-kenny-navigate")return;
+ if(screen!=='inventory'||designerFrame||event.origin!==location.origin||event.source!==collectionFrame?.contentWindow||event.data?.type!=="studyverse-kenny-navigate")return;
  if(event.data.tab==="platformer")location.assign(gameplay.EXPEDITIONS[0].entry);
  else showCollection(event.data.tab);
 });
@@ -115,7 +115,7 @@ function render(){
  document.querySelectorAll('[data-kenny-nav]').forEach(button=>{
   const active=button.dataset.kennyNav===nav;
   button.classList.toggle("active",active);
-  button.setAttribute("aria-pressed",String(active));
+  button.setAttribute("aria-pressed",String(active));if(active)button.setAttribute('aria-current','page');else button.removeAttribute('aria-current');
  });
  if(collection){collectionScreen();return;}
  const actual=screen==="labor"?"labor":screen==="overview"?"home":screen==='missions'||screen==='expeditions'?screen:session&&session.pos<session.questions.length?"play":"result";

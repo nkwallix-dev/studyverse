@@ -153,9 +153,10 @@ async function initialize(context, retained = true, companions = undefined, skin
       route.fulfill({ contentType: 'application/json', body: '{"apiKey":"","projectId":""}' }),
     );
     await page.goto(base + 'kennyverse/index.html');
-    await page.locator('.side .kenny-platformer-link').click();
+    await page.locator('.side [data-kenny-nav="expeditions"]').click();
+    await page.locator('#root .kenny-platformer-link').click();
     await page.getByRole('button', { name: 'Expedition starten' }).waitFor();
-    assert(page.url().endsWith('#/play/kenny/expeditions'),'Legacy expedition link resolves to canonical route');
+    assert(page.url().endsWith('#/play/kenny/expeditions?return=kennyverse'),'Expedition link preserves its return context');
     await page.clock.install();
     await page.clock.pauseAt(new Date(Date.now() + 1000));
     // Pump real browser animation callbacks at a fixed cadence. Production code
@@ -466,7 +467,7 @@ async function initialize(context, retained = true, companions = undefined, skin
       'The global Companion menu must not expose Kennyverse equipment');
     // Kenny fusion progression is accessible only from the dedicated Kennyverse.
     await inventory.goto(base + 'kennyverse/index.html');
-    await inventory.locator('.side [data-kenny-nav="inventory"]').click();
+    await inventory.locator('#kennySkillOpen').click();
     const skillPanel = inventory.frameLocator('#kennyCollection iframe');
     // Both earned items were acknowledged in the fixture. Test navigation and
     // kit selection here; reward dialogs are checked in their own suite.
@@ -492,7 +493,8 @@ async function initialize(context, retained = true, companions = undefined, skin
         fullPage: true,
       });
     }
-    await inventory.locator('.side a.kenny-platformer-link').click();
+    await inventory.locator('.side [data-kenny-nav="expeditions"]').click();
+    await inventory.locator('#root .kenny-platformer-link').click();
     // Wait for the new Angular page and renderer to finish booting; a reward
     // dialog may only appear AFTER cloud hydration, not on initial navigation.
     await inventory.waitForFunction(() => [...document.querySelectorAll('button')].some(
@@ -588,7 +590,7 @@ async function initialize(context, retained = true, companions = undefined, skin
     const tabErrors = [];
     kenny.on('pageerror', (error) => tabErrors.push(error.message));
     await kenny.goto(base + 'kennyverse/index.html');
-    await kenny.locator('.side [data-kenny-nav="inventory"]').click();
+    await kenny.locator('#kennySkillOpen').click();
     const panel = kenny.frameLocator('#kennyCollection iframe');
     await panel.getByRole('heading', { name: 'Begleiter-Skillbaum', exact: true }).waitFor();
     assert.equal(
@@ -600,11 +602,12 @@ async function initialize(context, retained = true, companions = undefined, skin
     const unlockedHorn = panel.locator('.skill-node').filter({ hasText: 'Kenny · Hörner' });
     await unlockedHorn.getByRole('button', { name: 'Als Starter wählen' }).click();
     await unlockedHorn.getByRole('button', { name: /Ausgerüstet/ }).waitFor();
-    await kenny.locator('.side [data-kenny-nav="labor"]').click();
+    await kenny.locator('.side [data-kenny-nav="expeditions"]').click();
+    await kenny.locator('#root [data-action="labor"]').click();
     await kenny.locator('#root .kenny-labor-screen').waitFor();
     assert.equal(await kenny.locator('#kennyCollection').isHidden(), true,
       'Skilltree iframe is hidden while in the amber laboratory');
-    await kenny.locator('.side [data-kenny-nav="inventory"]').click();
+    await kenny.locator('#kennySkillOpen').click();
     await panel.getByRole('heading', { name: 'Begleiter-Skillbaum', exact: true }).waitFor();
     assert.equal(await kenny.locator('#kennyCollection iframe').count(), 1,
       'Returning from Bernstein-Labor reuses the same collection and saved equipment');
@@ -617,12 +620,12 @@ async function initialize(context, retained = true, companions = undefined, skin
     assert.equal(await kenny.locator('.kenny-achievement-section .achievement-card').count(), 8,
       'Four solo and four fusion achievements belong to global Studyverse');
     await kenny.goto(base + 'kennyverse/index.html');
-    await kenny.locator('.side [data-kenny-nav="inventory"]').click();
+    await kenny.locator('#kennySkillOpen').click();
     await panel.getByRole('heading', { name: 'Begleiter-Skillbaum', exact: true }).waitFor();
     for (const width of [320, 390, 768, 1280]) {
       await kenny.setViewportSize({ width, height: 900 });
       const navigation = width <= 610 ? '.kenny-mobile-nav' : '.side';
-      await kenny.locator(navigation + ' [data-kenny-nav="inventory"]').click();
+      await kenny.locator('#kennySkillOpen').click();
       await panel.getByRole('heading', { name: 'Begleiter-Skillbaum', exact: true }).waitFor();
       await unlockedHorn.getByRole('button', { name: /Ausgerüstet/ }).waitFor();
       assert(await kenny.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 2));
@@ -637,7 +640,8 @@ async function initialize(context, retained = true, companions = undefined, skin
         'Collection has usable space at ' + width,
       );
       await kenny.screenshot({ path: path.join(screenshots, `kenny-inventory-tab-${width}.png`) });
-      await kenny.locator(navigation + ' [data-kenny-nav="labor"]').click();
+      await kenny.locator(navigation + ' [data-kenny-nav="expeditions"]').click();
+      await kenny.locator('#root [data-action="labor"]').click();
       await kenny.locator('.kenny-labor-screen').waitFor();
       assert(await kenny.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 2),
         'Bernstein-Labor must not overflow at ' + width);
@@ -645,11 +649,13 @@ async function initialize(context, retained = true, companions = undefined, skin
         path: path.join(screenshots, `kenny-bernstein-labor-${width}.png`),
       });
     }
-    await kenny.locator('.side [data-kenny-nav="quiz"]').click();
+    await kenny.locator('.side [data-kenny-nav="missions"]').click();
+    await kenny.locator('#quizTab').click();
     const question = await kenny.locator('.question').innerText();
-    await kenny.locator('.side [data-kenny-nav="inventory"]').click();
+    await kenny.locator('#kennySkillOpen').click();
     await panel.getByRole('heading', { name: 'Begleiter-Skillbaum', exact: true }).waitFor();
-    await kenny.locator('.side [data-kenny-nav="quiz"]').click();
+    await kenny.locator('.side [data-kenny-nav="missions"]').click();
+    await kenny.locator('#quizTab').click();
     assert.equal(
       await kenny.locator('.question').innerText(),
       question,

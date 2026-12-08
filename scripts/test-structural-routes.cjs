@@ -21,7 +21,10 @@ assert(!/shopTab|setShopTab/.test(sourceFor('src/app/app.ts')+sourceFor('src/app
 function sourceFor(path){return fs.readFileSync(path,'utf8');}
 assert.equal(resolve('/season/kenny-2026').season,true);
 assert.equal(resolve('/play/kenny/expeditions?tutorial=1').tutorial,true);
-assert.equal(resolve('/play/kenny/research').path,'/play/kenny');
+assert.equal(resolve('/play/kenny/research').path,'/play/kenny/research');
+for(const path of ['/play/kenny','/play/kenny/missions','/play/kenny/quiz','/play/kenny/boss'])assert.equal(resolve(path).view,'gameplay-entry');
+assert.equal(resolve('/play/kenny/expeditions?return=kennyverse').path,'/play/kenny/expeditions?return=kennyverse');
+assert.equal(resolve('/play/kenny/expeditions?return=https://example.com').path,'/play/kenny/expeditions');
 assert.equal(resolve('/community').view,'friends');
 assert.equal(resolve('/unknown').path,'/');
 const html=fs.readFileSync('src/app/app.html','utf8'),sidebar=fs.readFileSync('src/app/layout/sidebar.component.html','utf8'),topbar=fs.readFileSync('src/app/layout/topbar.component.html','utf8'),nav=sidebar.match(/<nav class="navigation"[\s\S]*?<\/nav>/)[0];

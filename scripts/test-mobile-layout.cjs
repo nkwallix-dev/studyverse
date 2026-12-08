@@ -1407,6 +1407,8 @@ async function main(){
   });
   await versePage.goto(base+'kennyverse/index.html',{waitUntil:'load'});
   await versePage.locator('.hero h1').waitFor({state:'visible'});
+  assert.equal(await versePage.locator('.kenny-mobile-nav [data-kenny-nav]').count(),3);
+  assert.equal(await versePage.locator('.side [data-kenny-nav]').count(),3);
   assert.equal(await versePage.locator('#homeTab').count(),1,
    'A permanent Startseite tab must exist in the Kennyverse desktop sidebar');
   assert(await versePage.locator('.kenny-mobile-nav [data-kenny-nav="overview"]').isVisible(),
@@ -1486,16 +1488,19 @@ async function main(){
   await versePage.locator('.kenny-mobile-nav [data-kenny-nav="overview"]').click();
   await versePage.locator('.hero h1').waitFor({state:'visible'});
   await assertVerseFits(390,'Home from Quiz');
-  await versePage.locator('.kenny-mobile-nav [data-kenny-nav="quiz"]').click();
+  await versePage.locator('.kenny-mobile-nav [data-kenny-nav="missions"]').click();
+  await versePage.locator('#quizTab').click();
   await versePage.locator('.kenny-next-row button').waitFor({state:'visible'});
   assert.equal(await versePage.locator('.question').innerText(),firstQuestion,
    'Returning to Home must not reset an unfinished quiz or erase the answer');
-  await versePage.locator('.kenny-mobile-nav [data-kenny-nav="boss"]').click();
+  await versePage.locator('.kenny-mobile-nav [data-kenny-nav="missions"]').click();
+  await versePage.locator('#bossTab').click();
   await versePage.locator('.kenny-question-card').waitFor({state:'visible'});
   await assertVerseFits(390,'Boss question');
   await versePage.locator('#topHome').click();
   await versePage.locator('.hero h1').waitFor({state:'visible'});
-  await versePage.locator('.kenny-mobile-nav [data-kenny-nav="quiz"]').click();
+  await versePage.locator('.kenny-mobile-nav [data-kenny-nav="missions"]').click();
+  await versePage.locator('#quizTab').click();
   await versePage.locator('.kenny-next-row button').waitFor({state:'visible'});
   assert.equal(await versePage.locator('.question').innerText(),firstQuestion,
    'Switching to Boss and back must preserve the quiz question');
@@ -1560,7 +1565,8 @@ async function main(){
       stage.portraitBottom<=stage.labelTop+2&&stage.labelBottom<=stage.frameBottom+2,
       'Sidebar Kenny must remain fully inside his portrait panel: '+JSON.stringify(stage));
    }
-   await versePage.locator(width<=610?'.kenny-mobile-nav [data-kenny-nav="quiz"]':'#quizTab').click();
+   await versePage.locator((width<=610?'.kenny-mobile-nav':'.side')+' [data-kenny-nav="missions"]').click();
+    await versePage.locator('#quizTab').click();
   }
   await versePage.setViewportSize({width:390,height:800});
   for(let i=0;i<20;i++){
@@ -1571,7 +1577,8 @@ async function main(){
   }
   await versePage.locator('.kenny-result-screen').waitFor({state:'visible'});
   await assertVerseFits(390,'Quiz result');
-  await versePage.locator('.kenny-mobile-nav [data-kenny-nav="boss"]').click();
+  await versePage.locator('.kenny-mobile-nav [data-kenny-nav="missions"]').click();
+  await versePage.locator('#bossTab').click();
   for(let i=0;i<20;i++){
    await versePage.locator('.choice').first().click();
    await versePage.locator('.kenny-next-row button').click();
@@ -1590,7 +1597,7 @@ async function main(){
   });
   await lockedPage.goto(base+'kennyverse/index.html',{waitUntil:'load'});
   await lockedPage.locator('.kenny-locked').waitFor({state:'visible'});
-  assert(await lockedPage.locator('#quizTab').isDisabled(),
+  assert(await lockedPage.locator('.kenny-mobile-nav [data-kenny-nav="missions"]').isDisabled(),
    'A retired non-level-five Kenny must not unlock Daily rewards via a direct URL');
   await lockedContext.close();
   console.log('PASS: Kennyverse remains playable after Level 5; expired non-retained companions are locked.');
