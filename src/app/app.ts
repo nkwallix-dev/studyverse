@@ -14,7 +14,6 @@ import { View, PageRoute, resolvePage, VIEW_PATH, normalizeLegacyHash } from './
 import { SeasonPageComponent } from './features/seasons/season-page.component';
 import { activeSeason, seasonById, seasonStatus, SEASONS } from './features/seasons/season-registry';
 import { SeasonProgressService } from './features/seasons/season-progress.service';
-import { ContextHelpComponent } from './features/shared/context-help.component';
 import { DinoDesignerComponent } from './features/dinoverse/dino-designer/dino-designer.component';
 import { KennyPlatformerComponent } from './features/dinoverse/platformer/kenny-platformer.component';
 import { InventoryComponent } from './features/inventory/inventory.component';
@@ -86,7 +85,7 @@ export const SUBJECTS:Subject[]=[
     CommonModule,
     FormsModule,
     RouterOutlet, SidebarComponent, TopbarComponent,
-    ContextHelpComponent, SeasonPageComponent,
+    SeasonPageComponent,
     CosmeticIconComponent,
     CosmeticArtComponent,
     FitCosmeticTextDirective,
@@ -267,7 +266,7 @@ export class App implements OnInit,OnDestroy {
     equipped:{...defaultEquip(),...(isObj(raw['equipped'])?raw['equipped']:{} as Record<string,string>)},
     activity:Array.isArray(raw['activity'])?raw['activity'] as Activity[]:[],
     notifications:notices.merge(raw['notifications']),
-    dinoSeasons:{...(isObj(raw['dinoSeasons'])?raw['dinoSeasons']:{}),
+    dinoSeasons:{...(isObj(raw['dinoSeasons'])?raw['dinoSeasons'] as Record<string,DinoSeasonState>:{}),
       [KENNY_SEASON.id]:normalizeDinoState(isObj(raw['dinoSeasons'])?raw['dinoSeasons'][KENNY_SEASON.id]:null)}};
    // Existing Froschlabor purchases retain avatar_frog; update only the currently equipped emoji.
    if(restored.equipped['avatar']==='🐸'){
