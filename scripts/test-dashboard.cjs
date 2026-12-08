@@ -1,0 +1,38 @@
+'use strict';
+const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict'),ts=require('typescript');
+function load(path,requireDep=()=>{throw new Error('Unexpected dependency')}){const mod={exports:{}};new Function('module','exports','require',ts.transpileModule(fs.readFileSync(path,'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022,esModuleInterop:true}}).outputText)(mod,mod.exports,requireDep);return mod.exports;}
+const seasons=load('src/app/features/seasons/season-registry.ts',()=>require('../public/shared/season-registry.json'));
+const m=load('src/app/features/dashboard/dashboard.model.ts',()=>seasons);
+const {TRAINERS}=load('src/app/trainer-registry.ts');
+const {COMPANIONS}=load('src/app/features/companions/companion-registry.ts');
+const {DASHBOARD_NEWS}=load('src/app/features/dashboard/dashboard-news.ts');
+const saves={'maths-sa-01':{courseDone:{lesson:true},bookCompleted:{book:true},descriptorCompleted:{descriptor:true},bestBoss:86},'nawi-test-01':{learned:{orb:true,a:true,b:true},solved:{q1:true,q2:false}},'wmc-pa-01':{courseDone:{lesson:true},learned:{lesson:true}},'pos-pa-01':{xp:5},'dsai-test-01':{solved:{q:true}}};
+assert.deepEqual(m.resumeEntries(TRAINERS,()=>null,[]),[]);
+const entries=m.resumeEntries(TRAINERS,t=>saves[t.id],[]);
+assert.equal(entries.length,3);assert.deepEqual(entries.map(e=>e.trainer.id),['wmc-pa-01','maths-sa-01','nawi-test-01']);
+assert.equal(entries[0].lessons,1);assert.equal(entries[1].tasks,2);assert.equal(entries[1].boss,86);assert.equal(entries[2].lessons,2);assert.equal(entries[2].tasks,1);
+const dsai=TRAINERS.find(t=>t.id==='dsai-test-01');
+assert.equal(m.resumeEntries(TRAINERS,t=>saves[t.id],[{label:dsai.title+' · Lernrunde',date:'2026-12-08T11:00:00Z'}])[0].trainer.id,dsai.id);
+assert.equal(m.resumeEntries(TRAINERS,t=>t.id==='pos-pa-01'?{xp:1}:null,[])[0].summary,'Lernstand vorhanden');
+const before=JSON.stringify(saves);m.resumeEntries(TRAINERS,t=>saves[t.id],[]);assert.equal(JSON.stringify(saves),before);
+const day=m.localDay(new Date()),raw={date:day,quizIds:['chem:q1','chem:q1',123],bossPaid:false};
+const legacy=[{prefix:'chem',save:{dailyCoin:{date:day,quizIds:['q1','q2']}}},{prefix:'chem2',save:{dailyCoin:{date:day,quizIds:['q1']}}},{prefix:'dsai',save:{dailyCoin:{date:day,quizIds:['q1'],bossPaid:true}}}];
+const result=m.dailyStatus(day,raw,legacy);
+assert.deepEqual(result,{questions:4,boss:true,quizRemaining:160,bossRemaining:0,remaining:160});
+const storage=new Map([['studyverse_shared_daily_v1',JSON.stringify(raw)],...legacy.map((x,i)=>[['chemverse_niklas_v1','chemverse_test02_v1','dsai_studyverse_v1'][i],JSON.stringify(x.save)])]);
+const window={};vm.runInNewContext(fs.readFileSync('public/shared/daily-rewards.js','utf8'),{window,Date,JSON,Set,localStorage:{getItem:k=>storage.get(k),setItem:(k,v)=>storage.set(k,v)}});
+const actual=window.STUDYVERSE_DAILY.get();assert.equal(result.questions,actual.quizIds.length);assert.equal(result.boss,actual.bossPaid);
+const full=m.dailyStatus(day,{date:day,quizIds:Array.from({length:25},(_,i)=>'chem:q'+i),bossPaid:true},[]);
+assert.equal(full.remaining,0);assert.equal(m.dailyStatus(day,{date:'old',quizIds:['q'],bossPaid:true},[]).remaining,300);
+const season=seasons.SEASONS[0],card={definition:COMPANIONS[0],level:5,maxLevel:5,available:true,permanent:true,seasonActive:true,skin:'blue',portrait:''};
+assert.equal(m.dashboardEvent(season,[card],season.start).progress,'Level 5 / 5');
+assert.equal(m.dashboardEvent(season,[card],season.end),null);assert.equal(m.dashboardEvent(season,[card],season.start-1),null);
+assert.equal(m.dashboardMissions([],result).length,0);assert.equal(m.dashboardMissions([{...card,seasonActive:false}],result)[0].remaining,160);
+assert.equal(m.currentNews(DASHBOARD_NEWS,'2026-12-07').length,0);assert.equal(m.currentNews(DASHBOARD_NEWS,'2026-12-08').length,1);assert.equal(m.currentNews(DASHBOARD_NEWS,'2027-01-08').length,0);
+assert.equal(m.currentNews([{...DASHBOARD_NEWS[0],route:'https://example.com'}],'2026-12-08').length,0);
+const input={state:'loading',nickname:'Old User',resume:entries,missions:m.dashboardMissions([card],result),event:m.dashboardEvent(season,[card],season.start),news:[]};
+for(const state of ['loading','error','signed-out']){const gated=m.dashboardModel({...input,state});assert.equal(gated.nickname,'');assert.equal(gated.resume.length,0);assert.equal(gated.missions.length,0);assert.equal(gated.event,null);}
+assert.equal(input.nickname,'Old User');
+const hero=fs.readFileSync('src/app/features/dashboard/dashboard-hero.component.html','utf8'),page=fs.readFileSync('src/app/features/dashboard/dashboard-page.component.html','utf8');
+assert(hero.includes('Deine Noten.')&&hero.includes('Dein Universum.')&&hero.includes('banner-scenery'));assert(!/dashboard-level|subject-card|loot-card|achievements-preview/.test(page));
+console.log('PASS: dashboard real trainer evidence, deterministic order, shared daily parity, active/retained/absent companion, news validity and hydration gating.');

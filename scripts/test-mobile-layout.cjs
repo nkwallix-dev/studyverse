@@ -487,6 +487,56 @@ async function main(){
    assert(!errors.length,'Authenticated route errors: '+errors.join('; '));
    await context.close();
   }
+  // Phase 6: actual action cards, real saved learning evidence and responsive layout.
+  for(const [stamp,feeds,questions,boss,width,height] of [
+    ['2026-12-08T12:00:00+01:00',25,7,false,1280,720],
+    ['2026-12-08T12:00:00+01:00',0,20,true,390,844],
+    ['2027-02-15T12:00:00+01:00',25,20,true,390,844],
+    ['2027-02-15T12:00:00+01:00',24,0,false,320,640]
+  ]){
+    const c=await browser.newContext({viewport:{width,height}});
+    const p=await c.newPage();const errors=[];p.on('pageerror',e=>errors.push(String(e)));
+    await p.addInitScript(({stamp,feeds,questions,boss})=>{
+      const OriginalDate=Date;const time=OriginalDate.parse(stamp);
+      window.Date=class extends OriginalDate{constructor(...args){super(...(args.length?args:[time]));}static now(){return time;}};
+      if(sessionStorage.getItem('phase6-seeded'))return;sessionStorage.setItem('phase6-seeded','1');
+      localStorage.setItem('studyverse_import_prompt_seen_v1','1');
+      localStorage.setItem('studyverse_profile_v1',JSON.stringify({nickname:'DashboardTest mit einem langen Namen',xp:0,tokens:299,inventory:[],equipped:{banner:'pink_paradise'},activity:[{label:'MathsVerse · 1. Schularbeit · Lernrunde',date:'2026-12-07T12:00:00Z'}],claimedLevels:{},shopDropMigrationV1:true,dinoSeasons:{'kenny-2026':{feeds,skin:'blue',settled:true,settlement:0}}}));
+      localStorage.setItem('mathsverse_sa01_v1',JSON.stringify({xp:0,coins:299,courseDone:{one:true},bookCompleted:{one:true},descriptorCompleted:{one:true},bestBoss:42}));
+      const d=new Date(),date=[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');
+      localStorage.setItem('studyverse_shared_daily_v1',JSON.stringify({date,quizIds:Array.from({length:questions},(_,i)=>'chem:q'+i),bossPaid:boss}));
+    },{stamp,feeds,questions,boss});
+    await p.goto(base+'#/');
+    await p.locator('.dashboard-resume-row').first().waitFor();
+    assert((await p.locator('.dashboard-resume-row').first().innerText()).includes('MathsVerse'));
+    assert((await p.locator('.dashboard-resume-row').first().innerText()).includes('2 Aufgaben gelöst'));
+    assert.equal(await p.locator('.dashboard-season').count(),stamp.startsWith('2026')?1:0);
+    assert.equal(await p.locator('.dashboard-daily').count(),stamp.startsWith('2026')||feeds===25?1:0);
+    assert.equal(await p.locator('.dashboard-news').count(),stamp.startsWith('2026')?1:0);
+    if(stamp.startsWith('2026')||feeds===25){
+      assert((await p.locator('.dashboard-daily-summary').innerText()).includes(((20-questions)*10+(boss?0:100))+' TT'));
+      assert.equal(await p.locator('.dashboard-done').count(),questions===20&&boss?1:0);
+    }
+    const getProfile=()=>p.evaluate(()=>{const s=JSON.parse(localStorage.getItem('studyverse_profile_v1'));return {xp:s.xp,tokens:s.tokens,inventory:s.inventory,equipped:s.equipped};});
+    const before=await getProfile();
+    await p.getByRole('button',{name:/Lernwelten entdecken/}).click();await p.locator('.all-subjects').waitFor();
+    await p.locator('.navigation button[aria-label="Dashboard"]').click();await p.locator('.dashboard-resume-row').first().waitFor();
+    assert.deepEqual(await getProfile(),before,'Dashboard navigation is read-only');
+    await check(p,'Action dashboard '+width+'x'+height);
+    if(width===1280){
+      const size=await p.evaluate(()=>({document:document.documentElement.scrollHeight,height:innerHeight,bottom:document.querySelector('.dashboard-grid').getBoundingClientRect().bottom}));
+      assert(size.document<=size.height+3&&size.bottom<=size.height+3,'Desktop action dashboard fits 1280x720 '+JSON.stringify(size));
+      await p.locator('.dashboard-news button').click();await p.waitForURL('**/#/locker');await p.locator('.locker-grid').waitFor();
+      await p.locator('.navigation button[aria-label="Dashboard"]').click();
+      await p.locator('.dashboard-season button').click();await p.waitForURL('**/#/season/kenny-2026');
+      await p.locator('.navigation button[aria-label="Dashboard"]').click();
+      await p.locator('.dashboard-daily button').filter({hasText:'Quiz'}).click();await p.waitForURL('**/kennyverse/index.html?mode=quiz');
+      await p.goBack();await p.locator('.dashboard-resume-row').first().waitFor();
+    }
+    await p.locator('.dashboard-resume-row').first().click();await p.waitForURL('**/maths/sa-01/index.html');
+    assert(!errors.length,errors.join('; '));await c.close();
+  }
+  console.log('PASS: action dashboard, genuine learning state, active/max-level season, retired companion, expired news and 1280x720 layout.');
   // Phase 4: a real purchase uses the existing price exactly once and never equips.
   const shopContext=await browser.newContext({viewport:{width:1366,height:768}});
   const shopPage=await shopContext.newPage();

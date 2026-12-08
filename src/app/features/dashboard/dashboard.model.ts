@@ -15,14 +15,13 @@ export function resumeEntries(trainers:readonly TrainerDef[],snapshot:(t:Trainer
  return trainers.map((trainer,index)=>{
   const s=object(snapshot(trainer));
   // These are actual save ledgers, not achievement percentages or inferred timestamps.
-  const lessonIds=new Set([...Object.entries(object(s['courseDone'])),...Object.entries(object(s['learned']))].filter(([id,v])=>id!=='orb'&&v===true).map(([id])=>id));
   // courseDone and learned can describe the same curriculum. Do not double count.
   const lessons=Math.max(count(s['courseDone']),[...Object.entries(object(s['learned']))].filter(([id,v])=>id!=='orb'&&v===true).length);
   const tasks=trainer.id==='maths-sa-01'?count(s['bookCompleted'])+count(s['descriptorCompleted']):count(s['solved']);
   const best=s['bestBoss'],boss=typeof best==='number'&&Number.isFinite(best)&&best>0&&best<=100?Math.floor(best):null;
   const date=Math.max(0,...activity.filter(a=>a.label===trainer.title+' · Lernrunde').map(a=>Date.parse(a.date)||0));
   const summary=[lessons?lessons+' Lernlektionen abgeschlossen':'',tasks?tasks+' Aufgaben gelöst':'',boss!==null?'Boss: '+boss+' %':''].filter(Boolean).join(' · ');
-  return {trainer,lessons,tasks,boss,summary,index,date,started:lessonIds.size>0||tasks>0||boss!==null||date>0||(typeof s['xp']==='number'&&s['xp']>0)};
+  return {trainer,lessons,tasks,boss,summary,index,date,started:lessons>0||tasks>0||boss!==null||date>0||(typeof s['xp']==='number'&&s['xp']>0)};
  }).filter(e=>e.started).sort((a,b)=>b.date-a.date||a.index-b.index).slice(0,3).map(({trainer,lessons,tasks,boss,summary})=>({trainer,lessons,tasks,boss,summary:summary||'Lernstand vorhanden'}));
 }
 /** No storage writes: mirrors the shared reward ledger's real legacy prefixes and cap. */
