@@ -229,7 +229,7 @@ async function main(){
     const geometry=await page.evaluate(()=>({page:document.documentElement.scrollHeight,viewport:innerHeight,grid:document.querySelector('.dashboard-grid').getBoundingClientRect().bottom}));
     assert(geometry.page<=geometry.viewport+3&&geometry.grid<=geometry.viewport+3,'Desktop dashboard fits viewport '+JSON.stringify(geometry));
    }
-   await page.getByRole('button',{name:/Welten entdecken/}).click();
+   await page.getByRole('button',{name:/Lernwelten entdecken/}).click();
    await page.locator('.all-subjects').waitFor();
    await page.locator('.all-subjects .subject-card:not([disabled])').first().click();
    await page.locator('.subject-test-list').waitFor();

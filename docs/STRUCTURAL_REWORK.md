@@ -86,3 +86,5 @@ Checkpoint B: add pure model checks (real trainer counts, activity order, shared
 Checkpoint C: B exceeded existing initial bundle limit 1.05 MB by 18.03 kB; no budget increase. Dashboard, Season and CompanionHub standalone components now use immediate deferred loading only when their existing page is entered. Removed obsolete dashboard right-rail/level/tile selectors, retained actual profile and banner styles. Updated maths scene count across extracted hero and old template. Recheck all CI. No Phase 7 work.
 
 Checkpoint D: C failed Sass parse because a selector cleanup removed only part of two selectors. Restored the last syntactically valid app.scss and removed only whole verified obsolete blocks, preserving shared profile and preview selectors. Recheck bundle size and all CI.
+
+Checkpoint E: D passed bundle budget, all unit checks and both auxiliary workflows; browser test timed out on the old case-sensitive CTA label /Welten entdecken/. Match the exact current label /Lernwelten entdecken/ and retain navigation assertion. Recheck CI and Pages.
