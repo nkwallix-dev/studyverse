@@ -13,6 +13,24 @@ const {
   KennyWorld,
   STEP,
 } = require('../src/app/features/dinoverse/platformer/kenny-platformer.world.ts');
+const registry=require('../src/app/features/companions/companion-registry.ts');
+assert.equal(registry.COMPANIONS.length,1,'Production contains only Kenny');
+const kenny=registry.companionById('kenny');
+assert.equal(kenny.species,'Raptor');
+assert.equal(kenny.skins.length,6);
+assert.deepEqual(registry.ownedSkinChoices(kenny,[]).filter(s=>s.owned).map(s=>s.id),['blue']);
+assert.equal(registry.ownedSkinChoices(kenny,kenny.skins.map(s=>s.itemId)).filter(s=>s.owned).length,6);
+const testDefinition={...kenny,id:'test-only',name:'Test character',stage:'portrait',capabilities:{skins:false,equipment:false,skills:false,achievements:false,expeditions:false}};
+const definitions=[kenny,testDefinition];
+const access={level:1,maxLevel:5,available:true,permanent:false,seasonActive:true,skin:'blue',portrait:kenny.portrait};
+const cards=registry.availableCompanions(definitions,id=>id==='kenny'?access:{...access,level:3,permanent:true});
+assert.deepEqual(cards.map(c=>c.definition.id),['kenny','test-only']);
+assert.equal(registry.selectedCompanion(cards,null),null,'Multiple characters require explicit choice');
+assert.equal(registry.selectedCompanion(cards,'test-only').level,3);
+assert.equal(registry.selectedCompanion(cards,'unknown'),null);
+assert.deepEqual(registry.availableCompanions(definitions,id=>id==='kenny'?access:null).map(c=>c.definition.id),['kenny']);
+assert.equal(registry.selectedCompanion(cards.slice(0,1),null).definition.id,'kenny');
+console.log('PASS: independent registry identities, selection and ownership, synthetic second companion and six real skins');
 const item = m.COMPANION_ITEMS[0].id;
 let state = m.normalizeCompanions(null);
 for (let i = 0; i < 49; i++) state = m.recordPickup(state, 'test_' + i, item);

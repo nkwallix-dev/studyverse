@@ -237,11 +237,11 @@ console.log('STUDYVERSE inventory + sidebar smoke tests passed.');
 const shopTs=fs.readFileSync('src/app/app.ts','utf8');
 const shopTemplate=fs.readFileSync('src/app/app.html','utf8');
 assert(shopTs.includes('get dailyChem()'),'Kennyverse hub must preserve shared daily quotas');
-assert(shopTs.includes('openKennyVerse(mode:')&&shopTs.includes("new URL('kennyverse/index.html',document.baseURI)"),
+assert(shopTs.includes('openKennyVerse(mode:')&&shopTs.includes("new URL(companionById('kenny')!.world.path,document.baseURI)")&&fs.readFileSync('src/app/features/companions/companion-registry.ts','utf8').includes("path:'kennyverse/index.html'"),
  'Daily missions must open the companion-specific Kennyverse');
 assert(shopTemplate.includes("*ngSwitchCase=\"'season'\"")&&shopTemplate.includes("*ngSwitchCase=\"'companion-designer'\"")&&!shopTs.includes('setShopTab('),
  'Season and companion designer have independent pages; no obsolete shop tab controller');
-assert(shopTemplate.includes('Kennyverse betreten')&&shopTemplate.includes('Meine <span>Begleiter.'),
+assert(shopTemplate.includes('app-companion-hub')&&fs.readFileSync('src/app/features/companions/companion-hub.component.html','utf8').includes('Meine <span>Begleiter.')&&fs.readFileSync('src/app/features/companions/companion-registry.ts','utf8').includes("label:'Kennyverse betreten'"),
  'Companions hub must be discoverable and launch Kennyverse');
 assert(fs.readFileSync('src/app/layout/topbar.component.html','utf8').includes('TastyTokens (TT)'),'Wallet must explain the renamed currency');
 assert(!(shopTemplate+fs.readFileSync('src/app/layout/topbar.component.html','utf8')).includes(' Tokens'),'Use TT, not old Tokens, in visible wallet UI');

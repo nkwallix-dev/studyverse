@@ -1298,6 +1298,61 @@ async function main(){
   await emptyContext.close();
   console.log('PASS: exhausted item pool permits 300 TT feeds, token prizes, and 150 TT cashback.');
 
+  // Phase 3: separate start equipment, skill tree, achievements and locked routes.
+  for(const [stamp,feeds,available] of [['2026-12-08T12:00:00+01:00',0,true],['2027-02-15T12:00:00+01:00',25,true],['2027-02-15T12:00:00+01:00',24,false]]){
+    const c=await browser.newContext({viewport:{width:390,height:844}});
+    const p=await c.newPage();
+    await p.addInitScript(({stamp,feeds})=>{
+      Date.now=()=>Date.parse(stamp);
+      if(!sessionStorage.getItem('phase3-seeded')){
+        sessionStorage.setItem('phase3-seeded','1');
+        localStorage.setItem('studyverse_import_prompt_seen_v1','1');
+        const pickups={};
+        for(let i=0;i<50;i++)pickups['horn_'+i]='triceratops-horns';
+        for(let i=0;i<49;i++)pickups['plate_'+i]='stegosaurus-plates';
+        localStorage.setItem('studyverse_profile_v1',JSON.stringify({nickname:'HubTester',xp:0,tokens:299,inventory:[],equipped:{},activity:[],claimedLevels:{},shopDropMigrationV1:true,dinoSeasons:{'kenny-2026':{feeds,skin:'blue',settled:true,settlement:0}},companions:{version:1,pickups,equippedSlots:{offense:null,defense:null}}}));
+      }
+    },{stamp,feeds});
+    await p.goto(base+'#/companions/kenny/equipment');
+    if(!available){
+      await p.waitForURL('**/#/companions');
+      await p.locator('.companion-empty').waitFor();
+      assert.equal(await p.locator('.companion-choice').count(),0);
+      assert.equal(await p.locator('.companion-season-shortcut').count(),0);
+    }else{
+      await p.locator('.start-loadout').waitFor();
+      assert.equal(await p.locator('.loadout-slot').count(),2);
+      const horns=p.locator('.loadout-slot [data-item="triceratops-horns"] button');
+      const plates=p.locator('.loadout-slot [data-item="stegosaurus-plates"] button');
+      assert(await horns.isEnabled());assert(await plates.isDisabled());
+      await horns.click();
+      await p.waitForFunction(()=>JSON.parse(localStorage.getItem('studyverse_profile_v1')).companions.equippedSlots.offense==='triceratops-horns');
+      await p.locator('.loadout-slot[data-slot="offense"] .loadout-current button').click();
+      await p.waitForFunction(()=>JSON.parse(localStorage.getItem('studyverse_profile_v1')).companions.equippedSlots.offense===null);
+      await p.locator('.companion-section-heading button').click();
+      await p.waitForURL('**/#/companions/kenny');
+      await p.locator('.companion-stage').waitFor();
+      assert.equal(await p.locator('.companion-season-shortcut').count(),stamp.startsWith('2026')?1:0);
+      await p.locator('.companion-actions button').filter({hasText:'Skillbaum'}).click();
+      await p.waitForURL('**/#/companions/kenny/skills');await p.locator('.skill-tree-viewport').waitFor();
+      assert.equal(await p.locator('.start-loadout').count(),0);
+      await p.goBack();await p.locator('.companion-stage').waitFor();
+      await p.locator('.companion-actions button').filter({hasText:'Erfolge'}).click();
+      await p.waitForURL('**/#/companions/kenny/achievements');await p.locator('.achievement-cards').waitFor();
+      assert.equal(await p.locator('.achievement-cards article').count(),8);
+      assert.equal(await p.locator('.skill-tree-viewport').count(),0);
+      const saved=await p.evaluate(()=>JSON.parse(localStorage.getItem('studyverse_profile_v1')));
+      assert.equal(saved.tokens,299,'Character management must not charge TT');
+      assert.equal(Object.keys(saved.companions.pickups).length,99);
+      await p.goBack();await p.locator('.companion-stage').waitFor();
+      await p.locator('.companion-actions button').filter({hasText:'anpassen'}).click();
+      await p.locator('.dino-designer-card').waitFor();
+      assert.equal(await p.locator('.dino-designer-skin-grid button').count(),1);
+      await p.locator('.designer-back').click();await p.waitForURL('**/#/companions/kenny');
+    }
+    await c.close();
+  }
+  console.log('PASS: companion equipment locks and clearing, independent routes, permanent and retired companion access.');
   // Phase 2: planned/active/ended registry states in real browsers, no Firebase.
   for(const [stamp,active,feeds] of [['2026-11-13T23:59:59+01:00',false,0],['2026-11-14T00:00:00+01:00',true,25],['2027-01-14T00:00:00+01:00',false,27]]){
     const c=await browser.newContext({viewport:{width:390,height:844}});

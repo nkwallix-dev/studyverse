@@ -134,7 +134,9 @@ export class App implements OnInit,OnDestroy {
  private applyRoute(url:string,force=false):void{
    let page=this.pageFor(url);
    if(page.companionId&&page.view!=='platformer'&&this.cloudReady&&!this.canAccessCompanion(page.companionId))page=this.pageFor('/companions');
+   if(page.companionSection&&page.companionId&&!companionById(page.companionId)?.capabilities[page.companionSection])page=this.pageFor('/companions/'+page.companionId);
    if(!force&&this.routePath===page.path)return;
+   if(page.view==='companion-designer'&&this.currentPage.view!=='companion-designer')this.designerReturnPath=this.currentPage.view==='locker'||this.currentPage.view==='season'?this.currentPage.path:'/companions/'+(page.companionId||'kenny');
    this.routePath=page.path;this.currentPage=page;if(page.view!=='season')this.kennyPoolOpen=false;
    this.view=page.view;this.selected=page.world;this.profileTab=page.profileTab;
    this.kennyAutoTutorial=page.tutorial;this.previewed=null;
@@ -168,7 +170,7 @@ export class App implements OnInit,OnDestroy {
  view:View='dashboard'; selected:string|null=null; search=''; group='Alle'; shopGroup='Alle';
  shopDrop='Alle'; shopMode:'buyable'|'discover'='buyable'; shopSort='default'; inventoryGroup='Alle'; inventorySearch=''; previewed:ShopItem|null=null; profileTab:'overview'|'achievements'|'settings'='overview';
  kennyAutoTutorial = false;
-  kennyClock=Date.now();kennyBusy=false;kennyFeeding=false;kennyVisibleFeeds:number|null=null;kennyError='';kennyDesignerReturn:'inventory'|'companions'|'kenny'='companions';private seasonDesignerReturn='/season';private companionDesignerReturn='/companions/kenny';kennySkinSaving=false;kennyPoolOpen=false;
+  kennyClock=Date.now();kennyBusy=false;kennyFeeding=false;kennyVisibleFeeds:number|null=null;kennyError='';private designerReturnPath='/companions/kenny';kennySkinSaving=false;kennyPoolOpen=false;
  notificationsOpen=false; noticeSaveError=''; celebration:NoticeEvent[]=[]; private noticeGroup=''; private toastTimer:ReturnType<typeof setTimeout>|null=null;
  private kennyTimer:ReturnType<typeof setInterval>|null=null;
  intro=!read(INTRO); importOpen=false; info=''; toastTokens=0; nicknameEdit='';
@@ -399,13 +401,13 @@ export class App implements OnInit,OnDestroy {
  }
  equipCompanionKit(slots: EquipmentSlots): void {
    if (this.kennyPanel) this.profile = this.load();
-   if (this.cloud.session && !this.cloudMaySave) return;
+   if (!this.kennyPresent || !this.cloudReady || (this.cloud.session && !this.cloudMaySave)) return;
    this.profile['companions'] = equipCompanionKit(this.companionState, slots);
    this.saveCompanionProgress();
  }
  equipCompanionItem(event: { item: ItemId | null; slot: ItemSlot }): void {
    if (this.kennyPanel) this.profile = this.load();
-   if (this.cloud.session && !this.cloudMaySave) return;
+   if (!this.kennyPresent || !this.cloudReady || (this.cloud.session && !this.cloudMaySave)) return;
    this.profile['companions'] = equipCompanion(this.companionState, event.item, event.slot);
    this.saveCompanionProgress();
  }
@@ -1196,8 +1198,6 @@ export class App implements OnInit,OnDestroy {
  openDinoDesigner(){
    if(!this.kennyPresent){this.openCompanions();return;}
    if(this.view==='companion-designer')return;
-   this.kennyDesignerReturn=this.view==='locker'?'inventory':this.view==='season'?'kenny':'companions';if(this.view==='season')this.seasonDesignerReturn=this.currentPage.path;
-   if(this.view==='companions')this.companionDesignerReturn=this.currentPage.path==='/companions'?'/companions/kenny':this.currentPage.path;else this.companionDesignerReturn='/companions/kenny';
    this.navigate('/companions/kenny/skins');
  }
  closeDinoDesigner(){
@@ -1207,9 +1207,7 @@ export class App implements OnInit,OnDestroy {
      else window.location.assign('kennyverse/index.html');
      return;
    }
-   if(this.kennyDesignerReturn==='inventory')this.openInventory();
-   else if(this.kennyDesignerReturn==='kenny')this.navigate(this.seasonDesignerReturn);
-   else this.navigate(this.companionDesignerReturn);
+   this.navigate(this.designerReturnPath);
  }
  readonly kennyEventItems=KENNY_EVENT_ITEMS;
  get kennyOwnedEventIds():string[]{return KENNY_EVENT_ITEMS.filter(item=>this.owns(item)).map(item=>item.id);}

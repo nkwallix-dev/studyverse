@@ -42,7 +42,7 @@ assert(fs.readFileSync('public/dsai/test-01/index.html','utf8').includes('src=".
 assert(chem.includes("STUDYVERSE_DAILY.claimQuiz('chem',questionId)"));
 assert(dsai.includes("STUDYVERSE_DAILY.claimQuiz('dsai',id)"));
 assert(chem.includes('STUDYVERSE_DAILY.claimBoss()')&&dsai.includes('STUDYVERSE_DAILY.claimBoss()'),'Both boss modes need common cap');
-assert(homepage.includes("new URL('kennyverse/index.html',document.baseURI)"),
+assert(homepage.includes("new URL(companionById('kenny')!.world.path,document.baseURI)")&&fs.readFileSync('src/app/features/companions/companion-registry.ts','utf8').includes("path:'kennyverse/index.html'"),
  'Companion Daily buttons must enter Kennyverse rather than the old shop arena');
 assert(dailyApp.includes('const chem=shuffle(chemSource).slice(0,10)'),'Mixed run must include Chemistry');
 assert(dailyApp.includes('const code=shuffle(dsaiSource.filter(q=>q.code)).slice(0,3)'),'Mixed run must include DSAI code snippets');
