@@ -334,3 +334,7 @@ body[data-font="web_mono"]{font-family:"Cascadia Code",Consolas,monospace!import
 body.studyverse-cosmetics[data-banner="web_pipeline"] .hero .verse-banner{background:url("../cosmetics/banners/web_pipeline.svg") right center/cover no-repeat!important}
 body.studyverse-cosmetics[data-banner="web_pipeline"] .hero .verse-banner span{display:none!important}
 body[data-fx="web_signal_fx"] .verse-fx{color:#ffce80}
+
+body[data-theme="net_theme"]{--bg:#08182b;--card:#122c42;--card2:#102238;--border:#286480;--ink:#e7faff;--muted:#a3c6d9;--accent:#54d9f5;--mint:#83ebc7}
+body[data-theme="net_theme"] .sidebar{background:#0b2035}
+body[data-frame="net_packet_frame"] :is(.card,.panel,.stat,.mode-card,.lesson-card,.hero){border:1px solid #54d9f5!important;box-shadow:inset 3px 0 #16a5d688,inset -3px 0 #16a5d688}

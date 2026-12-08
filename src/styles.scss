@@ -3242,3 +3242,6 @@ html:has(.universe.subject-detail-mode),body:has(.universe.subject-detail-mode){
 
 /* Phase 7: extracted learning surfaces retain the existing shell scroll boundaries. */
 .universe.subject-detail-mode>.workspace>main>.learning-page{flex:1 1 0;min-height:0;overflow:hidden}
+
+.universe[data-theme="net_theme"]{--bg:#08182b;--card:#122c42;--card2:#102238;--border:#286480;--ink:#e7faff;--muted:#a3c6d9;--accent:#54d9f5;background-color:#08182b;background-image:radial-gradient(ellipse at 70% 20%,#14618b66,transparent 55%),repeating-linear-gradient(90deg,transparent 0 42px,#54d9f50a 43px 44px),repeating-linear-gradient(0deg,transparent 0 42px,#54d9f50a 43px 44px)}
+.universe[data-frame="net_packet_frame"] :is(.card,.panel,.stat,.mode-card,.lesson-card,.hero){border:1px solid #54d9f5!important;box-shadow:inset 3px 0 #16a5d688,inset -3px 0 #16a5d688}

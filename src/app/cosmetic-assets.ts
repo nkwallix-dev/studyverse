@@ -18,6 +18,8 @@ export const COSMETIC_IMAGES: Readonly<Record<string,string>> = {
   "dsai_terminal": "cosmetics/themes/dsai_terminal_theme.png",
   "sharp_theme": "cosmetics/themes/sharp_theme_theme.png",
   "sharp_cutline": "cosmetics/themes/sharp_cutline_theme.png",
+  "net_professor": "cosmetics/avatars/net_professor_fuxreiter.png",
+  "net_theme": "cosmetics/themes/net_cyber_grid.svg",
   "default": "cosmetics/avatars/default_avatar.png",
   "web_avatar_bug": "cosmetics/avatars/web_debug_bug.svg",
   "web_theme": "cosmetics/themes/web_amber_terminal.svg",

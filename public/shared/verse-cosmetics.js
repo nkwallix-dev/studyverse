@@ -8,6 +8,7 @@ const SLOTS=Object.keys(DEFAULTS);
 const AVATAR_ROOT = new URL('../cosmetics/avatars/', document.currentScript.src);
 const AVATAR_FILES = new Map(Object.entries({
   default: 'default_avatar.png',
+  net_professor: 'net_professor_fuxreiter.png',
   web_avatar_bug: 'web_debug_bug.svg',
   maths_avatar_pi: 'maths_pi_fox.svg',
   maths_owl: 'maths_euler_owl.svg',
@@ -33,7 +34,7 @@ const AVATAR_FILES = new Map(Object.entries({
 }));
 // Fixed world branding; the account avatar belongs in the profile/topbar only.
 const WORLD_BRANDS={
- nawi:'chem_flask',dsai:'dsai_bot',pos:'sharp_sheep',maths:'maths_avatar_pi',wmc:'web_avatar_bug'
+ nawi:'chem_flask',dsai:'dsai_bot',pos:'sharp_sheep',maths:'maths_avatar_pi',wmc:'web_avatar_bug',nscs:'net_professor'
 };
 const worldPath=new URL('../',document.currentScript.src).pathname;
 const world=location.pathname.startsWith(worldPath)?location.pathname.slice(worldPath.length).split('/')[0]:'';
@@ -81,7 +82,7 @@ const TITLES={
  dsai_title_crisp:'CRISP-DM-Guru',dsai_title_weber:'Professorin Weber',
  dsai_title_boss:'Artificial Legend',sharp_title_thread:'Threadstarter',
  sharp_title_lock:'Lockpicker',sharp_title_spermann:'Professor Spermann',
- web_title_pilhar:'Professor Pilhar',
+ web_title_pilhar:'Professor Pilhar',net_title_protocol:'Protokollprofi',
  maths_title_integral:'Integral-Genie',maths_boss_title:'Professor Filipp',christmas_gluhwein_title:'Glühwein Enjoyer',chem_fossil_title:'Fossiler Chemiker'
 };
 const EFFECTS={

@@ -11,7 +11,7 @@ type UnpricedItem=Omit<ShopItem,'cost'>;
 /** Shared price rules; adding a new Verse item needs no hand-picked TT amount. */
 export function itemPrice(item:UnpricedItem):number {
   if(item.drop==='christmas-2026')return 0;
-  if(item.id==='chem_fossil_title')return 0;
+  if(item.id==='chem_fossil_title'||item.id==='net_professor')return 0;
   if(item.id==='cosmic')return 1000;
   if(item.drop==='global'){
     const base:Record<string,number>={theme:400,atm:200,frame:200,avatar:200,title:300,font:200,banner:300,fx:200};
@@ -25,6 +25,7 @@ export function itemPrice(item:UnpricedItem):number {
   return price[item.group]||300;
 }
 export const SHOP_DROPS:ShopDrop[]=[
+  {id:'nscs-smue-02',icon:'⌘',title:'NetVerse · 2. SMÜ',subtitle:'NSCS · E-Mail & VPN',description:'Cosmetics für Netzwerkprofis.',status:'live'},
   {id:'wmc-pa-01',icon:'🌐',title:'Webverse · 1. PA',subtitle:'WMC · Angular',description:'Cosmetics für Signals, Code und die praktische Arbeit.',status:'live'},
   {id:'global',icon:'🌐',title:'STUDYVERSE Essentials',subtitle:'Profil-Level',description:'Globale Cosmetics, freigeschaltet durch dein Profil-Level.',status:'live'},
   {id:'nawi-test-01',icon:'🧪',title:'Chemverse 1. Test',subtitle:'Lernfortschritt',description:'Chemverse-Cosmetics durch Lernziele freischalten.',status:'live'},
@@ -34,6 +35,10 @@ export const SHOP_DROPS:ShopDrop[]=[
   {id:'maths-sa-01',icon:'∫',title:'MathsVerse · 1. SA',subtitle:'AM · Ableitungen & Integrale',description:'MathsVerse-Cosmetics mit Mathematik statt Galaxy: grüne Designs und händische Aufgaben.',status:'live'}
 ];
 export const SHOP_ITEMS:ShopItem[]=([
+{id:'net_professor',kind:'avatar',icon:'🦊',name:'Professor Fuxreiter',desc:'Der Professor reitet auf einem Fuchs. Belohnung für 100 % im Bosskampf.',group:'avatar',drop:'nscs-smue-02',requirement:{metric:'boss',value:100}},
+{id:'net_theme',kind:'theme',icon:'⌘',name:'Cyber Grid',desc:'Dunkelblaues Netzwerk mit leuchtenden cyanfarbenen Datenlinien.',group:'theme',bg:'radial-gradient(circle at 75% 20%,#176a95,#08182b 75%)',drop:'nscs-smue-02',requirement:{metric:'academy',value:5}},
+{id:'net_packet_frame',kind:'frame',icon:'▦',name:'Datenpaket-Rahmen',desc:'Cyanfarbene technische Ecken und Datenlinien.',group:'frame',equip:'net_packet_frame',drop:'nscs-smue-02',requirement:{metric:'draw',value:3}},
+{id:'net_title_protocol',kind:'title',icon:'⌘',name:'Protokollprofi',desc:'Titel für alle, die 20 NetVerse-Quizfragen gemeistert haben.',group:'title',drop:'nscs-smue-02',requirement:{metric:'quiz',value:20}},
 {"id":"web_avatar_bug","kind":"avatar","icon":"🐞","name":"Debug-Bug","desc":"Ein kleiner orangefarbener Marienkäfer mit Code-Augen und Kopfhörern.","group":"avatar","requirement":{"metric":"draw","value":1},"drop":"wmc-pa-01"},
 {"id":"web_theme","kind":"theme","icon":"⌘","name":"Amber Terminal","desc":"Dunkler Editor mit warmem Amber, korallroten und türkisen Syntax-Akzenten.","group":"theme","bg":"linear-gradient(130deg,#171822,#503123 70%,#df884d)","requirement":{"metric":"academy","value":3},"drop":"wmc-pa-01"},
 {"id":"web_diff","kind":"atm","icon":"±","name":"Git Diff","desc":"Dezente grüne und rote Diff-Zeilen mit Plus- und Minuszeichen.","group":"atm","requirement":{"metric":"draw","value":6},"drop":"wmc-pa-01","equip":"web_diff"},

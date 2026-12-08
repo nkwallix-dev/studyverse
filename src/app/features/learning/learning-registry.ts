@@ -1,7 +1,7 @@
 import type { TrainerDef } from '../../trainer-registry';
 export interface LearningWorld { id:string; short:string; name:string; icon:string; group:string; color:string; desc:string; }
 export type Subject=LearningWorld;
-export const WORLD_NAMES:Readonly<Record<string,string>>={nawi:'Chemverse',dsai:'Dsaiverse',pos:'Sharpverse',mat:'MathsVerse',wmc:'Webverse'};
+export const WORLD_NAMES:Readonly<Record<string,string>>={nawi:'Chemverse',dsai:'Dsaiverse',pos:'Sharpverse',mat:'MathsVerse',wmc:'Webverse',nscs:'NetVerse'};
 export function worldName(world:LearningWorld):string{return WORLD_NAMES[world.id]||world.name;}
 export const SUBJECTS:Subject[]=[
   {id:'wmc',short:'WMC',name:'Website Design & Mobile Computing',icon:'🌐',group:'Informatik',color:'#ffad66',desc:'Webverse · Angular, Signals, Signal Forms, HTTP und Routing.'},
@@ -10,7 +10,7 @@ export const SUBJECTS:Subject[]=[
   {id:'pos',short:'POS',name:'C# Programmieren',icon:'💻',group:'Informatik',color:'#9dc3ff',desc:'C#, WPF, Algorithmen und Softwareentwicklung.'},
   {id:'mat',short:'AM',name:'Mathematik',icon:'🧮',group:'Naturwissenschaften',color:'#51b879',desc:'Differential- und Integralrechnung, Graphen, Handrechnen und Prüfungsvorbereitung.'},
   {id:'dbi',short:'DBI',name:'Datenbanken',icon:'🗄️',group:'Informatik',color:'#88e4eb',desc:'SQL, T-SQL, Datenmodelle und Abfragen.'},
-  {id:'nscs',short:'NSCS',name:'Netzwerktechnik',icon:'🌐',group:'Informatik',color:'#a9dcff',desc:'Netzwerke, Routing, Firewall und Security.'},
+  {id:'nscs',short:'NSCS',name:'Netzwerktechnik',icon:'🌐',group:'Informatik',color:'#a9dcff',desc:'NetVerse · E-Mail, VPN, Netzwerke und Security.'},
   {id:'dsai',short:'DSAI',name:'Data Science & AI',icon:'🤖',group:'Informatik',color:'#c5a2ff',desc:'Data Science, künstliche Intelligenz und Machine Learning.'},
   {id:'nawi',short:'NAWI',name:'Chemie',icon:'🧪',group:'Naturwissenschaften',color:'#8bffc7',desc:'Kohlenwasserstoffe, Formeln, Reaktionen und mehr.'},
   {id:'syp',short:'SYP',name:'Systemplanung & Projektentwicklung',icon:'🖥️',group:'Informatik',color:'#8fe9ff',desc:'Systemarchitektur, Cloud, Planung und Projekte.'}
@@ -18,7 +18,7 @@ export const SUBJECTS:Subject[]=[
 
 // Fachwelten are permanent. A trainer is a learning package with an optional exam date;
 // a past exam date does not expire its content or change its identity/save key.
-export type LearningPackageKind='test'|'practical'|'schoolwork';
+export type LearningPackageKind='test'|'practical'|'schoolwork'|'smue';
 export interface LearningPackageMetadata {kind:LearningPackageKind;topic:string;}
 const PACKAGE_METADATA:Readonly<Record<string,LearningPackageMetadata>>={
  'nawi-test-01':{kind:'test',topic:'Kohlenwasserstoffe, Formeln und Reaktionen'},
@@ -26,13 +26,14 @@ const PACKAGE_METADATA:Readonly<Record<string,LearningPackageMetadata>>={
  'dsai-test-01':{kind:'test',topic:'Data Science & AI'},
  'pos-pa-01':{kind:'practical',topic:'C# und Threading'},
  'maths-sa-01':{kind:'schoolwork',topic:'Differential- und Integralrechnung'},
- 'wmc-pa-01':{kind:'practical',topic:'Angular'}
+ 'wmc-pa-01':{kind:'practical',topic:'Angular'},
+ 'nscs-smue-02':{kind:'smue',topic:'E-Mail und VPN'}
 };
 export function learningPackageMetadata(trainer:TrainerDef):LearningPackageMetadata{
  return PACKAGE_METADATA[trainer.id]??{kind:trainer.id.includes('-pa-')?'practical':trainer.id.includes('-sa-')?'schoolwork':'test',topic:trainer.subtitle};
 }
 export function packageKindLabel(kind:LearningPackageKind):string{
- return kind==='practical'?'Praktische Arbeit':kind==='schoolwork'?'Schularbeit':'Test';
+ return kind==='smue'?'SMÜ':kind==='practical'?'Praktische Arbeit':kind==='schoolwork'?'Schularbeit':'Test';
 }
 export function packagesForWorld(trainers:readonly TrainerDef[],id:string):TrainerDef[]{
  return trainers.filter(t=>t.subjectId===id&&!!t.path);
@@ -48,7 +49,8 @@ const MODES:Readonly<Record<string,readonly string[]>>={
  'dsai-test-01':['Lernakademie','Nachschlageatlas','Quiz','Code-Detective','Data-Sorter','Pipeline-Puzzle','Festival-Forecast','Bosskampf','Quellen'],
  'pos-pa-01':['Lernlektionen','Code- und Transferfragen','Schreibaufgaben','Threading-Labor','Bosskampf','Quellen'],
  'maths-sa-01':['Lernakademie','Buchbeispiele','4. Deskriptor','Cheat Sheet','Bosskampf','Quellen'],
- 'wmc-pa-01':['Lernakademie','Code-Werkstatt','Signal-Labor','Cheat Sheet','Bosskampf','Quellen']
+ 'wmc-pa-01':['Lernakademie','Code-Werkstatt','Signal-Labor','Cheat Sheet','Bosskampf','Quellen'],
+ 'nscs-smue-02':['Lernakademie','Lehrerfragen','Quiz','Baukasten','Cheat Sheet','Bosskampf','Quellen']
 };
 export function learningChapter(trainer:TrainerDef):LearningChapter{
  return {id:trainer.id,worldId:trainer.subjectId,trainerId:trainer.id,title:learningPackageMetadata(trainer).topic,modes:MODES[trainer.id]||[]};

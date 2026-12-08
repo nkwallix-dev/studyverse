@@ -16,6 +16,14 @@ export interface TrainerDef {
 }
 /** Add one entry for each new test. XP/coins are synced per trainer, not per subject. */
 export const TRAINERS: TrainerDef[] = [
+  {id:'nscs-smue-02',subjectId:'nscs',title:'NetVerse · 2. SMÜ',subtitle:'E-Mail & VPN · 15 Lektionen, 19 Lehrerfragen, Quiz, Baukasten und Bosskampf',path:'nscs/smue-02/index.html',saveKey:'netverse_smue02_v1',examDate:'2026-12-09',achievements:[
+    {id:'learn1',icon:'▤',title:'Erstes Datenpaket',description:'Erste Lernlektion abgeschlossen',metric:'academy',target:1,reward:100},
+    {id:'learn15',icon:'⌘',title:'NetVerse Scholar',description:'Alle 15 Lernlektionen abgeschlossen',metric:'academy',target:15,reward:400},
+    {id:'quiz10',icon:'✉',title:'Mail & Tunnel',description:'10 Quizfragen gemeistert',metric:'quiz',target:10,reward:200},
+    {id:'draw5',icon:'▦',title:'Netzwerkarchitekt',description:'Alle fünf Lernskizzen beschriftet',metric:'draw',target:5,reward:300},
+    {id:'boss80',icon:'♜',title:'SMÜ bereit',description:'80 % im Bosskampf',metric:'boss',target:80,reward:300},
+    {id:'boss100',icon:'♛',title:'Professor Fuxreiter',description:'100 % im Bosskampf',metric:'boss',target:100,reward:800}
+  ]},
   {id:'wmc-pa-01',subjectId:'wmc',title:'Webverse · 1. PA',subtitle:'Angular · Signal Forms, Code-Werkstatt, Signal-Labor & PA-Simulation',path:'wmc/pa-01/index.html',saveKey:'webverse_pa01_v1',examDate:'2026-12-02',achievements:[{"id":"hello","icon":"⌘","title":"Hello, Webverse!","description":"Erste Code-Lücke gelöst","metric":"draw","target":1,"reward":100},{"id":"code10","icon":"⌨","title":"Syntax-Tamer","description":"10 Code-Aufgaben gelöst","metric":"draw","target":10,"reward":200},{"id":"code25","icon":"⚡","title":"Signal Architect","description":"25 Code-Aufgaben gelöst","metric":"draw","target":25,"reward":300},{"id":"code46","icon":"✓","title":"Build successful","description":"Alle 46 Code-Aufgaben gelöst","metric":"draw","target":46,"reward":400},{"id":"learn4","icon":"▤","title":"Angular Scholar","description":"Alle vier Lernlektionen abgeschlossen","metric":"academy","target":4,"reward":200},{"id":"boss80","icon":"♜","title":"PA ready","description":"Mindestens 80 % im Bosskampf","metric":"boss","target":80,"reward":300},{"id":"boss100","icon":"♛","title":"Professor Pilhar","description":"100 % im Bosskampf","metric":"boss","target":100,"reward":800}]},
   {
     id:'maths-sa-01',subjectId:'mat',title:'MathsVerse · 1. Schularbeit',
