@@ -1,4 +1,5 @@
 import type { TrainerDef } from '../../trainer-registry';
+import { trainerProgress } from '../learning/learning-progress';
 import type { CompanionCard } from '../companions/companion-registry';
 import type { SeasonDefinition } from '../seasons/season-registry';
 import { seasonCountdown, seasonNumber, seasonStatus } from '../seasons/season-registry';
@@ -10,18 +11,12 @@ export interface DashboardEvent {id:string;title:string;number:string;artwork:st
 export interface DashboardNews {id:string;published:string;expires?:string;title:string;body:string;route:string;}
 export type DashboardState='loading'|'ready'|'error'|'signed-out';
 const object=(value:unknown):Record<string,unknown>=>value&&typeof value==='object'&&!Array.isArray(value)?value as Record<string,unknown>:{};
-const count=(value:unknown)=>Object.values(object(value)).filter(v=>v===true).length;
 export function resumeEntries(trainers:readonly TrainerDef[],snapshot:(t:TrainerDef)=>unknown,activity:readonly LearningActivity[]):ResumeEntry[]{
  return trainers.map((trainer,index)=>{
-  const s=object(snapshot(trainer));
-  // These are actual save ledgers, not achievement percentages or inferred timestamps.
-  // courseDone and learned can describe the same curriculum. Do not double count.
-  const lessons=Math.max(count(s['courseDone']),[...Object.entries(object(s['learned']))].filter(([id,v])=>id!=='orb'&&v===true).length);
-  const tasks=trainer.id==='maths-sa-01'?count(s['bookCompleted'])+count(s['descriptorCompleted']):count(s['solved']);
-  const best=s['bestBoss'],boss=typeof best==='number'&&Number.isFinite(best)&&best>0&&best<=100?Math.floor(best):null;
+  const progress=trainerProgress(trainer,snapshot(trainer));
+  const {lessons,tasks,boss}=progress;
   const date=Math.max(0,...activity.filter(a=>a.label===trainer.title+' · Lernrunde').map(a=>Date.parse(a.date)||0));
-  const summary=[lessons?lessons+' Lernlektionen abgeschlossen':'',tasks?tasks+' Aufgaben gelöst':'',boss!==null?'Boss: '+boss+' %':''].filter(Boolean).join(' · ');
-  return {trainer,lessons,tasks,boss,summary,index,date,started:lessons>0||tasks>0||boss!==null||date>0||(typeof s['xp']==='number'&&s['xp']>0)};
+  return {trainer,lessons,tasks,boss,summary:progress.started?progress.summary:'',index,date,started:progress.started||date>0};
  }).filter(e=>e.started).sort((a,b)=>b.date-a.date||a.index-b.index).slice(0,3).map(({trainer,lessons,tasks,boss,summary})=>({trainer,lessons,tasks,boss,summary:summary||'Lernstand vorhanden'}));
 }
 /** No storage writes: mirrors the shared reward ledger's real legacy prefixes and cap. */

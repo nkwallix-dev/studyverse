@@ -2,7 +2,8 @@
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict'),ts=require('typescript');
 function load(path,requireDep=()=>{throw new Error('Unexpected dependency')}){const mod={exports:{}};new Function('module','exports','require',ts.transpileModule(fs.readFileSync(path,'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022,esModuleInterop:true}}).outputText)(mod,mod.exports,requireDep);return mod.exports;}
 const seasons=load('src/app/features/seasons/season-registry.ts',()=>require('../public/shared/season-registry.json'));
-const m=load('src/app/features/dashboard/dashboard.model.ts',()=>seasons);
+const progress=load('src/app/features/learning/learning-progress.ts');
+const m=load('src/app/features/dashboard/dashboard.model.ts',id=>id==='../learning/learning-progress'?progress:seasons);
 const {TRAINERS}=load('src/app/trainer-registry.ts');
 const {COMPANIONS}=load('src/app/features/companions/companion-registry.ts');
 const {DASHBOARD_NEWS}=load('src/app/features/dashboard/dashboard-news.ts');

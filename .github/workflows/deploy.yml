@@ -65,6 +65,7 @@ jobs:
           node scripts/test-structural-routes.cjs
           node scripts/test-locker.cjs
           node scripts/test-dashboard.cjs
+          node scripts/test-learning-worlds.cjs
 
       - name: Test live cosmetics preview and locked learning worlds
         if: ${{ !cancelled() && steps.dependencies.outcome == 'success' }}

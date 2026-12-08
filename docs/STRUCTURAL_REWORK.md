@@ -88,3 +88,9 @@ Checkpoint C: B exceeded existing initial bundle limit 1.05 MB by 18.03 kB; no b
 Checkpoint D: C failed Sass parse because a selector cleanup removed only part of two selectors. Restored the last syntactically valid app.scss and removed only whole verified obsolete blocks, preserving shared profile and preview selectors. Recheck bundle size and all CI.
 
 Checkpoint E: D passed bundle budget, all unit checks and both auxiliary workflows; browser test timed out on the old case-sensitive CTA label /Welten entdecken/. Match the exact current label /Lernwelten entdecken/ and retain navigation assertion. Recheck CI and Pages.
+
+
+Phase 6 acceptance: 383ecd34ec91acd2fa6d6dab8f0e9c245d14c088, Pages run 48066918423 build/deploy success including 320–768px browser matrix. Manual production-account smoke test not performed.
+
+## Phase 7 — IN PROGRESS (checkpoint A)
+Baseline 383ecd34. Exact Phase 7 source prompt not accessible in this conversation; implement the agreed permanent Fachwelten, chapters/learning packages and exams separation. Moved permanent subject registry into learning feature, retain all stable world/trainer IDs and six standalone trainer paths/save keys, locked coming-soon subjects and existing category ordering. Added package kind/topic, canonical detail navigation with back, exam date as information only (never expiry), actual read-only trainer progress with cloud hydration gate. Dashboard uses the same progress interpretation. No new persistence/reward logic or Firebase changes; existing trainer launcher remains authoritative. Added registry/progress tests and real browser detail/history regression. Verify CI, desktop/mobile geometry and original prompt before marking complete. Phase 8 untouched.

@@ -38,7 +38,9 @@ import { KENNY_SEASON, KENNY_THRESHOLDS, KENNY_ODDS, KENNY_ITEMS, KENNY_EVENT_IT
   freshDinoState, normalizeDinoState, dinoLevel, nextDinoLevel, isKennyActive, cashbackDue, kennyCountdown,
   eligibleDinoItems, actualDinoOdds, drawDinoReward, settleDinoSeason, hasKennyCompanion, kennyStaysAfterSeason, kennyAvatarForSkin, kennyAvatarSkin, kennyPortrait } from './dino-season';
 
-interface Subject { id:string; short:string; name:string; icon:string; group:string; color:string; desc:string; }
+import { SUBJECTS, Subject, learningPackageMetadata, packageKindLabel, packagesForWorld } from './features/learning/learning-registry';
+import { trainerProgress } from './features/learning/learning-progress';
+export { SUBJECTS } from './features/learning/learning-registry';
 interface Activity {label:string;date:string;amount?:number}
 interface Profile {
   xp:number; tokens:number; nickname:string; inventory:string[];
@@ -71,18 +73,7 @@ const read=(k:string):string|null=>{try{return localStorage.getItem(k)}catch{ret
 const write=(k:string,v:string):void=>{try{localStorage.setItem(k,v)}catch{}};
 const parse=(s:string|null):unknown=>{try{return s?JSON.parse(s):null}catch{return null}};
 const levelFor=(xp:number)=>1+Math.floor(Math.sqrt(xp/110));
-export const SUBJECTS:Subject[]=[
-  {id:'wmc',short:'WMC',name:'Website Design & Mobile Computing',icon:'🌐',group:'Informatik',color:'#ffad66',desc:'Webverse · Angular, Signals, Signal Forms, HTTP und Routing.'},
-  {id:'bwm',short:'BWM',name:'Betriebswirtschaft',icon:'📊',group:'Wirtschaft',color:'#ffd18d',desc:'Unternehmen, Märkte und wirtschaftliche Entscheidungen.'},
-  {id:'ggp',short:'GGP',name:'Geschichte',icon:'🏛️',group:'Gesellschaft',color:'#ffbca9',desc:'Geschichte, Politik und Gesellschaft.'},
-  {id:'pos',short:'POS',name:'C# Programmieren',icon:'💻',group:'Informatik',color:'#9dc3ff',desc:'C#, WPF, Algorithmen und Softwareentwicklung.'},
-  {id:'mat',short:'AM',name:'Mathematik',icon:'🧮',group:'Naturwissenschaften',color:'#51b879',desc:'1. Schularbeit · Differential- und Integralrechnung, Graphen und Handrechnen.'},
-  {id:'dbi',short:'DBI',name:'Datenbanken',icon:'🗄️',group:'Informatik',color:'#88e4eb',desc:'SQL, T-SQL, Datenmodelle und Abfragen.'},
-  {id:'nscs',short:'NSCS',name:'Netzwerktechnik',icon:'🌐',group:'Informatik',color:'#a9dcff',desc:'Netzwerke, Routing, Firewall und Security.'},
-  {id:'dsai',short:'DSAI',name:'Data Science & AI',icon:'🤖',group:'Informatik',color:'#c5a2ff',desc:'Data Science, künstliche Intelligenz und Machine Learning.'},
-  {id:'nawi',short:'NAWI',name:'Chemie',icon:'🧪',group:'Naturwissenschaften',color:'#8bffc7',desc:'Kohlenwasserstoffe, Formeln, Reaktionen und mehr.'},
-  {id:'syp',short:'SYP',name:'Systemplanung & Projektentwicklung',icon:'🖥️',group:'Informatik',color:'#8fe9ff',desc:'Systemarchitektur, Cloud, Planung und Projekte.'}
-];
+
 
 @Component({
   selector: 'app-root',
@@ -1394,11 +1385,18 @@ export class App implements OnInit,OnDestroy {
  }
  get ownProfileEffect(){return this.items.find(item=>item.group==='fx'&&(item.equip||item.id)===this.profile.equipped['fx']);}
  openProfileSettings(){this.navigate('/profile/settings');}
- getTrainerForSubject(id:string){return TRAINERS.filter(t=>t.subjectId===id);}
+ getTrainerForSubject(id:string){return packagesForWorld(TRAINERS,id);}
+  learningPackageTopic(trainer:TrainerDef){return learningPackageMetadata(trainer).topic;}
+  learningPackageKind(trainer:TrainerDef){return packageKindLabel(learningPackageMetadata(trainer).kind);}
+  learningPackageProgress(trainer:TrainerDef){
+    if(!this.cloudReady||this.cloudHydrating||(this.cloudConfigured&&(!this.cloud.session||!this.cloudMaySave)))return null;
+    return trainerProgress(trainer,this.snapshot(trainer));
+  }
+  openLearningChapter(id:string){const trainer=this.getTrainerForSubject(this.selected||'').find(t=>t.id===id);if(trainer)this.navigate('/learning/'+trainer.subjectId+'/'+trainer.id);}
  subjectHasTrainer(id:string):boolean{return TRAINERS.some(t=>t.subjectId===id && !!t.path);}
  subjectCountLabel(id:string):string{
    const count=this.getTrainerForSubject(id).length;
-   return count===1?'1 Test spielbereit':count>1?count+' Tests spielbereit':'Noch nicht verfügbar';
+   return count===1?'1 Lernpaket verfügbar':count>1?count+' Lernpakete verfügbar':'Noch nicht verfügbar';
  }
  private snapshot(t:TrainerDef):Record<string,unknown>{const local=parse(read(t.saveKey));if(isObj(local))return local;const saved=this.profile.trainerSaves?.[t.id];if(isObj(saved))return saved;if(t.id==='nawi-test-01'&&isObj(this.profile.chemverseSave))return this.profile.chemverseSave;return {};}
  private grantAchievementTokens():number{

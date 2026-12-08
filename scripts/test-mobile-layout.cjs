@@ -415,6 +415,14 @@ async function main(){
    await p.locator('.navigation button[aria-label="Lernwelten"][aria-current="page"]').waitFor();
    await p.reload();await p.locator('.subject-heading').waitFor();
    assert(p.url().endsWith('#/learning/mat/maths-sa-01'));
+   // Phase 7: permanent world overview and package detail have their own history.
+   await p.getByRole('button',{name:'← Zur Lernwelt'}).click();
+   await p.waitForURL('**/#/learning/mat');
+   await p.getByRole('button',{name:/MathsVerse.*Details öffnen/}).click();
+   await p.waitForURL('**/#/learning/mat/maths-sa-01');
+   await p.getByText('Prüfungstermin:',{exact:false}).waitFor();
+   assert.equal(await p.locator('.test-row:visible').count(),1);
+   await p.goBack();await p.waitForURL('**/#/learning/mat');
    await p.locator('.navigation button[aria-label="Item-Shop"]').click();
    await p.waitForURL('**/#/shop');await p.locator('.store-grid').waitFor();
    await p.locator('.navigation button[aria-label="Spind"]').click();

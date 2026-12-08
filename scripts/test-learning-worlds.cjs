@@ -1,0 +1,26 @@
+'use strict';
+const fs=require('node:fs'),assert=require('node:assert/strict'),ts=require('typescript');
+function load(path){const m={exports:{}};new Function('module','exports',ts.transpileModule(fs.readFileSync(path,'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText)(m,m.exports);return m.exports;}
+const {TRAINERS}=load('src/app/trainer-registry.ts'),{SUBJECTS,packagesForWorld,learningPackageMetadata,packageKindLabel}=load('src/app/features/learning/learning-registry.ts');
+const {trainerProgress}=load('src/app/features/learning/learning-progress.ts');
+assert.equal(new Set(SUBJECTS.map(s=>s.id)).size,SUBJECTS.length);
+assert.equal(new Set(TRAINERS.map(t=>t.id)).size,TRAINERS.length);
+assert.equal(new Set(TRAINERS.map(t=>t.saveKey)).size,TRAINERS.length);
+for(const trainer of TRAINERS){
+ assert(SUBJECTS.some(s=>s.id===trainer.subjectId));assert(fs.existsSync('public/'+trainer.path));
+ assert(packagesForWorld(TRAINERS,trainer.subjectId).includes(trainer));
+ assert(learningPackageMetadata(trainer).topic);assert(packageKindLabel(learningPackageMetadata(trainer).kind));
+}
+assert.equal(packagesForWorld(TRAINERS,'nawi').length,2);
+assert.equal(packagesForWorld(TRAINERS,'dbi').length,0);
+const maths=TRAINERS.find(t=>t.id==='maths-sa-01');
+assert.equal(learningPackageMetadata(maths).kind,'schoolwork');
+assert(packagesForWorld(TRAINERS,'mat').includes(maths),'Past exams must remain available');
+const save=Object.freeze({courseDone:Object.freeze({a:true,b:false}),learned:Object.freeze({orb:true,a:true}),bookCompleted:Object.freeze({a:true}),descriptorCompleted:Object.freeze({a:true}),bestBoss:86});
+assert.deepEqual(trainerProgress(maths,save),{lessons:1,tasks:2,boss:86,started:true,summary:'1 Lernlektionen abgeschlossen · 2 Aufgaben gelöst · Boss: 86 %'});
+assert.equal(trainerProgress(maths,null).started,false);assert.equal(trainerProgress(maths,{bestBoss:Infinity}).boss,null);
+assert.equal(trainerProgress(maths,{xp:1}).summary,'Lernstand vorhanden');
+const synthetic={...maths,id:'maths-sa-02',path:'future/index.html',saveKey:'future'};
+assert.equal(packagesForWorld([...TRAINERS,synthetic],'mat').length,2);
+assert.equal(learningPackageMetadata(synthetic).kind,'schoolwork');
+console.log('PASS: permanent worlds, stable trainer IDs/save keys, package grouping, past exams remain available and read-only progress.');
