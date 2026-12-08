@@ -236,7 +236,7 @@ console.log('STUDYVERSE inventory + sidebar smoke tests passed.');
 // User-facing wallet vocabulary & fair achievement reward estimates.
 const shopTs=fs.readFileSync('src/app/app.ts','utf8');
 const shopTemplate=fs.readFileSync('src/app/app.html','utf8');
-assert(shopTs.includes('get dailyChem()'),'Kennyverse hub must preserve shared daily quotas');
+assert(shopTs.includes('dailyStatus(day,parse(read(CLOUD_DAILY_KEY))')&&fs.readFileSync('src/app/features/dashboard/dashboard.model.ts','utf8').includes('quizRemaining=(20-questions)*10'),'Dashboard reads shared daily quotas without writing');
 assert(shopTs.includes('openKennyVerse(mode:')&&shopTs.includes("new URL(companionById('kenny')!.world.path,document.baseURI)")&&fs.readFileSync('src/app/features/companions/companion-registry.ts','utf8').includes("path:'kennyverse/index.html'"),
  'Daily missions must open the companion-specific Kennyverse');
 assert(shopTemplate.includes("*ngSwitchCase=\"'season'\"")&&shopTemplate.includes("*ngSwitchCase=\"'companion-designer'\"")&&!shopTs.includes('setShopTab('),

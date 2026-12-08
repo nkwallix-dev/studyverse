@@ -11,6 +11,9 @@ import { SidebarComponent } from './layout/sidebar.component';
 import { TopbarComponent } from './layout/topbar.component';
 import { Subscription } from 'rxjs';
 import { View, PageRoute, resolvePage, VIEW_PATH, normalizeLegacyHash } from './layout/page-routes';
+import { DashboardPageComponent } from './features/dashboard/dashboard-page.component';
+import { dashboardModel, DashboardState, resumeEntries, dailyStatus, localDay, dashboardMissions, dashboardEvent, currentNews } from './features/dashboard/dashboard.model';
+import { DASHBOARD_NEWS } from './features/dashboard/dashboard-news';
 import { CompanionHubComponent } from './features/companions/companion-hub.component';
 import { COMPANIONS, CompanionSection, companionById, availableCompanions, ownedSkinChoices } from './features/companions/companion-registry';
 import { readCompanion, readCompanionEquipment } from './features/companions/companion-access';
@@ -89,7 +92,7 @@ export const SUBJECTS:Subject[]=[
     CommonModule,
     FormsModule,
     RouterOutlet, SidebarComponent, TopbarComponent,
-    SeasonPageComponent, CompanionHubComponent,
+    SeasonPageComponent, CompanionHubComponent, DashboardPageComponent,
     CosmeticIconComponent,
     CosmeticArtComponent,
     FitCosmeticTextDirective,
@@ -1033,17 +1036,22 @@ export class App implements OnInit,OnDestroy {
      ||position(a)-position(b));
  }
  get activeSubjects(){return this.orderedSubjects.filter(s=>this.subjectHasTrainer(s.id));}
- get dashboardResume(){
-   return TRAINERS.map(trainer=>{
-     const save=this.snapshot(trainer);
-     const lessons=this.metricProgress(trainer.id,'academy'),boss=this.metricProgress(trainer.id,'boss');
-     const solved=isObj(save['solved'])?Object.values(save['solved']).some(Boolean):false;
-     const date=this.profile.activity.find(a=>a.label===trainer.title+' · Lernrunde')?.date||'';
-     return {trainer,lessons,boss,started:lessons>0||boss>0||solved||safe(save['xp'])>0,date};
-   }).filter(e=>e.started).sort((a,b)=>(Date.parse(b.date)||0)-(Date.parse(a.date)||0)).slice(0,3);
+ get dashboard(){
+   const state:DashboardState=!this.cloudReady||this.cloudHydrating?'loading':this.cloudConfigured&&!this.cloud.session?'signed-out':this.cloudConfigured&&!this.cloudMaySave?'error':'ready';
+   const day=localDay(new Date()),news=currentNews(DASHBOARD_NEWS,day);
+   if(state!=='ready')return dashboardModel({state,nickname:'',resume:[],missions:[],event:null,news});
+   const cards=this.companionCards;
+   const sources=[['chem','nawi-test-01'],['chem2','nawi-test-02'],['dsai','dsai-test-01']] as const;
+   const status=dailyStatus(day,parse(read(CLOUD_DAILY_KEY)),sources.map(([prefix,id])=>({prefix,save:this.snapshot(TRAINERS.find(t=>t.id===id)!)})));
+   return dashboardModel({state,nickname:this.profile.nickname,resume:resumeEntries(TRAINERS,t=>this.snapshot(t),this.profile.activity),missions:dashboardMissions(cards,status),event:dashboardEvent(this.currentSeason,cards,this.kennyClock),news});
  }
- trackDashboardTrainer(_index:number,entry:{trainer:TrainerDef}){return entry.trainer.id;}
- get dashboardLearningActivity(){return this.profile.activity.filter(a=>TRAINERS.some(t=>a.label===t.title+' · Lernrunde')).slice(0,2);}
+ openDashboardMission(event:{id:string;mode:'quiz'|'boss'|'missions'}){
+   const def=companionById(event.id);
+   if(!def?.dailyMissions||!this.canAccessCompanion(event.id)||!this.cloudReady||(this.cloudConfigured&&!this.cloudMaySave))return;
+   const url=new URL(def.world.path,document.baseURI);url.searchParams.set('mode',event.mode);window.location.assign(url.href);
+ }
+ openDashboardSeason(id:string){if(this.currentSeason?.id===id)this.navigate('/season/'+id);}
+ openDashboardNews(route:string){if(currentNews(DASHBOARD_NEWS,localDay(new Date())).some(n=>n.route===route))this.navigate(route);}
 
  get filteredSubjects(){return this.orderedSubjects.filter(s=>(this.group==='Alle'||s.group===this.group)&&
  (s.name+' '+s.short+' '+s.desc).toLowerCase().includes(this.search.toLowerCase().trim()));}
@@ -1122,28 +1130,6 @@ export class App implements OnInit,OnDestroy {
    const captions={academy:'Lernlektionen',book:'vollständig gelöste Buchbeispiele',descriptor:'richtig gelöste Deskriptor-Aufgaben',quiz:'Quizfragen',draw:'Code- oder Zeichenaufgaben',reaction:'Reaktionsaufgaben',sorter:'Data-Sorter-Aufgaben',pipeline:'Prozess-Puzzles',forecast:'Festival-Prognosen',fossilQuiz:'Erdöl-Quizfragen',boss:'Boss-Ergebnis'};
    const proof=r.metric==='boss'?'Boss: '+value+'% / '+r.value+'%':value+'/'+r.value+' '+captions[r.metric];
    return proof;
- }
- get dailyChem(){
-   // Global daily budget: 20 quiz payouts and one boss payout shared by all Ver(s)es.
-   // Include earlier per-trainer payouts when migrating from the original single-subject daily system.
-   const now=new Date();
-   const date=[now.getFullYear(),String(now.getMonth()+1).padStart(2,'0'),String(now.getDate()).padStart(2,'0')].join('-');
-   const global=parse(read('studyverse_shared_daily_v1'));
-   const unique=new Set<string>(),valid=isObj(global)&&global['date']===date;
-   if(valid&&Array.isArray(global['quizIds']))for(const id of global['quizIds']){
-     if(typeof id==='string')unique.add(id);
-   }
-   let boss=valid&&global['bossPaid']===true;
-   for(const trainer of TRAINERS){
-     const snap=this.snapshot(trainer),daily=isObj(snap['dailyCoin'])?snap['dailyCoin']:{};
-     if(daily['date']!==date)continue;
-     if(Array.isArray(daily['quizIds']))for(const id of daily['quizIds']){
-       if(typeof id==='string')unique.add(id.includes(':')?id:(trainer.subjectId==='nawi'?'chem:':'dsai:')+id);
-     }
-     boss=boss||daily['bossPaid']===true;
-   }
-   const count=Math.min(20,unique.size);
-   return {questions:count,boss,quizRemaining:(20-count)*10,bossRemaining:boss?0:100};
  }
  openKennyVerse(mode:'overview'|'missions'|'quiz'|'boss'|'expeditions'|'labor'='overview'){
    this.kennyClock=Date.now();

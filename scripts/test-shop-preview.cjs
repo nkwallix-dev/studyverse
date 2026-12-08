@@ -100,8 +100,9 @@ assert(h.includes('(click)="choose(s.id)" [style.--tilecolor]="s.color"'),
  'Subject tiles must open their subject directory');
 assert(h.includes('(click)="openTrainer(trainer.id)">Spielen'),
  'Selected subject detail keeps its Spielen button');
-assert(h.includes('(click)="openTrainer(entry.trainer.id)"')&&t.includes('get dashboardResume()'), 'Only the resume section directly opens saved learning activities');
-const bannerCount=(h.match(/class="banner-scenery"/g)||[]).length;
+const dashViews=fs.readFileSync('src/app/features/dashboard/dashboard-views.ts','utf8'),dashHero=fs.readFileSync('src/app/features/dashboard/dashboard-hero.component.html','utf8');
+assert(h.includes('(trainerRequested)="openTrainer($event)"')&&dashViews.includes('trainerRequested.emit(entry.trainer.id)')&&t.includes('resumeEntries(TRAINERS'), 'Only the resume section directly opens saved learning activities');
+const bannerCount=((h+dashHero).match(/class="banner-scenery"/g)||[]).length;
 assert.equal(bannerCount,3,'Home, shop preview, and public player showcase need full scene-based banners');
 for(const banner of ['gold','warning','galaxy','molecule','flow','curve','cloud','solitaire','pink_paradise','parallel_pulse']){
  assert(c.includes('.universe[data-banner="'+banner+'"] .hero:has(.banner-scenery)'),banner+' needs its own full hero design');
@@ -136,7 +137,7 @@ assert(t.includes("const pinned:Record<string,number>={nawi:0,dsai:1,pos:2,mat:3
  'Pinned world priority: Chemverse, Dsaiverse, Sharpverse, then MathsVerse and Webverse');
 assert(t.includes('Number(this.subjectHasTrainer(b.id))-Number(this.subjectHasTrainer(a.id))'),
  'Playable worlds must appear ahead of all locked worlds');
-assert(!h.includes('*ngFor="let s of activeSubjects"')&&h.includes("(click)=\"go('subjects')\">Welten entdecken"), 'Dashboard links to Lernwelten without repeating its tiles');
+assert(!h.includes('*ngFor="let s of activeSubjects"')&&h.includes("(learningRequested)=\"go('subjects')\"")&&dashHero.includes('Lernwelten entdecken'), 'Dashboard links to Lernwelten without repeating its tiles');
 assert(h.includes('*ngFor="let s of filteredSubjects"'),
  'Full Lernwelten page must preserve locked subjects');
 assert(!h.includes('Dein nächster Boss'),

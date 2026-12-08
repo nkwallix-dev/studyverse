@@ -8,7 +8,8 @@ export interface CompanionSkin {readonly id:string;readonly name:string;readonly
 export interface CompanionDefinition {
  readonly id:string;readonly name:string;readonly species:string;readonly seasonIds:readonly string[];
  readonly portrait:string;readonly stage:'kenny'|'portrait';readonly skins:readonly CompanionSkin[];
- readonly capabilities:CompanionCapabilities;readonly world:{readonly path:string;readonly label:string};
+ readonly capabilities:CompanionCapabilities;
+ readonly dailyMissions?:{readonly title:string};readonly world:{readonly path:string;readonly label:string};
 }
 export const COMPANIONS:readonly CompanionDefinition[]=[{
  id:'kenny',name:'Kenny',species:'Raptor',seasonIds:['kenny-2026'],portrait:'kenny/skins/kenny-blue-portrait.png',stage:'kenny',
@@ -16,7 +17,7 @@ export const COMPANIONS:readonly CompanionDefinition[]=[{
  ['pink','Pink','🩷'],['green','Grün','💚'],['red','Rot','❤️'],['zebra','Weiß','🤍'],['reindeer','Rentier','🦌']
  ].map(([id,name,icon])=>({id,name:'Kenny '+name,icon,itemId:'kenny_skin_'+id}))],
  capabilities:{skins:true,equipment:true,skills:true,achievements:true,expeditions:true},
- world:{path:'kennyverse/index.html',label:'Kennyverse betreten'}
+ dailyMissions:{title:'Tagesmissionen'},world:{path:'kennyverse/index.html',label:'Kennyverse betreten'}
 }];
 export function companionById(id:string|null,definitions:readonly CompanionDefinition[]=COMPANIONS){
  return definitions.find(d=>d.id===id)??null;

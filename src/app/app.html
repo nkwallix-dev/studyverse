@@ -52,58 +52,9 @@
     >
       <ng-container [ngSwitch]="view === 'profile' && profileTab === 'achievements' ? 'achievements' : view">
         <ng-container *ngSwitchCase="'dashboard'">
-          <div class="eyebrow">Willkommen zurück, {{profile.nickname}} <span>✧</span></div>
-          <div class="hero">
-            <div class="hero-copy">
-              <h1>Deine Noten.<br><span>Dein Universum.</span></h1>
-              <div class="hero-actions">
-                <button class="btn primary" (click)="go('subjects')">Welten entdecken <span>↗</span></button>
-              </div>
-            </div>
-            <div class="banner-scenery" aria-hidden="true">
-  <div class="banner-scene scene-gold"><div class="gold-rays"></div><div class="gold-trophy">🏆</div><span class="gold-spark sp1">✦</span><span class="gold-spark sp2">✧</span><span class="gold-spark sp3">✦</span></div>
-  <div class="banner-scene scene-warning"><div class="warning-chevrons"></div><div class="warning-flask">⚗️</div><div class="warning-bio">☣</div><span class="warning-ident">LAB · 001 / HAZARD</span></div>
-  <div class="banner-scene scene-galaxy"><div class="galaxy-halo"></div><div class="galaxy-orbit a"></div><div class="galaxy-orbit b"></div><div class="galaxy-core"></div><span class="galaxy-star a">✦</span><span class="galaxy-star b">✧</span><span class="galaxy-star c">✶</span></div>
-  <div class="banner-scene scene-molecule"><div class="molecule-link a"></div><div class="molecule-link b"></div><div class="molecule-link c"></div><div class="molecule-link d"></div><span class="molecule-atom a">C</span><span class="molecule-atom b">H</span><span class="molecule-atom c">O</span><span class="molecule-atom d">N</span><span class="molecule-atom e">H</span></div>
-  <div class="banner-scene scene-flow"><div class="flow-steps"><span><b>01</b><small>DATA</small></span><i>→</i><span><b>02</b><small>MODEL</small></span><i>→</i><span><b>03</b><small>INSIGHT</small></span></div></div>
-  <div class="banner-scene scene-curve"><div class="curve-grid"></div><svg viewBox="0 0 400 240" preserveAspectRatio="xMidYMid meet"><path d="M22 198 C86 193 106 146 152 135 S232 113 273 65 S331 61 383 18" fill="none" stroke="#78ffdc" stroke-width="7" stroke-linecap="round"/><path d="M22 198 C86 193 106 146 152 135 S232 113 273 65 S331 61 383 18 L383 239 L22 239Z" fill="#5fffd022"/><circle cx="152" cy="135" r="10" fill="#ffc77e"/><circle cx="273" cy="65" r="10" fill="#ffc77e"/></svg><span class="curve-label">PREDICTION ↗</span></div>
-  <div class="banner-scene scene-cloud"><span class="cloud-blob cloud-one">☁</span><span class="cloud-blob cloud-two">☁</span><span class="cloud-blob cloud-three">☁</span><span class="cloud-sun">☀</span></div>
-  <div class="banner-scene scene-solitaire">
-    <div class="sol-table"></div>
-    <span class="sol-card c1">A<b>♠</b></span><span class="sol-card c2">7<b>♥</b></span><span class="sol-card c3">K<b>♦</b></span>
-    <span class="sol-card c4">Q<b>♣</b></span><span class="sol-card c5">J<b>♥</b></span><span class="sol-star s1">✦</span><span class="sol-star s2">✧</span>
-  </div>
-  <div class="banner-scene scene-pink">
-    <div class="pink-cloud p1"></div><div class="pink-cloud p2"></div>
-    <span class="pink-heart h1">♥</span><span class="pink-heart h2">♥</span><span class="pink-heart h3">♥</span><span class="pink-heart h4">♥</span>
-    <span class="pink-spark p1">✦</span><span class="pink-spark p2">✧</span><span class="pink-spark p3">✧</span>
-  </div>
-  <div class="banner-scene scene-parallel"><div class="parallel-grid"></div><span class="parallel-signal a">●</span><span class="parallel-signal b">●</span><span class="parallel-signal c">●</span><span class="parallel-symbol">♯</span></div>
-  <div class="banner-scene scene-kenny-volcano"><span class="kenny-banner-sun"></span><span class="kenny-banner-volcano"></span><span class="kenny-banner-smoke">☁</span><span class="kenny-banner-fern">🌿</span></div>
-  <div class="banner-scene scene-web-pipeline"><img src="cosmetics/banners/web_pipeline.svg" alt="" loading="eager" /></div>
-  <div class="banner-scene scene-maths-curve"><img src="cosmetics/banners/maths_curve.svg" alt="" loading="eager" /></div>
-  <div class="banner-scene scene-maths-integral"><img src="cosmetics/banners/maths_integral.svg" alt="" loading="eager" /></div>
-</div><div class="planet-stage"><div class="planet-glow"></div><div class="planet-orbit orbit-1"></div><div class="planet-orbit orbit-2"></div><div class="planet"><span>✦</span></div><div class="orbit-spark s1">✧</div><div class="orbit-spark s2">✦</div></div>
-          </div>
-          <div class="dashboard-grid">
-            <aside class="dashboard-actions">
-              <section class="activity-card dashboard-resume" *ngIf="dashboardResume.length">
-                <h2>Weiterlernen</h2>
-                <button type="button" class="dashboard-resume-row" *ngFor="let entry of dashboardResume; trackBy: trackDashboardTrainer" (click)="openTrainer(entry.trainer.id)">
-                  <span><strong>{{entry.trainer.title}}</strong><small>{{entry.lessons}} abgeschlossene Lernlektionen<ng-container *ngIf="entry.boss"> · Boss: {{entry.boss}}%</ng-container></small></span><span aria-hidden="true">↗</span>
-                </button>
-              </section>
-              <section class="activity-card dashboard-season" *ngIf="kennyActive || kennyPermanent">
-                <div class="dashboard-season-top"><img [src]="'kenny/skins/kenny-'+kennySkin+'-portrait.png'" alt="" /><div><small>{{kennyActive?'AKTIVE SEASON':'DAILY-VERSE'}}</small><h2>Kenny der Raptor</h2></div></div>
-                <p *ngIf="currentSeason">Season {{currentSeason.season | number:'2.0-0'}} · {{kennyCountdown}}</p>
-                <p *ngIf="kennyPermanent">{{dailyChem.questions}}/20 Tagesfragen · {{dailyChem.boss?'Daily Boss erledigt':'Daily Boss offen'}}</p>
-                <button type="button" class="btn secondary" (click)="kennyActive?openSeason():openKennyVerse()">{{kennyActive?'Zur aktuellen Season':'Kennyverse betreten'}} ↗</button>
-              </section>
-              <section class="activity-card dashboard-recent" *ngIf="dashboardLearningActivity.length"><h2>Letzte Lernaktivitäten</h2><div class="activity" *ngFor="let a of dashboardLearningActivity"><span>✦</span>{{a.label}}</div></section>
-            </aside>
-          </div>
+          <app-dashboard-page [model]="dashboard" (learningRequested)="go('subjects')" (trainerRequested)="openTrainer($event)"
+            (missionRequested)="openDashboardMission($event)" (seasonRequested)="openDashboardSeason($event)" (newsRequested)="openDashboardNews($event)" />
         </ng-container>
-
 
         <ng-container *ngSwitchCase="'companion-equipment'">
           <div class="companion-section-heading"><button type="button" class="rail-button" (click)="openCurrentCompanion()">← Zum Begleiter</button><h1 class="page-title">{{routeTitle}}</h1></div>
