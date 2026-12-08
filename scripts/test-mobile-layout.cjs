@@ -150,6 +150,40 @@ async function main(){
    assert.deepEqual(errors,[],'Webverse browser errors');
    await context.close();
   }
+  // Mobile regressions: the real catalogue must keep its artwork/footer and
+  // the standalone bell must remain centered even with the Christmas theme.
+  for(const width of [320,360,390,430,768]){
+   const context=await browser.newContext({viewport:{width,height:800},deviceScaleFactor:1,isMobile:true,hasTouch:true});
+   const p=await context.newPage();
+   await p.addInitScript(()=>{
+    localStorage.setItem('studyverse_import_prompt_seen_v1','1');
+    localStorage.setItem('studyverse_profile_v1',JSON.stringify({xp:0,tokens:935,nickname:'MobileTester',inventory:['christmas_candy'],equipped:{theme:'christmas_candy',avatar:'default',title:'',banner:'default',frame:'none',atm:'none',font:'standard',fx:'none'},claimedLevels:{},activity:[],shopDropMigrationV1:true,rewardSeen:{},rewardQueue:[]}));
+   });
+   await p.goto(base+'#/shop',{waitUntil:'load'});
+   await p.getByRole('tab',{name:'Entdecken'}).click();
+   await p.locator('.store-item').first().waitFor();
+   const shop=await p.locator('.store-item').first().evaluate(el=>{
+    const a=el.querySelector('.store-art').getBoundingClientRect(),f=el.querySelector('.store-item-footer').getBoundingClientRect(),r=el.getBoundingClientRect();
+    const grid=el.closest('.store-grid');
+    return {art:a.height,footer:f.height,card:r.height,contained:f.bottom<=r.bottom+1,scroll:grid.scrollHeight>grid.clientHeight};
+   });
+   assert(shop.art>=90&&shop.footer>=16&&shop.card>=166&&shop.contained&&shop.scroll,'Mobile shop cards are compressed: '+JSON.stringify(shop));
+   await check(p,'Shop artwork '+width);
+   await p.screenshot({path:path.join(screenshots,'shop-art-'+width+'.png')});
+   await p.goto(base+'nscs/smue-02/',{waitUntil:'load'});
+   const bell=p.locator('.topbar .notification-bell');
+   await bell.waitFor();
+   const pos=await bell.evaluate(el=>{
+    const b=el.getBoundingClientRect(),s=el.querySelector('svg').getBoundingClientRect();
+    return {dx:Math.abs((b.left+b.right-s.left-s.right)/2),dy:Math.abs((b.top+b.bottom-s.top-s.bottom)/2),inside:s.left>=b.left&&s.right<=b.right&&s.top>=b.top&&s.bottom<=b.bottom};
+   });
+   assert(pos.inside&&pos.dx<=1.5&&pos.dy<=1.5,'NetVerse notification bell off center: '+JSON.stringify(pos));
+   if(width<=640)await p.locator('#menu').click();
+   await p.locator('[data-nav="academy"]').click();
+   await check(p,'NetVerse academy '+width);
+   await p.screenshot({path:path.join(screenshots,'netverse-academy-'+width+'.png')});
+   await context.close();
+  }
   // New Chemverse: test the actual final-question, shared daily and free-title flow.
   for(const width of [390,1365]){
    const context=await browser.newContext({viewport:{width,height:850}});

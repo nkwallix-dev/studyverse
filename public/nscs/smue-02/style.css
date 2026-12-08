@@ -115,3 +115,16 @@ footer{padding:7px 25px;min-height:29px;flex:0 0 auto}
 
 .net-sketch-scroll{overflow:auto;max-width:100%;margin:16px 0;background-color:#0b1c2e;background-image:linear-gradient(#54d9f50c 1px,transparent 1px),linear-gradient(90deg,#54d9f50c 1px,transparent 1px);background-size:24px 24px;border:1px solid #286480;border-radius:12px;padding:8px}
 .net-sketch{width:100%;min-width:660px;display:block;font:600 16px system-ui,sans-serif;fill:#e7faff}.net-sketch .sk-box{fill:#122c42;stroke:#54d9f5;stroke-width:2}.net-sketch .sk-cloud{fill:#163f58;stroke:#7be6ff}.net-sketch .sk-small{font-size:12px;fill:#a3c6d9}.net-sketch .sk-link,.net-sketch .sk-dash{fill:none;stroke:#54d9f5;stroke-width:3}.net-sketch .sk-dash{stroke-dasharray:7 5}.net-sketch .sk-linktext{font-size:13px;fill:#9beeff;paint-order:stroke;stroke:#0b1c2e;stroke-width:4px;stroke-linejoin:round}
+
+/* Controls follow the equipped palette; diagram security colors stay semantic. */
+body.ux-verse #main button:not(.mode):not(.primary){background:var(--card2,var(--card));border-color:var(--border);color:var(--ink)}
+body.ux-verse #main :is(.tabs button.active,.net-choice.selected){background:color-mix(in srgb,var(--accent) 16%,var(--card));border-color:var(--accent);color:var(--ink)}
+body.ux-verse #main button.primary{background:linear-gradient(115deg,var(--accent),var(--accent2,var(--accent)));color:var(--bg);border-color:transparent}
+body.ux-verse #main .net-select{background:var(--card2,var(--card));color:var(--ink);border-color:var(--border)}
+body.ux-verse .track i{background:linear-gradient(90deg,var(--accent),var(--accent2,var(--accent)))}
+@media(max-width:640px){
+ body.ux-verse #main .card{padding:14px}
+ body.ux-verse #main .card h2{font-size:18px;line-height:1.3}
+ body.ux-verse #main .card p{font-size:14px;line-height:1.5}
+ body.ux-verse #main .card button.primary{max-width:100%;white-space:normal}
+}
