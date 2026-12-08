@@ -854,6 +854,7 @@ export class App implements OnInit,OnDestroy {
      if(this.cloud.session)this.cloudMode='login';
    }finally{
      this.cloudConfigured=this.cloud.configured;this.cloudReady=true;
+     this.kennyClock=Date.now();this.settleKennyIfExpired();
      if(this.cloud.session&&this.cloudMaySave){
        void this.checkOwnAccountNotice();
        void this.refreshExclusiveTitle().then(()=>this.publishFriendCard());
