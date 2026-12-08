@@ -65,7 +65,7 @@ assert(learningDirectory.includes('class="subject-lock-overlay"'),'Unavailable s
 assert(learningDirectory.includes('COMING SOON'),'Unavailable subject label should be obvious');
 assert(learningDirectory.includes('{{subjectCountLabel(s.id)}}'),'Available labels derive from registry, not hardcoded subject ids');
 assert(t.includes("choose(id:string){if(!this.subjectHasTrainer(id))return;"),'Direct navigation to a locked subject must be guarded');
-assert(t.includes('subjectHasTrainer(id:string):boolean{return TRAINERS.some'),'Subjects must unlock based on a trainer registry entry');
+assert(t.includes('subjectHasTrainer(id:string):boolean{return hasLearningWorld(TRAINERS,id);}')&&t.includes('return orderLearningWorlds(this.subjectsAll,TRAINERS)'), 'Subjects must use the shared registry rule and ordering');
 for(const [subject,path] of [['nawi','public/nawi/test-01/index.html'],['dsai','public/dsai/test-01/index.html'],['pos','public/pos/pa-01/index.html'],['wmc','public/wmc/pa-01/index.html']]){
  assert(registry.includes("subjectId:'"+subject+"'"),'Live subject not in trainer registry: '+subject);
  assert(fs.existsSync(path),'Registered trainer is not deployable: '+path);
@@ -132,12 +132,8 @@ console.log('Full-scene banner previews, prestige teachers, hidden owned prices 
 
 
 // Dashboard and learning-world ordering regression checks.
-assert(t.includes("get activeSubjects(){return this.orderedSubjects.filter(s=>this.subjectHasTrainer(s.id));}"),
- 'Dashboard must derive playable worlds dynamically from registered trainers');
-assert(t.includes("const pinned:Record<string,number>={nawi:0,dsai:1,pos:2,mat:3,wmc:4};"),
- 'Pinned world priority: Chemverse, Dsaiverse, Sharpverse, then MathsVerse and Webverse');
-assert(t.includes('Number(this.subjectHasTrainer(b.id))-Number(this.subjectHasTrainer(a.id))'),
- 'Playable worlds must appear ahead of all locked worlds');
+assert(!t.includes('get activeSubjects()'),'Obsolete dashboard-only directory getter must be removed');
+// Ordering and availability are exercised against the real catalog in test-learning-worlds.cjs.
 assert(!h.includes('*ngFor="let s of activeSubjects"')&&h.includes("(learningRequested)=\"go('subjects')\"")&&dashHero.includes('Lernwelten entdecken'), 'Dashboard links to Lernwelten without repeating its tiles');
 assert(learningDirectory.includes('*ngFor="let s of filteredSubjects"'),
  'Full Lernwelten page must preserve locked subjects');

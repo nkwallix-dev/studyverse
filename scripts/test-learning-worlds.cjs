@@ -1,7 +1,7 @@
 'use strict';
 const fs=require('node:fs'),assert=require('node:assert/strict'),ts=require('typescript');
 function load(path){const m={exports:{}};new Function('module','exports',ts.transpileModule(fs.readFileSync(path,'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText)(m,m.exports);return m.exports;}
-const {TRAINERS}=load('src/app/trainer-registry.ts'),{SUBJECTS,packagesForWorld,learningPackageMetadata,packageKindLabel,learningChapter,learningAssessment,chapterRoute,assessmentRoute}=load('src/app/features/learning/learning-registry.ts');
+const {TRAINERS}=load('src/app/trainer-registry.ts'),{SUBJECTS,packagesForWorld,learningPackageMetadata,packageKindLabel,learningChapter,learningAssessment,chapterRoute,assessmentRoute,hasLearningWorld,orderLearningWorlds,filterLearningWorlds}=load('src/app/features/learning/learning-registry.ts');
 const {trainerProgress}=load('src/app/features/learning/learning-progress.ts');
 assert.equal(new Set(SUBJECTS.map(s=>s.id)).size,SUBJECTS.length);
 assert.equal(new Set(TRAINERS.map(t=>t.id)).size,TRAINERS.length);
@@ -31,3 +31,22 @@ assert.equal(learningPackageMetadata(synthetic).kind,'schoolwork');
 console.log('PASS: permanent worlds, stable trainer IDs/save keys, package grouping, past exams remain available and read-only progress.');
 
 for(const trainer of TRAINERS){const source=fs.readFileSync('public/'+trainer.path,'utf8')+(trainer.subjectId==='pos'?fs.readFileSync('public/pos/pa-01/app.js','utf8'):'');assert(source.includes('href="../../#/learning/'+trainer.subjectId+'"'),'Return route missing '+trainer.id);assert(source.includes('href="../../#profile"'),'Separate profile link missing '+trainer.id);}
+
+// Actual ordering/filter semantics, including a future registered subject.
+const ordered=orderLearningWorlds(SUBJECTS,TRAINERS);
+assert.deepEqual(ordered.slice(0,5).map(s=>s.id),['nawi','dsai','pos','mat','wmc']);
+assert(ordered.slice(5).every(s=>!hasLearningWorld(TRAINERS,s.id)));
+assert.deepEqual(filterLearningWorlds(ordered,'Alle',' sharpverse ').map(s=>s.id),['pos']);
+assert.deepEqual(filterLearningWorlds(ordered,'Naturwissenschaften','chemverse').map(s=>s.id),['nawi']);
+assert.equal(filterLearningWorlds(ordered,'Wirtschaft','chemverse').length,0);
+const future={...synthetic,subjectId:'dbi'};
+assert(orderLearningWorlds(SUBJECTS,[...TRAINERS,future]).slice(0,6).some(s=>s.id==='dbi'));
+assert(!hasLearningWorld([{...future,path:''}],'dbi'));
+assert.deepEqual(SUBJECTS.map(s=>s.id),['wmc','bwm','ggp','pos','mat','dbi','nscs','dsai','nawi','syp']);
+const {cosmeticGroupLabel,cosmeticNameSuffix,cosmeticDisplayName}=load('src/app/features/shop/cosmetic-labels.ts');
+assert.equal(cosmeticGroupLabel('fx'),'Effekte');
+assert.equal(cosmeticDisplayName({id:'example',name:'Pink Paradise',group:'banner'}),'Pink Paradise Banner');
+assert.equal(cosmeticNameSuffix({id:'example',name:'Pixel-Schrift',group:'font'}),'');
+assert.equal(cosmeticNameSuffix({id:'kenny_avatar_pink',name:'Kenny Pink',group:'avatar'}),'');
+assert.equal(cosmeticNameSuffix({id:'example',name:'Gold Rahmen',group:'frame'}),'');
+console.log('PASS: shared learning availability/order/search and presentation-only cosmetic labels.');

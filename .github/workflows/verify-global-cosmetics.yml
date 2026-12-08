@@ -3,6 +3,8 @@ on:
   push:
     paths:
       - 'src/app/app.html'
+      - 'src/app/features/learning/**'
+      - 'src/app/features/shop/**'
       - 'src/app/cosmetic-*.component.ts'
       - 'public/cosmetics/banners/maths_*.svg'
       - 'public/shared/verse-cosmetics.js'
@@ -17,6 +19,8 @@ on:
   pull_request:
     paths:
       - 'src/app/app.html'
+      - 'src/app/features/learning/**'
+      - 'src/app/features/shop/**'
       - 'src/app/cosmetic-*.component.ts'
       - 'public/cosmetics/banners/maths_*.svg'
       - 'public/shared/verse-cosmetics.js'

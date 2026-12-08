@@ -69,7 +69,10 @@ jobs:
 
       - name: Test live cosmetics preview and locked learning worlds
         if: ${{ !cancelled() && steps.dependencies.outcome == 'success' }}
-        run: node scripts/test-shop-preview.cjs
+        run: |
+          node scripts/test-shop-preview.cjs
+          node scripts/test-global-cosmetics.cjs
+          node scripts/test-maths-cosmetics.cjs
 
       - name: Test Kenny platformer course and checkpoint mechanics
         if: ${{ !cancelled() && steps.dependencies.outcome == 'success' }}

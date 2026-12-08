@@ -31,6 +31,7 @@ import { CosmeticBannerComponent } from './cosmetic-banner.component';
 import { CosmeticArtComponent } from './cosmetic-art.component';
 import { FitCosmeticTextDirective } from './fit-cosmetic-text.directive';
 import { SHOP_ITEMS, SHOP_DROPS, ShopItem, ShopRequirement } from './shop-items';
+import { cosmeticGroupLabel, cosmeticNameSuffix, cosmeticDisplayName } from './features/shop/cosmetic-labels';
 import { LEGACY_OWNED_ITEMS } from './legacy-owned-items';
 import { TRAINERS, TrainerDef, achievementValue, mathsProgress, fossilQuizProgress } from './trainer-registry';
 import { StudyverseCloud, CloudSnapshot, PublicPlayer, PublicShowcase, PublicCourseProgress, AccountNotice, CLOUD_DAILY_KEY, CLOUD_SESSION_KEY, cloudError, isAllowedNickname } from './cloud';
@@ -38,7 +39,7 @@ import { KENNY_SEASON, KENNY_THRESHOLDS, KENNY_ODDS, KENNY_ITEMS, KENNY_EVENT_IT
   freshDinoState, normalizeDinoState, dinoLevel, nextDinoLevel, isKennyActive, cashbackDue, kennyCountdown,
   eligibleDinoItems, actualDinoOdds, drawDinoReward, settleDinoSeason, hasKennyCompanion, kennyStaysAfterSeason, kennyAvatarForSkin, kennyAvatarSkin, kennyPortrait } from './dino-season';
 
-import { SUBJECTS, Subject, learningChapter, learningAssessment, packagesForWorld, chapterRoute, assessmentRoute, findLearningTrainer } from './features/learning/learning-registry';
+import { SUBJECTS, Subject, learningChapter, learningAssessment, packagesForWorld, chapterRoute, assessmentRoute, findLearningTrainer, orderLearningWorlds, filterLearningWorlds, hasLearningWorld } from './features/learning/learning-registry';
 import { LearningWorldsPage, LearningWorldDetailPage } from './features/learning/learning-pages.component';
 import type { LearningDetailCard } from './features/learning/learning-pages.component';
 import { trainerProgress } from './features/learning/learning-progress';
@@ -274,7 +275,17 @@ export class App implements OnInit,OnDestroy {
    window.addEventListener('storage',this.onNoticeStorage);
    void this.startCloud();
  }
- ngOnDestroy(){this.routeSubscription?.unsubscribe();window.removeEventListener('storage',this.onNoticeStorage);if(this.toastTimer)clearTimeout(this.toastTimer);window.removeEventListener('message',this.onKennyTab);window.removeEventListener('pageshow',this.onReturn);if(this.kennyTimer)clearInterval(this.kennyTimer);}
+ ngOnDestroy(){
+   this.routeSubscription?.unsubscribe();
+   window.removeEventListener('storage',this.onNoticeStorage);
+   window.removeEventListener('message',this.onKennyTab);
+   window.removeEventListener('pageshow',this.onReturn);
+   if(this.toastTimer!==null){clearTimeout(this.toastTimer);this.toastTimer=null;}
+   if(this.kennyTimer!==null){clearInterval(this.kennyTimer);this.kennyTimer=null;}
+   // Flush a pending authorized save through the existing guarded queue; do not
+   // leave a delayed callback running after the root is destroyed.
+   if(this.cloudTimer!==null){clearTimeout(this.cloudTimer);this.cloudTimer=null;void this.syncCloudNow();}
+ }
  private load():Profile {
    const raw=parse(read(KEY));const fresh=initial();
    if(!isObj(raw))return fresh;
@@ -1022,17 +1033,7 @@ export class App implements OnInit,OnDestroy {
  get selectedSubject(){return this.subjectsAll.find(s=>s.id===this.selected);}
  get learningCounts(){return Object.fromEntries(this.subjectsAll.map(s=>[s.id,this.getTrainerForSubject(s.id).length]));}
  get learningDetailCards():LearningDetailCard[]{return this.getTrainerForSubject(this.selected||'').map(trainer=>({trainer,chapter:learningChapter(trainer),assessment:learningAssessment(trainer),progress:this.learningPackageProgress(trainer)}));}
- // Playable worlds always lead. Chemverse, Dsaiverse and the next-up C# world
- // retain their intended positions; newly registered trainers become visible automatically.
- get orderedSubjects():Subject[]{
-   const all=this.subjectsAll;
-   const pinned:Record<string,number>={nawi:0,dsai:1,pos:2,mat:3,wmc:4};
-   const position=(s:Subject)=>pinned[s.id]??(100+all.indexOf(s));
-   return [...all].sort((a,b)=>
-     Number(this.subjectHasTrainer(b.id))-Number(this.subjectHasTrainer(a.id))
-     ||position(a)-position(b));
- }
- get activeSubjects(){return this.orderedSubjects.filter(s=>this.subjectHasTrainer(s.id));}
+ get orderedSubjects():Subject[]{return orderLearningWorlds(this.subjectsAll,TRAINERS);}
  get dashboard(){
    const state:DashboardState=!this.cloudReady||this.cloudHydrating?'loading':this.cloudConfigured&&!this.cloud.session?'signed-out':this.cloudConfigured&&!this.cloudMaySave?'error':'ready';
    const day=localDay(new Date()),news=currentNews(DASHBOARD_NEWS,day);
@@ -1050,10 +1051,10 @@ export class App implements OnInit,OnDestroy {
  openDashboardSeason(id:string){if(this.currentSeason?.id===id)this.navigate('/season/'+id);}
  openDashboardNews(route:string){if(currentNews(DASHBOARD_NEWS,localDay(new Date())).some(n=>n.route===route))this.navigate(route);}
 
- get filteredSubjects(){return this.orderedSubjects.filter(s=>(this.group==='Alle'||s.group===this.group)&&
- (s.name+' '+s.short+' '+s.desc).toLowerCase().includes(this.search.toLowerCase().trim()));}
+ get filteredSubjects(){return filterLearningWorlds(this.orderedSubjects,this.group,this.search);}
  get drops(){return SHOP_DROPS.filter(d=>d.status==='live');}
- get shopLoading(){return !this.cloudReady||this.cloudHydrating||(this.cloudConfigured&&(!this.cloud.session||!this.cloudMaySave));}
+ private get accountDataPending(){return !this.cloudReady||this.cloudHydrating||(this.cloudConfigured&&(!this.cloud.session||!this.cloudMaySave));}
+ get shopLoading(){return this.accountDataPending;}
  get shopUnowned(){return SHOP_ITEMS.filter(i=>i.cost>0&&isPlayerCosmeticSlot(i.group)&&this.drops.some(d=>d.id===i.drop)&&!this.owns(i));}
  get shopFilterCount(){return Number(this.shopGroup!=='Alle')+Number(this.shopDrop!=='Alle')+Number(this.shopSort!=='default');}
  setShopMode(mode:'buyable'|'discover'){this.shopMode=mode;this.closePreview();}
@@ -1073,27 +1074,9 @@ export class App implements OnInit,OnDestroy {
    // Verse item progress depends entirely on study achievements; global items use player level.
    return Math.min(100,Math.floor(100*this.metricProgress(item.drop,item.requirement.metric)/item.requirement.value));
  }
- groupLabel(group:string):string{
-   const labels:Record<string,string>={theme:'Themes',atm:'Hintergründe',avatar:'Avatare',frame:'Rahmen',font:'Schriften',banner:'Banner',title:'Titel',fx:'Effekte',dinoSkin:'Dino-Skins'};
-   return labels[group]||group;
- }
- // The product category belongs in its readable name, not only in tiny metadata.
- // Item IDs and stored base names are deliberately unchanged for old inventories.
- itemTypeName(group:string):string{
-   const labels:Record<string,string>={theme:'Theme',atm:'Hintergrund',avatar:'Avatar',frame:'Rahmen',font:'Schriftart',banner:'Banner',title:'Titel',fx:'Effekt',dinoSkin:'Skin'};
-   return labels[group]||'Cosmetic';
- }
- itemNameSuffix(item:ShopItem):string{
-   if(item.id==='kenny_avatar'||item.id.startsWith('kenny_avatar_')||item.id.startsWith('kenny_skin_'))return '';
-   const type=this.itemTypeName(item.group);
-   const endings=item.group==='font'?['schrift','schriftart']:[type.toLocaleLowerCase('de')];
-   const name=item.name.trim().toLocaleLowerCase('de');
-   return endings.some(suffix=>name===suffix||name.endsWith(' '+suffix)||name.endsWith('-'+suffix))?'':type;
- }
- itemDisplayName(item:ShopItem):string{
-   const suffix=this.itemNameSuffix(item);
-   return suffix?item.name+' '+suffix:item.name;
- }
+ readonly groupLabel=cosmeticGroupLabel;
+ readonly itemNameSuffix=cosmeticNameSuffix;
+ readonly itemDisplayName=cosmeticDisplayName;
 
  get filteredItems(){return this.shopLoading?[]:this.shopUnowned.filter(i=>(this.shopMode==='discover'||this.isUnlocked(i))&&(this.shopGroup==='Alle'||i.group===this.shopGroup)&&(this.shopDrop==='Alle'||i.drop===this.shopDrop)).sort((a,b)=>this.shopSort==='price'?a.cost-b.cost||a.name.localeCompare(b.name,'de'):this.shopSort==='name'?a.name.localeCompare(b.name,'de'):Number(this.isUnlocked(b))-Number(this.isUnlocked(a))||this.sortRequirement(a)-this.sortRequirement(b)||a.name.localeCompare(b.name,'de'));}
  private sortRequirement(item:ShopItem){return item.drop==='global'?(item.level||1)*10:(item.requirement?.value||0);}
@@ -1394,12 +1377,12 @@ export class App implements OnInit,OnDestroy {
  getTrainerForSubject(id:string){return packagesForWorld(TRAINERS,id);}
 
   learningPackageProgress(trainer:TrainerDef){
-    if(!this.cloudReady||this.cloudHydrating||(this.cloudConfigured&&(!this.cloud.session||!this.cloudMaySave)))return null;
+    if(this.accountDataPending)return null;
     return trainerProgress(trainer,this.snapshot(trainer));
   }
   openLearningChapter(id:string){const trainer=this.getTrainerForSubject(this.selected||'').find(t=>t.id===id);if(trainer)this.navigate(chapterRoute(trainer));}
   openLearningAssessment(id:string){const trainer=this.getTrainerForSubject(this.selected||'').find(t=>t.id===id);if(trainer)this.navigate(assessmentRoute(trainer));}
- subjectHasTrainer(id:string):boolean{return TRAINERS.some(t=>t.subjectId===id && !!t.path);}
+ subjectHasTrainer(id:string):boolean{return hasLearningWorld(TRAINERS,id);}
  private snapshot(t:TrainerDef):Record<string,unknown>{const local=parse(read(t.saveKey));if(isObj(local))return local;const saved=this.profile.trainerSaves?.[t.id];if(isObj(saved))return saved;if(t.id==='nawi-test-01'&&isObj(this.profile.chemverseSave))return this.profile.chemverseSave;return {};}
  private grantAchievementTokens():number{
    const ledger:Record<string,boolean>=this.profile.achievementTokenClaims || {};

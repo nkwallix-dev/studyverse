@@ -78,7 +78,7 @@ async function main(){
  };
  try{
   // Phase 1: the same shell stays fixed across desktop routes.
-  for (const viewport of [{width:1920,height:1080},{width:1366,height:768},{width:1280,height:720}]) {
+  for (const viewport of [{width:1920,height:1080},{width:1600,height:900},{width:1366,height:768},{width:1280,height:720}]) {
    const context=await browser.newContext({viewport});
    const page=await context.newPage();
    await page.addInitScript(()=>localStorage.setItem('studyverse_import_prompt_seen_v1','1'));
@@ -1925,7 +1925,7 @@ async function main(){
   assert(!(await matTile.isDisabled()),'MathsVerse should be playable when its trainer is deployed');
   await subjectPage.close();
   // Every active subject shares the compact, viewport-bound test directory.
-  for(const [width,height,theme] of [[320,568,'base'],[390,740,'base'],[1365,768,'base'],[1600,900,'base'],[320,568,'christmas_candy'],[1600,900,'christmas_candy']]){
+  for(const [width,height,theme] of [[320,568,'base'],[390,740,'base'],[390,800,'base'],[1365,768,'base'],[1600,900,'base'],[320,568,'christmas_candy'],[1600,900,'christmas_candy']]){
    const ctx=await browser.newContext({viewport:{width,height}});
    const p=await ctx.newPage();
    await p.addInitScript(theme=>{

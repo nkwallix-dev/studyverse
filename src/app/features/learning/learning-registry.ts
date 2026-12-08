@@ -59,3 +59,18 @@ export function learningAssessment(trainer:TrainerDef):LearningAssessment{
 export function chapterRoute(trainer:TrainerDef):string{return '/learning/'+trainer.subjectId+'/'+learningChapter(trainer).id;}
 export function assessmentRoute(trainer:TrainerDef):string{return '/learning/'+trainer.subjectId+'/assessment/'+learningAssessment(trainer).id;}
 export function findLearningTrainer(trainers:readonly TrainerDef[],id:string):TrainerDef|undefined{return trainers.find(t=>t.id===id&&!!t.path);}
+
+// One catalog rule for the route guard and directory. No persisted state is changed.
+export function hasLearningWorld(trainers:readonly TrainerDef[],id:string):boolean{
+ return trainers.some(t=>t.subjectId===id&&!!t.path);
+}
+export function orderLearningWorlds(worlds:readonly LearningWorld[],trainers:readonly TrainerDef[]):LearningWorld[]{
+ const pinned:Record<string,number>={nawi:0,dsai:1,pos:2,mat:3,wmc:4};
+ const position=(s:LearningWorld)=>pinned[s.id]??(100+worlds.indexOf(s));
+ return [...worlds].sort((a,b)=>Number(hasLearningWorld(trainers,b.id))-Number(hasLearningWorld(trainers,a.id))||position(a)-position(b));
+}
+export function filterLearningWorlds(worlds:readonly LearningWorld[],group:string,search:string):LearningWorld[]{
+ const term=search.toLowerCase().trim();
+ return worlds.filter(s=>(group==='Alle'||s.group===group)&&
+  (s.name+' '+s.short+' '+s.desc+' '+worldName(s)).toLowerCase().includes(term));
+}

@@ -3053,25 +3053,14 @@ html,body{margin:0;min-height:100%;background:#080d1c}body{font-family:Inter,"Se
 .universe.subject-detail-mode>.workspace>main{width:100%;min-height:0;flex:1;display:flex;flex-direction:column;overflow:hidden;padding-top:clamp(12px,2vh,24px);padding-bottom:12px}
 .universe.subject-detail-mode footer{display:none}
 .universe.subject-detail-mode .learning-page>:not(.subject-test-list){flex:0 0 auto}
-.universe.subject-detail-mode .learning-page>.page-title{margin:4px 0 6px;font-size:clamp(28px,3.8vw,50px)}
-.universe.subject-detail-mode .learning-page>.page-subtitle{margin:0 0 8px}
 .universe.subject-detail-mode .back{align-self:flex-start;margin:5px 0 10px}
-.universe.subject-detail-mode .subject-heading{padding:clamp(10px,1.3vh,16px) clamp(12px,2vw,24px);gap:14px;min-height:0}
 .universe.subject-detail-mode .subject-heading .subject-heading-icon{width:48px;height:48px;font-size:27px;flex-shrink:0}
-.universe.subject-detail-mode .subject-heading h2{margin:1px 0 2px;font-size:clamp(19px,2.1vw,27px);line-height:1.2}
-.universe.subject-detail-mode .subject-heading p{font-size:clamp(11px,1.2vw,14px);line-height:1.35}
-.universe.subject-detail-mode .section-heading.lower{margin:12px 0 7px}
 .universe.subject-detail-mode .subject-test-list{flex:1;min-height:0;min-width:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;display:flex;flex-direction:column;gap:12px;scrollbar-width:thin;scrollbar-color:var(--accent) transparent;padding:8px 8px 12px 4px;scrollbar-gutter:stable}
 .universe.subject-detail-mode .subject-test-list>.test-row{flex:0 0 auto;min-width:0}
 .universe.subject-detail-mode .subject-test-list>.test-row>div:nth-child(2){min-width:0;overflow-wrap:anywhere}
 @media(max-width:700px){
  .universe.subject-detail-mode>.workspace{height:calc(100dvh - 68px - env(safe-area-inset-bottom,0px))}
  .universe.subject-detail-mode>.workspace>main{padding:9px 12px 5px}
- .universe.subject-detail-mode .learning-page>.page-subtitle{font-size:11px;line-height:1.3}
- .universe.subject-detail-mode .subject-heading{padding:9px 12px;gap:10px}
- .universe.subject-detail-mode .subject-heading .subject-heading-icon{width:42px;height:42px;font-size:24px}
- .universe.subject-detail-mode .section-heading.lower{margin:7px 0 4px}
- .universe.subject-detail-mode .section-heading.lower h2{font-size:18px}
  .universe.subject-detail-mode .subject-test-list{gap:8px;padding:5px 6px 9px 3px}
  .universe.subject-detail-mode .test-row{padding:12px;gap:10px}
  .universe.subject-detail-mode .test-ico{width:44px;height:44px;font-size:24px}
@@ -3084,14 +3073,11 @@ html:has(.universe.subject-detail-mode),body:has(.universe.subject-detail-mode){
 .universe.subject-detail-mode>.workspace{flex:1 1 0;max-height:100dvh}
 .universe.subject-detail-mode>.workspace>main.learning-worlds-view{padding-block:clamp(7px,1.3dvh,15px) 7px;gap:0}
 .universe.subject-detail-mode>.workspace>main.learning-worlds-view>.learning-page>.page-title{font-size:clamp(27px,3.2vw,44px);line-height:1.08;margin:3px 0 5px}
-.universe.subject-detail-mode>.workspace>main.learning-worlds-view>.learning-page>.page-subtitle{font-size:clamp(11px,1.1vw,13px);line-height:1.3;margin:0 0 5px}
 .universe.subject-detail-mode>.workspace>main.learning-worlds-view>.learning-page>.back{margin:4px 0 7px;padding:3px 5px}
 .universe.subject-detail-mode>.workspace>main.learning-worlds-view>.learning-page>.subject-heading{display:grid;grid-template-columns:clamp(36px,4vw,48px) minmax(0,1fr);align-items:center;gap:10px;padding:8px 14px;min-height:0;border-radius:15px}
 .universe.subject-detail-mode .subject-heading>div:last-child{min-width:0}
 .universe.subject-detail-mode .subject-heading .subject-heading-icon{width:100%;height:clamp(36px,4vw,48px);font-size:clamp(21px,2.1vw,27px);margin:0}
 .universe.subject-detail-mode .subject-heading .eyebrow{display:block;font-size:9px;line-height:1.1;letter-spacing:1px;margin:0}
-.universe.subject-detail-mode .subject-heading h2{font-size:clamp(18px,2vw,25px);line-height:1.12;margin:2px 0}
-.universe.subject-detail-mode .subject-heading p{font-size:clamp(11px,1.1vw,13px);line-height:1.25;margin:0;overflow-wrap:anywhere}
 .universe.subject-detail-mode .section-heading.lower{margin:7px 0 4px}
 .universe.subject-detail-mode .section-heading.lower h2{font-size:clamp(17px,1.7vw,22px);line-height:1.2;margin:0}
 .universe.subject-detail-mode .subject-test-list>.test-row{display:grid;grid-template-columns:clamp(38px,4vw,54px) minmax(0,1fr) auto;align-items:center;gap:10px;padding:12px 14px}
@@ -3109,9 +3095,6 @@ html:has(.universe.subject-detail-mode),body:has(.universe.subject-detail-mode){
  .universe.subject-detail-mode .subject-test-list>.test-row{grid-template-columns:38px minmax(0,1fr);gap:6px 9px;padding:9px 10px}
  .universe.subject-detail-mode .test-row>.btn{grid-column:2;justify-self:start;min-height:32px;padding:5px 12px}
  .universe.subject-detail-mode[data-frame="christmas_icicles"] .subject-test-list>.test-row{padding-top:23px}
-}
-@media(max-height:520px){
- .universe.subject-detail-mode main.learning-worlds-view>.learning-page>.eyebrow,.universe.subject-detail-mode main.learning-worlds-view>.learning-page>.page-subtitle{display:none}
 }
 
 /* The selected subject has no document footer; maintain a compact header even
