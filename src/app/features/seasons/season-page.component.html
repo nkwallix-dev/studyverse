@@ -1,5 +1,5 @@
           <header class="kenny-page-heading">
-            <h1 class="page-title">Season {{seasonNumber}} <span>· {{definition?.title||'Events'}}</span></h1>
+            <h1 class="page-title">Season<span *ngIf="definition"> {{seasonNumber}} · {{definition.title}}</span></h1>
             <div class="companion-kenny-back"><button type="button" (click)="companionRequested.emit()">Zu meinem Begleiter</button><button type="button" *ngIf="kennyPresent" (click)="playRequested.emit()" aria-label="Kennyverse betreten"><span class="kennyverse-action-full">Kennyverse betreten ↗</span><span class="kennyverse-action-compact">Kennyverse ↗</span></button></div>
           </header>
           <section *ngIf="!kennyActive" class="season-empty">
@@ -9,7 +9,7 @@
             <p *ngIf="status==='ended'">Level {{kennyLevel}} / 5 · {{kennyState.settled?'Abgerechnet: '+kennyState.settlement+' TT Cashback':'Abrechnung beim nächsten erfolgreichen Spielstand-Abgleich'}}</p>
             <button class="btn secondary" (click)="companionRequested.emit()">Zu meinen Begleitern</button>
           </section>
-          <section class="kenny-page" *ngIf="kennyActive" aria-label="Kennys Dino-Season">
+          <section class="kenny-page" *ngIf="kennyActive" aria-label="Kennys Season">
             <div class="kenny-play">
               <div class="kenny-stage" [class.kenny-feeding]="kennyFeeding" [style.--kenny-scale]="1+(kennyVisualLevel-1)*0.07">
                 <div class="kenny-sun"></div><div class="kenny-mountain left"></div><div class="kenny-mountain right"></div>

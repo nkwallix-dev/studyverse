@@ -97,7 +97,7 @@
                 <div class="dashboard-season-top"><img [src]="'kenny/skins/kenny-'+kennySkin+'-portrait.png'" alt="" /><div><small>{{kennyActive?'AKTIVE SEASON':'DAILY-VERSE'}}</small><h2>Kenny der Raptor</h2></div></div>
                 <p *ngIf="currentSeason">Season {{currentSeason.season | number:'2.0-0'}} · {{kennyCountdown}}</p>
                 <p *ngIf="kennyPermanent">{{dailyChem.questions}}/20 Tagesfragen · {{dailyChem.boss?'Daily Boss erledigt':'Daily Boss offen'}}</p>
-                <button type="button" class="btn secondary" (click)="kennyActive?openDinoVerse():openKennyVerse()">{{kennyActive?'Zur aktuellen Season':'Kennyverse betreten'}} ↗</button>
+                <button type="button" class="btn secondary" (click)="kennyActive?openSeason():openKennyVerse()">{{kennyActive?'Zur aktuellen Season':'Kennyverse betreten'}} ↗</button>
               </section>
               <section class="activity-card dashboard-recent" *ngIf="dashboardLearningActivity.length"><h2>Letzte Lernaktivitäten</h2><div class="activity" *ngFor="let a of dashboardLearningActivity"><span>✦</span>{{a.label}}</div></section>
             </aside>
@@ -129,7 +129,7 @@
                   <button type="button" class="companion-enter" (click)="openKennyVerse()">⚡ Kennyverse betreten ↗</button>
                   <div class="companion-actions">
                     <button type="button" (click)="openDinoDesigner()">🖌 Anpassen</button>
-                    <button *ngIf="kennyActive" type="button" (click)="openDinoVerse()">🥩 Kenny füttern</button>
+                    <button *ngIf="kennyActive" type="button" (click)="openSeason()">🥩 Kenny füttern</button>
 
                   </div>
                   <p class="companion-retain-hint" *ngIf="kennyActive && !kennyPermanent">Noch {{25-kennyState.feeds}} Fütterungen bis Level 5 – dann bleibt Kenny nach der Season bei dir.</p>
@@ -537,7 +537,7 @@
         <ng-container *ngSwitchCase="'season'">
           <app-season-page [definition]="selectedSeason" [status]="selectedSeasonStatus"
             [kennyState]="kennyState" [kennyLevel]="kennyLevel" [kennyVisualLevel]="kennyVisualLevel"
-            [kennyActive]="kennyActive" [kennyPresent]="kennyPresent" [kennyPermanent]="kennyPermanent"
+            [kennyActive]="selectedSeasonStatus==='active'&&selectedSeason?.ruleStrategy==='kenny-feeding'" [kennyPresent]="kennyPresent" [kennyPermanent]="kennyPermanent"
             [kennyCountdown]="kennyCountdown" [kennyRemainingFeeds]="kennyRemainingFeeds" [kennyProgress]="kennyProgress"
             [kennySkin]="kennySkin" [kennyCanFeed]="kennyCanFeed" [kennyBusy]="kennyBusy" [kennyFeeding]="kennyFeeding"
             [kennyCashback]="kennyCashback" [kennyPoolEmpty]="kennyPoolEmpty" [kennyError]="kennyError" [tokens]="profile.tokens"
@@ -714,7 +714,7 @@
           </div>
           <ng-template #noPlayerCourses><div class="friend-showcase-no-courses">🪐 Noch kein abgeschlossener Kursfortschritt veröffentlicht.</div></ng-template>
         </div>
-        <div class="friend-showcase-dino"><span>🦖 DINO-VERSE</span><strong>{{player.showcase.dino?.level ? 'Kenny Level: '+(player.showcase.dino?.level===5?'max.':player.showcase.dino?.level) : 'Kenny noch nicht gefüttert'}}</strong></div>
+        <div class="friend-showcase-dino"><span>🦖 KENNY</span><strong>{{player.showcase.dino?.level ? 'Kenny Level: '+(player.showcase.dino?.level===5?'max.':player.showcase.dino?.level) : 'Kenny noch nicht gefüttert'}}</strong></div>
       </div>
     </section>
   </div>

@@ -152,7 +152,7 @@ export class App implements OnInit,OnDestroy {
  view:View='dashboard'; selected:string|null=null; search=''; group='Alle'; shopGroup='Alle';
  shopDrop='Alle'; shopMode:'buyable'|'discover'='buyable'; shopSort='default'; inventoryGroup='Alle'; inventorySearch=''; previewed:ShopItem|null=null; profileTab:'overview'|'achievements'|'settings'='overview';
  kennyAutoTutorial = false;
-  kennyClock=Date.now();kennyBusy=false;kennyFeeding=false;kennyVisibleFeeds:number|null=null;kennyError='';kennyDesignerReturn:'inventory'|'companions'|'kenny'='companions';kennySkinSaving=false;kennyPoolOpen=false;
+  kennyClock=Date.now();kennyBusy=false;kennyFeeding=false;kennyVisibleFeeds:number|null=null;kennyError='';kennyDesignerReturn:'inventory'|'companions'|'kenny'='companions';private seasonDesignerReturn='/season';kennySkinSaving=false;kennyPoolOpen=false;
  notificationsOpen=false; noticeSaveError=''; celebration:NoticeEvent[]=[]; private noticeGroup=''; private toastTimer:ReturnType<typeof setTimeout>|null=null;
  private kennyTimer:ReturnType<typeof setInterval>|null=null;
  intro=!read(INTRO); importOpen=false; info=''; toastTokens=0; nicknameEdit='';
@@ -236,7 +236,7 @@ export class App implements OnInit,OnDestroy {
      return;
    }
    this.kennyTimer=setInterval(()=>{
-     this.kennyClock=Date.now();this.settleKennyIfExpired();
+     this.kennyClock=Date.now();if(!this.currentSeason)this.kennyPoolOpen=false;this.settleKennyIfExpired();
      if(this.currentPage.requiresKenny&&this.currentPage.view!=='platformer'&&!this.kennyPresent)this.navigate('/companions',true);
      this.changeDetector.markForCheck();
    },60_000);
@@ -489,7 +489,7 @@ export class App implements OnInit,OnDestroy {
    this.markNotice(event.id);this.notificationsOpen=false;
    const item=this.items.find(i=>i.id===event.item);
    if(event.target==='designer'){if(this.kennyPresent)this.openDinoDesigner();else this.openCompanions();return;}
-   if(event.target==='season'){this.openDinoVerse();return;}
+   if(event.target==='season'){const id=event.id.split(':')[1];this.navigate(event.id.startsWith('season:')&&seasonById(id)?'/season/'+id:this.currentSeason?'/season/'+this.currentSeason.id:'/season');return;}
    if(event.target==='companions'){this.openCompanions();return;}
    if(event.target==='skill'){this.go('companion-equipment');return;}
    if(item&&this.owns(item)){this.openLockerCategory(item.group);this.inventorySearch=item.id;return;}
@@ -1175,11 +1175,11 @@ export class App implements OnInit,OnDestroy {
  openInventory(){this.navigate('/locker');}
  openCompanions(){this.navigate('/companions');}
  closeKennyPlatformer(): void {this.openCompanions();}
- openDinoVerse(){this.navigate('/season');}
+ openSeason(){this.navigate(this.currentSeason?'/season/'+this.currentSeason.id:'/season');}
  openDinoDesigner(){
    if(!this.kennyPresent){this.openCompanions();return;}
    if(this.view==='companion-designer')return;
-   this.kennyDesignerReturn=this.view==='locker'?'inventory':this.view==='season'?'kenny':'companions';
+   this.kennyDesignerReturn=this.view==='locker'?'inventory':this.view==='season'?'kenny':'companions';if(this.view==='season')this.seasonDesignerReturn=this.currentPage.path;
    this.navigate('/companions/kenny/skins');
  }
  closeDinoDesigner(){
@@ -1190,7 +1190,7 @@ export class App implements OnInit,OnDestroy {
      return;
    }
    if(this.kennyDesignerReturn==='inventory')this.openInventory();
-   else if(this.kennyDesignerReturn==='kenny')this.openDinoVerse();
+   else if(this.kennyDesignerReturn==='kenny')this.navigate(this.seasonDesignerReturn);
    else this.openCompanions();
  }
  readonly kennyEventItems=KENNY_EVENT_ITEMS;

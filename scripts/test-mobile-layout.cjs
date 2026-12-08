@@ -1299,6 +1299,45 @@ async function main(){
   await emptyContext.close();
   console.log('PASS: exhausted item pool permits 300 TT feeds, token prizes, and 150 TT cashback.');
 
+  // Phase 2: planned/active/ended registry states in real browsers, no Firebase.
+  for(const [stamp,active,feeds] of [['2026-11-13T23:59:59+01:00',false,0],['2026-11-14T00:00:00+01:00',true,25],['2027-01-14T00:00:00+01:00',false,27]]){
+    const c=await browser.newContext({viewport:{width:390,height:844}});
+    const p=await c.newPage();
+    await p.addInitScript(({stamp,feeds})=>{
+      Date.now=()=>Date.parse(stamp);
+      if(!sessionStorage.getItem('phase2-seeded')){
+        sessionStorage.setItem('phase2-seeded','1');
+        localStorage.setItem('studyverse_import_prompt_seen_v1','1');
+        localStorage.setItem('studyverse_profile_v1',JSON.stringify({nickname:'SeasonTester',xp:0,tokens:299,inventory:[],equipped:{},activity:[],claimedLevels:{},shopDropMigrationV1:true,dinoSeasons:{'kenny-2026':{feeds,skin:'blue',settled:false}}}));
+      }
+    },{stamp,feeds});
+    await p.goto(base+'#/season/kenny-2026');
+    await p.locator('app-season-page').waitFor({state:'attached'});
+    if(active){
+      await p.locator('.kenny-feed-btn').waitFor();
+      assert(await p.locator('.kenny-feed-btn').isDisabled(),'299 TT cannot feed');
+      assert(await p.locator('.top-season-link').isVisible(),'Season remains visible at level 5');
+      assert((await p.locator('.kenny-page-heading').innerText()).includes('Season 01'));
+      await p.locator('.kenny-style-btn').click();await p.locator('.dino-designer-card').waitFor();
+      await p.goBack();await p.locator('.kenny-feed-btn').waitFor();
+      assert(p.url().endsWith('#/season/kenny-2026'));
+    }else{
+      await p.locator('.season-empty').waitFor();
+      assert.equal(await p.locator('.kenny-feed-btn').count(),0);
+      assert.equal(await p.locator('.season-link').count(),0);
+      if(feeds===27){
+        await p.waitForFunction(()=>JSON.parse(localStorage.getItem('studyverse_profile_v1')).dinoSeasons['kenny-2026'].settled===true);
+        const first=await p.evaluate(()=>JSON.parse(localStorage.getItem('studyverse_profile_v1')));
+        assert.equal(first.dinoSeasons['kenny-2026'].settlement,300);
+        assert(first.inventory.includes('kenny_fossil_frame'));
+        await p.reload();await p.locator('.season-empty').waitFor();
+        const second=await p.evaluate(()=>JSON.parse(localStorage.getItem('studyverse_profile_v1')));
+        assert.equal(second.tokens,first.tokens,'Settlement is not repeated on reload');
+      }
+    }
+    await c.close();
+  }
+  console.log('PASS: planned/active/ended season links, max-level shortcut, balance gate, designer history and settlement reload.');
   // A retained Kenny can still play his Verse after the season, while a
   // non-level-five dinosaur is locked even when entering the URL directly.
   const verseContext=await browser.newContext({viewport:{width:390,height:800},deviceScaleFactor:1});

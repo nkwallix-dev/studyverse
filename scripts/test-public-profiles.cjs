@@ -74,14 +74,14 @@ assert(registerPath.includes("await this.cloud.save(this.cloudSnapshot());"),
 
 assert(angular.includes('void this.publishFriendCard(true)'),
  'Explicit nickname changes must update friends without overriding admin corrections during login');
-assert(html.includes('DINO-VERSE</span><strong>{{player.showcase.dino?.level')
+assert(html.includes('KENNY</span><strong>{{player.showcase.dino?.level')
  &&html.includes('✏️ Benutzernamen ändern')&&!html.includes('☁️ Jetzt synchronisieren')
  &&html.includes('Bisheriger Benutzername')&&html.includes('Neuen Benutzernamen bestätigen'),
  'Friend profile shows Kenny level and account offers a guarded username change');
 assert(angular.includes("'nawi-test-01':'1. NAWI Test'")&&
  angular.includes("'dsai-test-01':'1. DSAI Test'")&&
  angular.includes("'pos-pa-01':'1. POS PA'")&&
- angular.includes('Dinoverse – Season ${KENNY_SEASON.season}'),
+ angular.includes('Kenny – Season ${KENNY_SEASON.season}'),
  'Inventory collections display readable test and season names');
 const session={uid:'user-123',username:'niko',idToken:'token-123',refreshToken:'refresh-123',expiresAt:Date.now()+3600_000};
 const store=new Map([['studyverse_cloud_session_v1',JSON.stringify(session)]]);
