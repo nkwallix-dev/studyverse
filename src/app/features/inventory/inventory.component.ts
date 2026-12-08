@@ -4,7 +4,7 @@ import { CosmeticArtComponent } from '../../cosmetic-art.component';
 import { CosmeticIconComponent } from '../../cosmetic-icon.component';
 import { CosmeticBannerComponent } from '../../cosmetic-banner.component';
 import type { ShopItem } from '../../shop-items';
-import { COMPANION_ITEMS, CompanionItem, EquipmentSlots, ItemId, ItemSlot, itemSlot } from '../dinoverse/equipment/companion-equipment.model';
+import { isPlayerCosmeticSlot } from './cosmetic-equip.service';
 
 export interface InventoryCard {
   item: ShopItem;
@@ -13,11 +13,6 @@ export interface InventoryCard {
   category: string;
   nameSuffix: string;
   sourceLabel?: string;
-}
-
-export interface InventoryOption {
-  value: string;
-  label: string;
 }
 
 @Component({
@@ -36,16 +31,7 @@ export class InventoryComponent implements OnChanges {
   @Input() equippedTitle = 'Weltenentdecker';
   @Input() nickname = '';
   @Input() level = 1;
-  @Input() kennyPresent = false;
-  @Input() kennySkin = 'blue';
-
-  @Input() companionItems: ReadonlyArray<CompanionItem> = [];
-  @Input() companionSlots: EquipmentSlots = { offense: null, defense: null };
   @Output() readonly equipmentRequested = new EventEmitter<ShopItem>();
-
-  @Output() readonly companionRequested = new EventEmitter<{ item: ItemId | null; slot: ItemSlot }>();
-  @Output() readonly designerRequested = new EventEmitter<void>();
-  @Output() readonly companionsRequested = new EventEmitter<void>();
   @Output() readonly shopRequested = new EventEmitter<void>();
   @Output() readonly categoryRequested = new EventEmitter<string>();
 
@@ -58,10 +44,6 @@ export class InventoryComponent implements OnChanges {
     { id: 'fx', label: 'Effekte', icon: '✦', empty: 'Kein Effekt' },
     { id: 'frame', label: 'Rahmen', icon: '▣', empty: 'Standardrahmen' },
     { id: 'font', label: 'Schriften', icon: 'Aa', empty: 'Standardschrift' },
-  ];
-  readonly companionCategories = [
-    { id: 'defense' as const, label: 'Verteidigung' },
-    { id: 'offense' as const, label: 'Angriff' },
   ];
   category = '';
   selectedId = '';
@@ -81,29 +63,28 @@ export class InventoryComponent implements OnChanges {
   }
   ngOnChanges(changes: SimpleChanges): void {
     if (changes['initialCategory'] || changes['initialItem']) {
-      const group = this.initialCategory === 'dinoSkin' ? 'skin' : this.initialCategory;
-      if (this.slots.some(slot => slot.id === group) || ['skin', 'offense', 'defense'].includes(group)) {
+      const group = this.initialCategory;
+      if (isPlayerCosmeticSlot(group)) {
         this.open(group, false);
         if (this.initialItem) {
-          this.selectedId = group === 'skin' ? this.initialItem.replace(/^kenny_skin_/, '') : this.initialItem;
           const card = this.categoryCards.find(c => c.item.id === this.initialItem);
-          if (card && this.isExclusive(card)) this.collectionFilter = 'exclusive';
+          if (card) {
+            this.selectedId = card.item.id;
+            this.collectionFilter = this.isExclusive(card) ? 'exclusive' : 'learning';
+          }
         }
       } else {
         this.back(false);
       }
     }
-    if (this.category && (changes['cards'] || changes['companionItems'])) {
+    if (this.category && changes['cards']) {
       this.refreshChoiceOrder();
     }
   }
 
   private refreshChoiceOrder(): void {
-    const choices = this.companionCategory
-      ? this.companionItems.filter(item => itemSlot(item.id) === this.category)
-          .map(item => ({ id: item.id, equipped: this.companionSlots[itemSlot(item.id)] === item.id }))
-      : this.cards.filter(card => card.item.group === this.category)
-          .map(card => ({ id: card.item.id, equipped: card.equipped }));
+    const choices = this.cards.filter(card => card.item.group === this.category)
+      .map(card => ({ id: card.item.id, equipped: card.equipped }));
     // Snapshot the equipped-first order on entry, not on subsequent equip clicks.
     if (!this.choiceOrder.length) {
       this.choiceOrder = choices.sort((a, b) => Number(b.equipped) - Number(a.equipped)).map(choice => choice.id);
@@ -121,33 +102,21 @@ export class InventoryComponent implements OnChanges {
   get categoryCards() { return this.orderedChoices(this.cards.filter(card => card.item.group === this.category), card => card.item.id); }
   get candidate() { return this.categoryCards.find(card => card.item.id === this.selectedId); }
   equipped(group: string) { return this.cards.find(card => card.item.group === group && card.equipped); }
-  get currentSkinName() { const names:Record<string,string>={blue:'Kenny Blau',pink:'Kenny Pink',green:'Kenny Grün',red:'Kenny Rot',zebra:'Kenny Zebra',reindeer:'Kenny Rentier'};return names[this.kennySkin]||'Kenny'; }
-  get companionCategory() { return this.companionCategories.find(slot => slot.id === this.category); }
-  get selectedCompanion() { return this.companionItems.find(item => item.id === this.selectedId && itemSlot(item.id) === this.category); }
-  get companionChoices() { return this.orderedChoices(this.companionItems.filter(item => itemSlot(item.id) === this.category), item => item.id); }
-  companion(slot: ItemSlot) { return COMPANION_ITEMS.find(item => item.id === this.companionSlots[slot]); }
-  portrait(skin: string) { return 'kenny/skins/kenny-' + skin + '-portrait.png'; }
-  companionArt(id: ItemId) { return 'kenny/hornweide/drops/' + (id === 'stegosaurus-spikes' ? 'stegosaurus-spikes-lowres' : id) + '.png'; }
   open(group: string, notify = true): void {
-    if(group==='skin'){this.designerRequested.emit();return;}
+    if(!isPlayerCosmeticSlot(group))return;
     this.category = group;
     this.collectionFilter = 'learning';
     this.choiceOrder = [];
     this.refreshChoiceOrder();
-    this.selectedId = group === 'skin' ? this.kennySkin : this.equipped(group)?.item.id || '';
-    if (group === 'offense' || group === 'defense') this.selectedId = this.companionSlots[group] || '';
+    this.selectedId = this.equipped(group)?.item.id || '';
+    const equipped = this.candidate;
+    if(equipped && this.isExclusive(equipped)) this.collectionFilter='exclusive';
     if(notify)this.categoryRequested.emit(group);
   }
   choose(card: InventoryCard): void {
+    if(!isPlayerCosmeticSlot(card.item.group)||card.item.group!==this.category||!this.categoryCards.some(c=>c.item.id===card.item.id))return;
     this.selectedId = card.equipped ? '' : card.item.id;
     this.equipmentRequested.emit(card.item);
-  }
-  chooseCompanion(item: CompanionItem): void {
-    const slot = this.companionCategory;
-    if (!slot) return;
-    const equipped = this.companionSlots[slot.id] === item.id;
-    this.selectedId = equipped ? '' : item.id;
-    this.companionRequested.emit({ item: equipped ? null : item.id, slot: slot.id });
   }
   back(notify = true): void { this.category = ''; this.selectedId = ''; this.choiceOrder = []; this.collectionFilter = 'learning'; if(notify)this.categoryRequested.emit(''); }
   value(group: string): string {

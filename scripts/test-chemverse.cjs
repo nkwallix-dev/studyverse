@@ -226,7 +226,7 @@ assert(inventoryAppTs.includes('get inventoryCards()')&&inventoryAppTs.includes(
 assert(fs.readFileSync('src/app/layout/sidebar.component.html','utf8').includes('aria-label="Spind"')&&inventoryHtml.includes('<app-inventory')&&inventoryTemplate.includes('class="locker-grid"'),'Spind navigation and slot grid missing');
 const order=[...lockerTs.matchAll(/\{ id: '(avatar|title|theme|banner|atm|fx|frame|font)', label:/g)].map(x=>x[1]);
 assert.deepEqual(order,['avatar','title','theme','banner','atm','fx','frame','font'],'Eight fixed loadout slots in the requested order');
-assert(lockerTs.includes('card.item.group === this.category')&&inventoryAppTs.includes('if(this.owns(item))this.buyOrEquip(item,false)'),'Only owned category items may be equipped');
+assert(lockerTs.includes('card.item.group === this.category')&&inventoryAppTs.includes('planCosmeticEquip(owned,i=>this.owns(i)')&&inventoryAppTs.includes('if(!owned)return;'),'Only owned category items may be equipped');
 assert(inventoryTemplate.includes('locker-picker')&&inventoryTemplate.includes('locker-preview')&&!inventoryTemplate.includes('inventory-filter-bar'),'Category selection and inline preview replace persistent filters');
 assert(!inventoryTemplate.includes('✓ OWNED')&&!inventoryTemplate.includes('IM INVENTAR'),'No redundant owned badges');
 assert(inventoryStyles.includes('overflow-x:clip'),'Layout must not create a scroll ancestor that breaks sticky sidebar');

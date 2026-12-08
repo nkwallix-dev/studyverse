@@ -58,3 +58,10 @@ assert.equal(resolve('/companions/kenny/skills').companionSection,'skills');
 assert.equal(resolve('/companions/kenny/achievements').companionSection,'achievements');
 assert.equal(resolve('/companions/kenny').companionId,'kenny');
 assert.equal(resolvePage('/companions/test-only',()=>false,()=>false,[],id=>id==='test-only').companionId,'test-only');
+
+assert.equal(LOCKER_CATEGORIES.length,8);
+assert.equal(resolve('/locker/skin').path,'/companions/kenny/skins');
+assert.equal(resolve('/locker/dinoSkin').path,'/companions/kenny/skins');
+for(const slot of ['offense','defense'])assert.equal(resolve('/locker/'+slot).path,'/companions/kenny/equipment');
+assert.equal(resolve('/locker/avatar?item=kenny_avatar_pink').path,'/locker/avatar?item=kenny_avatar_pink');
+assert.equal(resolve('/locker/avatar?item=%2Fbad').path,'/locker/avatar');

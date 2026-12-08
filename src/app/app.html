@@ -490,14 +490,7 @@
             [equippedTitle]="title"
             [nickname]="profile.nickname"
             [level]="level"
-            [kennyPresent]="kennyPresent"
-            [kennySkin]="kennySkin"
-            [companionItems]="lockerCompanionItems"
-            [companionSlots]="companionState.equippedSlots"
             (equipmentRequested)="equipLockerCosmetic($event)"
-            (companionRequested)="equipCompanionItem($event)"
-            (designerRequested)="openDinoDesigner()"
-            (companionsRequested)="openCompanions()"
             (shopRequested)="go('shop')"
           />
             } @placeholder {

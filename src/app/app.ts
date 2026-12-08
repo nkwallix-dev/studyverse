@@ -19,6 +19,7 @@ import { activeSeason, seasonById, seasonStatus, SEASONS } from './features/seas
 import { SeasonProgressService } from './features/seasons/season-progress.service';
 import { DinoDesignerComponent } from './features/dinoverse/dino-designer/dino-designer.component';
 import { KennyPlatformerComponent } from './features/dinoverse/platformer/kenny-platformer.component';
+import { defaultPlayerEquipment, isPlayerCosmeticSlot, ownedPlayerCosmetics, planCosmeticEquip } from './features/inventory/cosmetic-equip.service';
 import { InventoryComponent } from './features/inventory/inventory.component';
 import type { InventoryCard } from './features/inventory/inventory.component';
 import { KennyPoolDialogComponent } from './features/dinoverse/rewards/kenny-pool-dialog.component';
@@ -51,7 +52,7 @@ interface Profile {
 }
 const KEY='studyverse_profile_v1', INTRO='studyverse_import_prompt_seen_v1', EQUIP_PENDING='studyverse_equipment_pending_v1';
 const CHEM='chemverse_niklas_v1', BRIDGE='studyverse_trainer_launch_v2', RESTORE='studyverse_before_restore_v1', LOCAL_ARCHIVE='studyverse_before_first_cloud_login_v1';
-const defaultEquip=()=>({theme:'base',atm:'none',frame:'none',avatar:'🧪',font:'standard',banner:'default',title:'',fx:'none'});
+const defaultEquip=defaultPlayerEquipment;
 const initial=():Profile=>({xp:0,tokens:0,nickname:'Explorer',inventory:[],equipped:defaultEquip(),claimedLevels:{},activity:[],customSubjects:[],shopDropMigrationV1:true,rewardSeen:{},rewardQueue:[],rewardBatchTotal:0,rewardBatchPosition:0,dinoSeasons:{},kennyWonItems:{}});
 const safe=(n:unknown):number=>typeof n==='number'&&Number.isFinite(n)?Math.max(0,Math.floor(n)):0;
 const isObj=(v:unknown):v is Record<string,unknown>=>!!v&&typeof v==='object'&&!Array.isArray(v);
@@ -141,7 +142,10 @@ export class App implements OnInit,OnDestroy {
    this.view=page.view;this.selected=page.world;this.profileTab=page.profileTab;
    this.kennyAutoTutorial=page.tutorial;this.previewed=null;
    if(page.path==='/shop'){this.shopMode='buyable';this.resetShopFilters();}
-   if(page.view==='locker'){this.inventoryGroup=page.category;this.inventorySearch='';}
+   if(page.view==='locker'){
+     const itemId=new URLSearchParams(page.path.split('?')[1]||'').get('item')||'';
+     this.inventoryGroup=page.category;this.inventorySearch=itemId;
+   }
    if(page.profileTab==='achievements')this.achievementStatus='all';
    if(page.profileTab==='settings')this.nicknameEdit=this.profile.nickname;
    if(page.view==='friends')void this.refreshFriends();
@@ -160,7 +164,7 @@ export class App implements OnInit,OnDestroy {
    if(this.currentPage.path!==url)void this.router.navigateByUrl(this.currentPage.path,{replaceUrl:true});
  }
  openLockerCategory(category:string):void{
-   const path=category==='dinoSkin'?'/companions/kenny/skins':category?'/locker/'+encodeURIComponent(category):'/locker';
+   const path=category?'/locker/'+encodeURIComponent(category):'/locker';
    if(this.currentPage.path!==path)this.navigate(path);
  }
  openCompanionTab(tab:'inventory'|'achievements'):void{this.navigate('/companions/kenny/'+(tab==='inventory'?'skills':'achievements'));}
@@ -505,12 +509,17 @@ export class App implements OnInit,OnDestroy {
  }
  openNotice(event:NoticeEvent){
    this.markNotice(event.id);this.notificationsOpen=false;
-   const item=this.items.find(i=>i.id===event.item);
+   const item=[...this.items,...LEGACY_OWNED_ITEMS].find(i=>i.id===event.item);
    if(event.target==='designer'){if(this.kennyPresent)this.openDinoDesigner();else this.openCompanions();return;}
    if(event.target==='season'){const id=event.id.split(':')[1];this.navigate(event.id.startsWith('season:')&&seasonById(id)?'/season/'+id:this.currentSeason?'/season/'+this.currentSeason.id:'/season');return;}
    if(event.target==='companions'){this.openCompanion('kenny');return;}
    if(event.target==='skill'){this.openCompanionSection({id:'kenny',section:'skills'});return;}
-   if(item&&this.owns(item)){this.openLockerCategory(item.group);this.inventorySearch=item.id;return;}
+   if(item&&this.owns(item)){
+     if(item.group==='dinoSkin'){this.openDinoDesigner();return;}
+     if(isPlayerCosmeticSlot(item.group)){
+       this.navigate('/locker/'+item.group+'?item='+encodeURIComponent(item.id));return;
+     }
+   }
    if(event.target==='shop'){this.go('shop');this.shopMode='discover';if(item&&this.shopUnowned.some(i=>i.id===item.id))this.preview(item);return;}
    if(event.target==='locker'){this.openInventory();return;}
    if(event.id.startsWith('level:'))this.go('profile');else this.go('achievements');
@@ -1040,13 +1049,18 @@ export class App implements OnInit,OnDestroy {
  (s.name+' '+s.short+' '+s.desc).toLowerCase().includes(this.search.toLowerCase().trim()));}
  get drops(){return SHOP_DROPS.filter(d=>d.status==='live');}
  get shopLoading(){return !this.cloudReady||this.cloudHydrating||(this.cloudConfigured&&(!this.cloud.session||!this.cloudMaySave));}
- get shopUnowned(){return SHOP_ITEMS.filter(i=>i.cost>0&&i.group!=='dinoSkin'&&this.drops.some(d=>d.id===i.drop)&&!this.owns(i));}
+ get shopUnowned(){return SHOP_ITEMS.filter(i=>i.cost>0&&isPlayerCosmeticSlot(i.group)&&this.drops.some(d=>d.id===i.drop)&&!this.owns(i));}
  get shopFilterCount(){return Number(this.shopGroup!=='Alle')+Number(this.shopDrop!=='Alle')+Number(this.shopSort!=='default');}
  setShopMode(mode:'buyable'|'discover'){this.shopMode=mode;this.closePreview();}
  resetShopFilters(){this.shopGroup='Alle';this.shopDrop='Alle';this.shopSort='default';this.closePreview();}
  trackShopItem(_index:number,item:ShopItem){return item.id;}
  canShopBuy(item:ShopItem){return !this.shopLoading&&this.shopUnowned.some(i=>i.id===item.id)&&this.isUnlocked(item)&&this.profile.tokens>=item.cost;}
- buyShopItem(item:ShopItem){if(this.canShopBuy(item))this.buyOrEquip(item);}
+ buyShopItem(item:ShopItem){
+   // Resolve the canonical offer and recheck ownership at command time.
+   const offer=this.shopUnowned.find(i=>i.id===item.id);
+   if(!offer||!this.canShopBuy(offer))return;
+   this.purchaseCosmetic(offer);
+ }
  itemProgressPercent(item:ShopItem):number{
    if(this.owns(item)||this.isUnlocked(item))return 100;
    if(item.drop==='global')return Math.min(100,Math.floor(100*this.level/(item.level||1)));
@@ -1153,7 +1167,7 @@ export class App implements OnInit,OnDestroy {
 
  get categories(){return ['Alle','Informatik','Naturwissenschaften','Wirtschaft','Gesellschaft','Andere'];}
  get claimed(){return this.ownedCatalogItems.length;}
- get ownedCatalogItems(){return [...this.items,...LEGACY_OWNED_ITEMS].filter(item=>item.group!=='dinoSkin'&&this.owns(item));}
+ get ownedCatalogItems(){return ownedPlayerCosmetics([...this.items,...LEGACY_OWNED_ITEMS],item=>this.owns(item));}
  get inventoryCards(): InventoryCard[] {
    return this.ownedCatalogItems.slice().sort((a,b)=>a.name.localeCompare(b.name,'de')).map((item) => ({
      item,
@@ -1166,8 +1180,16 @@ export class App implements OnInit,OnDestroy {
  }
 
  get lockerDefaults(){return defaultEquip();}
- get lockerCompanionItems(){return COMPANION_ITEMS.filter(item=>countItem(this.companionState,item.id)>=50);}
- equipLockerCosmetic(item:ShopItem){if(this.owns(item))this.buyOrEquip(item,false);}
+ equipLockerCosmetic(item:ShopItem){
+   if(!this.cloudReady||(this.cloudConfigured&&!this.cloudMaySave))return;
+   const owned=this.ownedCatalogItems.find(candidate=>candidate.id===item.id);
+   if(!owned)return;
+   const command=planCosmeticEquip(owned,i=>this.owns(i),i=>this.active(i),i=>this.avatarEquipValue(i));
+   if(!command)return;
+   this.profile.equipped[command.slot]=command.value;
+   this.rememberEquipment(command.slot);
+   this.save();
+ }
  previewDropLabel(id:string):string {
    const labels:Record<string,string>={
      global:'STUDYVERSE GLOBAL',
@@ -1662,14 +1684,8 @@ export class App implements OnInit,OnDestroy {
      (item.group==='avatar'&&(item.id==='maths_avatar_pi'||item.id==='maths_owl')&&this.profile.equipped[key]===item.icon) ||
      item.id==='kenny_avatar'&&this.profile.equipped[key]==='🦖';
  }
- buyOrEquip(item:ShopItem,notifyEquip=true){
-  if(item.group==='dinoSkin'){
-   if(this.owns(item))this.setKennySkin(this.active(item)?'blue':item.equip||'blue');
-   return;
-  }
-  if(!this.owns(item)){
-   if(!this.isUnlocked(item)){this.alert('Erst freischalten: '+this.requirementLabel(item));return;}
-   if(this.profile.tokens<item.cost){this.alert('Nicht genug TastyTokens, Bruder. 💀');return;}
+ private purchaseCosmetic(item:ShopItem){
+   if(!this.cloudReady||(this.cloudConfigured&&!this.cloudMaySave)||!this.canShopBuy(item))return;
    this.profile.tokens-=item.cost;
    this.profile.inventory=[...new Set([...this.profile.inventory,item.id])];
    this.profile.activity=[{
@@ -1681,15 +1697,8 @@ export class App implements OnInit,OnDestroy {
    // Modal completion owns queue advancement; direct shop buys remove their item.
    if(this.profile.rewardQueue?.[0]!==item.id)
     this.profile.rewardQueue=(this.profile.rewardQueue||[]).filter(id=>id!==item.id);
-  }else{
-   const key=item.group,value=this.avatarEquipValue(item);
-   this.profile.equipped[key]=this.active(item)?this.equipDefault(key):value;
-   this.rememberEquipment(key);
-   if(notifyEquip)this.alert(this.itemDisplayName(item)+' – Ausrüstung geändert.');
-  }
-  this.previewed=null;this.save();
+   this.previewed=null;this.save();
  }
- private equipDefault(k:string){return defaultEquip()[k as keyof ReturnType<typeof defaultEquip>] || 'none';}
  addSubject(){
    const name=prompt('Wie heißt das neue Fach?')?.trim();
    if(!name||name.length>40)return;

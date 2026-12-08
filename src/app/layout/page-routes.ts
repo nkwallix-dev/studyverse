@@ -14,7 +14,7 @@ export const LEGACY_HASHES:Readonly<Record<string,string>>={
  kenny:'/season',designer:'/companions/kenny/skins','kenny-platformer':'/play/kenny/expeditions','kenny-platformer-tutorial':'/play/kenny/expeditions?tutorial=1'
 };
 export const VIEW_PATH:Readonly<Record<View,string>>={dashboard:'/',subjects:'/learning',shop:'/shop',profile:'/profile',achievements:'/profile/achievements',friends:'/community',companions:'/companions','companion-equipment':'/companions/kenny/skills',platformer:'/play/kenny/expeditions','gameplay-entry':'/play/kenny',locker:'/locker',season:'/season','companion-designer':'/companions/kenny/skins'};
-export const LOCKER_CATEGORIES=['avatar','title','theme','banner','atm','fx','frame','font','offense','defense'] as const;
+export const LOCKER_CATEGORIES=['avatar','title','theme','banner','atm','fx','frame','font'] as const;
 export function normalizeLegacyHash(hash:string):string{
  const value=hash.replace(/^#/,'');
  if(!value)return '/';
@@ -38,8 +38,13 @@ export function resolvePage(url:string,hasWorld:(id:string)=>boolean,hasChapter:
  }
  if(path==='/shop')return page({path,view:'shop',title:'Item-Shop',main:'shop'});
  if(area==='locker'){
-  if(!section&&id==='skin')return resolvePage('/companions/kenny/skins',hasWorld,hasChapter,seasonId,hasCompanion);
-  return !section&&LOCKER_CATEGORIES.some(c=>c===id)?{...locker(),path,category:id}:locker();
+  if(!section&&(id==='skin'||id==='dinoSkin'))return resolvePage('/companions/kenny/skins',hasWorld,hasChapter,seasonId,hasCompanion);
+  if(!section&&(id==='offense'||id==='defense'))return resolvePage('/companions/kenny/equipment',hasWorld,hasChapter,seasonId,hasCompanion);
+  if(!section&&LOCKER_CATEGORIES.some(c=>c===id)){
+    const item=new URLSearchParams(query).get('item');
+    return {...locker(),path:path+(item&&/^[A-Za-z0-9_-]{1,120}$/.test(item)?'?item='+encodeURIComponent(item):''),category:id};
+  }
+  return locker();
  }
  if(area==='season')return page({path:!section&&(!id||(typeof seasonId==='string'?id===seasonId:seasonId.includes(id)))?path:'/season',view:'season',title:'Season',main:null,season:true});
  if(area==='companions'){

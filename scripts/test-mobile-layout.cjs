@@ -308,6 +308,7 @@ async function main(){
     if(label==='Spind'){
      await page.locator('.locker-grid').waitFor();
      assert.equal(await page.locator('.locker-grid .locker-slot').count(),8);
+     assert.equal(await page.locator('.locker-slot').count(),8,'Exactly eight player slots; no duplicate companion loadout');
      assert.deepEqual(await page.locator('.locker-grid .locker-slot').evaluateAll(nodes=>nodes.map(n=>n.dataset.slot)),['avatar','title','theme','banner','atm','fx','frame','font']);
      assert.equal(await page.locator('.inventory-filter-bar').count(),0);
      assert.equal(await page.locator('.locker-choices').count(),0,'Only equipped items shown on entry');
@@ -1033,10 +1034,12 @@ async function main(){
   assert.equal(await pinkAvatar.getAttribute('data-exclusive'),'true');
   assert.equal(await colorPage.locator('.locker-choice[data-category="dinoSkin"]').count(),0,'Dino skins use their own companion slot');
   await colorPage.locator('.locker-back').click();
-  await colorPage.locator('.locker-companions [data-slot="skin"]').click();
+  assert.equal(await colorPage.locator('.locker-companions,.companion-slot').count(),0);
+  await colorPage.locator('.navigation button[aria-label="Begleiter"]').click();
+  await colorPage.locator('.companion-actions button').filter({hasText:'anpassen'}).click();
   await colorPage.locator('.dino-designer-skin-grid button').filter({hasText:'Kenny Pink'}).waitFor();
   await colorPage.locator('.designer-back').click();
-  await colorPage.locator('.locker-grid').waitFor();
+  await colorPage.locator('.companions-page').waitFor();
   await colorContext.close();
   console.log('PASS: skin and avatar earned together, designer reachable via history.');
 

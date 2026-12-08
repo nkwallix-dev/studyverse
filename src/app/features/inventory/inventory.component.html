@@ -21,33 +21,10 @@
           </button>
         }
       </div>
-      <h2>Begleiter-Loadout</h2>
-      @if (kennyPresent) {
-        <div class="locker-companions">
-          <button type="button" class="locker-slot companion-slot" data-slot="skin" (click)="designerRequested.emit()">
-            <img [src]="portrait(kennySkin)" alt="" />
-            <strong>Kenny · Skin</strong>
-            <small>{{ currentSkinName }}</small>
-          </button>
-          @for (slot of companionCategories; track slot.id) {
-            <button type="button" class="locker-slot companion-slot" [attr.data-slot]="slot.id" (click)="open(slot.id)">
-              @if (companion(slot.id); as item) {
-                <img [src]="companionArt(item.id)" alt="" />
-              } @else {
-                <span class="slot-empty" aria-hidden="true">◇</span>
-              }
-              <strong>{{ slot.label }}</strong>
-              <small>{{ companion(slot.id)?.name || 'Nicht ausgerüstet' }}</small>
-            </button>
-          }
-        </div>
-      } @else {
-        <button type="button" class="locker-action" (click)="companionsRequested.emit()">Keine aktiven Begleiter · Begleiter ansehen ↗</button>
-      }
     } @else {
       <div class="locker-heading">
         <button type="button" class="locker-action locker-back" (click)="back()">← Zum Spind</button>
-        <h2>{{ selectedSlot?.label || companionCategory?.label || 'Kenny · Skins' }}</h2>
+        <h2>{{ selectedSlot?.label }}</h2>
         @if (selectedSlot) {
           <nav class="locker-collection-nav" aria-label="Item-Herkunft">
             <button type="button" class="locker-action locker-filter-prev" [disabled]="collectionFilter === 'learning'" (click)="setCollectionFilter('learning')" aria-label="Lernwelten anzeigen">← <span>Lernwelten</span></button>
@@ -71,35 +48,12 @@
             <p>Du besitzt noch keine Items in dieser Auswahl.</p>
             <button type="button" class="locker-action" (click)="shopRequested.emit()">Zum Item-Shop ↗</button>
           </ng-template>
-        } @else {
-          <div class="locker-choices">
-            @for (item of companionChoices; track item.id) {
-              <button type="button" class="locker-choice locker-slot" [class.selected]="selectedId === item.id" [attr.aria-pressed]="selectedId === item.id" (click)="chooseCompanion(item)">
-                <img [src]="companionArt(item.id)" alt="" />
-                <span class="locker-item-detail">
-                  <strong class="item-name" [title]="item.name">{{ item.name }}</strong>
-                  <small class="equipped-status" [class.status-placeholder]="!companionCategory || companionSlots[companionCategory.id] !== item.id" [attr.aria-hidden]="!companionCategory || companionSlots[companionCategory.id] !== item.id">✓ Ausgerüstet</small>
-                </span>
-              </button>
-            } @empty {
-              <p>Du hast noch keine Ausrüstung für diesen Slot freigeschaltet.</p>
-            }
-          </div>
         }
       </div>
     }
   </div>
   <aside class="locker-preview" aria-label="Live-Vorschau">
     <h2>Live-Vorschau</h2>
-    @if (companionCategory) {
-      <div class="locker-companion-preview">
-        <img [src]="selectedCompanion ? companionArt(selectedCompanion.id) : portrait(kennySkin)" alt="" />
-      </div>
-      <p>Startausrüstung für neue Expeditionen. Run-Drops und verlorene Schilde werden im Spiel verwaltet. Einzelitems benötigen 50 Funde; Kombinations-Kits bleiben im Skillbaum verfügbar.</p>
-      @if (selectedCompanion; as item) {
-        <strong>{{ item.name }}</strong><p>{{ item.description }}</p>
-      }
-    } @else {
       <div class="universe shop-live-stage locker-stage" [attr.data-theme]="value('theme')" [attr.data-atm]="value('atm')" [attr.data-frame]="value('frame')" [attr.data-font]="value('font')" [attr.data-banner]="value('banner')" [attr.data-fx]="value('fx')">
         <div class="stat shop-frame-card locker-profile">
           <div class="locker-cover">
@@ -133,6 +87,5 @@
       } @else {
         <small>{{ category ? 'Wähle ein Item aus.' : 'Dein aktuelles Loadout' }}</small>
       }
-    }
   </aside>
 </div>
