@@ -108,6 +108,89 @@ async function initialize(context, retained = true, companions = undefined, skin
   });
   try {
     fs.mkdirSync(screenshots, { recursive: true });
+    // Phase 4: actual browser payouts across legacy and canonical entry points.
+    {
+      const missions = await browser.newContext({ viewport: { width: 390, height: 844 } });
+      await initialize(missions);
+      const p=await missions.newPage();
+      const errors=[];p.on('pageerror',e=>errors.push(String(e)));
+      const wallet=()=>p.evaluate(()=>JSON.parse(localStorage.getItem('studyverse_profile_v1')).tokens);
+      const ledger=()=>p.evaluate(()=>window.STUDYVERSE_DAILY.get());
+      const answerCorrect=async(mode)=>{
+        await p.locator('.kenny-question-card').waitFor();
+        if(!(await p.locator('.kenny-next-row').count())){
+          const index=await p.evaluate(mode=>{
+            const saved=JSON.parse(sessionStorage.getItem('studyverse_kenny_sessions_v1'))[mode];
+            const q=window.STUDYVERSE_DAILY_QUESTIONS.find(q=>q.id===saved.ids[saved.pos]);
+            return saved.order.indexOf(q.answer);
+          },mode);
+          assert(index>=0&&index<4,'Original answer choice order must be preserved');
+          await p.locator('.choice').nth(index).click();
+        }
+        await p.locator('.kenny-next-row button').click();
+      };
+      await p.goto(base+'daily/index.html?mode=quiz#phase4-compat');
+      await p.waitForURL('**/kennyverse/index.html?mode=quiz#phase4-compat');
+      await p.locator('.kenny-question-card').waitFor();
+      const initial=await wallet(),first=await p.locator('.question').innerText();
+      const index=await p.evaluate(()=>{
+        const s=JSON.parse(sessionStorage.getItem('studyverse_kenny_sessions_v1')).quiz;
+        return s.order.indexOf(window.STUDYVERSE_DAILY_QUESTIONS.find(q=>q.id===s.ids[0]).answer);
+      });
+      await p.locator('.choice').nth(index).click();
+      assert.equal(await wallet(),initial+10);
+      await p.reload();
+      await p.locator('.kenny-next-row button').waitFor();
+      assert.equal(await p.locator('.question').innerText(),first);
+      assert.equal(await wallet(),initial+10,'Reload cannot repeat payout');
+      await p.locator('#kennySkillOpen').click();
+      await p.frameLocator('#kennyCollection iframe').locator('.skill-tree-viewport').waitFor();
+      await p.locator('#kennyCollectionClose').click();
+      await p.locator('.kenny-next-row button').waitFor();
+      assert.equal(await p.locator('.question').innerText(),first,'Skilltree close resumes exact answered question');
+      for(let i=0;i<20;i++)await answerCorrect('quiz');
+      await p.locator('.kenny-result-screen').waitFor();
+      assert.equal((await ledger()).quizIds.length,20);
+      assert.equal(await wallet(),initial+200);
+      await p.locator('.kenny-mobile-nav [data-kenny-nav="missions"]').click();
+      await p.locator('#bossTab').click();
+      for(let i=0;i<20;i++)await answerCorrect('boss');
+      await p.locator('.kenny-result-screen').waitFor();
+      assert.equal((await ledger()).bossPaid,true);
+      assert.equal(await wallet(),initial+300);
+      await p.reload();await p.locator('.kenny-result-screen').waitFor();
+      assert.equal(await wallet(),initial+300,'Boss result reload cannot pay twice');
+      const second=await missions.newPage();
+      await second.goto(base+'kennyverse/index.html?mode=missions');
+      await second.locator('.kenny-group-screen').waitFor();
+      assert((await second.locator('#root').innerText()).includes('0 TT heute noch möglich'));
+      await second.locator('#quizTab').click();
+      const nextIndex=await second.evaluate(()=>{
+        const s=JSON.parse(sessionStorage.getItem('studyverse_kenny_sessions_v1')).quiz;
+        return s.order.indexOf(window.STUDYVERSE_DAILY_QUESTIONS.find(q=>q.id===s.ids[0]).answer);
+      });
+      await second.locator('.choice').nth(nextIndex).click();
+      assert.equal(await wallet(),initial+300,'Second view shares the same daily ledger');
+      await second.close();
+      await p.locator('.kenny-mobile-nav [data-kenny-nav="expeditions"]').click();
+      const amber=await p.locator('#kennyAmber strong').innerText();
+      await p.locator('#root [data-action="labor"]').click();
+      await p.locator('.kenny-labor-screen').waitFor();
+      assert.equal(await p.locator('#kennyAmber strong').innerText(),amber);
+      assert.equal(await wallet(),initial+300);
+      await p.locator('.kenny-mobile-nav [data-kenny-nav="expeditions"]').click();
+      await p.locator('#root .kenny-platformer-link').click();
+      await p.locator('.expedition .game-header .back').waitFor();
+      await p.locator('.expedition .game-header .back').click();
+      await p.waitForURL('**/kennyverse/index.html?mode=expeditions');
+      await p.locator('[data-expedition="pangea"]').waitFor();
+      // The completed sessions survive a real document transition to Angular.
+      await p.locator('.kenny-mobile-nav [data-kenny-nav="missions"]').click();
+      await p.locator('#bossTab').click();await p.locator('.kenny-result-screen').waitFor();
+      assert.deepEqual(errors,[]);
+      await missions.close();
+      console.log('PASS: legacy deep link, 20/20 quiz, boss 100 TT, shared 300 TT cap, reload and second view, laboratory and expedition return.');
+    }
     const deerContext = await browser.newContext({ viewport: { width: 1280, height: 800 } });
     await initialize(deerContext, true, undefined, 'reindeer');
     const deer = await deerContext.newPage();
