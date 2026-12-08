@@ -90,8 +90,8 @@ async function main(){
     return {top:b.top,height:b.height,left:b.left,sideWidth:s.width,sideTop:s.top,pageHeight:document.documentElement.scrollHeight,viewport:innerHeight};
    });
    const baseline=await geometry();
-   for(const name of ['Lernwelten','Mein Profil','Item-Shop','Spind','Dino-Verse','Begleiter']){
-    await page.locator(name==='Mein Profil'?'.top-profile-link':name==='Dino-Verse'?'.season-link:visible':'.navigation button[aria-label="'+name+'"]').click();
+   for(const name of ['Lernwelten','Mein Profil','Item-Shop','Spind','Aktuelle Season','Begleiter']){
+    await page.locator(name==='Mein Profil'?'.top-profile-link':name==='Aktuelle Season'?'.season-link:visible':'.navigation button[aria-label="'+name+'"]').click();
     const actual=await geometry();
     assert(Math.abs(actual.top-baseline.top)<=1&&Math.abs(actual.height-baseline.height)<=1&&Math.abs(actual.left-baseline.left)<=1&&Math.abs(actual.sideWidth-baseline.sideWidth)<=1&&Math.abs(actual.sideTop-baseline.sideTop)<=1,'Phase 1 shell geometry '+name+': '+JSON.stringify(actual));
     assert(actual.pageHeight<=actual.viewport+3,'Phase 1 root document must not scroll: '+name);
@@ -239,9 +239,9 @@ async function main(){
    let shopFilterTop=null;
    for(const [label,nav] of [
     ['Lernwelten','Lernwelten'],['Achievements','Mein Profil'],['Item-Shop','Item-Shop'],
-    ['Spind','Spind'],['Dino-Verse','Dino-Verse'],['Begleiter','Begleiter']]){
+    ['Spind','Spind'],['Aktuelle Season','Aktuelle Season'],['Begleiter','Begleiter']]){
     // Inventory stays inside the Shop; companions are a full destination.
-    const button=page.locator(nav==='Mein Profil'?'.top-profile-link':nav==='Dino-Verse'?'.season-link:visible':'.navigation button[aria-label="'+nav+'"]');
+    const button=page.locator(nav==='Mein Profil'?'.top-profile-link':nav==='Aktuelle Season'?'.season-link:visible':'.navigation button[aria-label="'+nav+'"]');
     await button.waitFor({state:'visible',timeout:5000});
     await button.click();
     if(label==='Achievements')await page.getByRole('button',{name:'Alle Achievements ↗',exact:true}).click();
@@ -320,10 +320,10 @@ async function main(){
      assert.equal(await page.locator('.locker-grid .locker-slot').count(),8);
      if(width===390)await page.screenshot({path:path.join(screenshots,'spind-390.png')});
     }
-    if(label==='Dino-Verse'){
+    if(label==='Aktuelle Season'){
      await page.locator('.kenny-page').waitFor({state:'visible'});
      assert(await page.locator('.kenny-feed-btn').isVisible(),
-      'Dino-Verse must remain a direct, independent feeding destination');
+      'Aktuelle Season must remain a direct, independent feeding destination');
      const prizesDialog=page.getByRole('dialog',{name:'Kennys mögliche Gewinne'});
      const prizesButton=width<=700?page.locator('.kenny-mobile-prizes'):page.locator('.kenny-season-summary .kenny-pool-button');
      assert(await page.locator(width<=700?'.kenny-mobile-countdown':'.kenny-season-countdown').isVisible(),'Countdown remains available on every viewport');
@@ -341,7 +341,7 @@ async function main(){
      await page.locator('.designer-back').click();
      await page.locator('.kenny-feed-btn').waitFor({state:'visible'});
      assert(await page.locator('.kenny-page').isVisible(),
-       'Feeding shortcut must open the existing current-season Dino-Verse, not trigger feeding');
+       'Feeding shortcut must open the existing current-season Aktuelle Season, not trigger feeding');
     }
     if(label==='Item-Shop'){
      assert.equal(await page.getByRole('tab',{name:'Kaufbar',exact:true}).getAttribute('aria-selected'),'true');
@@ -1235,7 +1235,7 @@ async function main(){
   await maxPage.setViewportSize({width:1200,height:850});
   const sidebarAlignment=await maxPage.locator('.navigation button').evaluateAll(buttons=>
    buttons.map(button=>({name:button.getAttribute('aria-label'),left:button.getBoundingClientRect().left})))
-  assert(sidebarAlignment.length===5&&sidebarAlignment.some(button=>button.name==='Begleiter')&&!sidebarAlignment.some(button=>button.name==='Dino-Verse')&&
+  assert(sidebarAlignment.length===5&&sidebarAlignment.some(button=>button.name==='Begleiter')&&!sidebarAlignment.some(button=>button.name==='Aktuelle Season')&&
    sidebarAlignment.every(button=>Math.abs(button.left-sidebarAlignment[0].left)<=1),
    'Five permanent sidebar destinations align; Season remains separate: '+JSON.stringify(sidebarAlignment));
   await maxPage.locator('.navigation button[aria-label="Begleiter"]').click();

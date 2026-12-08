@@ -168,3 +168,9 @@
 .ux-shell .top-pills{gap:4px}
 .ux-shell .top-season-link{padding:4px;min-width:30px}
 }
+
+.ux-shell .sidebar-season-link{grid-template-columns:48px minmax(0,1fr);padding:8px;gap:3px 8px}
+.ux-shell .sidebar-season-link img{grid-row:span 2;width:48px;height:40px;object-fit:cover;border-radius:6px}
+.ux-shell .top-season-link small{font-size:9px;font-weight:800;line-height:1}
+@media(min-width:701px) and (max-width:950px){.ux-shell .sidebar-season-link img{width:32px;height:26px}}
+@media(max-width:700px){.ux-shell .top-season-link{flex-direction:column;gap:1px;min-width:30px}}

@@ -1,0 +1,31 @@
+[
+  {
+    "id": "kenny-2026",
+    "season": 1,
+    "title": "Kenny",
+    "name": "Kenny",
+    "companionId": "kenny",
+    "artwork": "cosmetics/banners/kenny_volcano.webp",
+    "icon": "🌋",
+    "startAt": "2026-11-14T00:00:00+01:00",
+    "endAt": "2027-01-14T00:00:00+01:00",
+    "ruleStrategy": "kenny-feeding",
+    "rewardDefinition": "kenny-season-01",
+    "mechanics": {
+      "price": 300,
+      "thresholds": [
+        0,
+        3,
+        8,
+        15,
+        25
+      ],
+      "cashbackRate": 0.5
+    },
+    "rules": [
+      "Level 5 schaltet Kenny dauerhaft frei.",
+      "Weitere Fütterungen bringen 50 % Cashback am Season-Ende.",
+      "Gewonnene Cosmetics bleiben erhalten."
+    ]
+  }
+]

@@ -1,0 +1,65 @@
+          <header class="kenny-page-heading">
+            <h1 class="page-title">Season {{seasonNumber}} <span>· {{definition?.title||'Events'}}</span></h1>
+            <div class="companion-kenny-back"><button type="button" (click)="companionRequested.emit()">Zu meinem Begleiter</button><button type="button" *ngIf="kennyPresent" (click)="playRequested.emit()" aria-label="Kennyverse betreten"><span class="kennyverse-action-full">Kennyverse betreten ↗</span><span class="kennyverse-action-compact">Kennyverse ↗</span></button></div>
+          </header>
+          <section *ngIf="!kennyActive" class="season-empty">
+            <h2>{{status==='planned'?'Season startet demnächst':status==='ended'?'Season beendet':'Keine aktive Season'}}</h2>
+            <p *ngIf="definition">{{definition.title}} · {{kennyCountdown}}</p>
+            <p>Deine bisherigen Belohnungen bleiben erhalten.</p>
+            <p *ngIf="status==='ended'">Level {{kennyLevel}} / 5 · {{kennyState.settled?'Abgerechnet: '+kennyState.settlement+' TT Cashback':'Abrechnung beim nächsten erfolgreichen Spielstand-Abgleich'}}</p>
+            <button class="btn secondary" (click)="companionRequested.emit()">Zu meinen Begleitern</button>
+          </section>
+          <section class="kenny-page" *ngIf="kennyActive" aria-label="Kennys Dino-Season">
+            <div class="kenny-play">
+              <div class="kenny-stage" [class.kenny-feeding]="kennyFeeding" [style.--kenny-scale]="1+(kennyVisualLevel-1)*0.07">
+                <div class="kenny-sun"></div><div class="kenny-mountain left"></div><div class="kenny-mountain right"></div>
+                <div class="kenny-volcano"><i></i></div><div class="kenny-lava"></div>
+                <div class="kenny-ground"></div><div class="kenny-fern fern-left">🌿</div><div class="kenny-fern fern-right">🌿</div>
+                <div class="kenny-stage-name"><strong>KENNY</strong><span>Dein Begleiter für Data Science und Chemie</span></div>
+                <div class="kenny-landing-pad" aria-hidden="true"></div>
+                <div class="kenny-drone" aria-hidden="true"><span class="kenny-drone-rotor left"></span><span class="kenny-drone-rotor right"></span><span class="kenny-drone-body">✦</span><span class="kenny-drone-crate">🥩</span></div>
+                <span class="kenny-meat" aria-hidden="true">🥩</span>
+                <div class="kenny-sprite" role="img" aria-label="Kenny, der blaue Raptor" [attr.data-skin]="kennySkin"></div>
+                <div class="kenny-level-medal"><small>LEVEL</small><strong>{{kennyVisualLevel}}</strong><span>/ 5</span></div>
+              </div>
+              <div class="kenny-controls">
+                <div class="kenny-progress-top"><span>{{kennyLevel===5?'MAX-LEVEL ERREICHT':'NÄCHSTES LEVEL'}}</span><strong>{{kennyLevel===5?'∞ WEITERFÜTTERN':kennyRemainingFeeds===1?'NOCH 1× → LEVEL '+(kennyLevel+1):kennyRemainingFeeds+' FÜTTERUNGEN FEHLEN'}}</strong></div>
+                <div class="kenny-progress-track" role="progressbar" [attr.aria-valuenow]="kennyProgress" aria-valuemin="0" aria-valuemax="100" aria-label="Kenny-Level-Fortschritt"><i [style.width.%]="kennyProgress"></i></div>
+                <div class="kenny-action-row">
+                  <button type="button" class="kenny-feed-btn" [disabled]="!kennyCanFeed" (click)="feedRequested.emit()"><ng-container *ngIf="kennyActive && !kennyBusy;else feedInactive"><app-cosmetic-icon id="kenny_feed_button" fallback="🥩" class="feed-icon"/> <span>Füttern · <app-cosmetic-icon id="tasty_token" fallback="🪙" class="token-icon"/> {{definition?.mechanics?.price}} TT</span></ng-container><ng-template #feedInactive>{{kennyBusy?'Kenny mampft …':'Season beendet'}}</ng-template></button>
+                  <button type="button" class="kenny-style-btn" (click)="designerRequested.emit()" aria-label="Designe deinen Dino" title="Designe deinen Dino">🖌️</button>
+                </div>
+                <p class="kenny-last-feed" *ngIf="kennyLevel<5">Level 5: Kenny bleibt dauerhaft bei dir.</p><p class="kenny-last-feed" *ngIf="tokens<300&&!kennyBusy">Nicht genug TT · {{tokens | number}} / 300 TT</p>
+                <p class="kenny-hint kenny-cashback-hint" *ngIf="kennyLevel === 5 && kennyActive">
+                  <span>✦ Max-Level! Pro weiterer Fütterung bekommst du am Saisonende 150 TT zurück.</span>
+                  <span class="kenny-cashback-status">
+                    <span>{{ kennyState.overfeeds }} weitere Fütterungen</span>
+                    <span class="kenny-cashback-divider" aria-hidden="true"> · </span>
+                    <span>Aktuell: <b>{{ kennyCashback | number }} TT</b></span>
+                  </span>
+                </p>
+                <p class="kenny-hint" *ngIf="!kennyActive && kennyPermanent">✦ Kenny bleibt für immer bei dir! Sein Kennyverse ist weiterhin über „Begleiter“ spielbar.</p>
+                <p class="kenny-hint" *ngIf="!kennyActive && !kennyPermanent">Kennys Season ist vorbei. Erhaltene Items bleiben in deinem Spind.</p>
+                <p class="kenny-hint" *ngIf="kennyPoolEmpty && kennyActive">Alle Items eingesammelt! Du kannst Kenny weiterfüttern und bekommst jetzt ausschließlich TastyTokens als Drop.</p>
+                <p class="kenny-error" *ngIf="kennyError">{{kennyError}}</p>
+              </div>
+            </div>
+            <aside class="kenny-season-summary">
+              <h2>Season {{seasonNumber}} · {{definition?.title}}</h2><p class="kenny-season-countdown">{{kennyCountdown}}</p>
+              <p *ngIf="kennyActive&&!kennyPermanent">Noch {{25-kennyState.feeds}} Fütterungen bis zum permanenten Begleiter.</p>
+              <app-context-help label="Season-Regeln">Eine Fütterung kostet 300 TT. Ab Level 5 bleibt Kenny dauerhaft. Jede weitere Fütterung bringt am Season-Ende 150 TT Rückerstattung. Alle bestehenden Drop-Chancen und exklusiven Gewinne findest du in der Gewinnübersicht.</app-context-help>
+              <button type="button" class="btn secondary kenny-pool-button" (click)="prizesRequested.emit()">Mögliche Gewinne ↗</button>
+            </aside>
+            <div class="kenny-season-foot">
+              <span>✦ LEVEL 5: KENNY BLEIBT ALS BEGLEITER · SAISONENDE: URZEIT-FOSSILRAHMEN</span>
+              <span class="kenny-mobile-countdown">{{ kennyPermanent && !kennyActive ? '✦ DEIN DAUERHAFTER BEGLEITER' : '⏳ ' + kennyCountdown }}</span>
+              <button
+                type="button"
+                class="kenny-mobile-prizes"
+                aria-haspopup="dialog"
+                (click)="prizesRequested.emit()"
+              >
+                Mögliche Gewinne ↗
+              </button>
+            </div>
+          </section>

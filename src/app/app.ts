@@ -11,6 +11,9 @@ import { SidebarComponent } from './layout/sidebar.component';
 import { TopbarComponent } from './layout/topbar.component';
 import { Subscription } from 'rxjs';
 import { View, PageRoute, resolvePage, VIEW_PATH, normalizeLegacyHash } from './layout/page-routes';
+import { SeasonPageComponent } from './features/seasons/season-page.component';
+import { activeSeason, seasonById, seasonStatus, SEASONS } from './features/seasons/season-registry';
+import { SeasonProgressService } from './features/seasons/season-progress.service';
 import { ContextHelpComponent } from './features/shared/context-help.component';
 import { DinoDesignerComponent } from './features/dinoverse/dino-designer/dino-designer.component';
 import { KennyPlatformerComponent } from './features/dinoverse/platformer/kenny-platformer.component';
@@ -83,7 +86,7 @@ export const SUBJECTS:Subject[]=[
     CommonModule,
     FormsModule,
     RouterOutlet, SidebarComponent, TopbarComponent,
-    ContextHelpComponent,
+    ContextHelpComponent, SeasonPageComponent,
     CosmeticIconComponent,
     CosmeticArtComponent,
     FitCosmeticTextDirective,
@@ -102,16 +105,21 @@ export class App implements OnInit,OnDestroy {
  private readonly router=inject(Router);
  private routeSubscription?:Subscription;
  private routePath='';
+ private readonly seasonProgress=new SeasonProgressService();
+ get currentSeason(){return activeSeason(this.kennyClock);}
+ get selectedSeason(){const id=this.currentPage.path.split('/')[2];return id?seasonById(id):this.currentSeason;}
+ get selectedSeasonStatus(){return this.selectedSeason?seasonStatus(this.selectedSeason,this.kennyClock):null;}
+ openSeasonCompanion(){this.navigate(this.kennyPresent?'/companions/kenny':'/companions');}
  private routeNoticeId=new URLSearchParams(normalizeLegacyHash(window.location.hash).split('?')[1]||'').get('notice');
  currentPage:PageRoute=resolvePage('/',()=>false,()=>false,KENNY_SEASON.id);
  get routeTitle(){return this.currentPage.title;}
  get routeChapter(){return this.currentPage.chapter;}
- private pageFor(url:string){return resolvePage(url,id=>this.subjectHasTrainer(id),(world,id)=>TRAINERS.some(t=>t.id===id&&t.subjectId===world),KENNY_SEASON.id);}
+ private pageFor(url:string){return resolvePage(url,id=>this.subjectHasTrainer(id),(world,id)=>TRAINERS.some(t=>t.id===id&&t.subjectId===world),SEASONS.map(s=>s.id));}
  private applyRoute(url:string,force=false):void{
    let page=this.pageFor(url);
    if(page.requiresKenny&&page.view!=='platformer'&&this.cloudReady&&!this.kennyPresent)page=this.pageFor('/companions');
    if(!force&&this.routePath===page.path)return;
-   this.routePath=page.path;this.currentPage=page;
+   this.routePath=page.path;this.currentPage=page;if(page.view!=='season')this.kennyPoolOpen=false;
    this.view=page.view;this.selected=page.world;this.profileTab=page.profileTab;
    this.kennyAutoTutorial=page.tutorial;this.previewed=null;
    if(page.path==='/shop'){this.shopMode='buyable';this.resetShopFilters();}
@@ -1159,7 +1167,7 @@ export class App implements OnInit,OnDestroy {
      'nawi-test-01':'1. NAWI Test','nawi-test-02':'2. NAWI Test','dsai-test-01':'1. DSAI Test',
      'pos-pa-01':'1. POS PA',
      'christmas-2026':'Weihnachten 2026',
-     [KENNY_SEASON.id]:`Dinoverse – Season ${KENNY_SEASON.season}`
+     [KENNY_SEASON.id]:`Kenny – Season ${KENNY_SEASON.season}`
    };
    return names[id]||this.drops.find(drop=>drop.id===id)?.title||
      (id==='maths-hw-02'?'MathsVerse · Archiv':id==='maths-sa-01'?'MathsVerse · 1. SA':id==='exclusive'?'Exklusiv':id);
@@ -1187,7 +1195,7 @@ export class App implements OnInit,OnDestroy {
  }
  readonly kennyEventItems=KENNY_EVENT_ITEMS;
  get kennyOwnedEventIds():string[]{return KENNY_EVENT_ITEMS.filter(item=>this.owns(item)).map(item=>item.id);}
- get kennyState():DinoSeasonState{return normalizeDinoState(this.profile.dinoSeasons?.[KENNY_SEASON.id]);}
+ get kennyState():DinoSeasonState{return this.seasonProgress.state(this.profile.dinoSeasons);}
  get kennyLevel():number{return dinoLevel(this.kennyState.feeds);}
  get kennyVisualLevel():number{return dinoLevel(this.kennyVisibleFeeds??this.kennyState.feeds);}
  get kennyActive():boolean{return isKennyActive(this.kennyClock);}
@@ -1208,32 +1216,15 @@ export class App implements OnInit,OnDestroy {
  }
  get kennySkins(){return [{id:'blue',name:'Kenny Blau',icon:'💙',owned:true},
    ...KENNY_EVENT_ITEMS.filter(i=>i.group==='dinoSkin').map(i=>({id:i.equip||'',name:i.name,icon:i.icon,owned:this.owns(i)}))];}
- get kennyPools(){return eligibleDinoItems(SHOP_ITEMS,new Set(this.profile.inventory));}
+ get kennyPools(){return this.seasonProgress.pools(SHOP_ITEMS,this.profile.inventory);}
  get kennyOdds(){return actualDinoOdds(this.kennyLevel,this.kennyPools);}
  get kennyPoolEmpty(){return !Object.values(this.kennyPools).some(items=>items.length);}
- get kennyCanFeed(){return this.kennyActive&&!this.kennyBusy&&!this.celebration.length&&
-   this.profile.tokens>=KENNY_SEASON.price&&this.cloudReady&&
-   (!this.cloudConfigured||!!this.cloud.session&&this.cloudMaySave);}
+ get kennyCanFeed(){return this.seasonProgress.canFeed({now:this.kennyClock,busy:this.kennyBusy,animating:this.kennyFeeding,celebrating:!!this.celebration.length,tokens:this.profile.tokens,ready:this.cloudReady,configured:this.cloudConfigured,signedIn:!!this.cloud.session,maySave:this.cloudMaySave});}
  get kennyCashback():number{return cashbackDue(this.kennyState);}
  get kennyRegularExclusivesComplete():boolean{
    return KENNY_EVENT_ITEMS.filter(item=>item.id!=='kenny_skin_zebra'&&item.id!=='kenny_skin_reindeer').every(item=>this.owns(item));
  }
- get kennyPoolPreview() {
-   const pools = this.kennyPools;
-   const odds = actualDinoOdds(this.kennyLevel, pools);
-   const categories = [
-     { key: 'event', name: 'Saisonexklusiv' },
-     { key: 'large', name: 'Banner, Hintergründe & Themes' },
-     { key: 'medium', name: 'Effekte & Rahmen' },
-     { key: 'small', name: 'Avatare & Titel' },
-   ] as const;
-
-   return categories.map((category) => ({
-     ...category,
-     items: category.key === 'event' ? [...pools.event, ...pools.reindeer, ...pools.zebra] : pools[category.key],
-     chance: category.key === 'event' ? odds.event + odds.reindeer + odds.zebra : odds[category.key],
-   }));
- }
+ get kennyPoolPreview(){return this.seasonProgress.preview(this.kennyLevel,this.kennyPools);}
  async setKennySkin(skin:string){
    if(this.kennySkinSaving||!this.kennyPresent||!this.cloudReady||(this.cloud.session&&!this.cloudMaySave)||
      !['blue','pink','green','red','zebra','reindeer'].includes(skin)||
@@ -1272,25 +1263,14 @@ export class App implements OnInit,OnDestroy {
    this.kennyClock=Date.now();this.kennyError='';
    if(!this.kennyCanFeed)return;
    const previous=structuredClone(this.profile),before=this.kennyState;
-   const priorLevel=dinoLevel(before.feeds);
-   const prize=drawDinoReward(priorLevel,this.kennyPools,()=>this.randomDino());
-   const avatar = kennyAvatarForSkin(prize.item?.id);
-    const winterBanner=prize.item?.id==='kenny_skin_reindeer'?'kenny_winter_banner':null;
-   const next={...before,feeds:before.feeds+1};
-   const reachedLevelFive=priorLevel<5&&dinoLevel(next.feeds)===5;
-   if(priorLevel===5){next.overfeeds++;next.overTokenWins+=prize.tokens;}
+   const result=this.seasonProgress.feed(before,this.kennyPools,previous.inventory,previous.kennyWonItems,()=>this.randomDino());
+   const {priorLevel,prize,next,reachedLevelFive}=result;
    this.kennyBusy=true;this.kennyFeeding=true;this.kennyVisibleFeeds=before.feeds;this.changeDetector.markForCheck();
    const feedingAnimation=new Promise<void>(resolve=>window.setTimeout(resolve,3200));
    this.profile.tokens=this.profile.tokens-KENNY_SEASON.price+prize.tokens;
    this.profile.dinoSeasons={...(this.profile.dinoSeasons||{}),[KENNY_SEASON.id]:next};
-   if(prize.item){
-     const firstColor=!!avatar&&!previous.inventory.includes(KENNY_BLUE_SKIN.id);
-     this.profile.inventory=[...new Set([...this.profile.inventory,
-       ...(firstColor?[KENNY_BLUE_SKIN.id]:[]),prize.item.id,...(avatar?[avatar.id]:[]),...(winterBanner?[winterBanner]:[])])];
-     this.profile.kennyWonItems={...(this.profile.kennyWonItems||{}),[prize.item.id]:true,
-       ...(avatar?{[avatar.id]:true}:{})};
-   }
-   if(reachedLevelFive)this.profile.inventory=[...new Set([...this.profile.inventory,KENNY_BLUE_AVATAR.id])];
+   this.profile.inventory=result.inventory;
+   this.profile.kennyWonItems=result.won;
    this.profile.activity=[{label:'🦖 Kenny gefüttert · '+(prize.item?.name||prize.tokens+' TT'),
      date:new Date().toISOString(),amount:prize.tokens-KENNY_SEASON.price},...this.profile.activity].slice(0,30);
    const group='feed:'+KENNY_SEASON.id+':'+next.feeds;
@@ -1317,9 +1297,9 @@ export class App implements OnInit,OnDestroy {
    this.kennyBusy=false;this.changeDetector.markForCheck();
  }
  private settleKennyIfExpired():void{
-   if(!this.cloudReady)return;
+   if(!this.cloudReady||this.kennyBusy)return;
    if(this.cloudConfigured&&!this.cloudMaySave)return;
-   const result=settleDinoSeason(this.kennyState,Date.now());
+   const result=this.seasonProgress.settle(this.kennyState,Date.now());
    if(!result)return;
    this.profile.dinoSeasons={...(this.profile.dinoSeasons||{}),[KENNY_SEASON.id]:result.state};
    if(result.tokens)this.profile.tokens+=result.tokens;

@@ -22,7 +22,7 @@ export function normalizeLegacyHash(hash:string):string{
  if(value.startsWith('notification=')){const id=new URLSearchParams(value).get('notification');return id?'/?notice='+encodeURIComponent(id):'/';}
  return Object.hasOwn(LEGACY_HASHES,value.toLowerCase())?LEGACY_HASHES[value.toLowerCase()]:'/';
 }
-export function resolvePage(url:string,hasWorld:(id:string)=>boolean,hasChapter:(world:string,id:string)=>boolean,seasonId:string):PageRoute{
+export function resolvePage(url:string,hasWorld:(id:string)=>boolean,hasChapter:(world:string,id:string)=>boolean,seasonId:string|readonly string[]):PageRoute{
  const [raw,query='']=url.split('?'),path=raw.replace(/\/$/,'')||'/';
  const base:PageRoute={path:'/',view:'dashboard',title:'Dashboard',main:'dashboard',profileTab:'overview',world:null,chapter:null,category:'Alle',companionTab:'inventory',tutorial:false,requiresKenny:false,season:false,play:false};
  const page=(v:Partial<PageRoute>)=>({...base,...v});
@@ -41,7 +41,7 @@ export function resolvePage(url:string,hasWorld:(id:string)=>boolean,hasChapter:
   if(!section&&id==='skin')return resolvePage('/companions/kenny/skins',hasWorld,hasChapter,seasonId);
   return !section&&LOCKER_CATEGORIES.some(c=>c===id)?{...locker(),path,category:id}:locker();
  }
- if(area==='season')return page({path:!section&&(!id||id===seasonId)?path:'/season',view:'season',title:'Season',main:null,season:true});
+ if(area==='season')return page({path:!section&&(!id||(typeof seasonId==='string'?id===seasonId:seasonId.includes(id)))?path:'/season',view:'season',title:'Season',main:null,season:true});
  if(area==='companions'){
   if(id!=='kenny')return companion();
   const p:PageRoute={...companion(),path:'/companions/kenny',requiresKenny:true,title:'Begleiter / Kenny'};

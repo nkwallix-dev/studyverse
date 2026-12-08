@@ -36,10 +36,10 @@
 ></app-kenny-platformer>
 <div class="universe ux-shell" [attr.inert]="view==='platformer'?'':null" [class.kenny-mode]="view==='season'||view==='companion-designer'" [class.shop-mode]="view==='shop'||view==='locker'" [class.locker-mode]="view==='locker'" [class.store-mode]="view==='shop'" [class.friends-mode]="view==='friends'" [class.subject-detail-mode]="view==='subjects' && !!selectedSubject" [class.designer-mode]="view==='companion-designer'" [class.companions-mode]="view==='companions'" [attr.data-theme]="previewTheme" [attr.data-atm]="previewSlot('atm')" [attr.data-frame]="previewSlot('frame')" [attr.data-font]="previewSlot('font')" [attr.data-banner]="previewSlot('banner')" [attr.data-fx]="'none'">
   <div class="ambient a"></div><div class="ambient b"></div>
-  <aside class="sidebar" studyverseSidebar [subjectCount]="subjectsAll.length" [seasonActive]="kennyActive" [activeMain]="currentPage.main"></aside>
+  <aside class="sidebar" studyverseSidebar [subjectCount]="subjectsAll.length" [season]="currentSeason" [activeMain]="currentPage.main"></aside>
 
   <div class="workspace">
-    <header class="topbar" studyverseTopbar [routeTitle]="routeTitle" [seasonActive]="kennyActive" [level]="level" [levelProgress]="levelProgress" [tokens]="profile.tokens" [currentAvatar]="currentAvatar" [notificationsOpen]="notificationsOpen" [unreadNotifications]="unreadNotifications" (toggleNotifications)="notificationsOpen=!notificationsOpen"></header>
+    <header class="topbar" studyverseTopbar [routeTitle]="routeTitle" [season]="currentSeason" [level]="level" [levelProgress]="levelProgress" [tokens]="profile.tokens" [currentAvatar]="currentAvatar" [notificationsOpen]="notificationsOpen" [unreadNotifications]="unreadNotifications" (toggleNotifications)="notificationsOpen=!notificationsOpen"></header>
     @if (notificationsOpen) {
       @defer (when notificationsOpen) {
         <div class="notification-anchor"><app-notifications [events]="notificationEvents" [catalog]="items" [loading]="!cloudReady||cloudHydrating" [error]="notificationError" (closeRequested)="notificationsOpen=false" (markRequested)="markNotice($event)" (navigateRequested)="openNotice($event)"/></div>
@@ -95,9 +95,9 @@
               </section>
               <section class="activity-card dashboard-season" *ngIf="kennyActive || kennyPermanent">
                 <div class="dashboard-season-top"><img [src]="'kenny/skins/kenny-'+kennySkin+'-portrait.png'" alt="" /><div><small>{{kennyActive?'AKTIVE SEASON':'DAILY-VERSE'}}</small><h2>Kenny der Raptor</h2></div></div>
-                <p *ngIf="kennyActive">Season 01 · {{kennyCountdown}}</p>
+                <p *ngIf="currentSeason">Season {{currentSeason.season | number:'2.0-0'}} · {{kennyCountdown}}</p>
                 <p *ngIf="kennyPermanent">{{dailyChem.questions}}/20 Tagesfragen · {{dailyChem.boss?'Daily Boss erledigt':'Daily Boss offen'}}</p>
-                <button type="button" class="btn secondary" (click)="kennyPermanent?openKennyVerse():openDinoVerse()">{{kennyPermanent?'Kennyverse betreten':'Zur aktuellen Season'}} ↗</button>
+                <button type="button" class="btn secondary" (click)="kennyActive?openDinoVerse():openKennyVerse()">{{kennyActive?'Zur aktuellen Season':'Kennyverse betreten'}} ↗</button>
               </section>
               <section class="activity-card dashboard-recent" *ngIf="dashboardLearningActivity.length"><h2>Letzte Lernaktivitäten</h2><div class="activity" *ngFor="let a of dashboardLearningActivity"><span>✦</span>{{a.label}}</div></section>
             </aside>
@@ -535,65 +535,14 @@
         </ng-container>
 
         <ng-container *ngSwitchCase="'season'">
-          <header class="kenny-page-heading">
-            <h1 class="page-title">{{kennyActive?'Begleiter':'Dein'}} <span>{{kennyActive?'füttern.':'Begleiter.'}}</span></h1>
-            <div class="companion-kenny-back"><button type="button" (click)="openCompanions()">Meine Begleiter</button><button type="button" (click)="openKennyVerse()" aria-label="Kennyverse betreten"><span class="kennyverse-action-full">Kennyverse betreten ↗</span><span class="kennyverse-action-compact">Kennyverse ↗</span></button></div>
-          </header>
-          <section *ngIf="!kennyActive" class="season-empty"><h1>Keine aktive Season</h1><p>Deine bisherigen Belohnungen bleiben erhalten.</p><button class="btn secondary" (click)="openCompanions()">Zu meinen Begleitern</button></section>
-          <section class="kenny-page" *ngIf="kennyActive" aria-label="Kennys Dino-Season">
-            <div class="kenny-play">
-              <div class="kenny-stage" [class.kenny-feeding]="kennyFeeding" [style.--kenny-scale]="1+(kennyVisualLevel-1)*0.07">
-                <div class="kenny-sun"></div><div class="kenny-mountain left"></div><div class="kenny-mountain right"></div>
-                <div class="kenny-volcano"><i></i></div><div class="kenny-lava"></div>
-                <div class="kenny-ground"></div><div class="kenny-fern fern-left">🌿</div><div class="kenny-fern fern-right">🌿</div>
-                <div class="kenny-stage-name"><strong>KENNY</strong><span>Dein Begleiter für Data Science und Chemie</span></div>
-                <div class="kenny-landing-pad" aria-hidden="true"></div>
-                <div class="kenny-drone" aria-hidden="true"><span class="kenny-drone-rotor left"></span><span class="kenny-drone-rotor right"></span><span class="kenny-drone-body">✦</span><span class="kenny-drone-crate">🥩</span></div>
-                <span class="kenny-meat" aria-hidden="true">🥩</span>
-                <div class="kenny-sprite" role="img" aria-label="Kenny, der blaue Raptor" [attr.data-skin]="kennySkin"></div>
-                <div class="kenny-level-medal"><small>LEVEL</small><strong>{{kennyVisualLevel}}</strong><span>/ 5</span></div>
-              </div>
-              <div class="kenny-controls">
-                <div class="kenny-progress-top"><span>{{kennyLevel===5?'MAX-LEVEL ERREICHT':'NÄCHSTES LEVEL'}}</span><strong>{{kennyLevel===5?'∞ WEITERFÜTTERN':kennyRemainingFeeds===1?'NOCH 1× → LEVEL '+(kennyLevel+1):kennyRemainingFeeds+' FÜTTERUNGEN FEHLEN'}}</strong></div>
-                <div class="kenny-progress-track" role="progressbar" [attr.aria-valuenow]="kennyProgress" aria-valuemin="0" aria-valuemax="100" aria-label="Kenny-Level-Fortschritt"><i [style.width.%]="kennyProgress"></i></div>
-                <div class="kenny-action-row">
-                  <button type="button" class="kenny-feed-btn" [disabled]="!kennyCanFeed" (click)="feedKenny()"><ng-container *ngIf="kennyActive && !kennyBusy;else feedInactive"><app-cosmetic-icon id="kenny_feed_button" fallback="🥩" class="feed-icon"/> <span>Füttern · <app-cosmetic-icon id="tasty_token" fallback="🪙" class="token-icon"/> 300 TT</span></ng-container><ng-template #feedInactive>{{kennyBusy?'Kenny mampft …':'Season beendet'}}</ng-template></button>
-                  <button type="button" class="kenny-style-btn" (click)="openDinoDesigner()" aria-label="Designe deinen Dino" title="Designe deinen Dino">🖌️</button>
-                </div>
-                <p class="kenny-last-feed" *ngIf="kennyLevel<5">Level 5: Kenny bleibt dauerhaft bei dir.</p>
-                <p class="kenny-hint kenny-cashback-hint" *ngIf="kennyLevel === 5 && kennyActive">
-                  <span>✦ Max-Level! Pro weiterer Fütterung bekommst du am Saisonende 150 TT zurück.</span>
-                  <span class="kenny-cashback-status">
-                    <span>{{ kennyState.overfeeds }} weitere Fütterungen</span>
-                    <span class="kenny-cashback-divider" aria-hidden="true"> · </span>
-                    <span>Aktuell: <b>{{ kennyCashback | number }} TT</b></span>
-                  </span>
-                </p>
-                <p class="kenny-hint" *ngIf="!kennyActive && kennyPermanent">✦ Kenny bleibt für immer bei dir! Sein Kennyverse ist weiterhin über „Begleiter“ spielbar.</p>
-                <p class="kenny-hint" *ngIf="!kennyActive && !kennyPermanent">Kennys Season ist vorbei. Erhaltene Items bleiben in deinem Spind.</p>
-                <p class="kenny-hint" *ngIf="kennyPoolEmpty && kennyActive">Alle Items eingesammelt! Du kannst Kenny weiterfüttern und bekommst jetzt ausschließlich TastyTokens als Drop.</p>
-                <p class="kenny-error" *ngIf="kennyError">{{kennyError}}</p>
-              </div>
-            </div>
-            <aside class="kenny-season-summary">
-              <h2>Season 01</h2><p class="kenny-season-countdown">{{kennyCountdown}}</p>
-              <p *ngIf="kennyActive&&!kennyPermanent">Noch {{25-kennyState.feeds}} Fütterungen bis zum permanenten Begleiter.</p>
-              <app-context-help label="Season-Regeln">Eine Fütterung kostet 300 TT. Ab Level 5 bleibt Kenny dauerhaft. Jede weitere Fütterung bringt am Season-Ende 150 TT Rückerstattung. Alle bestehenden Drop-Chancen und exklusiven Gewinne findest du in der Gewinnübersicht.</app-context-help>
-              <button type="button" class="btn secondary kenny-pool-button" (click)="kennyPoolOpen=true">Mögliche Gewinne ↗</button>
-            </aside>
-            <div class="kenny-season-foot">
-              <span>✦ LEVEL 5: KENNY BLEIBT ALS BEGLEITER · SAISONENDE: URZEIT-FOSSILRAHMEN</span>
-              <span class="kenny-mobile-countdown">{{ kennyPermanent && !kennyActive ? '✦ DEIN DAUERHAFTER BEGLEITER' : '⏳ ' + kennyCountdown }}</span>
-              <button
-                type="button"
-                class="kenny-mobile-prizes"
-                aria-haspopup="dialog"
-                (click)="kennyPoolOpen = true"
-              >
-                Mögliche Gewinne ↗
-              </button>
-            </div>
-          </section>
+          <app-season-page [definition]="selectedSeason" [status]="selectedSeasonStatus"
+            [kennyState]="kennyState" [kennyLevel]="kennyLevel" [kennyVisualLevel]="kennyVisualLevel"
+            [kennyActive]="kennyActive" [kennyPresent]="kennyPresent" [kennyPermanent]="kennyPermanent"
+            [kennyCountdown]="kennyCountdown" [kennyRemainingFeeds]="kennyRemainingFeeds" [kennyProgress]="kennyProgress"
+            [kennySkin]="kennySkin" [kennyCanFeed]="kennyCanFeed" [kennyBusy]="kennyBusy" [kennyFeeding]="kennyFeeding"
+            [kennyCashback]="kennyCashback" [kennyPoolEmpty]="kennyPoolEmpty" [kennyError]="kennyError" [tokens]="profile.tokens"
+            (companionRequested)="openSeasonCompanion()" (playRequested)="openKennyVerse()" (feedRequested)="feedKenny()"
+            (designerRequested)="openDinoDesigner()" (prizesRequested)="kennyPoolOpen=true" />
         </ng-container>
 
         <ng-container *ngSwitchCase="'companion-designer'">

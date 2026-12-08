@@ -4,7 +4,7 @@
         </div>
       </div>
       <div class="top-pills">
-        <button *ngIf="seasonActive" type="button" class="top-season-link season-link" routerLink="/season" routerLinkActive="active" ariaCurrentWhenActive="page" aria-label="Dino-Verse" title="Aktuelle Season">🌋</button>
+        <button *ngIf="season as event" type="button" class="top-season-link season-link" [routerLink]="['/season',event.id]" routerLinkActive="active" ariaCurrentWhenActive="page" aria-label="Aktuelle Season" title="Aktuelle Season"><span>{{event.icon}}</span><small>S{{seasonNumber(event)}}</small></button>
         <div class="top-pill lev"><span>⚡</span> Level {{level}} <div class="tiny-track"><i [style.width.%]="levelProgress"></i></div></div>
         <button class="top-pill token" title="TastyTokens (TT)" routerLink="/shop"><app-cosmetic-icon id="tasty_token" fallback="◉" class="token-icon"/> {{tokens | number}} TT</button>
         <button type="button" class="top-friends-link" routerLink="/community" routerLinkActive="active" ariaCurrentWhenActive="page" aria-label="Freunde und Spielerliste öffnen" title="Alle Spieler anzeigen">

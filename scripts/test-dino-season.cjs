@@ -2,7 +2,11 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm'),ts=require('typescript');
 const source=fs.readFileSync('src/app/dino-season.ts','utf8');
 const compiled=ts.transpileModule(source,{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText;
-const stub={exports:{}};vm.runInNewContext(compiled,{module:stub,exports:stub.exports,Date,Math,Number,Object,Set,String,Error});
+const definition=require('../public/shared/season-registry.json');
+const registryStub={exports:{}};
+const registrySource=fs.readFileSync('src/app/features/seasons/season-registry.ts','utf8');
+vm.runInNewContext(ts.transpileModule(registrySource,{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022,esModuleInterop:true}}).outputText,{module:registryStub,exports:registryStub.exports,require:()=>definition,Date,Math,Number,Object,Set,String,Error});
+const stub={exports:{}};vm.runInNewContext(compiled,{module:stub,exports:stub.exports,require:()=>registryStub.exports,Date,Math,Number,Object,Set,String,Error});
 const d=stub.exports;
 assert.deepEqual(Array.from({length:5},(_,i)=>d.dinoLevel([0,3,8,15,25][i])),[1,2,3,4,5]);
 assert.equal(d.dinoLevel(24),4);assert.equal(d.dinoLevel(100),5);
@@ -104,7 +108,7 @@ assert(!d.kennyStaysAfterSeason({...state,feeds:24}),'24 feeds do not grant perm
 assert(d.kennyStaysAfterSeason({...state,feeds:25}),'25 feeds retain Kenny permanently');
 assert(d.hasKennyCompanion({...state,feeds:25},d.KENNY_SEASON.end+180*86400000),
  'Kennyverse stays unlocked beyond the season after reaching level 5');
-const html=fs.readFileSync('src/app/app.html','utf8'),css=fs.readFileSync('src/styles.scss','utf8');
+const html=fs.readFileSync('src/app/app.html','utf8')+fs.readFileSync('src/app/features/seasons/season-page.component.html','utf8'),css=fs.readFileSync('src/styles.scss','utf8');
 const designer=fs.readFileSync('src/app/features/dinoverse/dino-designer/dino-designer.component.html','utf8');
 const rewardOverview=fs.readFileSync('src/app/features/dinoverse/rewards/kenny-reward-overview.component.html','utf8');
 const poolDialog=fs.readFileSync('src/app/features/dinoverse/rewards/kenny-pool-dialog.component.html','utf8');
@@ -128,8 +132,9 @@ assert(appTS.includes("item.group!=='dinoSkin'&&this.owns(item)"),
  'Dino skins are not regular Shop or Inventory cosmetics');
 assert(html.includes('<app-kenny-pool-dialog')&&poolDialog.includes('kenny-pool-dialog')&&!poolDialog.includes('Ein Futter kostet 300 TT. Du erhältst'),
  'Prize dialog must no longer waste vertical room on redundant instructions');
-assert(appTS.includes('Banner, Hintergründe & Themes')&&appTS.includes('Effekte & Rahmen')&&appTS.includes('Avatare & Titel'));
-assert(appTS.includes('[...pools.event, ...pools.reindeer, ...pools.zebra]'),'Rare skins belong to Saisonexklusiv');
+const serviceSource=fs.readFileSync('src/app/features/seasons/season-progress.service.ts','utf8');
+assert(serviceSource.includes('Banner, Hintergründe & Themes')&&serviceSource.includes('Effekte & Rahmen')&&serviceSource.includes('Avatare & Titel'));
+assert(serviceSource.includes('[...pools.event,...pools.reindeer,...pools.zebra]'),'Rare skins belong to Saisonexklusiv');
 assert(html.includes('kenny-season-summary')&&html.includes('[kennyRegularExclusivesComplete]')&&
  poolDialog.includes('kenny-pool-complete-regular')&&poolDialog.includes('kenny-pool-complete-zebra')&&
  poolDialog.includes('(click)="closeRequested.emit()"'), 'Reward tiles and popup must retain parent data and close events');
@@ -168,3 +173,30 @@ assert.equal(d.isFourFrameKennyAtlas(4096,688),false);
 assert(!css.includes('kenny-reindeer-idle-frames')&&!css.includes('kenny-reindeer-feed-frames'),'Use shared animations, not special timing');
 assert(!designer.includes('Rig testen')&&!designer.includes('app-kenny-rig-preview'),'Retired rig controls must not be in the designer');
 console.log('PASS: Committed Reindeer artwork uses four poses and shared animation timing.');
+
+// Shared registry and standalone parity, including planned and exact boundaries.
+const registry=registryStub.exports;
+assert.equal(registry.SEASONS.length,1);
+assert.equal(registry.seasonStatus(d.KENNY_SEASON,d.KENNY_SEASON.start-1),'planned');
+assert.equal(registry.activeSeason(d.KENNY_SEASON.start-1),null);
+assert.equal(registry.activeSeason(d.KENNY_SEASON.end),null);
+assert.equal(registry.activeSeason(d.KENNY_SEASON.start).id,'kenny-2026');
+const access=fs.readFileSync('public/shared/kenny-access.js','utf8');
+assert.deepEqual(JSON.parse(access.match(/const SEASON=(.*);/)[1]),definition[0]);
+for(const feeds of [0,24,25,35]){
+ const window={};
+ vm.runInNewContext(access,{window,Date,Number,JSON,localStorage:{getItem:()=>JSON.stringify({dinoSeasons:{'kenny-2026':{feeds}}})}});
+ for(const now of [d.KENNY_SEASON.start-1,d.KENNY_SEASON.start,d.KENNY_SEASON.end-1,d.KENNY_SEASON.end]){
+  assert.equal(window.STUDYVERSE_KENNY_ACCESS.current(now).available,d.hasKennyCompanion({...d.freshDinoState(),feeds},now));
+ }
+}
+const serviceStub={exports:{}};
+vm.runInNewContext(ts.transpileModule(serviceSource,{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText,{module:serviceStub,exports:serviceStub.exports,require:()=>d,Date,Math,Number,Object,Set,String,Error});
+const service=new serviceStub.exports.SeasonProgressService();
+const gate={now:d.KENNY_SEASON.start,busy:false,animating:false,celebrating:false,tokens:300,ready:true,configured:true,signedIn:true,maySave:true};
+assert(service.canFeed(gate));
+for(const invalid of [{busy:true},{animating:true},{celebrating:true},{tokens:299},{ready:false},{signedIn:false},{maySave:false},{now:d.KENNY_SEASON.end},{now:d.KENNY_SEASON.start-1}])assert(!service.canFeed({...gate,...invalid}));
+const feed=service.feed({...d.freshDinoState(),feeds:24},pool,[],{},()=>.995);
+assert.equal(feed.next.feeds,25);assert(feed.reachedLevelFive);assert(feed.inventory.includes('kenny_avatar'));
+assert.equal(feed.prize.tokens,1000);
+console.log('PASS: registry, shared access parity, feed gates and pure reward service');

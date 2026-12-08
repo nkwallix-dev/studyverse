@@ -1,11 +1,10 @@
 import type {ShopItem} from './shop-items';
 
-export const KENNY_SEASON={
-  id:'kenny-2026',name:'Kenny',season:1,price:300,
-  start:Date.parse('2026-11-14T00:00:00+01:00'),
-  end:Date.parse('2027-01-14T00:00:00+01:00')
-} as const;
-export const KENNY_THRESHOLDS=[0,3,8,15,25] as const;
+import { SEASONS, seasonStatus, seasonCountdown } from './features/seasons/season-registry';
+const definition=SEASONS.find(s=>s.ruleStrategy==='kenny-feeding')!;
+const mechanics=definition.mechanics!;
+export const KENNY_SEASON={...definition,price:mechanics.price} as const;
+export const KENNY_THRESHOLDS=mechanics.thresholds;
 export type DinoTier='small'|'medium'|'large'|'event'|'zebra'|'reindeer'|'token100'|'token500'|'token1000';
 export const KENNY_ODDS:ReadonlyArray<Readonly<Record<DinoTier,number>>>=[
   // Zebra is inaccessible at Levels 1–3, then has a fixed 0.5% roll
@@ -83,7 +82,7 @@ export function normalizeDinoState(value:unknown):DinoSeasonState{
   const feeds=count(data['feeds']);
   const skin=['blue','pink','green','red','zebra','reindeer'].includes(String(data['skin']))?data['skin'] as DinoSeasonState['skin']:'blue';
   // Every feed beyond the 25th is eligible, including feeds saved by older clients.
-  return {feeds,overfeeds:Math.max(0,feeds-25),
+  return {feeds,overfeeds:Math.max(0,feeds-KENNY_THRESHOLDS[4]),
     overTokenWins:count(data['overTokenWins']),skin,settled:data['settled']===true,
     settlement:count(data['settlement'])};
 }
@@ -92,7 +91,7 @@ export function dinoLevel(feeds:number):number{
   return 1;
 }
 export function nextDinoLevel(feeds:number):number{return KENNY_THRESHOLDS[Math.min(4,dinoLevel(feeds))];}
-export function isKennyActive(now:number):boolean{return now>=KENNY_SEASON.start&&now<KENNY_SEASON.end;}
+export function isKennyActive(now:number):boolean{return seasonStatus(KENNY_SEASON,now)==='active';}
 /** During the season every player can explore Kennyverse. Level 5 permanently
  * retains Kenny as a companion (and keeps his daily Verse open afterwards).
  * A retired sub-level-5 dinosaur is not available as a companion, but all
@@ -106,14 +105,9 @@ export function kennyStaysAfterSeason(state:DinoSeasonState):boolean{
 }
 
 export function cashbackDue(state:DinoSeasonState):number{
-  return Math.floor(state.overfeeds*KENNY_SEASON.price/2);
+  return Math.floor(state.overfeeds*KENNY_SEASON.price*mechanics.cashbackRate);
 }
-export function kennyCountdown(now:number):string{
-  if(now>=KENNY_SEASON.end)return 'Season beendet';
-  const minutes=Math.ceil((KENNY_SEASON.end-now)/60000);
-  const days=Math.floor(minutes/1440),hours=Math.floor((minutes%1440)/60);
-  return days?`${days} Tage · ${hours} Std.`:`${hours} Std. · ${minutes%60} Min.`;
-}
+export function kennyCountdown(now:number):string{return seasonCountdown(KENNY_SEASON,now);}
 export function eligibleDinoItems(items:ShopItem[],owned:Set<string>):Record<'small'|'medium'|'large'|'event'|'zebra'|'reindeer',ShopItem[]>{
   const regular=items.filter(item=>(item.drop==='nawi-test-01'||item.drop==='dsai-test-01')
     &&!(item.group==='title'&&item.requirement?.metric==='boss'&&item.requirement.value===100));
