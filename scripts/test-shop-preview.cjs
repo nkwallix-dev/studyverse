@@ -11,7 +11,7 @@ const preview=h.slice(h.indexOf('class="store-detail shop-preview-modal"'),h.ind
 assert(t.includes("get shopUnowned()")&&t.includes("i.cost>0")&&t.includes("!this.owns(i)"),'Only unowned regular paid catalog items');
 assert(t.includes("shopMode==='discover'||this.isUnlocked(i)"),'Buyable and Discover differ by unlock, not funds');
 assert(h.includes('class="store-filters"')&&h.includes('resetShopFilters()'),'Optional resettable filters');
-assert(t.includes('this.profile.tokens>=item.cost')&&t.includes('buyShopItem(item:ShopItem){if(this.canShopBuy(item))'),'Purchase rechecks affordability and ownership');
+assert(t.includes('this.profile.tokens>=item.cost')&&t.includes('const offer=this.shopUnowned.find(i=>i.id===item.id)')&&t.includes('if(!offer||!this.canShopBuy(offer))return;')&&t.includes('this.purchaseCosmetic(offer)'),'Purchase rechecks affordability and ownership');
 
 
 // Kawaii has a vivid pink palette in the dashboard and all three trainer worlds.

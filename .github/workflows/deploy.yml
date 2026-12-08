@@ -61,7 +61,9 @@ jobs:
 
       - name: Test structural route model and legacy aliases
         if: ${{ !cancelled() && steps.dependencies.outcome == 'success' }}
-        run: node scripts/test-structural-routes.cjs
+        run: |
+          node scripts/test-structural-routes.cjs
+          node scripts/test-locker.cjs
 
       - name: Test live cosmetics preview and locked learning worlds
         if: ${{ !cancelled() && steps.dependencies.outcome == 'success' }}

@@ -530,10 +530,15 @@ async function main(){
     await comparisonContext.route(/https:\/\/fonts\.(googleapis|gstatic)\.com\//, (route) => route.abort());
     const comparisonPage = await comparisonContext.newPage();
     await comparisonPage.addInitScript((inventory) => {
+      if(sessionStorage.getItem('locker-phase5-seeded'))return;
+      sessionStorage.setItem('locker-phase5-seeded','1');
       localStorage.setItem('studyverse_import_prompt_seen_v1', '1');
       localStorage.setItem('studyverse_profile_v1', JSON.stringify({
-        xp: 0, tokens: 5000, nickname: 'PreviewTester', inventory,
+        xp: 0, tokens: 5000, nickname: 'PreviewTester', inventory:[...new Set([...inventory,'kenny_skin_pink','kenny_avatar_pink','kenny_volcano_banner','kenny_winter_banner'])],
+        dinoSeasons:{'kenny-2026':{feeds:25,skin:'pink',settled:false,settlement:0}},
+        companions:{version:1,pickups:Object.fromEntries(Array.from({length:50},(_,i)=>['locker_horn_'+i,'triceratops-horns'])),equippedSlots:{offense:'triceratops-horns',defense:null}},
         equipped: {
+          dinoSkin:'pink',
           title: 'kenny_pangea_title', font: 'velvet_voltage', avatar: 'kenny_avatar_pink',
           theme: 'sakura', banner: 'pink_paradise', frame: 'neural', atm: 'dots', fx: 'pulse_rings',
         },
@@ -593,6 +598,9 @@ async function main(){
       assert.equal(await comparisonPage.locator('.locker-preview .locker-action.primary').count(),0);
       assert.deepEqual(saved.inventory,baseline.inventory);
       assert.equal(saved.tokens,baseline.tokens);
+      assert.equal(saved.xp,baseline.xp);
+      assert.deepEqual(saved.dinoSeasons,baseline.dinoSeasons,'Player cosmetic equip must not modify legacy season skin');
+      assert.deepEqual(saved.companions,baseline.companions,'Player cosmetic equip must not modify companion gear/ledger');
       if(width===390)await comparisonPage.screenshot({path:path.join(screenshots,'spind-'+group+'-390.png')});
       await comparisonPage.locator('.locker-back').click();
       await comparisonPage.locator('.locker-grid [data-slot="'+group+'"]').click();
@@ -605,8 +613,48 @@ async function main(){
         await comparisonPage.waitForFunction(()=>{const nodes=[...document.querySelectorAll('.locker-choice')];return nodes.length>0&&nodes.every(n=>n.getAttribute('data-exclusive')==='false');});
         assert((await cards.evaluateAll(nodes=>nodes.map(n=>n.dataset.exclusive))).every(value=>value==='false'),'Only nonexclusive items on learning page');
       }
+      if(width===390){
+        const defaults={avatar:'🧪',title:'',theme:'base',banner:'default',atm:'none',fx:'none',frame:'none',font:'standard'};
+        await card.click();
+        await card.locator('.equipped-status').waitFor({state:'hidden'});
+        const removed=await comparisonPage.evaluate(()=>JSON.parse(localStorage.getItem('studyverse_profile_v1')));
+        assert.equal(removed.equipped[group],defaults[group],'Unequip returns to the original default: '+group);
+        await card.click();await card.locator('.equipped-status').waitFor();
+        const restored=await comparisonPage.evaluate(()=>JSON.parse(localStorage.getItem('studyverse_profile_v1')));
+        assert.deepEqual(restored.equipped,saved.equipped);
+        assert.equal(restored.tokens,baseline.tokens);assert.equal(restored.xp,baseline.xp);assert.deepEqual(restored.inventory,baseline.inventory);
+      }
       if(group==='banner')assert(await cards.evaluateAll(nodes=>nodes.every(n=>{const el=n.querySelector('.item-name');return getComputedStyle(el).whiteSpace==='nowrap'&&el.scrollWidth<=el.clientWidth+1;})),'Full banner name on one line');
       await comparisonPage.locator('.locker-back').click();
+    }
+    const beforeReload=await comparisonPage.evaluate(()=>JSON.parse(localStorage.getItem('studyverse_profile_v1')));
+    if(width===390){
+      await comparisonPage.goto(base+'#/locker/avatar?item=kenny_avatar_pink');
+      await comparisonPage.locator('.locker-choice.selected[data-item="kenny_avatar_pink"]').waitFor();
+      const afterLink=await comparisonPage.evaluate(()=>JSON.parse(localStorage.getItem('studyverse_profile_v1')));
+      assert.deepEqual(afterLink.equipped,beforeReload.equipped,'Item notification route is preview-only');
+      assert.equal(await comparisonPage.locator('.locker-choice[data-category="dinoSkin"]').count(),0);
+      await comparisonPage.goto(base+'#/locker/banner?item=kenny_winter_banner');
+      await comparisonPage.locator('.locker-choice.selected[data-item="kenny_winter_banner"]').waitFor();
+      await comparisonPage.locator('.locker-choice[data-item="kenny_volcano_banner"]').waitFor();
+      await comparisonPage.goto(base+'#/locker/skin');
+      await comparisonPage.waitForURL('**/#/companions/kenny/skins');
+      await comparisonPage.locator('.dino-designer-skin-grid button').filter({hasText:'Kenny Pink'}).waitFor();
+      for(const slot of ['offense','defense']){
+        await comparisonPage.goto(base+'#/locker/'+slot);
+        await comparisonPage.waitForURL('**/#/companions/kenny/equipment');
+        await comparisonPage.locator('.start-loadout').waitFor();
+      }
+      for(const alias of ['#inventory','#inventar','#spind']){
+        await comparisonPage.goto(base+alias);
+        await comparisonPage.waitForURL('**/#/locker');await comparisonPage.locator('.locker-grid').waitFor();
+      }
+      await comparisonPage.reload();
+      await comparisonPage.locator('.locker-grid').waitFor();
+      const afterReload=await comparisonPage.evaluate(()=>JSON.parse(localStorage.getItem('studyverse_profile_v1')));
+      for(const key of ['equipped','inventory','dinoSeasons','companions','xp','tokens'])assert.deepEqual(afterReload[key],beforeReload[key],'Reload preserves '+key);
+      const shell=await comparisonPage.locator('.universe.ux-shell').evaluate(el=>({theme:el.dataset.theme,frame:el.dataset.frame,font:el.dataset.font}));
+      for(const key of ['theme','frame','font'])assert.equal(shell[key],beforeReload.equipped[key]);
     }
     await check(comparisonPage, 'Velvet Voltage inventory ' + width);
     await comparisonContext.close();

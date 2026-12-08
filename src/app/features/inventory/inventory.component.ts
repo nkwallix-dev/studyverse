@@ -48,6 +48,7 @@ export class InventoryComponent implements OnChanges {
   category = '';
   selectedId = '';
   private choiceOrder: string[] = [];
+  private pendingInitialItem = '';
   collectionFilter: 'learning' | 'exclusive' = 'learning';
 
   isExclusive(card: InventoryCard): boolean {
@@ -55,7 +56,7 @@ export class InventoryComponent implements OnChanges {
   }
 
   setCollectionFilter(filter: 'learning' | 'exclusive'): void {
-    this.collectionFilter = filter;
+    this.pendingInitialItem='';this.collectionFilter = filter;
   }
 
   get visibleCards() {
@@ -66,20 +67,25 @@ export class InventoryComponent implements OnChanges {
       const group = this.initialCategory;
       if (isPlayerCosmeticSlot(group)) {
         this.open(group, false);
-        if (this.initialItem) {
-          const card = this.categoryCards.find(c => c.item.id === this.initialItem);
-          if (card) {
-            this.selectedId = card.item.id;
-            this.collectionFilter = this.isExclusive(card) ? 'exclusive' : 'learning';
-          }
-        }
+        this.pendingInitialItem=this.initialItem;
+        this.applyInitialItem();
       } else {
         this.back(false);
       }
     }
     if (this.category && changes['cards']) {
       this.refreshChoiceOrder();
+      this.applyInitialItem();
     }
+  }
+
+  private applyInitialItem():void{
+    if(!this.pendingInitialItem)return;
+    const card=this.categoryCards.find(c=>c.item.id===this.pendingInitialItem);
+    if(!card)return;
+    this.pendingInitialItem='';
+    this.selectedId=card.item.id;
+    this.collectionFilter=this.isExclusive(card)?'exclusive':'learning';
   }
 
   private refreshChoiceOrder(): void {
@@ -104,21 +110,20 @@ export class InventoryComponent implements OnChanges {
   equipped(group: string) { return this.cards.find(card => card.item.group === group && card.equipped); }
   open(group: string, notify = true): void {
     if(!isPlayerCosmeticSlot(group))return;
-    this.category = group;
+    this.pendingInitialItem='';this.category = group;
     this.collectionFilter = 'learning';
     this.choiceOrder = [];
     this.refreshChoiceOrder();
     this.selectedId = this.equipped(group)?.item.id || '';
-    const equipped = this.candidate;
-    if(equipped && this.isExclusive(equipped)) this.collectionFilter='exclusive';
+
     if(notify)this.categoryRequested.emit(group);
   }
   choose(card: InventoryCard): void {
     if(!isPlayerCosmeticSlot(card.item.group)||card.item.group!==this.category||!this.categoryCards.some(c=>c.item.id===card.item.id))return;
-    this.selectedId = card.equipped ? '' : card.item.id;
+    this.pendingInitialItem='';this.selectedId = card.equipped ? '' : card.item.id;
     this.equipmentRequested.emit(card.item);
   }
-  back(notify = true): void { this.category = ''; this.selectedId = ''; this.choiceOrder = []; this.collectionFilter = 'learning'; if(notify)this.categoryRequested.emit(''); }
+  back(notify = true): void { this.pendingInitialItem=''; this.category = ''; this.selectedId = ''; this.choiceOrder = []; this.collectionFilter = 'learning'; if(notify)this.categoryRequested.emit(''); }
   value(group: string): string {
     const item = this.candidate?.item;
     return item?.group === group && group !== 'avatar' ? item.equip || item.id : this.equipment[group] || this.defaults[group] || 'none';

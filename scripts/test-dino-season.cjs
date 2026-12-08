@@ -128,7 +128,8 @@ assert(html.includes('kenny-action-row')&&html.includes('kenny-style-btn')&&
  html.includes('<app-dino-designer')&&html.includes('(skinSelected)="setKennySkin($event)"')&&
  designer.includes('let skin of ownedSkins')&&designer.includes('(click)="skinSelected.emit(selected)"'),
  'Dino Designer must be accessible beside the feeding button and show attainable skins');
-assert(appTS.includes("item.group!=='dinoSkin'&&this.owns(item)"),
+const equipSource=fs.readFileSync('src/app/features/inventory/cosmetic-equip.service.ts','utf8');
+assert(appTS.includes('ownedPlayerCosmetics([...this.items,...LEGACY_OWNED_ITEMS]')&&appTS.includes('i.cost>0&&isPlayerCosmeticSlot(i.group)')&&equipSource.includes('!isPlayerCosmeticSlot(item.group)'),
  'Dino skins are not regular Shop or Inventory cosmetics');
 assert(html.includes('<app-kenny-pool-dialog')&&poolDialog.includes('kenny-pool-dialog')&&!poolDialog.includes('Ein Futter kostet 300 TT. Du erhältst'),
  'Prize dialog must no longer waste vertical room on redundant instructions');
