@@ -18,6 +18,9 @@ for(const trainer of TRAINERS){
 }
 assert.equal(packagesForWorld(TRAINERS,'nawi').length,2);
 assert.equal(packagesForWorld(TRAINERS,'dbi').length,0);
+const net=TRAINERS.find(t=>t.id==='nscs-smue-02');
+assert.equal(net.examDate,'2026-12-09');assert.equal(packageKindLabel(learningPackageMetadata(net).kind),'SMÜ');
+assert.equal(net.saveKey,'netverse_smue02_v1');assert(learningChapter(net).modes.includes('Baukasten'));
 const maths=TRAINERS.find(t=>t.id==='maths-sa-01');
 assert.equal(learningPackageMetadata(maths).kind,'schoolwork');
 assert(packagesForWorld(TRAINERS,'mat').includes(maths),'Past exams must remain available');
@@ -35,7 +38,8 @@ for(const trainer of TRAINERS){const source=fs.readFileSync('public/'+trainer.pa
 // Actual ordering/filter semantics, including a future registered subject.
 const ordered=orderLearningWorlds(SUBJECTS,TRAINERS);
 assert.deepEqual(ordered.slice(0,5).map(s=>s.id),['nawi','dsai','pos','mat','wmc']);
-assert(ordered.slice(5).every(s=>!hasLearningWorld(TRAINERS,s.id)));
+assert.equal(ordered[5].id,'nscs');
+assert(ordered.slice(6).every(s=>!hasLearningWorld(TRAINERS,s.id)));
 assert.deepEqual(filterLearningWorlds(ordered,'Alle',' sharpverse ').map(s=>s.id),['pos']);
 assert.deepEqual(filterLearningWorlds(ordered,'Naturwissenschaften','chemverse').map(s=>s.id),['nawi']);
 assert.equal(filterLearningWorlds(ordered,'Wirtschaft','chemverse').length,0);
@@ -50,3 +54,5 @@ assert.equal(cosmeticNameSuffix({id:'example',name:'Pixel-Schrift',group:'font'}
 assert.equal(cosmeticNameSuffix({id:'kenny_avatar_pink',name:'Kenny Pink',group:'avatar'}),'');
 assert.equal(cosmeticNameSuffix({id:'example',name:'Gold Rahmen',group:'frame'}),'');
 console.log('PASS: shared learning availability/order/search and presentation-only cosmetic labels.');
+
+require('./test-netverse.cjs');

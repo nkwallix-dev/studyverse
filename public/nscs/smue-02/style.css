@@ -112,3 +112,6 @@ footer{padding:7px 25px;min-height:29px;flex:0 0 auto}
 .net-questions details{border-bottom:1px solid var(--border);padding:8px 0}
 .net-card-gap{margin:12px 0}.net-status{min-height:1em}.net-source{overflow-wrap:anywhere}
 @media(max-width:640px){.net-flow{flex-direction:column}.net-node{flex-basis:auto}.net-arrow{transform:rotate(90deg)}.net-boss img{width:90px}}
+
+.net-sketch-scroll{overflow:auto;max-width:100%;margin:16px 0;background-color:#0b1c2e;background-image:linear-gradient(#54d9f50c 1px,transparent 1px),linear-gradient(90deg,#54d9f50c 1px,transparent 1px);background-size:24px 24px;border:1px solid #286480;border-radius:12px;padding:8px}
+.net-sketch{width:100%;min-width:660px;display:block;font:600 16px system-ui,sans-serif;fill:#e7faff}.net-sketch .sk-box{fill:#122c42;stroke:#54d9f5;stroke-width:2}.net-sketch .sk-cloud{fill:#163f58;stroke:#7be6ff}.net-sketch .sk-small{font-size:12px;fill:#a3c6d9}.net-sketch .sk-link,.net-sketch .sk-dash{fill:none;stroke:#54d9f5;stroke-width:3}.net-sketch .sk-dash{stroke-dasharray:7 5}.net-sketch .sk-linktext{font-size:13px;fill:#9beeff;paint-order:stroke;stroke:#0b1c2e;stroke-width:4px;stroke-linejoin:round}

@@ -81,7 +81,12 @@ assert.equal(maths.length,14);
 assert(maths.every(line=>line.includes(",requirement:")));
 const chem2=allItems.filter(line=>line.includes("drop:'nawi-test-02'"));
 assert.equal(chem2.length,1);assert(chem2[0].includes("id:'chem_fossil_title'")&&chem2[0].includes("metric:'fossilQuiz',value:37"));
-const items=allItems.filter(line=>!seasonal.includes(line)&&!maths.includes(line)&&!chem2.includes(line));
+const net=allItems.filter(line=>line.includes("drop:'nscs-smue-02'"));
+assert.equal(net.length,4,'NetVerse contributes exactly four cosmetics');
+assert.deepEqual(net.map(line=>line.match(/group:'([^']+)'/)[1]).sort(),['avatar','frame','theme','title']);
+assert(net.every(line=>line.includes(',requirement:')&&!/,level:\d+/.test(line)),'NetVerse must use learning-only gates');
+assert(net.find(line=>line.includes("id:'net_professor'")).includes("metric:'boss',value:100"),'Professor Fuxreiter is a perfect boss reward');
+const items=allItems.filter(line=>!seasonal.includes(line)&&!maths.includes(line)&&!chem2.includes(line)&&!net.includes(line));
 assert.equal(items.length,86,'Exactly six discontinued cosmetics are retired and three new Sharpverse cosmetics added');
 let global=0,chem=0,dsai=0,sharp=0;
 for(const item of items){

@@ -40,7 +40,8 @@ console.log('PASS: routing model, aliases, invalid IDs, five destinations and se
 const path=require('node:path');
 const registry=sourceFor('src/app/trainer-registry.ts');
 const trainers=[...registry.matchAll(/\bpath:\s*'([^']+\/index\.html)'/g)].map(m=>m[1]);
-assert.equal(trainers.length,6,'All six current trainers remain registered');
+assert.equal(trainers.length,7,'All seven current trainers remain registered');
+assert(trainers.includes('nscs/smue-02/index.html'));
 for(const trainer of trainers)assert(fs.existsSync(path.join('public',trainer)),trainer+' entry missing');
 const legacySources=[...trainers.map(p=>'public/'+p),'public/daily/app.js','public/kennyverse/index.html','public/pos/pa-01/app.js'];
 for(const p of legacySources){
@@ -53,7 +54,7 @@ for(const p of legacySources){
 assert(sourceFor('public/daily/index.html').includes("../kennyverse/index.html'+location.search+location.hash"));
 assert(sourceFor('public/daily/app.js').includes('?kenny-panel=designer'));
 assert(sourceFor('public/shared/notifications.js').includes("'#notification='+encodeURIComponent(event.id)"));
-console.log('PASS: six trainer entry points, standalone return aliases, daily redirect and panel/notification entry points');
+console.log('PASS: seven trainer entry points, standalone return aliases, daily redirect and panel/notification entry points');
 
 assert.equal(resolve('/companions/kenny/equipment').companionSection,'equipment');
 assert.equal(resolve('/companions/kenny/skills').companionSection,'skills');
