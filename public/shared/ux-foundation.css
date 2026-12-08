@@ -141,7 +141,7 @@
 .ux-shell .profile-view .own-profile-banner{margin:0 -14px 8px}
 
 /* Phase 3: dashboard is a starting point, not a second profile. */
-.ux-shell .dashboard-view>.hero{margin:8px 0 12px}
+
 .ux-shell .dashboard-actions{display:grid;grid-template-columns:minmax(0,1fr);align-content:start;gap:12px}
 .ux-shell .dashboard-actions>.activity-card{height:auto;grid-column:auto;padding:12px;gap:8px}
 .ux-shell .dashboard-actions h2{font-size:var(--ux-section-size,20px);line-height:1.2;margin:0}
@@ -156,16 +156,16 @@
 .ux-shell .dashboard-actions .activity{font-size:12px;padding:5px 0;overflow-wrap:anywhere}
 .ux-shell .dashboard-actions .btn{min-height:36px;font-size:12px;padding:7px 10px}
 @media(min-width:1001px){
- .universe.ux-shell .dashboard-view>.dashboard-grid{grid-template-columns:minmax(0,1.8fr) minmax(225px,1fr);align-items:start;gap:var(--ux-gap,12px)}
- .universe.ux-shell .dashboard-view .tiles{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
- .universe.ux-shell .dashboard-view .subject-card{min-height:100px;padding:12px}
- .universe.ux-shell .dashboard-view .section-heading{margin:0 0 10px}
+ 
+ 
+ 
+ 
  .universe.ux-shell .dashboard-view .hero{min-height:0}
  .universe.ux-shell .dashboard-view .hero h1{margin:4px 0 8px}
 }
 @media(min-width:1001px) and (max-height:780px){
  .universe.ux-shell .dashboard-view .hero{padding-block:14px}
- .universe.ux-shell .dashboard-view .subject-card{min-height:90px;padding:9px}
+ 
  .ux-shell .dashboard-actions>.activity-card{padding:9px;gap:5px}
  .ux-shell .dashboard-resume-row{padding:5px 8px}
 }
@@ -271,12 +271,12 @@
  .ux-shell .store-detail .shop-frame-card small{font-size:8px;margin-top:1px}
 }
 @media(min-width:1001px){
- .universe.ux-shell .dashboard-view>.dashboard-grid{display:block;margin:0;min-height:0}
+ 
  .universe.ux-shell .dashboard-actions{grid-template-columns:repeat(auto-fit,minmax(220px,1fr));align-items:start;gap:10px}
- .universe.ux-shell .dashboard-view>.hero{min-height:0;height:auto;padding:clamp(12px,2.5dvh,24px) 24px;margin:5px 0 10px}
- .universe.ux-shell .dashboard-view>.hero h1{font-size:clamp(24px,4dvh,40px)}
+ 
+ 
 }
-@media(max-width:1000px){.universe.ux-shell .dashboard-view>.dashboard-grid{display:block;margin:0}.ux-shell .dashboard-actions{gap:8px}}
+@media(max-width:1000px){.ux-shell .dashboard-actions{gap:8px}}
 /* Native modal provides Escape, focus containment and restores trigger focus. */
 .ux-help-trigger{display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:5px 10px;border:1px solid var(--border);border-radius:10px;background:var(--card2);color:var(--text);font:inherit;font-weight:700;cursor:pointer}
 .ux-help-dialog{box-sizing:border-box;width:min(460px,calc(100vw - 28px));max-height:calc(100dvh - 28px);overflow:auto;border:1px solid var(--border);border-radius:16px;background:var(--card);color:var(--text);padding:18px;box-shadow:0 18px 60px #0008}
@@ -286,7 +286,7 @@
 .ux-help-dialog .ux-help-close{border:1px solid var(--border);border-radius:9px;background:var(--card2);color:var(--text);width:34px;height:34px;flex:none;cursor:pointer}
 .ux-help-dialog .ux-help-content{max-width:none;padding:0;line-height:1.6;font-size:14px}
 
-.ux-shell .dashboard-view>.dashboard-grid{min-height:1px}
+
 
 /* A long history must scroll, never compress its rows into the available height. */
 .notification-panel .notification-list > *{flex:0 0 auto;min-width:0}

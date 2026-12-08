@@ -52,8 +52,12 @@
     >
       <ng-container [ngSwitch]="view === 'profile' && profileTab === 'achievements' ? 'achievements' : view">
         <ng-container *ngSwitchCase="'dashboard'">
-          <app-dashboard-page [model]="dashboard" (learningRequested)="go('subjects')" (trainerRequested)="openTrainer($event)"
-            (missionRequested)="openDashboardMission($event)" (seasonRequested)="openDashboardSeason($event)" (newsRequested)="openDashboardNews($event)" />
+          @defer (on immediate) {
+            <app-dashboard-page [model]="dashboard" (learningRequested)="go('subjects')" (trainerRequested)="openTrainer($event)"
+              (missionRequested)="openDashboardMission($event)" (seasonRequested)="openDashboardSeason($event)" (newsRequested)="openDashboardNews($event)" />
+          } @placeholder {
+            <p role="status">Dashboard wird geladen …</p>
+          }
         </ng-container>
 
         <ng-container *ngSwitchCase="'companion-equipment'">
@@ -65,9 +69,11 @@
           <section class="season-empty" *ngIf="cloudReady&&kennyPresent"><h1 class="page-title">Kennyverse.</h1><p>Missionen, Expeditionen und Forschung in Kennys Spielwelt.</p><button class="btn primary" (click)="openGameplayEntry()">Kennyverse betreten ↗</button><button class="btn secondary" (click)="openCompanion('kenny')">← Zu Kenny</button></section>
         </ng-container>
         <ng-container *ngSwitchCase="'companions'">
-          <app-companion-hub [cards]="companionCards" [selectedId]="currentPage.companionId" [season]="currentSeason" [play]="currentPage.play"
-            (selectRequested)="openCompanion($event)" (backRequested)="openCompanions()" (sectionRequested)="openCompanionSection($event)"
-            (playRequested)="playCompanion($event)" (expeditionRequested)="playCompanionExpedition($event)" (seasonRequested)="openSeason()" />
+          @defer (on immediate) {
+            <app-companion-hub [cards]="companionCards" [selectedId]="currentPage.companionId" [season]="currentSeason" [play]="currentPage.play"
+              (selectRequested)="openCompanion($event)" (backRequested)="openCompanions()" (sectionRequested)="openCompanionSection($event)"
+              (playRequested)="playCompanion($event)" (expeditionRequested)="playCompanionExpedition($event)" (seasonRequested)="openSeason()" />
+          } @placeholder { <p role="status">Wird geladen …</p> }
         </ng-container>
 
         <ng-container *ngSwitchCase="'subjects'">
@@ -450,14 +456,16 @@
         </ng-container>
 
         <ng-container *ngSwitchCase="'season'">
-          <app-season-page [definition]="selectedSeason" [status]="selectedSeasonStatus"
-            [kennyState]="kennyState" [kennyLevel]="kennyLevel" [kennyVisualLevel]="kennyVisualLevel"
-            [kennyActive]="selectedSeasonStatus==='active'&&selectedSeason?.ruleStrategy==='kenny-feeding'" [kennyPresent]="kennyPresent" [kennyPermanent]="kennyPermanent"
-            [kennyCountdown]="kennyCountdown" [kennyRemainingFeeds]="kennyRemainingFeeds" [kennyProgress]="kennyProgress"
-            [kennySkin]="kennySkin" [kennyCanFeed]="kennyCanFeed" [kennyBusy]="kennyBusy" [kennyFeeding]="kennyFeeding"
-            [kennyCashback]="kennyCashback" [kennyPoolEmpty]="kennyPoolEmpty" [kennyError]="kennyError" [tokens]="profile.tokens"
-            (companionRequested)="openSeasonCompanion()" (playRequested)="openKennyVerse()" (feedRequested)="feedKenny()"
-            (designerRequested)="openDinoDesigner()" (prizesRequested)="kennyPoolOpen=true" />
+          @defer (on immediate) {
+            <app-season-page [definition]="selectedSeason" [status]="selectedSeasonStatus"
+              [kennyState]="kennyState" [kennyLevel]="kennyLevel" [kennyVisualLevel]="kennyVisualLevel"
+              [kennyActive]="selectedSeasonStatus==='active'&&selectedSeason?.ruleStrategy==='kenny-feeding'" [kennyPresent]="kennyPresent" [kennyPermanent]="kennyPermanent"
+              [kennyCountdown]="kennyCountdown" [kennyRemainingFeeds]="kennyRemainingFeeds" [kennyProgress]="kennyProgress"
+              [kennySkin]="kennySkin" [kennyCanFeed]="kennyCanFeed" [kennyBusy]="kennyBusy" [kennyFeeding]="kennyFeeding"
+              [kennyCashback]="kennyCashback" [kennyPoolEmpty]="kennyPoolEmpty" [kennyError]="kennyError" [tokens]="profile.tokens"
+              (companionRequested)="openSeasonCompanion()" (playRequested)="openKennyVerse()" (feedRequested)="feedKenny()"
+              (designerRequested)="openDinoDesigner()" (prizesRequested)="kennyPoolOpen=true" />
+          } @placeholder { <p role="status">Wird geladen …</p> }
         </ng-container>
 
         <ng-container *ngSwitchCase="'companion-designer'">
