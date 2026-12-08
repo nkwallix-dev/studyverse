@@ -4,7 +4,7 @@ export type ProfileTab='overview'|'achievements'|'settings';
 export type MainDestination='dashboard'|'learning'|'shop'|'locker'|'companions';
 export interface PageRoute {
  path:string; view:View; title:string; main:MainDestination|null; profileTab:ProfileTab;
- world:string|null; chapter:string|null; category:string; companionTab:'inventory'|'achievements'; tutorial:boolean; requiresKenny:boolean; season:boolean; play:boolean;
+ world:string|null; chapter:string|null; category:string; companionTab:'inventory'|'achievements'; tutorial:boolean; companionId:string|null; companionSection:'equipment'|'skills'|'achievements'|'skins'|null; season:boolean; play:boolean;
 }
 export const LEGACY_HASHES:Readonly<Record<string,string>>={
  dashboard:'/',home:'/',subjects:'/learning',learning:'/learning',shop:'/shop',inventory:'/locker',inventar:'/locker',spind:'/locker',locker:'/locker',
@@ -22,9 +22,9 @@ export function normalizeLegacyHash(hash:string):string{
  if(value.startsWith('notification=')){const id=new URLSearchParams(value).get('notification');return id?'/?notice='+encodeURIComponent(id):'/';}
  return Object.hasOwn(LEGACY_HASHES,value.toLowerCase())?LEGACY_HASHES[value.toLowerCase()]:'/';
 }
-export function resolvePage(url:string,hasWorld:(id:string)=>boolean,hasChapter:(world:string,id:string)=>boolean,seasonId:string|readonly string[]):PageRoute{
+export function resolvePage(url:string,hasWorld:(id:string)=>boolean,hasChapter:(world:string,id:string)=>boolean,seasonId:string|readonly string[],hasCompanion:(id:string)=>boolean=id=>id==='kenny'):PageRoute{
  const [raw,query='']=url.split('?'),path=raw.replace(/\/$/,'')||'/';
- const base:PageRoute={path:'/',view:'dashboard',title:'Dashboard',main:'dashboard',profileTab:'overview',world:null,chapter:null,category:'Alle',companionTab:'inventory',tutorial:false,requiresKenny:false,season:false,play:false};
+ const base:PageRoute={path:'/',view:'dashboard',title:'Dashboard',main:'dashboard',profileTab:'overview',world:null,chapter:null,category:'Alle',companionTab:'inventory',tutorial:false,companionId:null,companionSection:null,season:false,play:false};
  const page=(v:Partial<PageRoute>)=>({...base,...v});
  const learning=()=>page({path:'/learning',view:'subjects',title:'Lernwelten',main:'learning'});
  const companion=()=>page({path:'/companions',view:'companions',title:'Begleiter',main:'companions'});
@@ -38,20 +38,20 @@ export function resolvePage(url:string,hasWorld:(id:string)=>boolean,hasChapter:
  }
  if(path==='/shop')return page({path,view:'shop',title:'Item-Shop',main:'shop'});
  if(area==='locker'){
-  if(!section&&id==='skin')return resolvePage('/companions/kenny/skins',hasWorld,hasChapter,seasonId);
+  if(!section&&id==='skin')return resolvePage('/companions/kenny/skins',hasWorld,hasChapter,seasonId,hasCompanion);
   return !section&&LOCKER_CATEGORIES.some(c=>c===id)?{...locker(),path,category:id}:locker();
  }
  if(area==='season')return page({path:!section&&(!id||(typeof seasonId==='string'?id===seasonId:seasonId.includes(id)))?path:'/season',view:'season',title:'Season',main:null,season:true});
  if(area==='companions'){
-  if(id!=='kenny')return companion();
-  const p:PageRoute={...companion(),path:'/companions/kenny',requiresKenny:true,title:'Begleiter / Kenny'};
-  if(section==='skins')return {...p,path,view:'companion-designer',title:'Begleiter / Skins'};
-  if(section==='equipment'||section==='skills'||section==='achievements')return {...p,path,view:'companion-equipment',companionTab:section==='achievements'?'achievements':'inventory',title:'Begleiter / '+({equipment:'Ausrüstung',skills:'Skillbaum',achievements:'Achievements'}[section])};
+  if(!id||!hasCompanion(id))return companion();
+  const p:PageRoute={...companion(),path:'/companions/'+id,companionId:id,title:'Begleiter / '+id.charAt(0).toUpperCase()+id.slice(1)};
+  if(section==='skins')return {...p,path,companionSection:section,view:'companion-designer',title:p.title+' / Skins'};
+  if(section==='equipment'||section==='skills'||section==='achievements')return {...p,path,companionSection:section,view:'companion-equipment',companionTab:section==='achievements'?'achievements':'inventory',title:p.title+' / '+({equipment:'Ausrüstung',skills:'Skillbaum',achievements:'Erfolge'}[section])};
   return p;
  }
  if(area==='play'){
   if(id!=='kenny')return companion();
-  const p:PageRoute={...companion(),path:'/play/kenny',title:'Kennyverse',requiresKenny:true,play:true};
+  const p:PageRoute={...companion(),path:'/play/kenny',title:'Kennyverse',companionId:'kenny',play:true};
   if(section==='expeditions'){const tutorial=new URLSearchParams(query).get('tutorial')==='1';return {...p,path:path+(tutorial?'?tutorial=1':''),view:'platformer',title:'Kennyverse / Expedition',tutorial};}
   return p; // missions/research follow in Phase 4
  }

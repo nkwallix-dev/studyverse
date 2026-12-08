@@ -106,46 +106,14 @@
 
 
         <ng-container *ngSwitchCase="'companion-equipment'">
-          <button type="button" class="rail-button" (click)="openCompanions()">Meine Begleiter</button>
-          <app-companion-equipment (playRequested)="go('platformer')" [tab]="currentPage.companionTab" (tabRequested)="openCompanionTab($event)" [state]="companionState" [skin]="kennySkin" (kitRequested)="equipCompanionKit($event)" (equipRequested)="equipCompanionItem($event)" (seenRequested)="acknowledgeCompanion($event)" />
+          <div class="companion-section-heading"><button type="button" class="rail-button" (click)="openCurrentCompanion()">← Zum Begleiter</button><h1 class="page-title">{{routeTitle}}</h1></div>
+          <app-companion-equipment [showNavigation]="false" [section]="companionSection" [tab]="currentPage.companionTab"
+            [state]="companionState" [skin]="kennySkin" (kitRequested)="equipCompanionKit($event)" (equipRequested)="equipCompanionItem($event)" (seenRequested)="acknowledgeCompanion($event)" />
         </ng-container>
         <ng-container *ngSwitchCase="'companions'">
-          <section class="companions-page" [class.has-kenny]="kennyPresent">
-            <div *ngIf="currentPage.play&&kennyPresent" class="route-play-entry"><h2>Kennyverse</h2><p>Öffne die bestehende Spielwelt oder starte eine Expedition.</p><button class="btn primary" (click)="openKennyVerse()">Kennyverse betreten ↗</button><button class="btn secondary" (click)="go('platformer')">Expedition</button></div>
-            <h1 class="page-title">Meine <span>Begleiter.</span></h1>
-            <div class="companions-grid">
-              <article class="companion-card companion-kenny" *ngIf="kennyPresent">
-                <div class="kenny-stage companion-stage">
-                  <div class="kenny-sun"></div><div class="kenny-mountain left"></div><div class="kenny-mountain right"></div>
-                  <div class="kenny-volcano"><i></i></div><div class="kenny-ground"></div>
-                  <span class="kenny-stage-label">🦖 SEASON 01 · KENNY</span>
-                  <div class="kenny-sprite" role="img" aria-label="Kenny mit deinem Skin" [attr.data-skin]="kennySkin" [style.--kenny-scale]="1+(kennyLevel-1)*0.07"></div>
-                  <div class="kenny-stage-name"><strong>KENNY</strong><span>Level {{kennyLevel}} / 5</span></div><button type="button" class="companion-banner-brush" (click)="openDinoDesigner()" aria-label="Kenny gestalten" title="Designe deinen Dino">🖌️</button>
-                </div>
-                <div class="companion-card-body">
-                  <span class="companion-status">{{kennyPermanent?'✦ BLEIBT FÜR IMMER':'⏳ AKTUELLE SEASON'}}</span>
-                  <h2>Kenny <span>der Raptor.</span></h2>
-                  <p>Level {{kennyLevel}} / 5 · {{kennyPermanent?'Dauerhafter Begleiter':'Season-Begleiter'}}</p>
-                  <button type="button" class="companion-enter" (click)="openKennyVerse()">⚡ Kennyverse betreten ↗</button>
-                  <div class="companion-actions">
-                    <button type="button" (click)="openDinoDesigner()">🖌 Anpassen</button>
-                    <button *ngIf="kennyActive" type="button" (click)="openSeason()">🥩 Kenny füttern</button>
-
-                  </div>
-                  <p class="companion-retain-hint" *ngIf="kennyActive && !kennyPermanent">Noch {{25-kennyState.feeds}} Fütterungen bis Level 5 – dann bleibt Kenny nach der Season bei dir.</p>
-                  <p class="companion-retain-hint" *ngIf="kennyPermanent">Kenny ist dauerhaft dein Begleiter. Sein Verse bleibt auch nach der Season spielbar.</p>
-                </div>
-              </article>
-              <article class="companion-card companion-future" aria-label="Nicht entdeckter Begleiter">
-                <div class="companion-mystery"><img src="kenny/kenny-avatar.png" alt="" aria-hidden="true"><strong aria-hidden="true">?</strong></div>
-                <span class="companion-status">✦ NÄCHSTE SEASON</span>
-                <h2>Nicht <span>entdeckt.</span></h2>
-                <small>🔒 COMING SOON</small>
-              </article>
-              <p class="companion-empty" *ngIf="kennyMovedOn">Kenny ist nach seiner Season weitergezogen. Deine erspielten Cosmetics bleiben im Spind.</p>
-            </div>
-
-          </section>
+          <app-companion-hub [cards]="companionCards" [selectedId]="currentPage.companionId" [season]="currentSeason" [play]="currentPage.play"
+            (selectRequested)="openCompanion($event)" (backRequested)="openCompanions()" (sectionRequested)="openCompanionSection($event)"
+            (playRequested)="playCompanion($event)" (expeditionRequested)="playCompanionExpedition($event)" (seasonRequested)="openSeason()" />
         </ng-container>
 
         <ng-container *ngSwitchCase="'subjects'">

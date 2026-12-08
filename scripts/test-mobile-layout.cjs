@@ -286,18 +286,17 @@ async function main(){
     }
     if(label==='Begleiter'){
      await page.locator('.companions-grid').waitFor();
-     assert.equal(await page.locator('.companion-card').count(),2);
+     assert.equal(await page.locator('.companion-choice').count(),1);
      assert(await page.locator('.companion-enter').isVisible());
-     const mystery=page.locator('.companion-future');
+     const mystery=page.locator('.companion-placeholder');
      await mystery.waitFor({state:'visible'});
      assert.equal(await mystery.count(),1);
      assert.equal(await mystery.locator('button,a').count(),0,'Undiscovered companion must stay locked');
      const companionTitle=await page.locator('.companions-page>.page-title').boundingBox();
-     if(width>700){
-       const k=await page.locator('.companion-kenny').boundingBox(),m=await mystery.boundingBox();
-       assert(k&&m&&m.x>=k.x+k.width-1&&Math.abs(k.y-m.y)<=2,'Locked companion appears beside Kenny');
-     }
-     await page.locator('.companion-actions button').filter({hasText:'Anpassen'}).click();
+     await page.locator('.companion-choice[data-companion="kenny"]').click();
+     await page.waitForURL('**/#/companions/kenny');
+     assert.equal(await page.locator('.companion-actions button').count(),4);
+     await page.locator('.companion-actions button').filter({hasText:'anpassen'}).click();
      await page.locator('.dino-designer-grid').waitFor();
      const designerTitle=await page.locator('.dino-designer-heading>.page-title').boundingBox(),back=await page.locator('.designer-back').boundingBox();
      assert(designerTitle&&back&&back.y>=designerTitle.y+designerTitle.height-1,'Back button belongs in a separate row');
@@ -724,7 +723,7 @@ async function main(){
   });
   await dinoPage.goto(base,{waitUntil:'load'});
   await dinoPage.locator('.navigation button[aria-label="Begleiter"]').tap();
-  await dinoPage.locator('.companion-actions button').filter({hasText:'Kenny füttern'}).tap();
+  await dinoPage.locator('.companion-season-shortcut').tap();
   for(let n=1;n<=3;n++){
    await dinoPage.locator('.kenny-feed-btn').tap();
    await dinoPage.locator('.kenny-stage.kenny-feeding').waitFor();
@@ -986,7 +985,7 @@ async function main(){
   },allIds);
   await avatarPage.goto(base,{waitUntil:'load'});
   await avatarPage.locator('.navigation button[aria-label="Begleiter"]').click();
-  await avatarPage.locator('.companion-actions button').filter({hasText:'Kenny füttern'}).click();
+  await avatarPage.locator('.companion-season-shortcut').click();
   await avatarPage.locator('.kenny-feed-btn').click();
   await avatarPage.locator('.notification-celebration').waitFor();
   assert((await avatarPage.locator('.notification-celebration').innerText()).includes('Kenny bleibt für immer'));
@@ -1010,7 +1009,7 @@ async function main(){
   },[...allIds,'kenny_avatar'].filter(id=>(!id.startsWith('kenny_skin_')||id==='kenny_skin_reindeer')&&id!=='kenny_avatar_pink'));
   await colorPage.goto(base,{waitUntil:'load'});
   await colorPage.locator('.navigation button[aria-label="Begleiter"]').click();
-  await colorPage.locator('.companion-actions button').filter({hasText:'Kenny füttern'}).click();
+  await colorPage.locator('.companion-season-shortcut').click();
   await colorPage.locator('.kenny-feed-btn').click();
   await colorPage.locator('.notification-celebration').waitFor();
   const colorProfile=await colorPage.evaluate(()=>JSON.parse(localStorage.getItem('studyverse_profile_v1')));
@@ -1182,7 +1181,7 @@ async function main(){
   assert((await maxPage.evaluate(()=>JSON.parse(localStorage.getItem('studyverse_profile_v1')))).inventory.includes('kenny_skin_blue'),
    'Existing owners of a colored Kenny skin receive the blue skin retroactively');
   await maxPage.locator('.navigation button[aria-label="Begleiter"]').click();
-  await maxPage.locator('.companion-actions button').filter({hasText:'Kenny füttern'}).click();
+  await maxPage.locator('.companion-season-shortcut').click();
   await maxPage.locator('.kenny-hint').waitFor();
   assert(/1[, .]050 TT/.test(await maxPage.locator('.kenny-hint').innerText()),
    'Seven saved feeds beyond level 5 must show 1,050 TT gross cashback, including old saves');
@@ -1275,7 +1274,7 @@ async function main(){
   },[...allIds,'kenny_avatar']);
   await emptyPage.goto(base,{waitUntil:'load'});
   await emptyPage.locator('.navigation button[aria-label="Begleiter"]').click();
-  await emptyPage.locator('.companion-actions button').filter({hasText:'Kenny füttern'}).click();
+  await emptyPage.locator('.companion-season-shortcut').click();
   assert(await emptyPage.locator('.kenny-feed-btn').isEnabled(),
    'Kenny must remain feedable after every item has been collected');
   assert((await emptyPage.locator('.kenny-hint').allInnerTexts()).some(text=>/3[, .]150 TT/.test(text)),

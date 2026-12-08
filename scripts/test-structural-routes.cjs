@@ -49,3 +49,9 @@ assert(sourceFor('public/daily/index.html').includes("../kennyverse/index.html'+
 assert(sourceFor('public/daily/app.js').includes('?kenny-panel=designer'));
 assert(sourceFor('public/shared/notifications.js').includes("'#notification='+encodeURIComponent(event.id)"));
 console.log('PASS: six trainer entry points, standalone return aliases, daily redirect and panel/notification entry points');
+
+assert.equal(resolve('/companions/kenny/equipment').companionSection,'equipment');
+assert.equal(resolve('/companions/kenny/skills').companionSection,'skills');
+assert.equal(resolve('/companions/kenny/achievements').companionSection,'achievements');
+assert.equal(resolve('/companions/kenny').companionId,'kenny');
+assert.equal(resolvePage('/companions/test-only',()=>false,()=>false,[],id=>id==='test-only').companionId,'test-only');

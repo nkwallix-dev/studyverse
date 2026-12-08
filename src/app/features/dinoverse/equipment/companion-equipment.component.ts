@@ -27,6 +27,13 @@ import {
 })
 export class CompanionEquipmentComponent {
   @Input() showNavigation = true;
+  @Input() section:'equipment'|'skills'|'achievements'|null=null;
+  get activeSection(){return this.section||(this.tab==='inventory'?'skills':'achievements');}
+  readonly slots=['offense','defense'] as const;
+  itemsForSlot(slot:ItemSlot){return this.items.filter(item=>itemSlot(item.id)===slot);}
+  equippedName(slot:ItemSlot){return this.items.find(item=>item.id===this.state.equippedSlots[slot])?.name||'Leer';}
+  clearSlot(slot:ItemSlot){this.equipRequested.emit({item:null,slot});}
+  get fusionAchievements(){return this.nodes.filter(node=>node.tier>1);}
   @Input() popupOnly = false;
   @Input() state: CompanionState = normalizeCompanions(null);
   @Input() skin = 'blue';
@@ -71,7 +78,7 @@ export class CompanionEquipmentComponent {
     return fusionTarget(node);
   }
   skinPortrait(): string {
-    const selected = ['blue', 'pink', 'green', 'red', 'zebra'].includes(this.skin)
+    const selected = ['blue', 'pink', 'green', 'red', 'zebra', 'reindeer'].includes(this.skin)
       ? this.skin
       : 'blue';
     return `kenny/skins/kenny-${selected}-portrait.png`;
@@ -91,6 +98,7 @@ export class CompanionEquipmentComponent {
     return this.state.equippedSlots[itemSlot(id)] === id;
   }
   equip(id: ItemId): void {
+    if(!this.isEquipped(id)&&this.count(id)<50)return;
     this.equipRequested.emit({ item: this.isEquipped(id) ? null : id, slot: itemSlot(id) });
   }
   slotName(id: ItemId): string {

@@ -506,3 +506,11 @@ progress {
     height: 92px;
   }
 }
+
+.start-loadout-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.loadout-slot{min-width:0;border:1px solid #685074;border-radius:16px;padding:12px;background:#1f2332}
+.loadout-current{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:8px 0 12px}
+.loadout-slot article{display:grid;grid-template-columns:minmax(55px,90px) minmax(0,1fr);align-items:center;gap:9px;padding:10px;margin-top:8px}
+.loadout-slot article img{height:80px;margin:0}.loadout-slot h4{margin:0}.loadout-slot p{font-size:12px;margin:5px 0}.loadout-slot progress{margin:4px 0 8px}
+.achievement-cards app-kenny-fusion-preview{display:block;height:110px}
+@media(max-width:700px){.start-loadout-grid{grid-template-columns:1fr}.loadout-current button,.loadout-slot article button{font-size:12px;padding:7px}.equipment{margin-top:8px}}

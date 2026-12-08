@@ -1,0 +1,38 @@
+<section class="companions-page companion-hub" [class.has-companion]="cards.length>0">
+  <h1 class="page-title">Meine <span>Begleiter.</span></h1>
+  <div class="companion-picker" aria-label="Charakterauswahl">
+    <button type="button" class="companion-choice" *ngFor="let card of cards"
+      [class.selected]="selected?.definition?.id===card.definition.id" [attr.data-companion]="card.definition.id"
+      [attr.aria-pressed]="selected?.definition?.id===card.definition.id" (click)="selectRequested.emit(card.definition.id)">
+      <img [src]="card.portrait" alt=""><span><strong>{{card.definition.name}}</strong><small>{{card.definition.species}} · Level {{card.level}} / {{card.maxLevel}}</small><small>{{card.permanent?'Dauerhaft':'Season'}}</small></span><b>↗</b>
+    </button>
+    <div class="companion-future companion-placeholder" aria-label="Nicht entdeckter Begleiter"><span>?</span><small>Nicht entdeckt</small></div>
+  </div>
+  <div class="companion-hub-scroll" tabindex="0" aria-label="Begleiter-Details">
+    <div class="companions-grid companion-detail-grid" *ngIf="selected as card;else empty">
+      <article class="companion-detail" [attr.data-companion]="card.definition.id">
+        <div class="kenny-stage companion-stage" *ngIf="card.definition.stage==='kenny';else portrait">
+          <div class="kenny-sun"></div><div class="kenny-mountain left"></div><div class="kenny-mountain right"></div>
+          <div class="kenny-volcano"><i></i></div><div class="kenny-ground"></div>
+          <div class="kenny-sprite" role="img" [attr.aria-label]="card.definition.name+' mit deinem Skin'" [attr.data-skin]="card.skin" [style.--kenny-scale]="1+(card.level-1)*0.07"></div>
+          <div class="kenny-stage-name"><strong>{{card.definition.name}}</strong><span>Level {{card.level}} / {{card.maxLevel}}</span></div>
+          <button *ngIf="card.definition.capabilities.skins" type="button" class="companion-banner-brush" (click)="open(card.definition.id,'skins')" aria-label="Kenny gestalten" title="Skin anpassen">🖌️</button>
+        </div>
+        <ng-template #portrait><div class="companion-portrait"><img [src]="card.portrait" [alt]="card.definition.name"></div></ng-template>
+        <div class="companion-detail-body">
+          <div class="companion-identity"><div><h2>{{card.definition.name}} <span>· {{card.definition.species}}</span></h2><p>Level {{card.level}} / {{card.maxLevel}}</p></div><span class="companion-status">{{card.permanent?'✦ DAUERHAFT':'⏳ SEASON-BEGLEITER'}}</span></div>
+          <button type="button" class="companion-enter" (click)="playRequested.emit(card.definition.id)">⚡ {{card.definition.world.label}} ↗</button>
+          <div class="companion-actions">
+            <button type="button" *ngIf="card.definition.capabilities.skins" (click)="open(card.definition.id,'skins')">🖌 Skins anpassen</button>
+            <button type="button" *ngIf="card.definition.capabilities.equipment" (click)="open(card.definition.id,'equipment')">⚔ Ausrüstung</button>
+            <button type="button" *ngIf="card.definition.capabilities.skills" (click)="open(card.definition.id,'skills')">🌿 Skillbaum</button>
+            <button type="button" *ngIf="card.definition.capabilities.achievements" (click)="open(card.definition.id,'achievements')">🏆 Erfolge</button>
+          </div>
+          <button *ngIf="play&&card.definition.capabilities.expeditions" class="btn secondary" (click)="expeditionRequested.emit(card.definition.id)">Expedition starten ↗</button>
+          <button *ngIf="card.seasonActive" type="button" class="companion-season-shortcut" (click)="seasonRequested.emit()">Aktuelle Season ↗</button>
+        </div>
+      </article>
+    </div>
+    <ng-template #empty><div class="companion-empty" *ngIf="!cards.length;else choose"><h2>Noch kein Begleiter</h2><p>{{season?'Entdecke den Begleiter der aktuellen Season.':'Sobald ein neuer Begleiter verfügbar ist, findest du ihn hier. Deine bisherigen Cosmetics bleiben erhalten.'}}</p><button *ngIf="season" class="btn secondary" (click)="seasonRequested.emit()">Zur aktuellen Season ↗</button></div><ng-template #choose><p>Wähle einen Begleiter aus.</p></ng-template></ng-template>
+  </div>
+</section>
