@@ -11,11 +11,11 @@ button:disabled{opacity:.55;cursor:default}
 .locker h2{font-size:clamp(15px,1.25vw,19px);margin:0 0 8px;color:var(--text)}
 .locker-main,.locker-preview{min-width:0;background:var(--card);border:1px solid var(--border);border-radius:var(--ux-radius,12px);padding:12px}
 .locker-grid,.locker-choices{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
-.locker-grid{margin-bottom:13px}
+.locker-grid{margin-bottom:0}
 .locker-slot{min-width:0;display:grid;grid-template-rows:minmax(0,1fr) auto auto;gap:4px;text-align:left;background:var(--card2);border:1px solid var(--border);border-radius:var(--ux-radius,12px);padding:7px;overflow:hidden;align-content:stretch;position:relative}
 .locker-slot::after{content:'';position:absolute;inset:auto 0 0;height:2px;background:var(--accent);opacity:0;pointer-events:none}
 .locker-slot:hover::after,.locker-slot.selected::after{opacity:1}
-.locker-grid .locker-slot{min-height:104px}
+.locker-grid .locker-slot{min-height:104px;grid-template-rows:minmax(0,1fr) auto auto}
 .locker-slot.selected{box-shadow:inset 0 0 0 1px var(--accent)}
 .locker-slot:hover,.locker-slot.selected{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,var(--card2))}
 .locker-slot.equipped{border-color:color-mix(in srgb,var(--accent),var(--border) 45%)}
@@ -81,7 +81,7 @@ button:disabled{opacity:.55;cursor:default}
 
 /* Compact community-style player card rather than isolated thumbnail panels. */
 .locker-stage.universe{padding:0;gap:0;min-width:0}
-.locker-stage .locker-profile{display:block!important;width:100%;margin:0!important;padding:0!important;overflow:hidden;text-align:left;min-height:0!important}
+.locker-stage.universe .locker-profile.stat{display:flex!important;flex-direction:column;align-items:stretch;justify-content:stretch;gap:0;width:100%;max-width:none;min-width:0;margin:0!important;padding:0!important;overflow:hidden;text-align:left;min-height:0!important}
 .locker-cover{position:relative;isolation:isolate;padding:12px;min-height:clamp(125px,21dvh,195px);display:grid;align-content:space-between;gap:10px;color:#fff;overflow:hidden}
 .locker-cover .locker-banner{position:absolute;inset:0;height:100%;border-radius:0;z-index:-2}
 .locker-cover::after{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,#0c102333,#0b1021b8)}
@@ -90,13 +90,13 @@ button:disabled{opacity:.55;cursor:default}
 .locker-identity app-cosmetic-icon{width:100%;height:auto;aspect-ratio:1;display:grid;place-items:center;background:#121b30b8;border:1px solid #fff5;border-radius:12px;padding:5px}
 .locker-identity>div{min-width:0}
 .locker-identity small{font-size:9px;color:#dce7f8}
-.locker-identity strong{display:block;font-size:clamp(17px,2vw,27px);line-height:1.2}
+.locker-identity strong{display:block;font-size:clamp(17px,2vw,27px);line-height:1.2;overflow-wrap:anywhere}
 .locker-identity .cosmetic-text{font-size:clamp(10px,1.15vw,15px);text-align:left;color:#ffedbb;padding:3px 0;line-height:1.2}
 .locker-level{display:grid;justify-items:center;gap:3px;padding:7px 8px;border-radius:10px;background:#121b30df;border:1px solid #fff4}
 .locker-level b{font-size:22px}
-.locker-card-body{display:grid;gap:8px;padding:12px;color:var(--text);background:var(--card)}
+.locker-card-body{display:grid;gap:8px;padding:12px;color:var(--text);background:var(--card);min-width:0;width:100%}
 .locker-card-body>.locker-card-tag{color:var(--accent)!important}
-.locker-card-loadout{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.locker-card-loadout{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;min-width:0;width:100%}
 .locker-card-loadout>div{display:grid;gap:3px;min-width:0;padding:7px;border:1px solid var(--border);border-radius:8px;background:var(--card2)}
 .locker-card-loadout small{text-transform:uppercase;letter-spacing:.5px}
 .locker-card-loadout strong{font-size:11px;line-height:1.25}
@@ -115,3 +115,55 @@ button:disabled{opacity:.55;cursor:default}
 .locker-choices:has(>.locker-choice[data-category="banner"]){grid-template-columns:repeat(auto-fill,minmax(min(158px,100%),1fr))}
 .locker-choice[data-category="banner"]{container-type:inline-size}
 .locker-choice[data-category="banner"] .item-name{display:block;white-space:nowrap;overflow-wrap:normal;font-size:min(11px,4.7cqw)}
+
+/* Full-height loadout overview. The picker retains fixed-size item tiles and
+   its independent scrolling; it must not stretch when items are equipped. */
+@media(min-width:1001px){
+  .locker{grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:clamp(12px,1.1vw,22px)}
+  .locker-main,.locker-preview{padding:clamp(12px,1.15vw,22px)}
+  .locker h2{font-size:clamp(17px,1.25vw,23px)}
+  .locker:not(.is-picking) .locker-main>h2{margin-bottom:clamp(12px,1.2vh,20px)}
+  .locker:not(.is-picking) .locker-grid{
+    flex:1 0 auto;min-height:0;
+    grid-template-columns:repeat(4,minmax(0,1fr));
+    grid-template-rows:repeat(2,minmax(clamp(155px,22dvh,250px),1fr));
+    gap:clamp(10px,1vw,18px)
+  }
+  .locker-grid .locker-slot{padding:clamp(8px,.7vw,14px);gap:6px}
+  .locker-grid .slot-art{height:100%;min-height:0}
+  .locker-grid .locker-slot strong{font-size:clamp(13px,1vw,18px)}
+  .locker-grid .locker-slot small{font-size:clamp(11px,.8vw,15px)}
+  .locker-grid .slot-empty{font-size:clamp(34px,4vw,70px)}
+  .locker-preview{display:flex;flex-direction:column;gap:clamp(10px,1.1vh,18px)}
+  .locker-preview>h2,.locker-preview>small,.locker-preview>p,.locker-preview>strong,.locker-origins{flex:0 0 auto}
+  .locker-preview>small,.locker-preview p{font-size:clamp(12px,.85vw,15px)}
+  .locker-stage.universe{flex:1 0 auto;min-height:clamp(300px,44dvh,480px)!important;grid-template-rows:minmax(0,1fr);align-items:stretch;justify-items:stretch;width:100%;max-width:none}
+  .locker-stage.universe .locker-profile.stat{height:100%;min-height:0!important}
+  .locker-cover{flex:1 0 auto;min-height:clamp(145px,24dvh,320px);padding:clamp(12px,1.25vw,24px)}
+  .locker-identity{grid-template-columns:clamp(48px,6.6vw,112px) minmax(0,1fr) auto;gap:clamp(8px,1vw,18px)}
+  .locker-identity strong{font-size:clamp(22px,2.1vw,38px)}
+  .locker-identity .cosmetic-text{font-size:clamp(12px,1.15vw,19px)}
+  .locker-stage .locker-profile .locker-card-tag{font-size:clamp(10px,.8vw,14px)!important}
+  .locker-stage .locker-profile .locker-identity small{font-size:clamp(10px,.75vw,13px)}
+  .locker-stage .locker-profile .locker-level b{font-size:clamp(24px,2vw,36px)}
+  .locker-level{padding:10px 12px}
+  .locker-card-body{flex:1 0 auto;grid-template-rows:auto minmax(0,1fr);gap:clamp(9px,1vh,16px);padding:clamp(12px,1.2vw,22px)}
+  .locker-card-loadout{gap:clamp(8px,.8vw,14px)}
+  .locker-card-loadout>div{align-content:center;padding:clamp(8px,.8vw,14px)}
+  .locker-stage .locker-card-loadout small{font-size:clamp(10px,.75vw,13px);margin-top:0}
+  .locker-card-loadout strong{font-size:clamp(12px,.95vw,17px)}
+  .locker-effect{height:clamp(48px,9dvh,100px)}
+  :host ::ng-deep .locker-effect .item-art{height:100%!important;min-height:0!important}
+  .locker.is-picking .locker-stage.universe{flex:0 0 auto}
+  .locker.is-picking .locker-cover{flex:0 0 auto;min-height:clamp(140px,22dvh,250px)}
+  .locker.is-picking .locker-card-body{flex:0 0 auto;grid-template-rows:auto auto}
+}
+@media(min-width:1001px) and (max-width:1250px){
+  .locker:not(.is-picking) .locker-grid{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(4,minmax(128px,1fr))}
+}
+@media(max-width:1000px){
+  .locker-grid .slot-art{height:clamp(80px,15dvh,150px)}
+  .locker-grid .locker-slot strong{font-size:13px}
+  .locker-grid .locker-slot small{font-size:11px}
+  .locker-stage.universe .locker-profile.stat{max-width:none;justify-self:stretch}
+}
