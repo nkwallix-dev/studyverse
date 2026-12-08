@@ -1,45 +1,40 @@
 <!doctype html>
 <html lang="de">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#152338"><title>Kennyverse · Dino Daily Missions · STUDYVERSE</title>
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#152338"><title>Kennyverse · STUDYVERSE</title>
 <link rel="stylesheet" href="../daily/style.css"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="../shared/ux-foundation.css">
 </head>
 <body class="ux-kenny">
 <div class="shell"><aside class="side">
- <a class="logo" href="../#companions"><span>🦖</span><b>KENNYVERSE</b><small>SEASON 01 · DAILY MISSIONS</small></a>
+ <a class="logo" href="../#/companions/kenny"><span>🦖</span><b>KENNYVERSE</b><small>KENNYS SPIELWELT</small></a>
  <div class="kenny-side-art"><span class="kenny-visual"><img src="../kenny/skins/kenny-blue-portrait.png" alt="Kenny der Raptor"></span><strong>DEIN EXPEDITIONS-PARTNER</strong></div>
  <div class="menu-label">DEIN KENNYVERSE</div>
  <button id="homeTab" data-kenny-nav="overview" class="navbtn">🏠 Startseite</button>
- <button id="quizTab" data-kenny-nav="quiz" class="navbtn">⚡ Forschungsquiz</button>
- <button id="bossTab" data-kenny-nav="boss" class="navbtn">👾 Expeditionsboss</button>
- <a class="navbtn kenny-platformer-link" href="../#kenny-platformer">🦖 Kennys Expedition in Pangea</a>
- <button type="button" data-kenny-nav="inventory" class="navbtn">🎒 Begleiter-Skillbaum</button>
- <button type="button" data-kenny-nav="labor" class="navbtn">🧬 Bernstein-Labor</button>
+ <button data-kenny-nav="missions" class="navbtn">⚡ Missionen</button>
+ <button data-kenny-nav="expeditions" class="navbtn">🦖 Expeditionen</button>
  <details class="kenny-settings-menu">
    <summary class="navbtn">⚙ Einstellungen</summary>
    <div class="kenny-settings-content">
      <strong>Steuerung</strong>
      <p>A/D bewegen · Space springen · W/S zielen · J beißen · L Spezial · E aufheben · P/Esc pausieren.</p>
-     <a class="navbtn" href="../#kenny-platformer-tutorial">Tutorial spielen ↗</a>
+     <a class="navbtn" href="../#/play/kenny/expeditions?tutorial=1&amp;return=kennyverse">Tutorial spielen ↗</a>
    </div>
  </details>
  <div class="menu-label">KENNYS FORSCHUNG</div>
  <div class="source"><span>🧪</span><div><b>CHEMIE</b><small>Wissen aus Chemverse</small></div></div>
  <div class="source"><span>🤖</span><div><b>DATA SCIENCE</b><small>Wissen aus Dsaiverse</small></div></div>
- <div class="side-bottom">🪙 Bis zu 300 TT am Tag<br>⚡ 20 Fragen & ein Daily-Boss<br>🦖 Kenny bleibt ab Level 5!</div>
+ <div class="side-bottom">🪙 Bis zu 300 TT am Tag<br>⚡ 20 Fragen & ein Daily-Boss<br></div>
 </aside>
 <div class="content">
- <header class="top"><button type="button" id="topHome" class="kenny-top-home" aria-label="Kennyverse Startseite">🦖 KENNYVERSE / <strong>DAILY EXPEDITION</strong></button><button type="button" id="kennyDesignerOpen" class="kenny-skin-change" aria-label="Kenny-Skin wechseln" title="Kenny-Skin wechseln">🖌 <span>Skin</span></button><span id="kennyAmber" class="kenny-amber" aria-label="Gesammelter Bernstein"><img src="../kenny/hornweide/ui/bernstein.png" alt="" width="23" height="23"> <strong>0</strong> <small>Bernstein</small></span><a class="return" href="../#companions">← Zurück zu Begleiter</a></header>
+ <header class="top"><button type="button" id="topHome" class="kenny-top-home" aria-label="Kennyverse Startseite">🦖 KENNYVERSE / <strong>SPIELWELT</strong></button><button type="button" id="kennyDesignerOpen" class="kenny-skin-change" aria-label="Kenny-Skin wechseln" title="Kenny-Skin wechseln">🖌 <span>Skin</span></button><button type="button" id="kennySkillOpen" class="kenny-skin-change" aria-label="Begleiter-Skillbaum" title="Begleiter-Skillbaum">🌿 <span>Skillbaum</span></button><span id="kennyAmber" class="kenny-amber" aria-label="Gesammelter Bernstein"><img src="../kenny/hornweide/ui/bernstein.png" alt="" width="23" height="23"> <strong>0</strong> <small>Bernstein</small></span><a class="return" href="../#/companions/kenny">← Zurück zu Begleiter</a></header>
  <main id="root" aria-live="polite"></main>
+ <button id="kennyCollectionClose" class="kenny-collection-close btn secondary" hidden>← Zurück zur Spielwelt</button>
  <section id="kennyCollection" class="kenny-collection" aria-label="Begleiter-Skillbaum" hidden></section>
  <section id="kennyDesignerHost" class="kenny-collection" aria-label="Kenny-Designer" hidden></section>
  <footer>✦ KENNYVERSE · EXPEDITIONEN · CHEMIE &amp; DATA SCIENCE</footer>
  <nav class="kenny-mobile-nav" aria-label="Kennyverse Navigation">
   <button type="button" data-kenny-nav="overview"><span aria-hidden="true">🏠</span>Startseite</button>
-  <button type="button" data-kenny-nav="quiz"><span aria-hidden="true">⚡</span>Quiz</button>
-  <button type="button" data-kenny-nav="boss"><span aria-hidden="true">👾</span>Boss</button>
-  <a class="kenny-platformer-link" href="../#kenny-platformer" aria-label="Kennys Expedition in Pangea"><span aria-hidden="true">✦</span>Pangea</a>
-  <button type="button" data-kenny-nav="inventory" aria-label="Begleiter-Skillbaum"><span aria-hidden="true">🌿</span>Skillbaum</button>
-  <button type="button" data-kenny-nav="labor" aria-label="Bernstein-Labor"><span aria-hidden="true">🧬</span>Labor</button>
+  <button type="button" data-kenny-nav="missions"><span aria-hidden="true">⚡</span>Missionen</button>
+  <button type="button" data-kenny-nav="expeditions"><span aria-hidden="true">🦖</span>Expeditionen</button>
  </nav>
 </div></div>
 <div id="toast" role="status" aria-live="polite"></div>
@@ -49,5 +44,10 @@
 <script src="../shared/kenny-access.js"></script>
 <script src="../shared/kenny-style.js"></script>
 <script src="../daily/questions.js"></script>
+<script src="gameplay-registry.js"></script>
+<script src="question-pool.js"></script>
+<script src="mission-session.js"></script>
+<script src="reward-adapter.js"></script>
+<script src="render-views.js"></script>
 <script src="../daily/app.js"></script>
 </body></html>

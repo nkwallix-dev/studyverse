@@ -525,3 +525,17 @@ html,body{width:100%;height:100%;overflow:hidden;overscroll-behavior:none}
  .ux-kenny .content>.top .return{flex:0 1 auto;max-width:112px;line-height:1.2}
  .ux-kenny .content>.top .notification-bell{flex:none}
 }
+
+/* Structural phase 4: three primary destinations, contextual management shortcuts. */
+.kenny-collection-close{align-self:flex-start;margin:5px 12px;flex:none}
+.kenny-collection-close[hidden]{display:none}
+.kenny-group-screen{display:flex;flex-direction:column;gap:12px;min-height:0;height:100%;overflow:auto;overscroll-behavior:contain}
+.kenny-group-screen header h1{margin:0;font-size:clamp(25px,3vw,42px)}.kenny-group-screen header p{margin:3px 0;color:var(--muted)}
+.kenny-group-screen .stats{flex:none}.kenny-activity-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.kenny-activity,.kenny-expedition,.kenny-lab-preview{background:var(--kenny-panel);border-color:var(--kenny-line);min-width:0}
+.kenny-activity h2,.kenny-expedition h2{margin:4px 0;font-size:clamp(17px,2vw,24px)}
+.kenny-activity p,.kenny-expedition p,.kenny-lab-preview p{color:var(--muted);font-size:12px;line-height:1.4;margin:5px 0}
+.activity-symbol{font-size:26px}.kenny-expedition{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:14px;align-items:center}
+.kenny-expedition img{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:12px}
+.kenny-lab-preview{display:flex;align-items:center;justify-content:space-between;gap:8px}.kenny-lab-preview strong{font-size:13px}
+@media(max-width:610px){.kenny-mobile-nav{grid-template-columns:repeat(3,minmax(0,1fr))}.kenny-mobile-nav button{font-size:11px}.kenny-group-screen{gap:7px}.kenny-activity-grid{gap:6px}.kenny-group-screen .card{padding:9px}.kenny-expedition{grid-template-columns:1fr;gap:5px}.kenny-expedition img{max-height:120px}.kenny-expedition .actions{gap:5px}.kenny-group-screen .btn{font-size:11px;padding:8px}.kenny-collection-close{font-size:11px;padding:5px 9px;margin:3px 8px}}

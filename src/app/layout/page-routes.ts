@@ -1,5 +1,5 @@
 // Central transitional routing model. Feature extraction follows in phases 2–7.
-export type View='dashboard'|'subjects'|'shop'|'profile'|'achievements'|'friends'|'companions'|'companion-equipment'|'platformer'|'locker'|'season'|'companion-designer';
+export type View='dashboard'|'subjects'|'shop'|'profile'|'achievements'|'friends'|'companions'|'companion-equipment'|'platformer'|'gameplay-entry'|'locker'|'season'|'companion-designer';
 export type ProfileTab='overview'|'achievements'|'settings';
 export type MainDestination='dashboard'|'learning'|'shop'|'locker'|'companions';
 export interface PageRoute {
@@ -13,7 +13,7 @@ export const LEGACY_HASHES:Readonly<Record<string,string>>={
  'profile/settings':'/profile/settings',settings:'/profile/settings',friends:'/community',community:'/community',dinoverse:'/season','dino-verse':'/season',
  kenny:'/season',designer:'/companions/kenny/skins','kenny-platformer':'/play/kenny/expeditions','kenny-platformer-tutorial':'/play/kenny/expeditions?tutorial=1'
 };
-export const VIEW_PATH:Readonly<Record<View,string>>={dashboard:'/',subjects:'/learning',shop:'/shop',profile:'/profile',achievements:'/profile/achievements',friends:'/community',companions:'/companions','companion-equipment':'/companions/kenny/skills',platformer:'/play/kenny/expeditions',locker:'/locker',season:'/season','companion-designer':'/companions/kenny/skins'};
+export const VIEW_PATH:Readonly<Record<View,string>>={dashboard:'/',subjects:'/learning',shop:'/shop',profile:'/profile',achievements:'/profile/achievements',friends:'/community',companions:'/companions','companion-equipment':'/companions/kenny/skills',platformer:'/play/kenny/expeditions','gameplay-entry':'/play/kenny',locker:'/locker',season:'/season','companion-designer':'/companions/kenny/skins'};
 export const LOCKER_CATEGORIES=['avatar','title','theme','banner','atm','fx','frame','font','offense','defense'] as const;
 export function normalizeLegacyHash(hash:string):string{
  const value=hash.replace(/^#/,'');
@@ -51,9 +51,10 @@ export function resolvePage(url:string,hasWorld:(id:string)=>boolean,hasChapter:
  }
  if(area==='play'){
   if(id!=='kenny')return companion();
-  const p:PageRoute={...companion(),path:'/play/kenny',title:'Kennyverse',companionId:'kenny',play:true};
-  if(section==='expeditions'){const tutorial=new URLSearchParams(query).get('tutorial')==='1';return {...p,path:path+(tutorial?'?tutorial=1':''),view:'platformer',title:'Kennyverse / Expedition',tutorial};}
-  return p; // missions/research follow in Phase 4
+  const p:PageRoute={...companion(),path:'/play/kenny',view:'gameplay-entry',title:'Kennyverse',companionId:'kenny',play:true};
+  if(section==='expeditions'){const params=new URLSearchParams(query),tutorial=params.get('tutorial')==='1',back=params.get('return')==='kennyverse';const canonical=new URLSearchParams();if(tutorial)canonical.set('tutorial','1');if(back)canonical.set('return','kennyverse');return {...p,path:path+(canonical.size?'?'+canonical.toString():''),view:'platformer',title:'Kennyverse / Expedition',tutorial};}
+  if(section==='missions'||section==='quiz'||section==='boss'||section==='research')return {...p,path:'/play/kenny/'+section};
+  return p;
  }
  if(area==='profile'){
   const profileTab:ProfileTab=!section&&id==='achievements'?'achievements':!section&&id==='settings'?'settings':'overview';

@@ -202,7 +202,7 @@ export class App implements OnInit,OnDestroy {
    return panel === 'inventory' || panel === 'achievements' || panel === 'designer' ? panel : null;
  })();
  private readonly onKennyTab = (event: MessageEvent) => {
-   if (event.origin !== window.location.origin || event.source !== window.parent ||
+   if (!this.kennyPanel || this.kennyPanel==='designer' || window.parent===window || event.origin !== window.location.origin || event.source !== window.parent ||
        event.data?.type !== 'studyverse-kenny-tab') return;
    if (event.data.tab !== 'inventory' && event.data.tab !== 'achievements') return;
    this.kennyPanel = event.data.tab;
@@ -1131,7 +1131,7 @@ export class App implements OnInit,OnDestroy {
    const count=Math.min(20,unique.size);
    return {questions:count,boss,quizRemaining:(20-count)*10,bossRemaining:boss?0:100};
  }
- openKennyVerse(mode:'quiz'|'boss'='quiz'){
+ openKennyVerse(mode:'overview'|'missions'|'quiz'|'boss'|'expeditions'|'labor'='overview'){
    this.kennyClock=Date.now();
    if(!this.kennyPresent){
      this.openCompanions();
@@ -1139,7 +1139,7 @@ export class App implements OnInit,OnDestroy {
      return;
    }
    const url=new URL(companionById('kenny')!.world.path,document.baseURI);
-   url.searchParams.set('mode',mode);
+   if(mode!=='overview')url.searchParams.set('mode',mode);
    window.location.assign(url.href);
  }
  previewPosition = 100;
@@ -1193,7 +1193,14 @@ export class App implements OnInit,OnDestroy {
  }
  openInventory(){this.navigate('/locker');}
  openCompanions(){this.navigate('/companions');}
- closeKennyPlatformer(): void {this.openCompanion('kenny');}
+ closeKennyPlatformer(): void {
+   if(new URLSearchParams(this.currentPage.path.split('?')[1]||'').get('return')==='kennyverse'){this.openKennyVerse('expeditions');return;}
+   this.openCompanion('kenny');
+ }
+ openGameplayEntry():void{
+   const section=this.currentPage.path.split('/')[3];
+   this.openKennyVerse(section==='quiz'||section==='boss'||section==='missions'?section:section==='research'?'labor':'overview');
+ }
  openSeason(){this.navigate(this.currentSeason?'/season/'+this.currentSeason.id:'/season');}
  openDinoDesigner(){
    if(!this.kennyPresent){this.openCompanions();return;}

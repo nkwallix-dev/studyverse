@@ -110,6 +110,9 @@
           <app-companion-equipment [showNavigation]="false" [section]="companionSection" [tab]="currentPage.companionTab"
             [state]="companionState" [skin]="kennySkin" (kitRequested)="equipCompanionKit($event)" (equipRequested)="equipCompanionItem($event)" (seenRequested)="acknowledgeCompanion($event)" />
         </ng-container>
+        <ng-container *ngSwitchCase="'gameplay-entry'">
+          <section class="season-empty" *ngIf="cloudReady&&kennyPresent"><h1 class="page-title">Kennyverse.</h1><p>Missionen, Expeditionen und Forschung in Kennys Spielwelt.</p><button class="btn primary" (click)="openGameplayEntry()">Kennyverse betreten ↗</button><button class="btn secondary" (click)="openCompanion('kenny')">← Zu Kenny</button></section>
+        </ng-container>
         <ng-container *ngSwitchCase="'companions'">
           <app-companion-hub [cards]="companionCards" [selectedId]="currentPage.companionId" [season]="currentSeason" [play]="currentPage.play"
             (selectRequested)="openCompanion($event)" (backRequested)="openCompanions()" (sectionRequested)="openCompanionSection($event)"
