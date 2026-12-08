@@ -131,6 +131,10 @@ button:disabled{opacity:.55;cursor:default}
   }
   .locker-grid .locker-slot{padding:clamp(8px,.7vw,14px);gap:6px}
   .locker-grid .slot-art{height:100%;min-height:0}
+  :host ::ng-deep .locker-grid .slot-art app-cosmetic-icon.art-icon{width:min(85%,220px);height:min(88%,220px);font-size:clamp(38px,5vw,82px)}
+  :host ::ng-deep .locker-grid .slot-art app-cosmetic-icon.theme-art{width:min(92%,240px);height:min(92%,240px)}
+  :host ::ng-deep .locker-grid .slot-art .miniature.atmosphere>span{font-size:clamp(42px,5vw,84px)}
+  :host ::ng-deep .locker-grid .slot-art .miniature .shop-frame-card b{font-size:clamp(12px,1vw,18px);overflow-wrap:anywhere;min-width:0}
   .locker-grid .locker-slot strong{font-size:clamp(13px,1vw,18px)}
   .locker-grid .locker-slot small{font-size:clamp(11px,.8vw,15px)}
   .locker-grid .slot-empty{font-size:clamp(34px,4vw,70px)}
