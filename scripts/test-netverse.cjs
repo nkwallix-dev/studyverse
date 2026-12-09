@@ -4,8 +4,11 @@ const base='public/nscs/smue-02/';
 const code=fs.readFileSync(base+'app.js','utf8'),data=fs.readFileSync(base+'data.js','utf8');
 new vm.Script(code);new vm.Script(data);
 const ctx={window:{}};vm.runInNewContext(data,ctx);const D=ctx.window.NETVERSE;
-assert.equal(D.lessons.length,15);assert.equal(D.teacher.length,19);assert.equal(D.questions.length,43);assert.equal(D.diagrams.length,5);
+assert.equal(D.lessons.length,15);assert.equal(D.teacher.length,19);assert.equal(D.questions.length,33);assert.equal(D.diagrams.length,5);
 assert.equal(new Set(D.questions.map(q=>q.id)).size,D.questions.length);
+assert(D.questions.every(q=>!/(?:\bports?\b|\budp-port\b|standardport|ip-protokollnummer)/i.test(q.prompt)),'No port or IP protocol number recall questions');
+for(const group of ['E-Mail','VPN Basics','VPN Details'])assert(D.questions.filter(q=>q.group===group).length>=6,'Boss must retain six questions per group');
+for(const id of ['q6','q7','q8','q9','q29','q30','q31','q32','q34','q37'])assert(!D.questions.some(q=>q.id===id),'Removed question IDs must not be reused');
 for(const q of D.questions){assert.equal(q.options.length,4);assert(q.options.includes(q.answer));assert.equal(new Set(q.options).size,4)}
 for(const d of D.diagrams){assert(d.nodes.every(n=>d.options.includes(n)));assert(d.extra.every(e=>d.options.includes(e[1])))}
 const {JSDOM}=require('jsdom');

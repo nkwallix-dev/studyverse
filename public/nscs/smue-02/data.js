@@ -265,54 +265,6 @@ window.NETVERSE={
       ]
     },
     {
-      "id": "q6",
-      "group": "E-Mail",
-      "prompt": "Welche Ports gehören zu POP3?",
-      "answer": "110 und 995",
-      "options": [
-        "110 und 995",
-        "143 und 993",
-        "25 und 465",
-        "500 und 4500"
-      ]
-    },
-    {
-      "id": "q7",
-      "group": "E-Mail",
-      "prompt": "Welche Ports gehören zu IMAP?",
-      "answer": "143 und 993",
-      "options": [
-        "143 und 993",
-        "110 und 995",
-        "25 und 465",
-        "1194 und 51820"
-      ]
-    },
-    {
-      "id": "q8",
-      "group": "E-Mail",
-      "prompt": "Welcher Port dient typischerweise SMTP zwischen Mailservern?",
-      "answer": "25",
-      "options": [
-        "25",
-        "110",
-        "993",
-        "51820"
-      ]
-    },
-    {
-      "id": "q9",
-      "group": "E-Mail",
-      "prompt": "Welcher Port verwendet SMTP-Submission mit implizitem TLS?",
-      "answer": "465",
-      "options": [
-        "465",
-        "143",
-        "995",
-        "51"
-      ]
-    },
-    {
       "id": "q10",
       "group": "E-Mail",
       "prompt": "Wie kommuniziert der Browser beim Webmail typischerweise?",
@@ -541,54 +493,6 @@ window.NETVERSE={
       ]
     },
     {
-      "id": "q29",
-      "group": "VPN Details",
-      "prompt": "Welche IP-Protokollnummer hat ESP?",
-      "answer": "50",
-      "options": [
-        "50",
-        "51",
-        "500",
-        "4500"
-      ]
-    },
-    {
-      "id": "q30",
-      "group": "VPN Details",
-      "prompt": "Welche IP-Protokollnummer hat AH?",
-      "answer": "51",
-      "options": [
-        "51",
-        "50",
-        "1194",
-        "25"
-      ]
-    },
-    {
-      "id": "q31",
-      "group": "VPN Details",
-      "prompt": "Welcher UDP-Port dient IKE?",
-      "answer": "500",
-      "options": [
-        "500",
-        "50",
-        "51",
-        "993"
-      ]
-    },
-    {
-      "id": "q32",
-      "group": "VPN Details",
-      "prompt": "Welcher UDP-Port gehört zu NAT-T?",
-      "answer": "4500",
-      "options": [
-        "4500",
-        "500",
-        "51820",
-        "465"
-      ]
-    },
-    {
       "id": "q33",
       "group": "VPN Details",
       "prompt": "Warum stört NAT den AH?",
@@ -598,18 +502,6 @@ window.NETVERSE={
         "NAT ändert niemals IP-Adressen",
         "AH verschlüsselt SMTP",
         "AH läuft nur auf Port 25"
-      ]
-    },
-    {
-      "id": "q34",
-      "group": "VPN Details",
-      "prompt": "Welchen Standardport nutzt OpenVPN?",
-      "answer": "1194",
-      "options": [
-        "1194",
-        "500",
-        "4500",
-        "110"
       ]
     },
     {
@@ -634,18 +526,6 @@ window.NETVERSE={
         "TCP",
         "SMTP",
         "AH"
-      ]
-    },
-    {
-      "id": "q37",
-      "group": "VPN Details",
-      "prompt": "Welcher Port ist häufig bei WireGuard eingestellt?",
-      "answer": "51820",
-      "options": [
-        "51820",
-        "1194",
-        "993",
-        "51"
       ]
     },
     {
