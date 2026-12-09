@@ -162,12 +162,13 @@ async function main(){
    await p.goto(base+'#/shop',{waitUntil:'load'});
    await p.getByRole('tab',{name:'Entdecken'}).click();
    await p.locator('.store-item').first().waitFor();
-   const shop=await p.locator('.store-item').first().evaluate(el=>{
-    const a=el.querySelector('.store-art').getBoundingClientRect(),f=el.querySelector('.store-item-footer').getBoundingClientRect(),r=el.getBoundingClientRect();
+   const shop=await p.locator('.store-item').evaluateAll(nodes=>nodes.map(el=>{
+    const a=el.querySelector('.store-art').getBoundingClientRect(),f=el.querySelector('.store-item-footer').getBoundingClientRect(),r=el.getBoundingClientRect(),n=el.querySelector('.item-title-row').getBoundingClientRect();
     const grid=el.closest('.store-grid');
-    return {art:a.height,footer:f.height,card:r.height,contained:f.bottom<=r.bottom+1,scroll:grid.scrollHeight>grid.clientHeight};
-   });
-   assert(shop.art>=90&&shop.footer>=16&&shop.card>=166&&shop.contained&&shop.scroll,'Mobile shop cards are compressed: '+JSON.stringify(shop));
+    return {id:el.dataset.item,art:a.height,footer:f.height,card:r.height,name:n.height,contained:f.bottom<=r.bottom+1,scroll:grid.scrollHeight>grid.clientHeight};
+   }));
+   const bad=shop.filter(x=>!(x.art>=90&&x.footer>=16&&x.card>=210&&x.contained&&x.scroll));
+   assert(shop.length&&!bad.length,'Mobile shop cards are compressed: '+JSON.stringify(bad.slice(0,5)));
    await check(p,'Shop artwork '+width);
    await p.screenshot({path:path.join(screenshots,'shop-art-'+width+'.png')});
    await p.goto(base+'nscs/smue-02/',{waitUntil:'load'});

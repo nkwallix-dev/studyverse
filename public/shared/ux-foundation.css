@@ -435,11 +435,11 @@
    zero-height flex children when the catalogue contains many offers. */
 @media(max-width:850px){
  .universe.ux-shell.store-mode .store-layout{grid-template-rows:minmax(0,1fr)}
- .universe.ux-shell.store-mode .store-grid{grid-auto-rows:minmax(166px,max-content);align-content:start;align-items:stretch;overflow-y:auto;overflow-x:hidden}
- .universe.ux-shell.store-mode .store-item{min-height:166px;gap:6px;padding:8px}
+ .universe.ux-shell.store-mode .store-grid{grid-auto-rows:max-content;align-content:start;align-items:stretch;overflow-y:auto;overflow-x:hidden}
+ .universe.ux-shell.store-mode .store-item{display:grid;grid-template-rows:96px minmax(2.4em,auto) auto;align-content:start;align-items:stretch;height:auto;min-height:210px;gap:6px;padding:8px}
  .universe.ux-shell.store-mode .store-art{flex:0 0 96px;height:96px;min-height:96px}
  .universe.ux-shell.store-mode .store-item .item-title-row{flex:0 0 auto;min-height:2.4em;display:flex;align-items:center}
- .universe.ux-shell.store-mode .store-item-footer{flex:0 0 auto;min-height:18px}
+ .universe.ux-shell.store-mode .store-item-footer{flex:0 0 auto;min-height:18px;margin-top:0;align-content:start}
  .universe.ux-shell.store-mode .store-item .item-name{white-space:normal;overflow-wrap:anywhere}
 }
 /* Standalone notification buttons must not inherit the trainer's large
