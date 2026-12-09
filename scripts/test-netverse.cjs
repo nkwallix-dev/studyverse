@@ -22,5 +22,6 @@ nav('boss');click('bossStart');for(let i=0;i<18;i++){const prompt=doc.querySelec
 click('bossFinish');assert.equal(read().bestBoss,100);assert.equal(read().earned.boss100,true);
 nav('sources');assert(doc.querySelector('#main').textContent.includes('VPN Basics'));
 const avatar=fs.readFileSync('public/cosmetics/avatars/net_professor_fuxreiter.png');assert.equal(avatar.subarray(0,8).toString('hex'),'89504e470d0a1a0a');
+assert(avatar.readUInt32BE(16)>=512&&avatar.readUInt32BE(20)>=512,'Professor avatar must retain high resolution for large profile previews');
 dom.window.close();
 console.log('PASS NetVerse: source coverage, quiz, idempotent rewards, diagram labeling, perfect boss and PNG asset.');
