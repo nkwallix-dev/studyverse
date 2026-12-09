@@ -594,11 +594,13 @@ export class App implements OnInit,OnDestroy {
    if(!isAllowedNickname(nickname))return Promise.resolve();
    const showcase=this.ownPublicShowcase();
    const stamp=uid+'|'+nickname+'|'+avatar+'|'+title+'|'+JSON.stringify(showcase);
-   if(!rename&&stamp===this.friendProfileStamp)return this.friendSync;
    this.friendSync=this.friendSync.catch(()=>{}).then(async()=>{
-     if(this.cloud.session?.uid!==uid||!this.cloudMaySave)return;
+     if(this.cloud.session?.uid!==uid||!this.cloudMaySave||this.cloudHydrating)return;
+     // Deduplicate after earlier writes, not before: rapid A→B→A equipment changes
+     // must publish the final A even if the previous confirmed stamp was A.
+     if(!rename&&stamp===this.friendProfileStamp)return;
      await this.cloud.publishFriendProfile(nickname,avatar,title,rename,showcase);
-     this.friendProfileStamp=stamp;
+     if(this.cloud.session?.uid===uid)this.friendProfileStamp=stamp;
    }).catch(error=>{
      // Directory errors must never prevent saving personal learning progress.
      if(this.view==='friends'){
@@ -738,7 +740,7 @@ export class App implements OnInit,OnDestroy {
    return this.isOwnPlayer(player)?this.level:player.level;
  }
  get displayedPlayers():PublicPlayer[]{
-   return [...this.publicPlayers].sort((a,b)=>
+   return this.publicPlayers.map(player=>this.isOwnPlayer(player)?{...player,avatar:this.currentAvatar}:player).sort((a,b)=>
      (this.displayPlayerLevel(b)??-1)-(this.displayPlayerLevel(a)??-1)
      ||a.nickname.localeCompare(b.nickname,'de'));
  }

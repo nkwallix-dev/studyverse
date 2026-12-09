@@ -115,7 +115,7 @@ const fetch=async(url,opts={})=>{
   const docs=page++===0?
    [doc('user-123','Korrigierter Name',31,'Cheater',{selectedTitle:{stringValue:'Weltenentdecker'}}),
     doc('a','Gwendi',3),doc('bad','n*gga',70000)]:
-   [doc('b','Kogi',99999),doc('c','Niki',5)];
+   [doc('b','Kogi',99999,'Weltenentdecker',{avatar:{stringValue:'kenny_reindeer'}}),doc('c','Niki',5,'Weltenentdecker',{avatar:{stringValue:'kenny_avatar_reindeer'}})];
   return {ok:true,json:async()=>({documents:docs,...(page===1?{nextPageToken:'next-page'}:{})})};
  }
  if(url.includes('/publicProfiles/user-123')){
@@ -145,7 +145,14 @@ sandbox.require = name => {
  return require('../src/app/features/dinoverse/equipment/companion-equipment.model.ts');
 };
 vm.runInNewContext(out,sandbox);
-const {StudyverseCloud,isAllowedNickname,hasExclusiveCheaterTitle,visiblePublicTitle,parsePublicShowcase}=moduleStub.exports;
+const {StudyverseCloud,isAllowedNickname,hasExclusiveCheaterTitle,visiblePublicTitle,parsePublicShowcase,encodePublicAvatar,decodePublicAvatar}=moduleStub.exports;
+assert.equal(encodePublicAvatar('kenny_avatar_reindeer'),'kenny_reindeer');
+assert.equal(decodePublicAvatar('kenny_reindeer'),'kenny_avatar_reindeer');
+assert.equal(decodePublicAvatar('kenny_avatar_reindeer'),'kenny_avatar_reindeer');
+assert.equal(encodePublicAvatar('avatar_frog'),'avatar_frog');
+assert(angular.includes('this.publicPlayers.map(player=>this.isOwnPlayer(player)?{...player,avatar:this.currentAvatar}:player)'));
+assert(angular.indexOf('if(!rename&&stamp===this.friendProfileStamp)return;')>angular.indexOf('this.friendSync=this.friendSync.catch(()=>{}).then(async()=>{'));
+
 assert.equal(parsePublicShowcase(JSON.stringify({
   theme:'gold',frame:'gold',banner:'pink_paradise',font:'serif',
   courses:[{id:'dsai-test-01',done:8,total:16,percent:999}]
@@ -171,6 +178,8 @@ assert(angular.includes("if(item.id==='exclusive_title_cheater')return this.excl
  await cloud.initialize();
  const entries=await cloud.listPublicProfiles();
  assert.equal(entries.length,4,'Show legitimate names, not one offensive entry');
+ assert.equal(entries.find(x=>x.uid==='b').avatar,'kenny_avatar_reindeer');
+ assert.equal(entries.find(x=>x.uid==='c').avatar,'kenny_avatar_reindeer');
  assert.equal(entries.map(x=>x.nickname).join(','),'Kogi,Korrigierter Name,Niki,Gwendi',
   'Friends sort by historical level descending, not by nickname');
  assert.equal(entries.map(x=>x.level).join(','),'99999,31,5,3',
@@ -190,6 +199,9 @@ assert(angular.includes("if(item.id==='exclusive_title_cheater')return this.excl
  assert.equal(existing.fields.nickname.stringValue,'Korrigierter Name','Admin-corrected nickname preserved');
  assert.equal(existing.fields.title.stringValue,'Cheater','Cheater title preserved');
  assert.equal(existing.fields.level.integerValue,'31','Existing public level is never overwritten by the browser');
+ await cloud.publishFriendProfile('Altes Profil','kenny_avatar_reindeer','Matheprofi');
+ assert.equal(existing.fields.avatar.stringValue,'kenny_reindeer','Reindeer avatar must publish within the existing rules limit');
+ assert.equal(existing.fields.level.integerValue,'31','Avatar sync must preserve level');
  await cloud.publishFriendProfile('Neuer Name','🐱','Matheprofi',true);
  assert.equal(existing.fields.nickname.stringValue,'Neuer Name','Explicit user nickname change must sync');
  cloud.session={...session,uid:'new-user'};

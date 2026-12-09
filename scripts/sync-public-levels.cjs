@@ -75,7 +75,8 @@ function showcaseFromDoc(doc,p){
  return JSON.stringify(showcase);
 }
 function fieldsForNewCard(p,doc){
- return {nickname:{stringValue:p.nickname},avatar:{stringValue:typeof p.equipped?.avatar==='string'&&p.equipped.avatar.length<=20?p.equipped.avatar:'🧪'},
+ const avatar=p.equipped?.avatar==='kenny_avatar_reindeer'?'kenny_reindeer':p.equipped?.avatar;
+ return {nickname:{stringValue:p.nickname},avatar:{stringValue:typeof avatar==='string'&&avatar.length<=20?avatar:'🧪'},
   selectedTitle:{stringValue:'Weltenentdecker'},showcase:{stringValue:showcaseFromDoc(doc,p)},updatedAt:{timestampValue:new Date().toISOString()},
   level:{integerValue:String(levelFor(p.xp))}};
 }

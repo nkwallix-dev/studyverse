@@ -45,6 +45,7 @@ export const COSMETIC_IMAGES: Readonly<Record<string,string>> = {
   "kenny_avatar_red": "cosmetics/avatars/kenny_red_avatar.png",
   "kenny_avatar_zebra": "cosmetics/avatars/kenny_zebra_avatar.png",
   "kenny_avatar_reindeer": "cosmetics/avatars/kenny_reindeer_avatar.png",
+  "kenny_reindeer": "cosmetics/avatars/kenny_reindeer_avatar.png",
   "tasty_token": "cosmetics/currency/tasty_token.png",
   "kenny_feed_button": "cosmetics/ui/feed_exchange.png",
 };

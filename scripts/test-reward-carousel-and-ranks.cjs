@@ -4,6 +4,7 @@ const fs=require('node:fs');
 const {levelFor,profileFromDoc,displayXpFromDoc,allowedName,showcaseFromDoc,fieldsForNewCard,run}=require('./sync-public-levels.cjs');
 const host=fs.readFileSync('src/app/app.ts','utf8');
 const html=fs.readFileSync('src/app/app.html','utf8');
+assert.equal(fieldsForNewCard({nickname:'Niklas',xp:0,equipped:{avatar:'kenny_avatar_reindeer'}}).avatar.stringValue,'kenny_reindeer');
 assert.equal(levelFor(0),1);
 assert.equal(levelFor(150),2);
 assert.equal(levelFor(5768),8);

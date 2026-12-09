@@ -23,6 +23,16 @@ export interface PublicShowcase {
 export interface PublicPlayer {
   uid:string;nickname:string;avatar:string;title:string;level:number|null;showcase:PublicShowcase;
 }
+// Keep the canonical inventory ID while honoring the existing 20-character public field.
+const REINDEER_AVATAR='kenny_avatar_reindeer';
+const PUBLIC_REINDEER_AVATAR='kenny_reindeer';
+export function encodePublicAvatar(avatar:string):string{
+  return avatar===REINDEER_AVATAR?PUBLIC_REINDEER_AVATAR:avatar;
+}
+export function decodePublicAvatar(avatar:string):string{
+  if(avatar===PUBLIC_REINDEER_AVATAR||avatar===REINDEER_AVATAR)return REINDEER_AVATAR;
+  return avatar.length<=20&&!/[\u0000-\u001f\u007f]/.test(avatar)?avatar||'🧪':'🧪';
+}
 export const emptyPublicShowcase=():PublicShowcase=>({
   theme:'base',frame:'none',banner:'default',font:'standard',atm:'none',fx:'none',courses:[]
 });
@@ -397,6 +407,7 @@ export class StudyverseCloud{
   async publishFriendProfile(nickname:string,avatar:string,title:string,rename=false,showcase:PublicShowcase=emptyPublicShowcase()):Promise<void>{
     if(!this.session)throw Error('Bitte zuerst anmelden.');
     if(!isAllowedNickname(nickname))return;
+    avatar=encodePublicAvatar(avatar);
     if(!avatar||avatar.length>20||/[\u0000-\u001f\u007f]/.test(avatar))throw Error('Avatar ungültig.');
     if(!title||title.length>80||/[\u0000-\u001f\u007f]/.test(title))throw Error('Titel ungültig.');
     const url=this.friendDirectoryEndpoint()+'/'+encodeURIComponent(this.session.uid);
@@ -459,7 +470,7 @@ export class StudyverseCloud{
         const level=doc.fields?.level?.integerValue!==undefined &&
           Number.isSafeInteger(parsedLevel) && parsedLevel>=1?parsedLevel:null;
         if(uid&&isAllowedNickname(nickname)){
-          players.push({uid,nickname,avatar:avatar.length<=20?avatar:'🧪',
+          players.push({uid,nickname,avatar:decodePublicAvatar(avatar),
             title:title.length<=80?title:'Weltenentdecker',level,
             showcase:parsePublicShowcase(doc.fields?.showcase?.stringValue)});
         }
