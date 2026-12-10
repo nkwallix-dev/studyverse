@@ -5,9 +5,9 @@ export function renderMaterial({ids,svg,defs,state,w,h,path,line,node,geometry,m
   const clip=node('clipPath',{id:state.id+'-clip'},defs);node('path',{d:path(.5)},clip);
   const detail=node('g',{'clip-path':`url(#${state.id}-clip)`,'data-sv-theme-detail':''},svg);
   if(ids.theme.material==='carbon'){
-   const pattern=node('pattern',{id:state.id+'-carbon',width:8,height:8,patternUnits:'userSpaceOnUse'},defs);
-   node('path',{d:'M0 0H4V4H0ZM4 4H8V8H4Z',fill:'#ffffff',opacity:.032},pattern);
-   node('path',{d:'M0 4H4V8H0ZM4 0H8V4H4Z',fill:'#000000',opacity:.10},pattern);
+   const pattern=node('pattern',{id:state.id+'-carbon',width:8,height:8,patternUnits:'userSpaceOnUse',patternTransform:'rotate(45)'},defs);
+   node('path',{d:'M0 0H4V4H0ZM4 4H8V8H4Z',fill:'#ffffff',opacity:.018},pattern);
+   node('path',{d:'M0 4H4V8H0ZM4 0H8V4H4Z',fill:'#000000',opacity:.055},pattern);
    const sheen=node('linearGradient',{id:state.id+'-metal',x1:'0%',y1:'0%',x2:'100%',y2:'100%'},defs);
    node('stop',{offset:'0%','stop-color':'#c2c7d0','stop-opacity':.13},sheen);
    node('stop',{offset:'45%','stop-color':'#c2c7d0','stop-opacity':0},sheen);

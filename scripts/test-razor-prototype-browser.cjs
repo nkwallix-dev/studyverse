@@ -6,7 +6,7 @@ module.exports=async function(browser,base,screenshots){
   const context=await browser.newContext({viewport:{width,height},reducedMotion:'reduce'});
   const page=await context.newPage();
   try{
-   await page.addInitScript(()=>{localStorage.setItem('studyverse_import_prompt_seen_v1','1');localStorage.setItem('studyverse_profile_v1',JSON.stringify({xp:55,tokens:123,nickname:'Razor Test',inventory:['sharp_cutline','goldframe','pixel','legend'],shopDropMigrationV1:true,claimedLevels:{},activity:[],equipped:{theme:'sharp_cutline',frame:'gold',atm:'none',fx:'none',font:'standard',banner:'default',avatar:'🧪',title:''}}));});
+   await page.addInitScript(()=>{localStorage.setItem('studyverse_import_prompt_seen_v1','1');if(!localStorage.getItem('studyverse_profile_v1'))localStorage.setItem('studyverse_profile_v1',JSON.stringify({xp:55,tokens:123,nickname:'Razor Test',inventory:['sharp_cutline','goldframe','pixel','legend'],shopDropMigrationV1:true,claimedLevels:{},activity:[],equipped:{theme:'sharp_cutline',frame:'gold',atm:'none',fx:'none',font:'standard',banner:'default',avatar:'🧪',title:''}}));});
    await page.goto(base,{waitUntil:'load'});
    await page.waitForFunction(()=>document.querySelector('.dashboard-view [data-sv-auto] svg[data-sv-layer]')?.dataset.svTheme==='sharp_cutline');
    const real=page.locator('.dashboard-view [data-sv-auto]').first();
@@ -25,11 +25,14 @@ module.exports=async function(browser,base,screenshots){
    await page.locator('.top-profile-link').click();
    await page.locator('.own-player-card[data-sv-auto] svg[data-sv-layer]').waitFor();
    assert.equal(await page.locator('.own-player-card [role="progressbar"]').getAttribute('aria-valuenow'),'50');
+   assert.match(await page.locator('.own-player-card [role="progressbar"] i').evaluate(el=>getComputedStyle(el).backgroundImage),/repeating-linear-gradient/);
+   assert.equal(await page.locator('.own-player-card').evaluate(el=>getComputedStyle(el).borderTopColor),'rgba(0, 0, 0, 0)');
    assert.match(await page.locator('.profile-xp-value').innerText(),/50 %/);
    if(width===390||width===1366)await page.screenshot({path:path.join(screenshots,'razor-profile-'+width+'.png')});
    await page.locator('.profile-style-link').click();
    const locker=page.locator('.locker-profile[data-sv-auto] svg[data-sv-layer]');
    await locker.waitFor();assert.equal(await locker.getAttribute('data-sv-geometry'),'chamfer');
+   assert(await page.locator('.locker-profile[data-sv-auto]').evaluate(el=>parseFloat(getComputedStyle(el).paddingTop)>=8),'Banner must leave the top contour exposed');
    if(width===390||width===1366)await page.screenshot({path:path.join(screenshots,'razor-locker-'+width+'.png')});
    const state=await page.evaluate(()=>JSON.parse(localStorage.getItem('studyverse_profile_v1')));
    assert.equal(state.xp,55);assert.equal(state.tokens,123);assert.equal(state.equipped.frame,'gold');assert.equal(state.equipped.theme,'sharp_cutline');
@@ -39,6 +42,7 @@ module.exports=async function(browser,base,screenshots){
     await page.locator('.locker-choice[data-item="pixel"]').click();
     await page.waitForFunction(()=>document.querySelector('.locker-profile[data-sv-auto] svg')?.dataset.svFrame==='pixel');
     assert.equal(await locker.getAttribute('data-sv-geometry'),'chamfer');
+    await page.reload();await locker.waitFor();assert.equal(await locker.getAttribute('data-sv-frame'),'pixel','Reload must retain actual equipped frame');
     await page.locator('.locker-choice[data-item="goldframe"]').click();
     await page.waitForFunction(()=>document.querySelector('.locker-profile[data-sv-auto] svg')?.dataset.svFrame==='gold');
     await page.locator('.locker-back').click();

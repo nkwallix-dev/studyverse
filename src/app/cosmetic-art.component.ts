@@ -97,13 +97,14 @@ import { FitCosmeticTextDirective } from './fit-cosmetic-text.directive';
         margin: 0 !important;
       }
       .miniature .theme-frame-thumbnail {
-        width: 78%;
+        width: 88%;
         min-height: 68% !important;
         height: auto !important;
         display: flex;
+        flex-direction: column;
         align-items: center;
         justify-content: center;
-        gap: 8px;
+        gap: 3px;
         border-radius: 12px;
         background: #20253f;
         border: 1px solid #52617f;
@@ -113,7 +114,10 @@ import { FitCosmeticTextDirective } from './fit-cosmetic-text.directive';
         padding: 7px !important;
         font-size: 12px;
         text-align: center;
-        overflow-wrap: anywhere;
+        overflow-wrap: normal;
+      }
+      .miniature .theme-frame-thumbnail b {
+        max-width: 100%; font-size: clamp(9px, .75vw, 12px); hyphens: auto; overflow-wrap: break-word;
       }
       .miniature .theme-frame-thumbnail[data-sv-rendered] {
         background: none;

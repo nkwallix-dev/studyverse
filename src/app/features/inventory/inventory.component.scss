@@ -163,3 +163,16 @@ button:disabled{opacity:.55;cursor:default}
  .locker.is-picking .locker-picker{min-height:0;flex:1 1 0;overflow:auto}
 }
 @media(max-width:700px){.locker-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* Razor prototype: leave a real inset for the independent contour.
+   Do not crop the profile's content or its equipped banner. */
+.locker-stage.universe .locker-profile.stat[data-sv-auto][data-sv-rendered]{
+ padding:9px!important;overflow:visible;
+}
+.locker-stage.universe .locker-profile.stat[data-sv-auto] .locker-cover{
+ border-radius:0;
+}
+.locker-stage.universe .locker-profile.stat[data-sv-auto] .locker-cover :is(.locker-banner){
+ clip-path:polygon(5px 0,calc(100% - 5px) 0,100% 5px,100% 100%,0 100%,0 5px);
+}
+.locker-stage.universe .locker-profile.stat[data-sv-auto] .locker-card-body{background:transparent}
