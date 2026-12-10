@@ -77,6 +77,7 @@ async function main(){
   if(result.extra>3)console.log(JSON.stringify(result.candidates));
  };
  try{
+  await require('./test-theme-surfaces-browser.cjs')(browser,base,screenshots);
   // Phase 1: the same shell stays fixed across desktop routes.
   for (const viewport of [{width:1920,height:1080},{width:1600,height:900},{width:1366,height:768},{width:1280,height:720}]) {
    const context=await browser.newContext({viewport});

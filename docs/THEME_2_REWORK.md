@@ -1,0 +1,60 @@
+# Studyverse Theme 2.0 — Phase 1/5
+Status: implementation checkpoint, CI acceptance pending. Baseline: `cf5088979a291c268fbf2fc3299b6e30a0f43a62` (Pages run 48495691322 success; MathsVerse 48495691181 success).
+## Contract
+Theme owns geometry, surface/material, palette, static decorative detail, UI controls/progress/scrollbars. Frame is independent contour decoration. Background/atmosphere, effect, font, avatar, banner, title remain independently equipped. No storage, economy, account, routes, or learning data changes.
+## Inventory (actual shop catalog, including quoted JSON entries)
+| Slot | Item | ID | Equip | Legacy renderer |
+|---|---|---|---|---|
+| theme | Cyber Grid | `net_theme` | `net_theme` | Angular CSS / Verse CSS |
+| frame | Datenpaket-Rahmen | `net_packet_frame` | `net_packet_frame` | Angular CSS / Verse CSS |
+| theme | Amber Terminal | `web_theme` | `web_theme` | Angular CSS / Verse CSS |
+| frame | Code Brackets | `web_brackets` | `web_brackets` | Angular CSS / Verse CSS |
+| theme | Zuckerstange | `christmas_candy` | `christmas_candy` | Angular CSS / Verse CSS |
+| frame | Eiszapfen | `christmas_icicles` | `christmas_icicles` | Angular CSS / Verse CSS |
+| theme | Toxic Neon | `neon` | `neon` | Angular CSS / Verse CSS |
+| theme | Lehrer-Pizza | `pizza` | `pizza` | Angular CSS / Verse CSS |
+| theme | Galaxy | `cosmic` | `cosmic` | Angular CSS / Verse CSS |
+| theme | 1987 Arcade | `arcade` | `arcade` | Angular CSS / Verse CSS |
+| theme | Reaktor-Kern | `lava` | `lava` | Angular CSS / Verse CSS |
+| theme | Absolute Null | `frost` | `frost` | Angular CSS / Verse CSS |
+| theme | Kawaii | `sakura` | `sakura` | Angular CSS / Verse CSS |
+| theme | Matrix.EXE | `matrix` | `matrix` | Angular CSS / Verse CSS |
+| theme | Vaporwave Sunset | `sunset` | `sunset` | Angular CSS / Verse CSS |
+| theme | Professor Papier | `paper` | `paper` | Angular CSS / Verse CSS |
+| theme | Holo-Labor | `hologram` | `hologram` | Angular CSS / Verse CSS |
+| theme | Blaupausen-Design | `blueprint` | `blueprint` | Angular CSS / Verse CSS |
+| frame | Neon-Rahmen | `glow` | `glow` | Angular CSS / Verse CSS |
+| frame | Goldrand | `goldframe` | `gold` | Angular CSS / Verse CSS |
+| frame | Pixel-Ecken | `pixel` | `pixel` | Angular CSS / Verse CSS |
+| frame | Skriptum-Style | `dashed` | `dashed` | Angular CSS / Verse CSS |
+| frame | Regenbogenprisma | `prism` | `prism` | Angular CSS / Verse CSS |
+| frame | Legenden-Rahmen | `legend` | `legend` | Angular CSS / Verse CSS |
+| frame | Gefahrenklasse X | `chem_safety` | `safety` | Angular CSS / Verse CSS |
+| theme | Neural Core | `dsai_neural` | `dsai_neural` | Angular CSS / Verse CSS |
+| theme | Terminal Noir | `dsai_terminal` | `dsai_terminal` | Angular CSS / Verse CSS |
+| frame | DataFrame-Rahmen | `dsai_dataframe` | `dataframe` | Angular CSS / Verse CSS |
+| frame | Neural Prism | `dsai_prism` | `neural` | Angular CSS / Verse CSS |
+| frame | Soft Border | `g_soft_frame` | `soft` | Angular CSS / Verse CSS |
+| theme | Emerald Chalk | `maths_chalk` | `maths_chalk` | Angular CSS / Verse CSS |
+| frame | Koordinaten-Rahmen | `maths_axes` | `maths_axes` | Angular CSS / Verse CSS |
+| frame | Fibonacci-Spirale | `maths_fibonacci` | `maths_fibonacci` | Angular CSS / Verse CSS |
+| theme | Violet Overclock | `sharp_theme` | `sharp_theme` | Angular CSS / Verse CSS |
+| theme | Razor Syntax | `sharp_cutline` | `sharp_cutline` | Angular CSS / Verse CSS |
+| theme | Default | — | base | Angular / verse defaults |
+| theme | Legacy | — | gold, ocean, chem_reactor | both CSS adapters |
+| frame | Default | — | none | no frame |
+| frame | Legacy | — | glass, kenny_fossil | both CSS adapters |
+Registry: 24 theme values and 18 frame values including defaults and legacy. Frame aliases: goldframe → gold, chem_safety → safety, dsai_dataframe → dataframe, dsai_prism → neural, g_soft_frame → soft. Alias normalization is display-only, never persisted. PNG/SVG mappings in src/app/cosmetic-assets.ts unchanged.
+## Audit and transition
+- src/app/app.scss + src/styles.scss: ancestor data-frame selectors set border/radius/shadow; shop preview and friend-showcase have special overrides; pixel, soft, maths_fibonacci change geometry; glass changes material; safety uses border-image; icicles use ::before and extra padding. Legacy selectors can reach inside other previews. Existing palette rules already unified for 16 themes; preserve all existing palette adapters.
+- public/shared/verse-cosmetics.css + local trainer CSS: analogous rules, inconsistent border widths/radii; --sidebar in Chemverse is a width. verse-cosmetics.js reads equipment and updates body datasets; preserve this and existing atmosphere/FX layers.
+- src/cosmetic-previews.scss: miniature sizing and backgrounds; src/app/layout/shell.scss: independent shell chrome/scroll boundaries. Shop modal, Spind live profile, friends and learner cards remain legacy in phase 1. Standalone trainers load shared engine, but no production surface opt-in yet.
+- Only new frame-thumbnail class opts in in app-cosmetic-art; it is deliberately not .stat or .shop-frame-card, so old selectors cannot draw a competing contour. Do not mark an old class without excluding its legacy frame rules in the same migration. No broad CSS resets, no content clip.
+## Shared API
+public/shared/theme-surfaces.js: browser global StudyverseThemeSurfaces, CommonJS export for tests. Frozen themes/frames/aliases, roles and geometries; resolve(theme, frame), contour(width,height,geometry,radius,cut,inset), install(document) -> refresh/disconnect. CSS-pixel SVG path, inset contour derived from identical geometry, material/detail/frame layers below ordinary content. SVG is aria-hidden and pointer-events none. ResizeObserver + filtered MutationObserver update on resize, equipment or DOM lifecycle; one SVG per marked host; cleanup on removal. No external dependencies.
+- Mark with data-sv-surface=frame-thumbnail/card/panel/profile/preview. Use dedicated layout class not matched by old frame rules until migrating. Nearest .universe, [data-sv-context], or trainer body is a complete context; data-sv-theme and data-sv-frame override locally, missing values fall back instead of walking into parent equipment. data-sv-geometry optionally rounded/square/chamfer/folded for technical testing. All current theme registry entries use rounded geometry pending design phase; chamfer is not yet activated for Razor users.
+- Palette material uses existing --card/--accent/--border, base/unknown use explicit defaults; thumbnail intentionally uses neutral material. New theme registry stores geometry, radius, cut, material, focus, progress, scrollbar. Phase 2 extend material/geometry tokens and actual Razor design; no new parallel theme definitions. Legacy CSS color adapters unchanged until deliberate integration. Frame styles distinct: solid/double/glow/gradient/dash/pixel/ticks/nodes/soft/glass/ridge/axes/spiral/icicles/brackets/packets/safety. First pass motifs are technical, not final visual approval; refine along real vertices/tangents in Phase 2.
+- Do not use for controls, input validation, status borders, layout-only containers, scroll viewport, text, modal backdrop or game canvas. Keep native focus above decoration and account/preview state untouched. For migrated existing cards, explicitly reserve decorative inset without clipping interactive DOM. Parent clipping constraints still need visual validation per surface in Phase 4.
+## Tests and handoff
+Unit test compiles actual TS catalog and validates renderer coverage, aliases, defaults, unknown IDs, immutable registry and finite responsive paths. Browser test runs before existing regression suite: all supported frame values over chamfer on 320/390/768/1280/1366/1600/1920 and short 640x360; nested preview, no duplicate layers, frame-only swap preserves geometry/material/content, focus, resize, cleanup; same legacy computed styles before/after; actual locker thumbnails and NetVerse shared engine. Screenshots in mobile-layout-previews artifact. 640 viewport is reflow proxy, not an actual 200% browser zoom test. No signed-in production test. Existing pre-change screenshots from baseline Pages run are reference; manual pixel-level comparison and cross-browser forced-colors not yet verified.
+Phase 2 may begin only after review of Phase 1 acceptance; implement Razor prototype and all frames; no other design rollout. Phase 3 scrollbar and profile XP styling remain planned. 

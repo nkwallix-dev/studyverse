@@ -73,6 +73,7 @@ jobs:
           node scripts/test-shop-preview.cjs
           node scripts/test-global-cosmetics.cjs
           node scripts/test-maths-cosmetics.cjs
+          node scripts/test-theme-surfaces.cjs
 
       - name: Test Kenny platformer course and checkpoint mechanics
         if: ${{ !cancelled() && steps.dependencies.outcome == 'success' }}

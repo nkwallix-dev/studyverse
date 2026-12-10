@@ -3,6 +3,11 @@
 (function(){
 'use strict';
 const PROFILE_KEY='studyverse_profile_v1';
+// Same opt-in engine as Angular. Unmarked trainer surfaces retain their existing CSS.
+const surfaceScript=new URL('./theme-surfaces.js',document.currentScript.src);
+if(document.head&&!document.querySelector('script[data-sv-engine]')){
+ const script=document.createElement('script');script.dataset.svEngine='';script.src=surfaceScript.href;script.defer=true;document.head.appendChild(script);
+}
 const DEFAULTS={theme:'base',atm:'none',frame:'none',font:'standard',banner:'default',fx:'none'};
 const SLOTS=Object.keys(DEFAULTS);
 const AVATAR_ROOT = new URL('../cosmetics/avatars/', document.currentScript.src);

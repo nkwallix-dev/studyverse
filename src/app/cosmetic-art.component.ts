@@ -18,7 +18,7 @@ import { FitCosmeticTextDirective } from './fit-cosmetic-text.directive';
   >
     <ng-container *ngIf="item.group === 'frame'; else atmosphere">
       <div class="universe shop-live-stage miniature" [attr.data-frame]="item.equip || item.id">
-        <div class="stat shop-frame-card">
+        <div class="theme-frame-thumbnail" data-sv-surface="frame-thumbnail" data-sv-theme="base">
           <span>✦</span><b>{{ item.name }}</b>
         </div>
       </div>
@@ -96,7 +96,7 @@ import { FitCosmeticTextDirective } from './fit-cosmetic-text.directive';
         isolation: isolate;
         margin: 0 !important;
       }
-      .miniature .shop-frame-card {
+      .miniature .theme-frame-thumbnail {
         width: 78%;
         min-height: 68% !important;
         height: auto !important;
@@ -106,11 +106,16 @@ import { FitCosmeticTextDirective } from './fit-cosmetic-text.directive';
         gap: 8px;
         border-radius: 12px;
         background: #20253f;
+        border: 1px solid #52617f;
+        min-width: 0;
+        box-sizing: border-box;
+        color: #eef0ff;
         padding: 7px !important;
         font-size: 12px;
         text-align: center;
+        overflow-wrap: anywhere;
       }
-      .miniature .shop-frame-card span {
+      .miniature .theme-frame-thumbnail span {
         font-size: 20px;
       }
       .miniature.atmosphere {
