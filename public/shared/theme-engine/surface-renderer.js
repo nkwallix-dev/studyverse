@@ -10,7 +10,7 @@ import {renderFrame} from './frame-renderer.js';
  const ns='http://www.w3.org/2000/svg';
  const marker='[data-sv-surface]';
  const autoMarker='[data-sv-role]';
- const chromeSelector='.btn,.locker-action,.navigation button,.progress-track,.tiny-track,.profile-xp-value,.locker-picker,.ux-content-scroll,.all-subjects,.item-grid,.friends-list,.subject-test-list';
+ const chromeSelector='.btn,.locker-action,.navigation button,.progress-track,.tiny-track,.profile-xp-value,.locker-picker,.ux-content-scroll,.all-subjects,.item-grid,.store-grid,.friends-list,.subject-test-list';
  function razorContext(el){return contextFor(el)?.dataset.theme==='sharp_cutline';}
  function reconcile(doc){
   for(const el of doc.querySelectorAll(autoMarker)){

@@ -35,6 +35,26 @@ module.exports=async function(browser,base,screenshots){
    assert.equal(state.xp,55);assert.equal(state.tokens,123);assert.equal(state.equipped.frame,'gold');assert.equal(state.equipped.theme,'sharp_cutline');
    if(width===1366){
     await page.reload();await locker.waitFor();assert.equal(await locker.getAttribute('data-sv-frame'),'gold');
+    await page.locator('.locker-grid [data-slot="frame"]').click();
+    await page.locator('.locker-choice[data-item="pixel"]').click();
+    await page.waitForFunction(()=>document.querySelector('.locker-profile[data-sv-auto] svg')?.dataset.svFrame==='pixel');
+    assert.equal(await locker.getAttribute('data-sv-geometry'),'chamfer');
+    await page.locator('.locker-choice[data-item="goldframe"]').click();
+    await page.waitForFunction(()=>document.querySelector('.locker-profile[data-sv-auto] svg')?.dataset.svFrame==='gold');
+    await page.locator('.locker-back').click();
+    await page.locator('.navigation button[aria-label="Lernwelten"]').click();
+    await page.locator('.subject-card[data-sv-auto] svg[data-sv-layer]').first().waitFor();
+    assert.equal(await page.locator('.subject-card[data-sv-auto] svg[data-sv-layer]').first().getAttribute('data-sv-geometry'),'chamfer');
+    await page.locator('.navigation button[aria-label="Item-Shop"]').click();
+    await page.getByRole('tab',{name:'Entdecken'}).click();
+    await page.locator('.store-item[data-item="cosmic"]').click();
+    await page.locator('.preview-before .shop-frame-card[data-sv-auto] svg[data-sv-layer]').first().waitFor();
+    assert.equal(await page.locator('.preview-after .shop-frame-card[data-sv-auto]').count(),0,'Non-Razor candidate must remain legacy');
+    assert.equal(await page.locator('.preview-after .shop-live-stage').getAttribute('data-theme'),'cosmic');
+    await page.locator('.store-back').click();
+    await page.locator('.navigation button[aria-label="Spind"]').click();
+    await page.locator('.locker-grid').waitFor();
+
     // Gallery is inserted exclusively in CI, using the same actual renderer.
     await page.evaluate(ids=>{
      const root=document.createElement('section');root.id='razor-gallery';root.className='universe';root.dataset.theme='sharp_cutline';root.dataset.svContext='';
@@ -57,4 +77,18 @@ module.exports=async function(browser,base,screenshots){
    console.log('PASS Razor real surfaces + '+frameIds.length+' frames '+width+'x'+height);
   }finally{await context.close();}
  }
+ // Real XP progression, including rounded 100% just before the next level.
+ for(const [xp,percent] of [[0,0],[1,1],[55,50],[109,99],[439,100],[440,0]]){
+  const ctx=await browser.newContext({viewport:{width:1366,height:768},reducedMotion:'reduce'});
+  try{
+   const page=await ctx.newPage();
+   await page.addInitScript(xp=>{localStorage.setItem('studyverse_import_prompt_seen_v1','1');localStorage.setItem('studyverse_profile_v1',JSON.stringify({xp,tokens:123,nickname:'XP Test',inventory:['sharp_cutline'],shopDropMigrationV1:true,claimedLevels:{},activity:[],equipped:{theme:'sharp_cutline',frame:'none'}}));},xp);
+   await page.goto(base,{waitUntil:'load'});await page.locator('.top-profile-link').click();
+   const progress=page.locator('.own-player-card [role="progressbar"]');await progress.waitFor();
+   assert.equal(await progress.getAttribute('aria-valuenow'),String(percent),'XP rounding '+xp);
+   assert.equal(await progress.locator('i').evaluate(el=>el.style.width),percent+'%');
+   assert.match(await page.locator('.profile-xp-value').innerText(),new RegExp('^'+percent+' %'));
+  }finally{await ctx.close();}
+ }
+ console.log('PASS actual XP values 0, 1, 50, 99, 100 percent and level rollover');
 };

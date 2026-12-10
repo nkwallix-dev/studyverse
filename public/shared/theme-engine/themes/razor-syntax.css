@@ -1,3 +1,5 @@
+@import url('../progress.css');
+@import url('../scrollbars.css');
 /* Only migrated Razor surfaces. Scoped compatibility boundary for old !important frames.
    Keep the same native border box for every frame; no content clipping or layout-wide resets. */
 [data-sv-role][data-sv-auto][data-sv-rendered][data-sv-surface]{
@@ -5,7 +7,6 @@
  background:none!important;border:1px solid transparent!important;border-image:none!important;
  border-radius:0!important;box-shadow:none!important;backdrop-filter:none!important;
 }
-[data-sv-role][data-sv-auto][data-sv-rendered][data-sv-surface]::before{content:none!important}
 [data-sv-auto][data-sv-rendered]>.locker-card-body{background:transparent}
 [data-sv-auto][data-sv-rendered].locker-profile.stat{padding:9px!important;overflow:visible}
 [data-sv-auto][data-sv-rendered].subject-card:not(:disabled):hover{filter:brightness(1.12)}
@@ -15,18 +16,10 @@
  border-radius:3px;
  background-image:linear-gradient(135deg,#ffffff0b 0 11px,transparent 11px),linear-gradient(315deg,#ffffff0b 0 11px,transparent 11px);
 }
+[data-sv-razor-chrome].btn.primary{background:#ff4d58;color:#111114}
 [data-sv-razor-chrome]:is(.btn,.locker-action):not(:disabled):hover{filter:brightness(1.16)}
 [data-sv-razor-chrome]:is(button,a):focus-visible{outline:2px solid #fff;outline-offset:3px}
 [data-sv-razor-chrome]:is(button):disabled{opacity:.55;cursor:not-allowed}
-[data-sv-razor-chrome]:is(.progress-track,.tiny-track){
- border-radius:2px;background:#1a1b20;border:1px solid #54565f;overflow:hidden;
-}
-[data-sv-razor-chrome]:is(.progress-track,.tiny-track)>i{
- border-radius:0;background:repeating-linear-gradient(120deg,transparent 0 9px,#1c1d2266 9px 12px),linear-gradient(90deg,#ff4d58,#e5a1a5);
-}
-[data-sv-razor-chrome].profile-xp-value{color:#f3f4f7;font-size:11px;display:block;text-align:right;font-variant-numeric:tabular-nums}
-[data-sv-razor-chrome]:is(.locker-picker,.ux-content-scroll,.all-subjects,.item-grid,.friends-list,.subject-test-list){scrollbar-color:#ff4d58 #292b31;scrollbar-width:thin}
 @media(forced-colors:active){
  [data-sv-role][data-sv-auto][data-sv-rendered][data-sv-surface]{border-color:CanvasText!important}
- [data-sv-razor-chrome]:is(.progress-track,.tiny-track)>i{background:Highlight}
 }

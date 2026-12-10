@@ -1,0 +1,8 @@
+[data-sv-razor-chrome]:is(.progress-track,.tiny-track){
+ border-radius:2px;background:#1a1b20;border:1px solid #54565f;overflow:hidden;
+}
+[data-sv-razor-chrome]:is(.progress-track,.tiny-track)>i{
+ border-radius:0;background:repeating-linear-gradient(120deg,transparent 0 9px,#1c1d2266 9px 12px),linear-gradient(90deg,#ff4d58,#e5a1a5);
+}
+[data-sv-razor-chrome].profile-xp-value{color:#f3f4f7;font-size:11px;display:block;text-align:right;font-variant-numeric:tabular-nums}
+@media(forced-colors:active){[data-sv-razor-chrome]:is(.progress-track,.tiny-track)>i{background:Highlight}}
