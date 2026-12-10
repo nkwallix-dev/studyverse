@@ -15,25 +15,24 @@ assert(h.includes('class="store-filters"')&&h.includes('resetShopFilters()'),'Op
 assert(t.includes('this.profile.tokens>=item.cost')&&t.includes('const offer=this.shopUnowned.find(i=>i.id===item.id)')&&t.includes('if(!offer||!this.canShopBuy(offer))return;')&&t.includes('this.purchaseCosmetic(offer)'),'Purchase rechecks affordability and ownership');
 
 
-// Kawaii has a vivid pink palette in the dashboard and all three trainer worlds.
-// The optional banner must keep its own scenery rather than be replaced by the theme.
+// The approved palettes are identical in the app and the standalone verses.
 const mainPalette=fs.readFileSync('src/app/app.scss','utf8');
 const versePalette=fs.readFileSync('public/shared/verse-cosmetics.css','utf8');
-const chemPalette=fs.readFileSync('public/nawi/test-01/index.html','utf8');
-const dsaiPalette=fs.readFileSync('public/dsai/test-01/style.css','utf8');
-assert(mainPalette.includes('.universe[data-theme="sakura"]{--bg:#2b0e28;'),
- 'Kawaii dashboard must use the strawberry-pink background');
-assert(mainPalette.includes('.planet{background:radial-gradient(circle at 26% 23%,#ffe1f1'),
- 'Kawaii planet should use pinks instead of the original purple');
-assert(versePalette.includes('body[data-theme="sakura"]{--bg:#2b0e28;'),
- 'Kawaii trainer worlds should share the dashboard pink background');
-assert(chemPalette.includes('body[data-theme="sakura"]{--bg:#2b0e28;')&&
- dsaiPalette.includes('body[data-theme="sakura"]{--bg:#2b0e28;'),
- 'Chemverse and Dsaiverse should initialize the Kawaii palette consistently');
-assert(items.includes("name:'Kawaii'")&&items.includes('linear-gradient(125deg,#541336,#ed54ab 52%,#ffd0ea)'),
- 'Kawaii store swatch must preview the new vibrant pink colors');
-assert(versePalette.includes('body[data-theme="sakura"]:is([data-banner="none"],[data-banner="default"]) .hero'),
- 'Kawaii should not overwrite an equipped banner');
+const approved={"hologram":{"bg":"10132B","card":"252F52","card2":"1B213F","border":"435B91","text":"E6FAFF","muted":"A7BDD9","accent":"37E5EE","accent2":"B685FF","glow":"299CAA","sidebar":"1B2142"},"frost":{"bg":"080F20","card":"172B43","card2":"101D32","border":"3A5D7E","text":"EDF8FF","muted":"A5C4DA","accent":"A5E8FF","accent2":"E5F7FF","glow":"6E9CB1","sidebar":"101D30"},"blueprint":{"bg":"173B62","card":"2B5B8A","card2":"214B76","border":"6796BF","text":"F1F8FF","muted":"C0D8EF","accent":"8CD5FF","accent2":"FFFFFF","glow":"639FC8","sidebar":"214B77"},"net_theme":{"bg":"10262D","card":"20464F","card2":"18363E","border":"397482","text":"E8FAFC","muted":"A3C9D0","accent":"55DFE5","accent2":"91B8D7","glow":"3D9EA5","sidebar":"183940"},"maths_chalk":{"bg":"11271E","card":"234B36","card2":"1A392A","border":"557B54","text":"F1F5DF","muted":"BACFB5","accent":"B9E77D","accent2":"F0E9B5","glow":"7EA45C","sidebar":"1A3829"},"cosmic":{"bg":"140D29","card":"382052","card2":"26173E","border":"65438D","text":"F5EBFF","muted":"C7B5DF","accent":"C18BFF","accent2":"F68BCF","glow":"845FB4","sidebar":"25143D"},"sakura":{"bg":"FCE7F1","card":"FFF3F8","card2":"FEEDF5","border":"E5A9C6","text":"73354F","muted":"955773","accent":"C84282","accent2":"EFA0C8","glow":"DA7CA9","sidebar":"F4C9DE"},"pizza":{"bg":"301C13","card":"5B3520","card2":"46291A","border":"95623D","text":"FFF0D5","muted":"E0B999","accent":"FFBD54","accent2":"E86B4B","glow":"B7853D","sidebar":"43271A"},"matrix":{"bg":"031508","card":"103A1C","card2":"0A2812","border":"236B32","text":"E4FFE8","muted":"A2CFA8","accent":"46FF68","accent2":"B6F56A","glow":"2FAD46","sidebar":"082711"},"dsai_neural":{"bg":"10132E","card":"2B2859","card2":"1E1E44","border":"55539A","text":"EEEDFF","muted":"B9B7E3","accent":"9388FF","accent2":"ED79DC","glow":"655FB6","sidebar":"202045"},"paper":{"bg":"EFE0C1","card":"FAEED6","card2":"F5E7CC","border":"B79A6D","text":"513A28","muted":"795D43","accent":"934F32","accent2":"B28A4D","glow":"B38264","sidebar":"D9BF94"},"sharp_cutline":{"bg":"111114","card":"292B31","card2":"1D1E23","border":"50515A","text":"F3F4F7","muted":"B4B6C0","accent":"FF4D58","accent2":"C2C7D0","glow":"AC3840","sidebar":"1C1D22"},"lava":{"bg":"210D09","card":"502116","card2":"391710","border":"913D20","text":"FFF1DF","muted":"E4B79B","accent":"FF7730","accent2":"FFD05A","glow":"B15222","sidebar":"39170E"},"dsai_terminal":{"bg":"090B0A","card":"1C211E","card2":"131614","border":"38483E","text":"E0EAE2","muted":"9CAEA1","accent":"79C98C","accent2":"B7D7BF","glow":"52875F","sidebar":"131715"},"neon":{"bg":"170D20","card":"382047","card2":"281734","border":"604173","text":"F3EBFF","muted":"C8B2D7","accent":"B0F744","accent2":"C16AFF","glow":"7AA537","sidebar":"261332"},"sharp_theme":{"bg":"190A2B","card":"401B60","card2":"2D1346","border":"7544A1","text":"F6EAFF","muted":"CEB2E5","accent":"D276FF","accent2":"A790FF","glow":"9150B5","sidebar":"2C1244"}};
+for(const [id,p] of Object.entries(approved)){
+ const a=c.match(new RegExp('\\.universe\\.universe\\[data-theme="'+id+'"\\]\\{([^}]*)\\}'));
+ const v=versePalette.match(new RegExp('body\\.studyverse-cosmetics\\[data-theme="'+id+'"\\]\\{([^}]*)\\}'));
+ assert(a&&v,'Missing approved theme '+id);
+ for(const [key,value] of Object.entries(p)){
+  assert(a[1].includes('--'+key+':#'+value+';'),'App '+id+' '+key);
+  assert(v[1].includes('--'+(key==='sidebar'?'side':key)+':#'+value+';'),'Verse '+id+' '+key);
+ }
+ assert(!v[1].includes('--sidebar:'),'Do not overwrite Chemverse sidebar width');
+}
+assert.equal(Object.keys(approved).length,16);
+assert(new Set(Object.values(approved).map(p=>p.bg)).size===16);
+assert(mainPalette.includes('.planet{background:radial-gradient(circle at 26% 23%,#ffe1f1'),'Kawaii planet stays pink');
+assert(c.includes(':is([data-banner="none"],[data-banner="default"])'),'Equipped banners remain separate');
 
 assert(preview.includes('class="universe shop-live-stage"'),'A live mini-universe must be in the popup');
 assert(preview.includes('preview-title') && preview.includes('after ? item.id : currentAvatar'),

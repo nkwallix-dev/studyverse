@@ -343,6 +343,9 @@ async function main(){
     if(label==='Spind'){
      await page.locator('.locker-grid').waitFor();
      assert.equal(await page.locator('.locker-grid .locker-slot').count(),8);
+      const slotGeometry=await page.locator('.locker-grid .slot-art').evaluateAll(nodes=>nodes.map(el=>{const r=el.getBoundingClientRect();return [r.width,r.height];}));
+      assert(slotGeometry.every(([w,h])=>w>0&&Math.abs(w-h)<=2),'Spind artwork must be square: '+JSON.stringify(slotGeometry));
+      assert.equal(await page.locator('.locker-preview').evaluate(el=>getComputedStyle(el).overflowY),'visible','Live preview must not have a dedicated scrollbar');
      assert.equal(await page.locator('.locker-slot').count(),8,'Exactly eight player slots; no duplicate companion loadout');
      assert.deepEqual(await page.locator('.locker-grid .locker-slot').evaluateAll(nodes=>nodes.map(n=>n.dataset.slot)),['avatar','title','theme','banner','atm','fx','frame','font']);
      assert.equal(await page.locator('.inventory-filter-bar').count(),0);
@@ -1391,16 +1394,16 @@ async function main(){
   await maxPage.locator('.dashboard-grid').waitFor({state:'visible'});
   const themeLooks=await maxPage.evaluate(()=>{
    const root=document.querySelector('.universe');root.dataset.banner='default';
-   return ['dsai_neural','sharp_theme','sharp_cutline'].map(theme=>{
+   return ["hologram","frost","blueprint","net_theme","maths_chalk","cosmic","sakura","pizza","matrix","dsai_neural","paper","sharp_cutline","lava","dsai_terminal","neon","sharp_theme"].map(theme=>{
     root.dataset.theme=theme;
     const css=getComputedStyle(root);
     return {theme,bg:css.getPropertyValue('--bg').trim(),accent:css.getPropertyValue('--accent').trim(),
      hero:getComputedStyle(root.querySelector('.hero')).backgroundImage};
    });
   });
-  assert(new Set(themeLooks.map(look=>look.bg)).size===3&&
-   new Set(themeLooks.map(look=>look.accent)).size===3&&
-   new Set(themeLooks.map(look=>look.hero)).size===3,
+  assert(new Set(themeLooks.map(look=>look.bg)).size===16&&
+   new Set(themeLooks.map(look=>look.accent)).size===16&&
+   new Set(themeLooks.map(look=>look.hero)).size===16,
    'Neural Core, Violet Overclock and Razor Syntax need distinct backgrounds, accents and hero art: '+JSON.stringify(themeLooks));
   await maxContext.close();
   console.log('PASS: retroactive level-5 cashback and matched avatar picker size.');

@@ -116,58 +116,50 @@ button:disabled{opacity:.55;cursor:default}
 .locker-choice[data-category="banner"]{container-type:inline-size}
 .locker-choice[data-category="banner"] .item-name{display:block;white-space:nowrap;overflow-wrap:normal;font-size:min(11px,4.7cqw)}
 
-/* Full-height loadout overview. The picker retains fixed-size item tiles and
-   its independent scrolling; it must not stretch when items are equipped. */
+/* Square artwork and compact preview; only the outer host or picker may scroll. */
+:host{overflow-y:auto}
+.locker{height:auto;min-height:100%;align-items:start}
+.locker-main,.locker-preview{align-self:start;overflow:visible}
+.locker-grid{grid-auto-rows:auto;grid-template-rows:none;align-content:start;margin:0}
+.locker-grid .locker-slot{min-height:0;grid-template-rows:auto auto auto;align-content:start;gap:6px;padding:clamp(7px,.65vw,12px)}
+.locker-grid .slot-art{height:auto;aspect-ratio:1/1;width:100%;min-height:0}
+.locker-grid .locker-slot strong{font-size:clamp(12px,.95vw,16px)}
+.locker-grid .locker-slot small{font-size:clamp(10px,.8vw,13px)}
+.locker-grid .slot-empty{font-size:clamp(30px,3vw,60px);align-self:center;justify-self:center}
+:host ::ng-deep .locker-grid .slot-art app-cosmetic-icon.art-icon{width:85%;height:85%;font-size:clamp(32px,4vw,70px)}
+:host ::ng-deep :is(.locker-grid [data-slot="theme"],.locker-choice[data-category="theme"]) .slot-art app-cosmetic-icon.theme-art{width:100%!important;height:100%!important;max-width:none;max-height:none}
+:host ::ng-deep :is(.locker-grid [data-slot="theme"],.locker-choice[data-category="theme"]) .slot-art app-cosmetic-icon.theme-art img{width:100%;height:100%;object-fit:cover;border-radius:inherit}
+:host ::ng-deep :is(.locker-grid [data-slot="theme"],.locker-choice[data-category="theme"]) .slot-art .item-art{border:0;border-radius:inherit}
+.locker-choice[data-category="theme"] .slot-art{height:auto;aspect-ratio:1}
+:host ::ng-deep .locker-grid .slot-art .miniature.atmosphere>span{font-size:clamp(32px,4vw,68px)}
+:host ::ng-deep .locker-grid .slot-art .miniature .shop-frame-card{width:90%;gap:3px}
+:host ::ng-deep .locker-grid .slot-art .miniature .shop-frame-card b{font-size:clamp(10px,.8vw,14px);word-break:normal;overflow-wrap:normal;hyphens:manual;min-width:0}
+:host ::ng-deep .locker-grid .slot-art .miniature .shop-frame-card>span{font-size:clamp(12px,1vw,18px)}
+.locker-preview{display:flex;flex-direction:column;gap:10px;overflow:visible}
+.locker-preview>h2,.locker-preview>strong,.locker-preview>p,.locker-preview>small,.locker-origins{flex:0 0 auto}
+.locker-stage.universe{display:block!important;flex:0 0 auto;height:auto!important;min-height:0!important;max-width:none;width:100%;overflow:hidden!important}
+.locker-stage.universe .locker-profile.stat{height:auto;min-height:0!important}
+.locker-cover{flex:0 0 auto;min-height:clamp(120px,20dvh,220px);padding:clamp(9px,1vw,18px)}
+.locker-identity{grid-template-columns:clamp(40px,5vw,86px) minmax(0,1fr) auto;gap:clamp(7px,.8vw,12px)}
+.locker-identity strong{font-size:clamp(18px,1.8vw,30px);color:#fff}
+.locker-identity .cosmetic-text{font-size:clamp(10px,1vw,16px)}
+.locker-level{padding:7px 9px}
+.locker-stage .locker-profile .locker-level b{font-size:clamp(19px,1.7vw,29px);color:#fff}
+.locker-stage .locker-profile .locker-identity small{color:#dce7f8}
+.locker-card-body{flex:0 0 auto;grid-template-rows:auto auto;gap:8px;padding:clamp(9px,1vw,16px)}
+.locker-card-loadout{gap:7px}
+.locker-card-loadout>div{align-content:center;padding:clamp(6px,.65vw,11px)}
+.locker-stage .locker-card-loadout small{font-size:clamp(9px,.7vw,12px);margin-top:0}
+.locker-card-loadout strong{font-size:clamp(11px,.85vw,15px)}
+.locker-effect{height:clamp(38px,6dvh,64px)}
+:host ::ng-deep .locker-effect .item-art{height:100%!important;min-height:0!important}
 @media(min-width:1001px){
-  .locker{grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:clamp(12px,1.1vw,22px)}
-  .locker-main,.locker-preview{padding:clamp(12px,1.15vw,22px)}
-  .locker h2{font-size:clamp(17px,1.25vw,23px)}
-  .locker:not(.is-picking) .locker-main>h2{margin-bottom:clamp(12px,1.2vh,20px)}
-  .locker:not(.is-picking) .locker-grid{
-    flex:1 0 auto;min-height:0;
-    grid-template-columns:repeat(4,minmax(0,1fr));
-    grid-template-rows:repeat(2,minmax(clamp(155px,22dvh,250px),1fr));
-    gap:clamp(10px,1vw,18px)
-  }
-  .locker-grid .locker-slot{padding:clamp(8px,.7vw,14px);gap:6px}
-  .locker-grid .slot-art{height:100%;min-height:0}
-  :host ::ng-deep .locker-grid .slot-art app-cosmetic-icon.art-icon{width:min(85%,220px);height:min(88%,220px);font-size:clamp(38px,5vw,82px)}
-  :host ::ng-deep .locker-grid .slot-art app-cosmetic-icon.theme-art{width:min(92%,240px);height:min(92%,240px)}
-  :host ::ng-deep .locker-grid .slot-art .miniature.atmosphere>span{font-size:clamp(42px,5vw,84px)}
-  :host ::ng-deep .locker-grid .slot-art .miniature .shop-frame-card b{font-size:clamp(12px,1vw,18px);overflow-wrap:anywhere;min-width:0}
-  .locker-grid .locker-slot strong{font-size:clamp(13px,1vw,18px)}
-  .locker-grid .locker-slot small{font-size:clamp(11px,.8vw,15px)}
-  .locker-grid .slot-empty{font-size:clamp(34px,4vw,70px)}
-  .locker-preview{display:flex;flex-direction:column;gap:clamp(10px,1.1vh,18px)}
-  .locker-preview>h2,.locker-preview>small,.locker-preview>p,.locker-preview>strong,.locker-origins{flex:0 0 auto}
-  .locker-preview>small,.locker-preview p{font-size:clamp(12px,.85vw,15px)}
-  .locker-stage.universe{flex:1 0 auto;min-height:clamp(300px,44dvh,480px)!important;grid-template-rows:minmax(0,1fr);align-items:stretch;justify-items:stretch;width:100%;max-width:none}
-  .locker-stage.universe .locker-profile.stat{height:100%;min-height:0!important}
-  .locker-cover{flex:1 0 auto;min-height:clamp(145px,24dvh,320px);padding:clamp(12px,1.25vw,24px)}
-  .locker-identity{grid-template-columns:clamp(48px,6.6vw,112px) minmax(0,1fr) auto;gap:clamp(8px,1vw,18px)}
-  .locker-identity strong{font-size:clamp(22px,2.1vw,38px)}
-  .locker-identity .cosmetic-text{font-size:clamp(12px,1.15vw,19px)}
-  .locker-stage .locker-profile .locker-card-tag{font-size:clamp(10px,.8vw,14px)!important}
-  .locker-stage .locker-profile .locker-identity small{font-size:clamp(10px,.75vw,13px)}
-  .locker-stage .locker-profile .locker-level b{font-size:clamp(24px,2vw,36px)}
-  .locker-level{padding:10px 12px}
-  .locker-card-body{flex:1 0 auto;grid-template-rows:auto minmax(0,1fr);gap:clamp(9px,1vh,16px);padding:clamp(12px,1.2vw,22px)}
-  .locker-card-loadout{gap:clamp(8px,.8vw,14px)}
-  .locker-card-loadout>div{align-content:center;padding:clamp(8px,.8vw,14px)}
-  .locker-stage .locker-card-loadout small{font-size:clamp(10px,.75vw,13px);margin-top:0}
-  .locker-card-loadout strong{font-size:clamp(12px,.95vw,17px)}
-  .locker-effect{height:clamp(48px,9dvh,100px)}
-  :host ::ng-deep .locker-effect .item-art{height:100%!important;min-height:0!important}
-  .locker.is-picking .locker-stage.universe{flex:0 0 auto}
-  .locker.is-picking .locker-cover{flex:0 0 auto;min-height:clamp(140px,22dvh,250px)}
-  .locker.is-picking .locker-card-body{flex:0 0 auto;grid-template-rows:auto auto}
+ .locker{grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:clamp(12px,1.1vw,22px)}
+ .locker-main,.locker-preview{padding:clamp(12px,1.15vw,22px)}
+ .locker h2{font-size:clamp(17px,1.25vw,23px)}
+ .locker-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(10px,1vw,18px);flex:0 0 auto}
+ .locker.is-picking{height:100%;min-height:0}
+ .locker.is-picking .locker-main{height:100%;overflow:hidden}
+ .locker.is-picking .locker-picker{min-height:0;flex:1 1 0;overflow:auto}
 }
-@media(min-width:1001px) and (max-width:1250px){
-  .locker:not(.is-picking) .locker-grid{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(4,minmax(128px,1fr))}
-}
-@media(max-width:1000px){
-  .locker-grid .slot-art{height:clamp(80px,15dvh,150px)}
-  .locker-grid .locker-slot strong{font-size:13px}
-  .locker-grid .locker-slot small{font-size:11px}
-  .locker-stage.universe .locker-profile.stat{max-width:none;justify-self:stretch}
-}
+@media(max-width:700px){.locker-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
