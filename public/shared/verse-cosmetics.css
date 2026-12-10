@@ -5,8 +5,6 @@
 :root { --verse-pink:#f8a3da; --verse-cyan:#80f6e3; }
 body[data-theme="arcade"]{--bg:#180d2b;--side:#271542;--card:#382455;--card2:#2b1c44;--panel:#382455;--border:#8d53b6;--accent:#ff99ef;--aqua:#a2f5ff}
 body[data-theme="sunset"]{--bg:#2a1225;--side:#351a32;--card:#46243f;--card2:#361b36;--panel:#46243f;--border:#a76091;--accent:#ffc591;--aqua:#ffb3d1}
-body[data-theme="dsai_neural"] .hero,body[data-theme="sharp_theme"] .hero{background:radial-gradient(circle at 80% 28%,#c88cff64,transparent 43%),linear-gradient(120deg,#1c153d,#5b327c)!important}
-body[data-theme="sharp_cutline"] .hero,body[data-theme="dsai_terminal"] .hero{background:radial-gradient(circle at 79% 50%,#29d5da55,transparent 48%),linear-gradient(120deg,#09172b,#26456a)!important}
 body[data-theme="sakura"]:is([data-banner="none"],[data-banner="default"]) .hero{background:radial-gradient(circle at 75% 42%,#ffadd78a,transparent 45%),linear-gradient(115deg,#64214d,#b54883 67%,#e67eb8)!important}
 /* Respect equipped scene banners while turning the entire surrounding UI candy pink. */
 body[data-theme="sakura"] .sidebar{background:linear-gradient(175deg,#491936,#321128)!important;border-color:var(--border)}
@@ -15,10 +13,6 @@ body[data-theme="sakura"] .workspace{background:radial-gradient(ellipse 70% 36% 
 body[data-theme="sakura"] .profile-link{background:var(--card2);border-color:var(--border)}
 body[data-theme="sakura"] .nav-link.active{background:linear-gradient(100deg,#ff9bca30,#e84b9120);border-color:#ffb0d17a;color:#ffe6f4}
 
-body[data-theme="frost"] .hero{background:linear-gradient(115deg,#113b59,#509cb0)!important}
-body[data-theme="lava"] .hero{background:linear-gradient(115deg,#401b25,#b94d32)!important}
-body[data-theme="cosmic"] .hero{background:radial-gradient(circle at 85% 34%,#ac82ff82,transparent 37%),linear-gradient(115deg,#14103d,#4f2c88)!important}
-body[data-theme="paper"] .hero{background:linear-gradient(115deg,#e6d0a7,#f8ebd0)!important;color:#392a23}
 /* Abstract world texture: always visible even if the cards are solid-colored. */
 .verse-atmosphere{
   position:fixed;inset:0;z-index:16;pointer-events:none;

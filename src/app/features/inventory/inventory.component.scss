@@ -122,7 +122,7 @@ button:disabled{opacity:.55;cursor:default}
 .locker-main,.locker-preview{align-self:start;overflow:visible}
 .locker-grid{grid-auto-rows:auto;grid-template-rows:none;align-content:start;margin:0}
 .locker-grid .locker-slot{min-height:0;grid-template-rows:auto auto auto;align-content:start;gap:6px;padding:clamp(7px,.65vw,12px)}
-.locker-grid .slot-art{height:auto;aspect-ratio:1/1;width:100%;min-height:0}
+.locker-grid .slot-art{height:auto;aspect-ratio:1/1;width:100%;min-height:0;align-self:start}
 .locker-grid .locker-slot strong{font-size:clamp(12px,.95vw,16px)}
 .locker-grid .locker-slot small{font-size:clamp(10px,.8vw,13px)}
 .locker-grid .slot-empty{font-size:clamp(30px,3vw,60px);align-self:center;justify-self:center}
@@ -130,7 +130,7 @@ button:disabled{opacity:.55;cursor:default}
 :host ::ng-deep :is(.locker-grid [data-slot="theme"],.locker-choice[data-category="theme"]) .slot-art app-cosmetic-icon.theme-art{width:100%!important;height:100%!important;max-width:none;max-height:none}
 :host ::ng-deep :is(.locker-grid [data-slot="theme"],.locker-choice[data-category="theme"]) .slot-art app-cosmetic-icon.theme-art img{width:100%;height:100%;object-fit:cover;border-radius:inherit}
 :host ::ng-deep :is(.locker-grid [data-slot="theme"],.locker-choice[data-category="theme"]) .slot-art .item-art{border:0;border-radius:inherit}
-.locker-choice[data-category="theme"] .slot-art{height:auto;aspect-ratio:1}
+.locker-choice[data-category="theme"] .slot-art{height:auto;aspect-ratio:1;align-self:start}
 :host ::ng-deep .locker-grid .slot-art .miniature.atmosphere>span{font-size:clamp(32px,4vw,68px)}
 :host ::ng-deep .locker-grid .slot-art .miniature .shop-frame-card{width:90%;gap:3px}
 :host ::ng-deep .locker-grid .slot-art .miniature .shop-frame-card b{font-size:clamp(10px,.8vw,14px);word-break:normal;overflow-wrap:normal;hyphens:manual;min-width:0}

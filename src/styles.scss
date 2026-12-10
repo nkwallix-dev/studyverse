@@ -2885,8 +2885,7 @@ html,body{margin:0;min-height:100%;background:#080d1c}body{font-family:Inter,"Se
   .universe main.achievements-view .achievements-section .section-heading { margin-bottom: 4px; }
 }
 
-/* Toxic Neon has an actual violet/lime gradient inside the shop's live preview. */
-.shop-live-stage/* Portrait cosmetics are single-item previews; no splitter or slider is needed. */
+/* Portrait cosmetics are single-item previews; no splitter or slider is needed. */
 .shop-preview-modal[data-category="avatar"] .preview-comparison,
 .shop-preview-modal[data-category="title"] .preview-comparison{
  height:clamp(116px,19dvh,165px);
@@ -2894,7 +2893,6 @@ html,body{margin:0;min-height:100%;background:#080d1c}body{font-family:Inter,"Se
 .shop-preview-modal[data-category="avatar"] .preview-after,
 .shop-preview-modal[data-category="title"] .preview-after{clip-path:none!important}
 
-/* Toxic Neon globals live outside the component CSS size budget. */
 /* MathsVerse cosmetics: actual vector scenes across dashboard, friend cards and shop preview. */
 .universe[data-banner="maths_curve"] .scene-maths-curve,
 .universe[data-banner="maths_integral"] .scene-maths-integral{display:block}
