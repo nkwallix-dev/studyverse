@@ -6,7 +6,7 @@
    <app-dashboard-daily *ngFor="let mission of model.missions" [mission]="mission" (missionRequested)="missionRequested.emit($event)" />
    <app-dashboard-event *ngIf="model.event as event" [event]="event" (seasonRequested)="seasonRequested.emit($event)" />
   </ng-container>
-  <ng-template #loading><section class="activity-card dashboard-status" role="status"><h2>{{model.state==='error'?'Lernstand nicht verfügbar':model.state==='signed-out'?'Melde dich an':'Dein Lernstand wird geladen …'}}</h2><p>{{model.state==='error'?'Der Cloud-Stand konnte nicht geladen werden. Lade die Seite neu.':model.state==='signed-out'?'Nach der Anmeldung erscheinen deine Lernfortschritte hier.':'Deine Fortschritte werden nach dem Laden angezeigt.'}}</p></section></ng-template>
+  <ng-template #loading><section class="activity-card dashboard-status" data-sv-role="card" role="status"><h2>{{model.state==='error'?'Lernstand nicht verfügbar':model.state==='signed-out'?'Melde dich an':'Dein Lernstand wird geladen …'}}</h2><p>{{model.state==='error'?'Der Cloud-Stand konnte nicht geladen werden. Lade die Seite neu.':model.state==='signed-out'?'Nach der Anmeldung erscheinen deine Lernfortschritte hier.':'Deine Fortschritte werden nach dem Laden angezeigt.'}}</p></section></ng-template>
   <app-dashboard-news [entries]="model.news" (newsRequested)="newsRequested.emit($event)" />
  </div>
 </div>

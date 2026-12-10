@@ -7,7 +7,7 @@
 </div>
 <div class="section-heading lower"><h2>{{routeAssessment?'Prüfung':routeChapter?'Lerninhalt':'Lerninhalte & Prüfungen'}}</h2></div>
 <div class="subject-test-list" role="region" aria-label="Lernpakete und Prüfungen" tabindex="0">
- <article class="test-row" *ngFor="let card of cards;trackBy:trackCard" [hidden]="!!routeChapter&&card.chapter.id!==routeChapter">
+ <article class="test-row" data-sv-role="card" *ngFor="let card of cards;trackBy:trackCard" [hidden]="!!routeChapter&&card.chapter.id!==routeChapter">
   <div class="test-ico" aria-hidden="true">{{world.icon}}</div>
   <div class="learning-package-copy">
    <small>{{routeAssessment?'PRÜFUNG':'KAPITEL'}} · {{kindLabel(card.assessment.kind)}}</small>

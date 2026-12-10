@@ -22,5 +22,8 @@ for(const g of api.geometries)for(const [w,h] of [[320,60],[88,150],[5,4],[1,1],
 }
 assert.notEqual(api.contour(220,90,'chamfer'),api.contour(220,90,'rounded'));
 assert.notEqual(api.contour(220,90,'chamfer'),api.contour(220,90,'chamfer',12,14,4));
+assert.equal(api.resolve('sharp_cutline','gold').theme.geometry,'chamfer');
+assert.equal(api.resolve('sharp_cutline','gold').theme.material,'carbon');
+assert.equal(api.resolve('cosmic','gold').theme.geometry,'rounded');
 assert(Object.isFrozen(api.themes)&&Object.isFrozen(api.frames.gold));
 console.log('PASS Theme 2 registry: '+Object.keys(api.themes).length+' themes, '+Object.keys(api.frames).length+' frames, aliases and responsive geometry');

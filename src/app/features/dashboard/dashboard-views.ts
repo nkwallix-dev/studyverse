@@ -9,7 +9,7 @@ export class DashboardHeroComponent{
  @Output() readonly learningRequested=new EventEmitter<void>();
 }
 @Component({selector:'app-dashboard-resume',standalone:true,imports:[CommonModule],styles:[':host{display:contents}'],template:`
-<section class="activity-card dashboard-resume">
+<section class="activity-card dashboard-resume" data-sv-role="card">
  <h2>{{entries.length?'Weiterlernen':'Dein Lernstart'}}</h2>
  <ng-container *ngIf="entries.length;else empty">
  <button type="button" class="dashboard-resume-row" *ngFor="let entry of entries;trackBy:track" (click)="trainerRequested.emit(entry.trainer.id)"><span><strong>{{entry.trainer.title}}</strong><small>{{entry.summary}}</small></span><span aria-hidden="true">↗</span></button>
@@ -23,7 +23,7 @@ export class DashboardResumeComponent{
  track(_index:number,entry:ResumeEntry){return entry.trainer.id;}
 }
 @Component({selector:'app-dashboard-daily',standalone:true,imports:[CommonModule],styles:[':host{display:contents}'],template:`
-<section class="activity-card dashboard-daily" [attr.data-companion]="mission.id">
+<section class="activity-card dashboard-daily" data-sv-role="card" [attr.data-companion]="mission.id">
  <h2>{{mission.title}}</h2>
  <div class="dashboard-daily-summary"><strong>{{mission.remaining}} TT</strong><small>{{mission.remaining?'heute noch möglich':'Tageslimit erreicht'}}</small></div>
  <div class="dashboard-daily-progress"><span>{{mission.questions}} / 20 vergütete Fragen</span><progress [value]="mission.questions" max="20" aria-label="Vergütete Tagesfragen"></progress></div>
@@ -40,7 +40,7 @@ export class DashboardDailyComponent{
  open(mode:'quiz'|'boss'|'missions'){this.missionRequested.emit({id:this.mission.id,mode});}
 }
 @Component({selector:'app-dashboard-event',standalone:true,imports:[CommonModule],styles:[':host{display:contents}'],template:`
-<section class="activity-card dashboard-season" [attr.data-season]="event.id">
+<section class="activity-card dashboard-season" data-sv-role="card" [attr.data-season]="event.id">
  <div class="dashboard-season-top"><img [src]="event.artwork" alt=""><div><small>AKTUELLE SEASON {{event.number}}</small><h2>{{event.title}}</h2></div></div>
  <p>{{event.countdown}} verbleibend</p><p *ngIf="event.progress">{{event.progress}}</p>
  <button class="btn secondary" (click)="seasonRequested.emit(event.id)">Zur aktuellen Season ↗</button>
@@ -50,7 +50,7 @@ export class DashboardEventComponent{
  @Output() readonly seasonRequested=new EventEmitter<string>();
 }
 @Component({selector:'app-dashboard-news',standalone:true,imports:[CommonModule],styles:[':host{display:contents}'],template:`
-<section class="activity-card dashboard-news" *ngIf="entries.length">
+<section class="activity-card dashboard-news" data-sv-role="card" *ngIf="entries.length">
  <h2>Neuigkeiten</h2><article *ngFor="let item of entries" [attr.data-news]="item.id">
  <time [attr.datetime]="item.published">{{item.published | date:'dd.MM.yyyy':'UTC'}}</time><h3>{{item.title}}</h3><p>{{item.body}}</p>
  <button class="btn plain" (click)="newsRequested.emit(item.route)">Ansehen ↗</button></article>

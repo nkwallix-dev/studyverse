@@ -339,11 +339,11 @@
             </div>
           </div>
           <div class="shop-live-cards">
-            <div class="profile-panel shop-frame-card">
+            <div class="profile-panel shop-frame-card" data-sv-role="preview">
               <span>⚡</span>
               <div><b>3.175 XP</b><small>Dein Fortschritt</small></div>
             </div>
-            <div class="stat shop-frame-card">
+            <div class="stat shop-frame-card" data-sv-role="preview">
               <span>🏆</span>
               <div><b>Achievements</b><small>Alle Welten</small></div>
             </div>
@@ -487,15 +487,15 @@
           </div>
           <div class="ux-content-scroll profile-content" role="region" aria-label="Mein Profil" tabindex="0">
           <div class="profile-grid" *ngIf="profileTab==='overview';else profileSettings">
-            <div class="profile-panel own-player-card">
+            <div class="profile-panel own-player-card" data-sv-role="profile">
               <div class="own-profile-banner"><app-cosmetic-banner [banner]="profile.equipped['banner'] || 'default'" [loading]="'eager'" /></div>
               <div class="profile-avatar-wrap"><div class="large-avatar"><app-cosmetic-icon [id]="currentAvatar" [avatar]="true" [fallback]="currentAvatar || '🧪'" label="Mein Avatar" [decorative]="false" [lazy]="false" class="avatar-icon"/></div></div>
               <h2>{{profile.nickname}}</h2><p class="profile-current-title cosmetic-text" [attr.data-font]="profile.equipped['font'] || 'standard'">✦ {{title}}</p>
-              <span class="pill">⚡ LEVEL {{level}}</span><div class="progress-track"><i [style.width.%]="levelProgress"></i></div>
+              <span class="pill">⚡ LEVEL {{level}}</span><div class="progress-track" role="progressbar" aria-label="Level-XP" aria-valuemin="0" aria-valuemax="100" [attr.aria-valuenow]="levelProgress"><i [style.width.%]="levelProgress"></i></div><small *ngIf="previewTheme==='sharp_cutline'" class="profile-xp-value">{{levelProgress}} % · {{profile.xp-levelBegin | number}} / {{levelEnd-levelBegin | number}} XP</small>
               <div class="profile-stats"><div><b>{{profile.xp | number}}</b><small>Gesamt-XP</small></div><div><b>{{claimed}}</b><small>Cosmetics</small></div></div>
               <button type="button" class="btn secondary profile-style-link" (click)="openInventory()">🖌 Profil gestalten</button>
             </div>
-            <section class="profile-panel profile-achievements-preview" aria-label="Achievement-Übersicht">
+            <section class="profile-panel profile-achievements-preview" data-sv-role="panel" aria-label="Achievement-Übersicht">
               <div class="profile-achievement-heading"><h2>Achievements</h2><strong>{{achievementTotals.done}} / {{achievementTotals.total}}</strong></div>
               <div class="progress-track" role="progressbar" aria-label="Achievement-Fortschritt" [attr.aria-valuenow]="achievementTotals.done" [attr.aria-valuemax]="achievementTotals.total" aria-valuemin="0"><i [style.width.%]="achievementTotals.total?100*achievementTotals.done/achievementTotals.total:0"></i></div>
               <div class="profile-recent-achievements">
