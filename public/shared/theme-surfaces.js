@@ -195,7 +195,7 @@
    const path=(inset=0)=>contour(w,h,geometry,ids.theme.radius,ids.theme.cut,inset);
    const line=(d,stroke,width=1,extra={},parent=svg)=>node('path',{d,fill:'none',stroke,'stroke-width':width,'stroke-linejoin':'round',...extra},parent);
    const defs=node('defs',{},svg);
-   const shape=node('path',{d:path(.5),fill:material,stroke:edge,'stroke-width':1,'data-sv-material':''},svg);
+   node('path',{d:path(.5),fill:material,stroke:ids.frameId==='none'?edge:'none','stroke-width':1,'data-sv-material':''},svg);
    // Theme details live below the frame and are clipped only as decoration, never as DOM content.
    if(geometry==='chamfer'){
     const clip=node('clipPath',{id:state.id+'-clip'},defs);node('path',{d:path(.5)},clip);

@@ -115,6 +115,10 @@ import { FitCosmeticTextDirective } from './fit-cosmetic-text.directive';
         text-align: center;
         overflow-wrap: anywhere;
       }
+      .miniature .theme-frame-thumbnail[data-sv-rendered] {
+        background: none;
+        border-color: transparent;
+      }
       .miniature .theme-frame-thumbnail span {
         font-size: 20px;
       }

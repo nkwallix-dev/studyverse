@@ -8,7 +8,7 @@ module.exports=async function(browser,base,screenshots){
   try{
    await page.addInitScript(()=>localStorage.setItem('studyverse_import_prompt_seen_v1','1'));
    await page.goto(base,{waitUntil:'load'});
-   await page.waitForFunction(()=>window.StudyverseThemeSurfaces&&document.querySelector('.ux-shell'));
+   await page.waitForFunction(()=>window.StudyverseThemeSurfaces&&document.querySelector('.ux-shell .dashboard-grid'));
    // One technical test surface in the real Angular page, with a nested preview context.
    // Legacy surfaces remain unmarked: compare same legacy node before/after renderer use.
    const legacy=await page.evaluate(()=>{
@@ -28,6 +28,7 @@ module.exports=async function(browser,base,screenshots){
    await layer.waitFor();await page.waitForFunction(()=>document.querySelector('#sv-test-context > [data-sv-surface] svg')?.dataset.svFrame==='gold');
    const snapshot=()=>surface.evaluate(el=>({width:el.offsetWidth,height:el.offsetHeight,shape:el.querySelector('[data-sv-material]').getAttribute('d'),material:el.querySelector('[data-sv-material]').getAttribute('fill'),content:el.innerText,clip:getComputedStyle(el).clipPath}));
    const before=await snapshot();
+   assert.equal(await surface.evaluate(el=>getComputedStyle(el).backgroundColor),'rgba(0, 0, 0, 0)');
    assert.equal(before.clip,'none');assert.equal(await layer.getAttribute('aria-hidden'),'true');
    assert.equal(await layer.evaluate(el=>getComputedStyle(el).pointerEvents),'none');
    const nested=page.locator('#sv-test-context [data-sv-surface="preview"] svg[data-sv-layer]');
@@ -71,7 +72,7 @@ module.exports=async function(browser,base,screenshots){
  // Real shop/Spind thumbnail, not just a synthetic fixture.
  const real=await browser.newContext({viewport:{width:1366,height:768}});
  try{
-  const page=await real.newPage();await page.addInitScript(()=>{localStorage.setItem('studyverse_import_prompt_seen_v1','1');localStorage.setItem('studyverse_profile_v1',JSON.stringify({xp:0,tokens:0,nickname:'ThemeTest',inventory:['goldframe','pixel','legend'],equipped:{theme:'base',frame:'gold',atm:'none',fx:'none',font:'standard',banner:'default',avatar:'🧪',title:''}}));});
+  const page=await real.newPage();await page.addInitScript(()=>{localStorage.setItem('studyverse_import_prompt_seen_v1','1');localStorage.setItem('studyverse_profile_v1',JSON.stringify({xp:0,tokens:0,nickname:'ThemeTest',inventory:['goldframe','pixel','legend'],shopDropMigrationV1:true,equipped:{theme:'base',frame:'gold',atm:'none',fx:'none',font:'standard',banner:'default',avatar:'🧪',title:''}}));});
   await page.goto(base+'#/locker',{waitUntil:'load'});
   const slot=page.locator('.locker-grid [data-slot="frame"]');await slot.waitFor();
   await slot.locator('svg[data-sv-layer]').waitFor();
