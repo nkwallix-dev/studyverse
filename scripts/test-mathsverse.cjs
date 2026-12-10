@@ -61,8 +61,8 @@ assert(shop.includes("name:'Integral-Genie',desc:'Für alle"),'Integral title de
 assert(appHtml.includes("item.group !== 'avatar' && item.group !== 'title'"),'Avatar and title previews must not use before/after slider');
 assert(appHtml.includes('previewDropLabel(item.drop)'),'Drops must be labeled by universe');
 assert(app.includes("'maths-sa-01':'MATHSVERSE DROP'"),'MathsVerse previews must display their own collection name');
-assert(read('src/styles.scss').includes('linear-gradient(125deg,#351157'),'Toxic Neon global theme must use purple and green');
-assert(read('public/shared/verse-cosmetics.css').includes('linear-gradient(130deg,#31164f'),'Toxic Neon in trainers must use purple and green');
+assert(read('src/styles.scss').includes('.universe.universe[data-theme="neon"]{--bg:#170D20;')&&read('src/styles.scss').includes('--accent:#B0F744;--accent2:#C16AFF;'),'Toxic Neon global theme must use purple and green');
+assert(read('public/shared/verse-cosmetics.css').includes('body.studyverse-cosmetics[data-theme="neon"]{--bg:#170D20;')&&read('public/shared/verse-cosmetics.css').includes('--accent:#B0F744;--accent2:#C16AFF;'),'Toxic Neon in trainers must use purple and green');
 const bookJs=read('public/maths/sa-01/book-bank.js');
 const poolJs=read('public/maths/sa-01/pool-bank.js');
 const sourceJs=read('public/maths/sa-01/source-trainer.js');
