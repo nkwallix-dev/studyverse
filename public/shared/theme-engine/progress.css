@@ -30,3 +30,8 @@ progress[data-sv-chrome]::-webkit-progress-bar{background:var(--sv-track)}
 progress[data-sv-chrome]::-webkit-progress-value{background:var(--sv-progress);background-size:var(--sv-progress-size)}
 progress[data-sv-chrome]::-moz-progress-bar{background:var(--sv-progress);background-size:var(--sv-progress-size)}
 @media(forced-colors:active){[data-sv-chrome]:is(.progress-track,.tiny-track)>i{background:Highlight!important}progress[data-sv-chrome]{appearance:auto}}
+
+/* Shared trainer / companion / public profile progress tracks: width is still owned by the app. */
+[data-sv-chrome]:is(.track,.mini-progress,.challenge-progress,.source-progress,.kenny-progress-track,.friend-showcase-track){background:var(--sv-track);border-radius:var(--sv-radius)}
+[data-sv-chrome]:is(.track,.mini-progress,.challenge-progress,.source-progress,.kenny-progress-track,.friend-showcase-track)>:is(i,b,span){background:var(--sv-progress);background-size:var(--sv-progress-size);border-radius:var(--sv-radius)}
+@media(forced-colors:active){[data-sv-chrome]:is(.track,.mini-progress,.challenge-progress,.source-progress,.kenny-progress-track,.friend-showcase-track)>:is(i,b,span){background:Highlight!important}}

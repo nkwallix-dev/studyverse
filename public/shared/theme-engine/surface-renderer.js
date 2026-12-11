@@ -3,15 +3,16 @@ import {contour,geometries} from './geometry.js';
 import {renderMaterial} from './materials.js';
 import {renderFrame} from './frame-renderer.js';
 import {chromeRules} from './chrome.js';
+import {createSurfaceAdapter,trainerChrome} from './surface-adapters.js';
  function contextFor(el){
   // A miniature is a complete context even if it has no theme/frame attribute.
   // Never search beyond the nearest context for an individual slot.
-  return el.closest('[data-sv-context],.universe,body.studyverse-cosmetics')||el.ownerDocument.body;
+  return el.closest('[data-sv-context],.universe,body.studyverse-cosmetics,body.sv-kenny-theme')||el.ownerDocument.body;
  }
  const ns='http://www.w3.org/2000/svg';
  const marker='[data-sv-surface]';
  const autoMarker='[data-sv-role]';
- const chromeSelector='.btn,.locker-action,.navigation button,.progress-track,.tiny-track,.profile-xp-value,progress,.locker-picker,.ux-content-scroll,.all-subjects,.item-grid,.store-grid,.friends-list,.subject-test-list,.store-detail,.notification-list,.rail-button,.chips button';
+ const chromeSelector=trainerChrome+',.btn,.locker-action,.navigation button,.progress-track,.tiny-track,.profile-xp-value,progress,.locker-picker,.ux-content-scroll,.all-subjects,.item-grid,.store-grid,.friends-list,.subject-test-list,.store-detail,.notification-list,.rail-button,.chips button';
  function themeContext(el){return resolve(contextFor(el)?.dataset.theme,'none');}
  function activeDesign(el){const ids=themeContext(el);return ids.theme.material!=='palette'?ids.themeId:'';}
  function reconcile(doc){
@@ -35,6 +36,7 @@ import {chromeRules} from './chrome.js';
   if(!doc||!doc.defaultView||!doc.documentElement)return null;
   const win=doc.defaultView;
   const active=new Map();
+  const adapter=createSurfaceAdapter(doc);
   let pending=0,stopped=false;
   const schedule=()=>{if(!stopped&&!pending)pending=win.requestAnimationFrame(refresh);};
   const resize=new win.ResizeObserver(schedule);
@@ -83,7 +85,7 @@ import {chromeRules} from './chrome.js';
   }
   function refresh(){
    pending=0;if(stopped)return;
-   reconcile(doc);
+   adapter.reconcile();reconcile(doc);
    for(const [el,state] of active)if(!el.isConnected||!roles.includes(el.dataset.svSurface))detach(el,state);
    for(const el of doc.querySelectorAll(marker)){
     if(!roles.includes(el.dataset.svSurface))continue;
@@ -96,15 +98,20 @@ import {chromeRules} from './chrome.js';
     paint(el,state);
    }
   }
-  const containsSurface=n=>n.nodeType===1&&(n.matches(marker+','+autoMarker+','+chromeSelector)||n.querySelector(marker+','+autoMarker+','+chromeSelector));
+  const containsSurface=n=>n.nodeType===1&&(n.matches(marker+','+autoMarker+','+chromeSelector)||n.querySelector(marker+','+autoMarker+','+chromeSelector)||adapter.affects(n));
   const mutation=new win.MutationObserver(records=>{
    for(const record of records){
-    if(record.type==='attributes'){schedule();return;}
+    if(record.type==='attributes'){
+     if(record.attributeName==='class'&&!adapter.affects(record.target))continue;
+     schedule();return;
+    }
     if(record.target.nodeType===1&&record.target.closest('svg[data-sv-layer]'))continue;
     if([...record.addedNodes,...record.removedNodes].some(containsSurface)){schedule();return;}
    }
   });
-  mutation.observe(doc.documentElement,{subtree:true,childList:true,attributes:true,attributeFilter:['data-theme','data-frame','data-sv-theme','data-sv-frame','data-sv-context','data-sv-surface','data-sv-geometry','data-sv-role']});
+  mutation.observe(doc.documentElement,{subtree:true,childList:true,attributes:true,attributeFilter:['class','data-theme','data-frame','data-sv-theme','data-sv-frame','data-sv-context','data-sv-surface','data-sv-geometry','data-sv-role']});
   win.addEventListener('pageshow',schedule);schedule();
-  return Object.freeze({refresh:schedule,disconnect(){stopped=true;if(pending)win.cancelAnimationFrame(pending);mutation.disconnect();resize.disconnect();win.removeEventListener('pageshow',schedule);for(const [el,state] of active)detach(el,state);style.remove();chromeStyle.remove();}});
+  return Object.freeze({refresh:schedule,disconnect(){stopped=true;if(pending)win.cancelAnimationFrame(pending);mutation.disconnect();resize.disconnect();adapter.disconnect();win.removeEventListener('pageshow',schedule);for(const [el,state] of active)detach(el,state);style.remove();chromeStyle.remove();
+   for(const el of doc.querySelectorAll('[data-sv-auto]')){el.removeAttribute('data-sv-auto');el.removeAttribute('data-sv-surface');el.removeAttribute('data-sv-design');}
+   for(const el of doc.querySelectorAll('[data-sv-chrome],[data-sv-razor-chrome]')){el.removeAttribute('data-sv-chrome');el.removeAttribute('data-sv-razor-chrome');}}});
  }

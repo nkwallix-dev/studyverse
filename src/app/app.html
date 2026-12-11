@@ -66,7 +66,7 @@
             [state]="companionState" [skin]="kennySkin" (kitRequested)="equipCompanionKit($event)" (equipRequested)="equipCompanionItem($event)" (seenRequested)="acknowledgeCompanion($event)" />
         </ng-container>
         <ng-container *ngSwitchCase="'gameplay-entry'">
-          <section class="season-empty" *ngIf="cloudReady&&kennyPresent"><h1 class="page-title">Kennyverse.</h1><p>Missionen, Expeditionen und Forschung in Kennys Spielwelt.</p><button class="btn primary" (click)="openGameplayEntry()">Kennyverse betreten ↗</button><button class="btn secondary" (click)="openCompanion('kenny')">← Zu Kenny</button></section>
+          <section class="season-empty" data-sv-role="card" *ngIf="cloudReady&&kennyPresent"><h1 class="page-title">Kennyverse.</h1><p>Missionen, Expeditionen und Forschung in Kennys Spielwelt.</p><button class="btn primary" (click)="openGameplayEntry()">Kennyverse betreten ↗</button><button class="btn secondary" (click)="openCompanion('kenny')">← Zu Kenny</button></section>
         </ng-container>
         <ng-container *ngSwitchCase="'companions'">
           @defer (on immediate) {
@@ -89,7 +89,7 @@
         <ng-container *ngSwitchCase="'achievements'">
           <div class="profile-local-heading"><button type="button" class="btn secondary" (click)="go('profile')">← Mein Profil</button><h1 class="page-title">Deine <span>Achievements.</span></h1></div>
           
-          <div class="achievements-overview">
+          <div class="achievements-overview" data-sv-role="card">
             <div class="achievement-overview-icon">🏆</div><div><small>GLOBALER ERFOLGSFORTSCHRITT</small><h2>{{achievementTotals.done}} <span>/ {{achievementTotals.total}} Achievements</span></h2>
             <div class="progress-track"><i [style.width.%]="achievementTotals.total?100*achievementTotals.done/achievementTotals.total:0"></i></div></div>
           </div>
@@ -102,7 +102,7 @@
           <div class="ux-content-scroll achievement-results" role="region" aria-label="Achievements" tabindex="0">
           <section *ngFor="let group of visibleAchievementGroups" class="achievements-section">
             <div class="section-heading"><div><div class="eyebrow">{{group.trainer.subjectId.toUpperCase()}} · {{group.trainer.id}}</div><h2>{{group.trainer.title}} <span>✦</span></h2></div><span class="pill">{{group.items.length}} mögliche Erfolge</span></div>
-            <div class="achievement-grid"><article class="achievement-card" *ngFor="let a of group.items" [class.achievement-unlocked]="a.done">
+            <div class="achievement-grid"><article class="achievement-card" data-sv-role="card" *ngFor="let a of group.items" [class.achievement-unlocked]="a.done">
               <div class="achievement-symbol">{{a.icon}}</div><div class="achievement-content"><div class="achievement-status">{{a.done?'✓ FREIGESCHALTET':'NOCH GESPERRT'}}</div>
               <h3>{{a.title}}</h3><details class="achievement-details"><summary>Details</summary><p>{{a.description}}</p><div class="achievement-reward"><app-cosmetic-icon id="tasty_token" fallback="🪙" class="token-icon"/> +{{a.reward | number}} TT {{a.done?'· verdient':'· bei Abschluss'}}</div><div class="achievement-foot"><span>{{a.value}} / {{a.target}}</span><span>{{a.percent}}%</span></div>
               <div class="progress-track"><i [style.width.%]="a.percent"></i></div></details></div>
@@ -114,7 +114,7 @@
               <span class="pill">{{visibleCompanionAchievements.length}} Erfolge</span>
             </div>
             <div class="achievement-grid">
-              <article class="achievement-card" *ngFor="let badge of visibleCompanionAchievements" [class.achievement-unlocked]="badge.done">
+              <article class="achievement-card" data-sv-role="card" *ngFor="let badge of visibleCompanionAchievements" [class.achievement-unlocked]="badge.done">
                 <div class="achievement-symbol kenny-achievement-symbol"><img [src]="badge.asset" [alt]="badge.title" loading="lazy" /></div>
                 <div class="achievement-content">
                   <div class="achievement-status">{{badge.done?'✓ FREIGESCHALTET':'🔒 NOCH GESPERRT'}}</div>
@@ -148,7 +148,7 @@
             </div>
             <div class="store-layout" [class.has-detail]="!!previewed">
               <div class="store-grid" role="region" aria-label="Shop-Angebote" tabindex="0">
-                <button type="button" class="store-item" *ngFor="let item of filteredItems; trackBy: trackShopItem" [attr.data-category]="item.group" [attr.data-item]="item.id" [class.locked]="!isUnlocked(item)" [class.selected]="previewed?.id===item.id" (click)="preview(item)">
+                <button type="button" class="store-item" data-sv-role="card" *ngFor="let item of filteredItems; trackBy: trackShopItem" [attr.data-category]="item.group" [attr.data-item]="item.id" [class.locked]="!isUnlocked(item)" [class.selected]="previewed?.id===item.id" (click)="preview(item)">
                   <span class="store-art"><app-cosmetic-art [item]="item" [equippedTitle]="title" [equippedFont]="previewSlot('font')" /></span>
                   <span class="item-title-row"><strong class="item-name">{{item.name}}</strong></span>
                   <span class="store-item-footer"><span class="store-price"><app-cosmetic-icon id="tasty_token" fallback="◉" class="token-icon"/> {{item.cost | number}} TT</span><small *ngIf="!isUnlocked(item)" class="item-inline-status locked-status">🔒 Gesperrt</small><small *ngIf="isUnlocked(item)&&profile.tokens<item.cost">TT fehlen</small><small *ngIf="isUnlocked(item)&&profile.tokens>=item.cost" class="item-inline-status unlocked-status">Kaufbar</small></span>
@@ -165,7 +165,7 @@
                 </div>
               </div>
               <div class="store-placeholder" *ngIf="!previewed"><span aria-hidden="true">◇</span><p>Wähle ein Item für die Vorschau.</p></div>
-  <aside class="store-detail shop-preview-modal" *ngIf="previewed as item" [attr.data-category]="item.group" aria-label="Item-Details">
+  <aside class="store-detail shop-preview-modal" data-sv-role="card" *ngIf="previewed as item" [attr.data-category]="item.group" aria-label="Item-Details">
       <button type="button" class="btn secondary store-back" (click)="closePreview()" aria-label="Item-Details schließen">✕ <span>Zur Auswahl</span></button>
       @let compare = item.group !== 'fx' && item.group !== 'atm' && item.group !== 'avatar' && item.group !== 'title';
       <div
@@ -467,7 +467,7 @@
             <div class="friends-loading" *ngIf="friendsLoading">⏳ Spielerliste wird geladen …</div>
             <div class="friends-message" *ngIf="friendsError && !friendsLoading">{{friendsError}}</div>
             <div class="friends-list" *ngIf="!friendsLoading && !friendsError && publicPlayers.length">
-              <article class="friend-card" *ngFor="let player of displayedPlayers; let i = index" [class.friend-self]="isOwnPlayer(player)" [attr.data-frame]="isOwnPlayer(player) ? previewSlot('frame') : player.showcase.frame">
+              <article class="friend-card" data-sv-context data-sv-role="card" [attr.data-theme]="isOwnPlayer(player) ? previewTheme : player.showcase.theme" *ngFor="let player of displayedPlayers; let i = index" [class.friend-self]="isOwnPlayer(player)" [attr.data-frame]="isOwnPlayer(player) ? previewSlot('frame') : player.showcase.frame">
                 <div class="friend-rank" [class.friend-rank-podium]="i < 3">#{{i+1}}</div>
                 <div class="friend-monogram friend-character" [attr.aria-label]="'Character: '+(player.avatar || '🧪')"><app-cosmetic-icon [id]="player.avatar" [avatar]="true" [fallback]="player.avatar || '🧪'" label="Avatar" [decorative]="false" [lazy]="false" class="avatar-icon"/></div>
                 <div class="friend-name"><strong>{{player.nickname}}</strong><span class="friend-equipped-title">🏅 {{player.title || 'Weltenentdecker'}}</span><small *ngIf="isOwnPlayer(player)">Das bist du ✦</small></div>
@@ -506,7 +506,7 @@
             </section>
           </div>
           <ng-template #profileSettings>
-          <div class="profile-panel settings">
+          <div class="profile-panel settings" data-sv-role="card">
           <h3>Profil bearbeiten</h3>
           <label for="profile-name-input">Dein Anzeigename</label>
           <div class="inline-form"><input id="profile-name-input" [(ngModel)]="nicknameEdit" maxlength="24"><button class="btn primary" (click)="saveNickname()">Speichern</button></div>
@@ -547,7 +547,7 @@
 
   <div class="veil friend-showcase-veil" *ngIf="selectedPlayer as player" role="dialog" aria-modal="true"
        aria-labelledby="friend-showcase-name" (click)="closePlayerProfile()" (keydown.escape)="closePlayerProfile()">
-    <section class="universe friend-showcase" [attr.data-theme]="player.showcase.theme"
+    <section class="universe friend-showcase" data-sv-role="profile" [attr.data-theme]="player.showcase.theme"
       [attr.data-frame]="player.showcase.frame" [attr.data-banner]="player.showcase.banner"
       [attr.data-font]="player.showcase.font" [attr.data-atm]="player.showcase.atm"
       [attr.data-fx]="player.showcase.fx" (click)="$event.stopPropagation()">
@@ -608,7 +608,7 @@
         <div class="friend-showcase-progress">
           <div class="friend-showcase-section-heading friend-showcase-course-heading"><span>🎓 LERNFORTSCHRITT</span><small>Abgeschlossene Lektionen</small></div>
           <div class="friend-showcase-courses" *ngIf="player.showcase.courses.length;else noPlayerCourses">
-          <article class="friend-showcase-course" *ngFor="let course of player.showcase.courses">
+          <article class="friend-showcase-course" data-sv-role="card" *ngFor="let course of player.showcase.courses">
             <div class="friend-showcase-course-top">
               <span class="friend-showcase-course-icon">{{playerCourse(course.id).icon}}</span>
               <div class="friend-showcase-course-name"><strong>{{playerCourse(course.id).name}}</strong><small>{{course.done}} von {{course.total}} Lektionen</small></div>
@@ -619,13 +619,13 @@
           </div>
           <ng-template #noPlayerCourses><div class="friend-showcase-no-courses">🪐 Noch kein abgeschlossener Kursfortschritt veröffentlicht.</div></ng-template>
         </div>
-        <div class="friend-showcase-dino"><span>🦖 KENNY</span><strong>{{player.showcase.dino?.level ? 'Kenny Level: '+(player.showcase.dino?.level===5?'max.':player.showcase.dino?.level) : 'Kenny noch nicht gefüttert'}}</strong></div>
+        <div class="friend-showcase-dino" data-sv-role="card"><span>🦖 KENNY</span><strong>{{player.showcase.dino?.level ? 'Kenny Level: '+(player.showcase.dino?.level===5?'max.':player.showcase.dino?.level) : 'Kenny noch nicht gefüttert'}}</strong></div>
       </div>
     </section>
   </div>
 
   <div class="veil username-change-veil" *ngIf="usernameDialogOpen" role="dialog" aria-modal="true" aria-labelledby="username-change-title" (click)="closeUsernameDialog()" (keydown.escape)="closeUsernameDialog()">
-    <form class="modal username-change-modal" (ngSubmit)="submitUsernameChange()" (click)="$event.stopPropagation()">
+    <form class="modal username-change-modal" data-sv-role="panel" (ngSubmit)="submitUsernameChange()" (click)="$event.stopPropagation()">
       <button type="button" class="username-change-close" (click)="closeUsernameDialog()" [disabled]="renameBusy" aria-label="Schließen">✕</button>
       <div class="eyebrow">✦ DEIN ONLINEKONTO</div>
       <h2 id="username-change-title">Benutzernamen <span>ändern.</span></h2>
@@ -648,15 +648,15 @@
     [ownedEventIds]="kennyOwnedEventIds" (closeRequested)="kennyPoolOpen=false"/>
 
   <div class="veil" *ngIf="intro && cloudReady && !cloudConfigured" role="dialog" aria-modal="true">
-    <div class="modal welcome"><div class="modal-symbol">🧪</div><span class="eyebrow">A LEGEND RETURNS</span><h2>Willkommen im <span>STUDYVERSE.</span></h2><p>Du hast schon in CHEMVERSE gelernt? Willst du deinen bisherigen Spielstand mit XP, TT und gekauften Items übernehmen?</p>
+    <div class="modal welcome" data-sv-role="panel"><div class="modal-symbol" data-sv-role="panel">🧪</div><span class="eyebrow">A LEGEND RETURNS</span><h2>Willkommen im <span>STUDYVERSE.</span></h2><p>Du hast schon in CHEMVERSE gelernt? Willst du deinen bisherigen Spielstand mit XP, TT und gekauften Items übernehmen?</p>
       <button class="btn primary full" (click)="startImport()">Ja, CHEMVERSE übertragen ↗</button><button class="btn secondary full" (click)="skipIntro()">Nein, frisch anfangen</button>
       <small>Die Frage erscheint nur beim ersten Aufruf in diesem Browser. Für Notfälle bleibt eine Importmöglichkeit in der erweiterten Datenverwaltung.</small>
     </div>
   </div>
 
   <div class="veil cloud-auth-veil" *ngIf="cloudReady && cloudConfigured && (!cloud.session || cloudBusy || !cloudMaySave)" role="dialog" aria-modal="true" aria-label="STUDYVERSE Konto anmelden">
-    <div class="modal cloud-auth-modal">
-      <div class="modal-symbol">☁️</div>
+    <div class="modal cloud-auth-modal" data-sv-role="panel">
+      <div class="modal-symbol" data-sv-role="panel">☁️</div>
       <span class="eyebrow">STUDYVERSE · CLOUD ACCOUNTS</span>
       <h2>Dein Fortschritt. <span>Überall.</span></h2>
       <p>Einmal anmelden, dann bleiben XP, TastyTokens, Items und Lernwelten auf deinen Geräten erhalten. Kein E-Mail-Konto notwendig.</p>
@@ -674,7 +674,7 @@
     </div>
   </div>
   <div class="veil" *ngIf="importOpen && canRestoreBackup" role="dialog" aria-modal="true">
-    <div class="modal"><div class="modal-symbol">📦</div><span class="eyebrow">SAVE TRANSFER</span><h2>Deinen Fortschritt <span>mitnehmen.</span></h2>
+    <div class="modal" data-sv-role="panel"><div class="modal-symbol" data-sv-role="panel">📦</div><span class="eyebrow">SAVE TRANSFER</span><h2>Deinen Fortschritt <span>mitnehmen.</span></h2>
       <p>Hast du einen alten Studyverse- oder Chemverse-Spielstand? Lade die JSON-Datei hoch. Im normalen Alltag wird dein Fortschritt automatisch über dein Onlinekonto synchronisiert.</p>
       <label class="upload">📁 Backup-Datei (.json) auswählen <input type="file" accept=".json,application/json" (change)="importFile($event)"></label>
       <button class="btn secondary full" *ngIf="canImport" (click)="importBrowser()">Im Browser gespeicherten CHEMVERSE-Stand versuchen</button>
@@ -683,12 +683,12 @@
     </div>
   </div>
   <div class="veil christmas-gift-veil" *ngIf="showChristmasGift" role="dialog" aria-modal="true" aria-labelledby="christmas-gift-title">
-    <section class="modal christmas-gift-modal">
+    <section class="modal christmas-gift-modal" data-sv-role="panel">
       <div class="christmas-gift-heading">🎁 <span>CHRISTMASVERSE 2026</span> ❄️</div>
       <h2 id="christmas-gift-title">Frohe Weihnachten!</h2>
       <p>Fünf Geschenke für dich! Sie sind bereits in deinem Spind und bleiben dauerhaft bei dir.</p>
       <div class="christmas-gift-grid">
-        <article class="christmas-gift-card" *ngFor="let gift of christmasGiftItems">
+        <article class="christmas-gift-card" data-sv-role="card" *ngFor="let gift of christmasGiftItems">
           <app-cosmetic-art [item]="gift"/>
           <strong>{{gift.name}}</strong>
           <small>{{groupLabel(gift.group)}} · GRATIS</small>

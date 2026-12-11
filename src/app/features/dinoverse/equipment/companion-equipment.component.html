@@ -18,7 +18,7 @@
     <div class="start-loadout" *ngIf="activeSection==='equipment'">
       <p>Diese beiden Slots bestimmen, mit welcher Ausrüstung Kenny eine Expedition startet. Funde schalten Einzelteile frei; vollständige Kits kannst du im Skillbaum auswählen.</p>
       <div class="start-loadout-grid">
-        <section *ngFor="let slot of slots" class="loadout-slot" [attr.data-slot]="slot">
+        <section *ngFor="let slot of slots" class="loadout-slot" data-sv-role="card" [attr.data-slot]="slot">
           <h3>{{slot==='offense'?'Angriff':'Verteidigung'}}</h3>
           <div class="loadout-current"><strong>{{equippedName(slot)}}</strong><button type="button" [disabled]="!state.equippedSlots[slot]" (click)="clearSlot(slot)">Ablegen</button></div>
           <article *ngFor="let item of itemsForSlot(slot)" [class.unlocked]="count(item.id)>=50" [attr.data-item]="item.id">
@@ -36,7 +36,7 @@
     >
       <ng-template #fusionCard let-node>
         <article
-          class="skill-node"
+          class="skill-node" data-sv-role="card"
           [class.locked]="!isUnlocked(node)"
           [class.active]="isSelected(node)"
         >
@@ -84,7 +84,7 @@
           </div>
         </article>
       </ng-template>
-      <div class="skill-root">
+      <div class="skill-root" data-sv-role="card">
         <img [src]="skinPortrait()" alt="Kenny (Basis)" />
         <strong>🦖 Kenny</strong><small>Ursprung aller Fusionen</small>
         <button type="button" [class.active]="isSelected(nodes[0])" (click)="chooseKit(nodes[0])">
@@ -130,7 +130,7 @@
       </div>
     </div>
     <div class="achievement-cards" *ngIf="activeSection === 'achievements'">
-      <article *ngFor="let item of items" [class.unlocked]="count(item.id) >= 50">
+      <article data-sv-role="card" *ngFor="let item of items" [class.unlocked]="count(item.id) >= 50">
         <img [src]="dropArt(item.id)" [alt]="item.name" />
         <small>{{ count(item.id) >= 50 ? '✓ FREIGESCHALTET' : '🔒 GESPERRT' }}</small>
         <h3>{{ item.achievement }}</h3>
@@ -140,7 +140,7 @@
           <progress [value]="count(item.id)" max="50"></progress>
         </label>
       </article>
-      <article *ngFor="let node of fusionAchievements" [class.unlocked]="isUnlocked(node)">
+      <article data-sv-role="card" *ngFor="let node of fusionAchievements" [class.unlocked]="isUnlocked(node)">
         <app-kenny-fusion-preview [skin]="skin" [offense]="node.slots.offense" [defense]="node.slots.defense"></app-kenny-fusion-preview>
         <small>{{isUnlocked(node)?'✓ FREIGESCHALTET':'🔒 GESPERRT'}}</small><h3>{{node.title}}</h3><p>{{node.subtitle}}</p>
         <label>{{fusionProgress(node)}} / {{fusionTarget(node)}} Runs<progress [value]="fusionProgress(node)" [max]="fusionTarget(node)"></progress></label>

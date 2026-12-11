@@ -1,7 +1,7 @@
 <section class="companions-page companion-hub" [class.has-companion]="cards.length>0">
   <h1 class="page-title">Meine <span>Begleiter.</span></h1>
   <div class="companion-picker" aria-label="Charakterauswahl">
-    <button type="button" class="companion-choice" *ngFor="let card of cards"
+    <button type="button" class="companion-choice" data-sv-role="card" *ngFor="let card of cards"
       [class.selected]="selected?.definition?.id===card.definition.id" [attr.data-companion]="card.definition.id"
       [attr.aria-pressed]="selected?.definition?.id===card.definition.id" (click)="selectRequested.emit(card.definition.id)">
       <img [src]="card.portrait" alt=""><span><strong>{{card.definition.name}}</strong><small>{{card.definition.species}} · Level {{card.level}} / {{card.maxLevel}}</small><small>{{card.permanent?'Dauerhaft':'Season'}}</small></span><b>↗</b>
@@ -19,7 +19,7 @@
           <button *ngIf="card.definition.capabilities.skins" type="button" class="companion-banner-brush" (click)="open(card.definition.id,'skins')" aria-label="Kenny gestalten" title="Skin anpassen">🖌️</button>
         </div>
         <ng-template #portrait><div class="companion-portrait"><img [src]="card.portrait" [alt]="card.definition.name"></div></ng-template>
-        <div class="companion-detail-body">
+        <div class="companion-detail-body" data-sv-role="card">
           <div class="companion-identity"><div><h2>{{card.definition.name}} <span>· {{card.definition.species}}</span></h2><p>Level {{card.level}} / {{card.maxLevel}}</p></div><span class="companion-status">{{card.permanent?'✦ DAUERHAFT':'⏳ SEASON-BEGLEITER'}}</span></div>
           <button type="button" class="companion-enter" (click)="playRequested.emit(card.definition.id)">⚡ {{card.definition.world.label}} ↗</button>
           <div class="companion-actions">
@@ -33,6 +33,6 @@
         </div>
       </article>
     </div>
-    <ng-template #empty><div class="companion-empty" *ngIf="!cards.length;else choose"><h2>Noch kein Begleiter</h2><p>{{season?'Entdecke den Begleiter der aktuellen Season.':'Sobald ein neuer Begleiter verfügbar ist, findest du ihn hier. Deine bisherigen Cosmetics bleiben erhalten.'}}</p><button *ngIf="season" class="btn secondary" (click)="seasonRequested.emit()">Zur aktuellen Season ↗</button></div><ng-template #choose><p>Wähle einen Begleiter aus.</p></ng-template></ng-template>
+    <ng-template #empty><div class="companion-empty" data-sv-role="card" *ngIf="!cards.length;else choose"><h2>Noch kein Begleiter</h2><p>{{season?'Entdecke den Begleiter der aktuellen Season.':'Sobald ein neuer Begleiter verfügbar ist, findest du ihn hier. Deine bisherigen Cosmetics bleiben erhalten.'}}</p><button *ngIf="season" class="btn secondary" (click)="seasonRequested.emit()">Zur aktuellen Season ↗</button></div><ng-template #choose><p>Wähle einen Begleiter aus.</p></ng-template></ng-template>
   </div>
 </section>

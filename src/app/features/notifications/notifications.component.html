@@ -1,11 +1,11 @@
-<section class="notification-panel" [class.notification-celebration]="celebration" role="dialog" [attr.aria-modal]="celebration?'true':null" [attr.aria-label]="heading" (keydown.escape)="closeRequested.emit()">
+<section class="notification-panel" data-sv-role="card" [class.notification-celebration]="celebration" role="dialog" [attr.aria-modal]="celebration?'true':null" [attr.aria-label]="heading" (keydown.escape)="closeRequested.emit()">
  <header class="notification-heading"><h2>{{heading}}</h2><button type="button" class="notification-close" aria-label="Schließen" (click)="closeRequested.emit()">✕</button></header>
  <div class="notification-toolbar" *ngIf="!celebration"><span>{{unread?unread+' ungelesen':events.length?'Alles gelesen':''}}</span><button type="button" [disabled]="!unread" (click)="markRequested.emit(null)">Alle als gelesen</button></div>
  <p *ngIf="loading" role="status">Benachrichtigungen werden geladen …</p>
  <p *ngIf="error" role="alert">{{error}}</p>
  <p *ngIf="!events.length&&!loading&&!error">Du hast noch keine Benachrichtigungen.</p>
  <div class="notification-list" role="region" aria-label="Ereignisse" tabindex="0">
-  <article class="notification-entry" [attr.data-event]="event.id" *ngFor="let event of events | slice:0:limit;trackBy:track" [class.unread]="!event.read&&!celebration">
+  <article class="notification-entry" data-sv-role="card" [attr.data-event]="event.id" *ngFor="let event of events | slice:0:limit;trackBy:track" [class.unread]="!event.read&&!celebration">
     <span class="notification-art"><app-cosmetic-art *ngIf="item(event.item) as cosmetic;else symbol" [item]="cosmetic"/><ng-template #symbol>{{event.icon||'✦'}}</ng-template></span>
     <div><strong>{{event.title}}</strong><small *ngIf="event.detail">{{detail(event)}}</small><time *ngIf="!celebration">{{date(event)}}</time><small *ngIf="!celebration&&!event.read" class="notification-new">Ungelesen</small></div>
     <div *ngIf="!celebration" class="notification-actions"><button *ngIf="!event.read" type="button" aria-label="Als gelesen markieren" (click)="markRequested.emit(event.id)">✓</button><button *ngIf="event.target!=='none'" type="button" class="notification-action" aria-label="Ereignis öffnen" (click)="navigateRequested.emit(event)">↗</button></div>

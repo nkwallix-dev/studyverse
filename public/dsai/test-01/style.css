@@ -24,7 +24,7 @@ body[data-theme="matrix"]{--bg:#04140b;--side:#0a1c10;--panel:#142f1d;--border:#
 body[data-theme="sakura"]{--bg:#2b0e28;--side:#401532;--panel:#602448;--border:#b56396;--accent:#ff91cc;--aqua:#ffd2e9}body[data-theme="sunset"]{--bg:#221126;--side:#2a1930;--panel:#402341;--border:#784971;--accent:#ff9ed9;--aqua:#ffd1b8}
 body[data-theme="arcade"]{--bg:#180c28;--side:#270e3c;--panel:#382050;--border:#7b3c9c;--accent:#fc81f4;--aqua:#87f5ff}
 body[data-theme="paper"]{--bg:#e5d7bb;--side:#ddd0b3;--panel:#fbf0dc;--border:#a89472;--ink:#2b2632;--muted:#65594b;--accent:#7d3e1f;--aqua:#296e60}
-body[data-frame="gold"] .question-card,body[data-frame="gold"] .lesson-card,body[data-frame="gold"] .panel{border-color:#f0c46b}body[data-frame="legend"] .question-card,body[data-frame="legend"] .panel{border:2px solid #f4c45c;box-shadow:0 0 17px #edc55a33}body[data-frame="pixel"] .panel,body[data-frame="pixel"] .question-card{border-radius:1px}
+body[data-frame="gold"] .question-card:not([data-sv-auto]),body[data-frame="gold"] .lesson-card:not([data-sv-auto]),body[data-frame="gold"] .panel:not([data-sv-auto]){border-color:#f0c46b}body[data-frame="legend"] .question-card:not([data-sv-auto]),body[data-frame="legend"] .panel:not([data-sv-auto]){border:2px solid #f4c45c;box-shadow:0 0 17px #edc55a33}body[data-frame="pixel"] .panel:not([data-sv-auto]),body[data-frame="pixel"] .question-card:not([data-sv-auto]){border-radius:1px}
 body[data-atm="stars"]::before,body[data-atm="snow"]::before,body[data-atm="bubbles"]::before,body[data-atm="confetti"]::before,body[data-atm="sparkles"]::before{background-image:radial-gradient(2px 2px at 19% 20%,#ffffffcc 98%,transparent),radial-gradient(2px 2px at 66% 40%,#85f5e7a8 98%,transparent),radial-gradient(circle at 30% 55%,transparent 9px,#b1ecf76b 10px,transparent 12px);background-size:180px 230px,270px 310px,200px 280px;animation:float-atm 18s linear infinite}
 body[data-atm="snow"]::before{animation-duration:13s}body[data-atm="bubbles"]::before{animation-duration:22s;animation-direction:reverse}
 @keyframes float-atm{from{background-position:0 270px,0 380px,0 350px}to{background-position:35px -300px,-29px -300px,12px -300px}}
@@ -41,7 +41,7 @@ body[data-atm="atom_orbit"]::after{background-image:radial-gradient(ellipse 50px
 @keyframes dsai-node-drift{to{background-position:38px -45px,-25px 48px,36px 24px,-36px 19px}}
 @keyframes dsai-orbit-glide{to{background-position:120px -120px,120px -120px,120px -120px}}
 body[data-atm="nodes"] .app,body[data-atm="atom_orbit"] .app{position:relative;z-index:1}
-body[data-frame="pixel"] :is(.panel,.question-card,.lesson-card,.mode-card,.stat,.hero,.info-card){border:3px solid #b78aff!important;border-radius:0!important;box-shadow:5px 5px 0 #5deeea,9px 9px 0 #261e50!important;outline:2px dashed #ff9ff0;outline-offset:2px}
+body[data-frame="pixel"] :is(.panel,.question-card,.lesson-card,.mode-card,.stat,.hero,.info-card):not([data-sv-auto]){border:3px solid #b78aff!important;border-radius:0!important;box-shadow:5px 5px 0 #5deeea,9px 9px 0 #261e50!important;outline:2px dashed #ff9ff0;outline-offset:2px}
 @media(prefers-reduced-motion:reduce){body[data-atm="nodes"]::after,body[data-atm="atom_orbit"]::after{animation:none!important}}
 
 

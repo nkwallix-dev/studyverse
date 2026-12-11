@@ -1,6 +1,7 @@
 @import url('../progress.css');
 @import url('../scrollbars.css');
 @import url('../chrome.css');
+@import url('../integration.css');
 /* Only migrated Theme 2 surfaces. Scoped compatibility boundary for old !important frames.
    Keep the same native border box for every frame; no content clipping or layout-wide resets. */
 [data-sv-role][data-sv-auto][data-sv-rendered][data-sv-surface]{

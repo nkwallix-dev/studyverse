@@ -917,17 +917,17 @@ html,body{margin:0;min-height:100%;background:#080d1c}body{font-family:Inter,"Se
 .friend-showcase-dino span{font-size:11px;font-weight:900;letter-spacing:1.4px;color:var(--accent)}
 .friend-showcase-dino strong{font-size:14px;color:var(--text)}
 .friend-showcase-disclaimer{margin:18px 0 0;color:var(--muted);font-size:11px;line-height:1.5}
-.friend-showcase.universe[data-frame="gold"]{border:3px solid #e3bd5a;box-shadow:0 0 0 2px #f1d78366,0 28px 100px #000b,0 0 50px #e3bd5a44}
-.friend-showcase.universe[data-frame="legend"]{border:6px double #ffe49c;box-shadow:0 0 32px #ffd26977,0 32px 100px #000c}
-.friend-showcase.universe[data-frame="pixel"]{border:4px solid #b78aff;border-radius:3px;box-shadow:6px 6px 0 #5deeea,0 32px 90px #000b}
-.friend-showcase.universe[data-frame="safety"]{border:5px solid #e5c33a;border-image:repeating-linear-gradient(130deg,#ffdf55 0 14px,#252236 14px 27px) 5}
-.friend-showcase.universe[data-frame="glow"]{border-color:#91ffec;box-shadow:0 0 28px #7dfade6e,0 32px 100px #000a}
-.friend-showcase.universe[data-frame="prism"]{border-color:#f28ddd;box-shadow:5px 0 20px #76eee599,-5px 0 20px #ffc17c80,0 30px 100px #000b}
-.friend-showcase.universe[data-frame="dashed"]{border:3px dashed #c69fea}
-.friend-showcase.universe[data-frame="neural"]{border:3px solid #bf8aff;box-shadow:0 0 28px #be7dff88,0 32px 100px #000a}
-.friend-showcase.universe[data-frame="dataframe"]{border:3px solid #58d7e4;box-shadow:0 0 0 3px #62e7ff33,0 32px 100px #000b}
-.friend-showcase.universe[data-frame="soft"]{border-radius:34px;border-color:#b3cafb}
-.friend-showcase.universe[data-frame="glass"]{border-color:#e3efff77;backdrop-filter:blur(20px)}
+.friend-showcase.universe[data-frame="gold"]:not([data-sv-auto]){border:3px solid #e3bd5a;box-shadow:0 0 0 2px #f1d78366,0 28px 100px #000b,0 0 50px #e3bd5a44}
+.friend-showcase.universe[data-frame="legend"]:not([data-sv-auto]){border:6px double #ffe49c;box-shadow:0 0 32px #ffd26977,0 32px 100px #000c}
+.friend-showcase.universe[data-frame="pixel"]:not([data-sv-auto]){border:4px solid #b78aff;border-radius:3px;box-shadow:6px 6px 0 #5deeea,0 32px 90px #000b}
+.friend-showcase.universe[data-frame="safety"]:not([data-sv-auto]){border:5px solid #e5c33a;border-image:repeating-linear-gradient(130deg,#ffdf55 0 14px,#252236 14px 27px) 5}
+.friend-showcase.universe[data-frame="glow"]:not([data-sv-auto]){border-color:#91ffec;box-shadow:0 0 28px #7dfade6e,0 32px 100px #000a}
+.friend-showcase.universe[data-frame="prism"]:not([data-sv-auto]){border-color:#f28ddd;box-shadow:5px 0 20px #76eee599,-5px 0 20px #ffc17c80,0 30px 100px #000b}
+.friend-showcase.universe[data-frame="dashed"]:not([data-sv-auto]){border:3px dashed #c69fea}
+.friend-showcase.universe[data-frame="neural"]:not([data-sv-auto]){border:3px solid #bf8aff;box-shadow:0 0 28px #be7dff88,0 32px 100px #000a}
+.friend-showcase.universe[data-frame="dataframe"]:not([data-sv-auto]){border:3px solid #58d7e4;box-shadow:0 0 0 3px #62e7ff33,0 32px 100px #000b}
+.friend-showcase.universe[data-frame="soft"]:not([data-sv-auto]){border-radius:34px;border-color:#b3cafb}
+.friend-showcase.universe[data-frame="glass"]:not([data-sv-auto]){border-color:#e3efff77;backdrop-filter:blur(20px)}
 .friend-showcase.universe[data-font="mono"]{font-family:"Cascadia Code",Consolas,monospace}
 .friend-showcase.universe[data-font="serif"]{font-family:Georgia,serif}
 .friend-showcase.universe[data-font="comic"]{font-family:"Comic Sans MS","Trebuchet MS",cursive}
@@ -1093,7 +1093,7 @@ html,body{margin:0;min-height:100%;background:#080d1c}body{font-family:Inter,"Se
 .avatar-pick-item .kenny-avatar-image{width:58px;height:58px;max-width:58px;max-height:58px;object-fit:contain}
 .big-item-icon .kenny-avatar-image{width:95px;height:95px}.friend-character .kenny-avatar-image{width:100%;height:100%}
 .universe[data-frame="kenny_fossil"] :is(.stat,.subject-card,.item,.profile-panel,.test-row,.level-card,.activity-card,.loot-card):not([data-sv-auto]){border:2px solid #ead4ab!important;box-shadow:0 0 0 3px #bd9e7145,0 8px 20px #0005!important}
-.friend-showcase.universe[data-frame="kenny_fossil"]{border:5px ridge #d9bf96;box-shadow:0 0 0 3px #897655,0 30px 100px #000b}
+.friend-showcase.universe[data-frame="kenny_fossil"]:not([data-sv-auto]){border:5px ridge #d9bf96;box-shadow:0 0 0 3px #897655,0 30px 100px #000b}
 /* The exclusive volcano banner is available on the homepage and in player profiles. */
 .universe[data-banner="kenny_volcano"] .hero:has(.banner-scenery){background:radial-gradient(circle at 72% 28%,#ffcb9d9c,transparent 28%),linear-gradient(160deg,#30223d,#8a494d 55%,#1e3640)!important;border-color:#eeb681}
 .universe[data-banner="kenny_volcano"] .scene-kenny-volcano{display:block}.scene-kenny-volcano .kenny-banner-sun{position:absolute;right:25%;top:10%;width:130px;height:130px;border-radius:50%;background:#ffd3a0;box-shadow:0 0 80px #fca768}
@@ -2951,7 +2951,7 @@ html,body{margin:0;min-height:100%;background:#080d1c}body{font-family:Inter,"Se
 .universe[data-theme="christmas_candy"] .hero h1 span{background:linear-gradient(90deg,#fff,#ffb2bd);background-clip:text;color:transparent}
 .universe[data-frame="christmas_icicles"] :is(.stat,.subject-card,.item,.profile-panel,.test-row,.level-card,.activity-card,.loot-card,.shop-frame-card):not([data-sv-auto]){border:2px solid #a9e3ff!important;box-shadow:0 0 12px #80cfff50,inset 0 0 8px #d8f6ff26!important;position:relative}
 .universe[data-frame="christmas_icicles"] :is(.stat,.subject-card,.item,.profile-panel,.test-row,.level-card,.activity-card,.loot-card,.shop-frame-card):not([data-sv-auto])::before{content:"";position:absolute;inset:0 5px auto;height:22px;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22104%22%20height%3D%2222%22%20viewBox%3D%220%200%20104%2022%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22i%22%20x2%3D%220%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22%23f8ffff%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%2368bce8%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Cpath%20fill%3D%22url(%23i)%22%20d%3D%22M0%200H104V3L100%208%2095%203%2088%2017%2083%204%2077%209%2071%203%2064%2021%2059%204%2053%2012%2048%203%2040%2016%2035%204%2029%209%2024%203%2017%2020%2012%204%206%2011%200%203Z%22%2F%3E%3Cpath%20d%3D%22M0%201H104%22%20stroke%3D%22%23fff%22%20stroke-width%3D%222%22%2F%3E%3C%2Fsvg%3E") repeat-x top left / 104px 22px;pointer-events:none;z-index:2;opacity:.94}
-.friend-showcase.universe[data-frame="christmas_icicles"]{border:3px solid #a9e3ff;box-shadow:0 0 25px #80cfff66}
+.friend-showcase.universe[data-frame="christmas_icicles"]:not([data-sv-auto]){border:3px solid #a9e3ff;box-shadow:0 0 25px #80cfff66}
 
 /* Seven seasonal prizes share four rows without changing the card typography. */
 .universe.kenny-mode:not(.designer-mode) .kenny-exclusives>div{padding:clamp(3px,.55vh,7px);gap:clamp(4px,.5vw,7px)}
@@ -2995,23 +2995,23 @@ html,body{margin:0;min-height:100%;background:#080d1c}body{font-family:Inter,"Se
 @media(max-width:420px){.christmas-gift-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.christmas-gift-grid .christmas-gift-card:last-child{grid-column:1/-1}}
 
 /* Individual public player frames, independent of viewer loadout. */
-.universe .friends-list .friend-card[data-frame="gold"]{border:3px solid #e3bd5a;box-shadow:0 0 0 2px #f1d78366,0 0 50px #e3bd5a44}
-.universe .friends-list .friend-card[data-frame="legend"]{border:6px double #ffe49c;box-shadow:0 0 32px #ffd26977}
-.universe .friends-list .friend-card[data-frame="pixel"]{border:4px solid #b78aff;border-radius:3px;box-shadow:6px 6px 0 #5deeea}
-.universe .friends-list .friend-card[data-frame="safety"]{border:5px solid #e5c33a;border-image:repeating-linear-gradient(130deg,#ffdf55 0 14px,#252236 14px 27px) 5}
-.universe .friends-list .friend-card[data-frame="glow"]{border-color:#91ffec;box-shadow:0 0 28px #7dfade6e}
-.universe .friends-list .friend-card[data-frame="prism"]{border-color:#f28ddd;box-shadow:5px 0 20px #76eee599,-5px 0 20px #ffc17c80}
-.universe .friends-list .friend-card[data-frame="dashed"]{border:3px dashed #c69fea}
-.universe .friends-list .friend-card[data-frame="neural"]{border:3px solid #bf8aff;box-shadow:0 0 28px #be7dff88}
-.universe .friends-list .friend-card[data-frame="dataframe"]{border:3px solid #58d7e4;box-shadow:0 0 0 3px #62e7ff33}
-.universe .friends-list .friend-card[data-frame="soft"]{border-radius:34px;border-color:#b3cafb}
-.universe .friends-list .friend-card[data-frame="glass"]{border-color:#e3efff77;backdrop-filter:blur(20px)}
-.universe .friends-list .friend-card[data-frame="kenny_fossil"]{border:5px ridge #d9bf96;box-shadow:0 0 0 3px #897655}
-.universe .friends-list .friend-card[data-frame="christmas_icicles"]{border:3px solid #a9e3ff;box-shadow:0 0 25px #80cfff66}
+.universe .friends-list .friend-card[data-frame="gold"]:not([data-sv-auto]){border:3px solid #e3bd5a;box-shadow:0 0 0 2px #f1d78366,0 0 50px #e3bd5a44}
+.universe .friends-list .friend-card[data-frame="legend"]:not([data-sv-auto]){border:6px double #ffe49c;box-shadow:0 0 32px #ffd26977}
+.universe .friends-list .friend-card[data-frame="pixel"]:not([data-sv-auto]){border:4px solid #b78aff;border-radius:3px;box-shadow:6px 6px 0 #5deeea}
+.universe .friends-list .friend-card[data-frame="safety"]:not([data-sv-auto]){border:5px solid #e5c33a;border-image:repeating-linear-gradient(130deg,#ffdf55 0 14px,#252236 14px 27px) 5}
+.universe .friends-list .friend-card[data-frame="glow"]:not([data-sv-auto]){border-color:#91ffec;box-shadow:0 0 28px #7dfade6e}
+.universe .friends-list .friend-card[data-frame="prism"]:not([data-sv-auto]){border-color:#f28ddd;box-shadow:5px 0 20px #76eee599,-5px 0 20px #ffc17c80}
+.universe .friends-list .friend-card[data-frame="dashed"]:not([data-sv-auto]){border:3px dashed #c69fea}
+.universe .friends-list .friend-card[data-frame="neural"]:not([data-sv-auto]){border:3px solid #bf8aff;box-shadow:0 0 28px #be7dff88}
+.universe .friends-list .friend-card[data-frame="dataframe"]:not([data-sv-auto]){border:3px solid #58d7e4;box-shadow:0 0 0 3px #62e7ff33}
+.universe .friends-list .friend-card[data-frame="soft"]:not([data-sv-auto]){border-radius:34px;border-color:#b3cafb}
+.universe .friends-list .friend-card[data-frame="glass"]:not([data-sv-auto]){border-color:#e3efff77;backdrop-filter:blur(20px)}
+.universe .friends-list .friend-card[data-frame="kenny_fossil"]:not([data-sv-auto]){border:5px ridge #d9bf96;box-shadow:0 0 0 3px #897655}
+.universe .friends-list .friend-card[data-frame="christmas_icicles"]:not([data-sv-auto]){border:3px solid #a9e3ff;box-shadow:0 0 25px #80cfff66}
 .universe .friends-list .friend-card[data-frame]:not([data-frame="none"]){position:relative}
-.universe .friends-list .friend-card[data-frame="christmas_icicles"]::before,.friend-showcase.universe[data-frame="christmas_icicles"]::before{content:"";position:absolute;inset:0 10px auto;height:22px;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22104%22%20height%3D%2222%22%20viewBox%3D%220%200%20104%2022%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22i%22%20x2%3D%220%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22%23f8ffff%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%2368bce8%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Cpath%20fill%3D%22url(%23i)%22%20d%3D%22M0%200H104V3L100%208%2095%203%2088%2017%2083%204%2077%209%2071%203%2064%2021%2059%204%2053%2012%2048%203%2040%2016%2035%204%2029%209%2024%203%2017%2020%2012%204%206%2011%200%203Z%22%2F%3E%3Cpath%20d%3D%22M0%201H104%22%20stroke%3D%22%23fff%22%20stroke-width%3D%222%22%2F%3E%3C%2Fsvg%3E") repeat-x top left / 104px 22px;pointer-events:none;z-index:3;opacity:.94}
-.friend-showcase.universe[data-frame="christmas_icicles"]{position:relative}
-.universe .friends-list .friend-card[data-frame="christmas_icicles"]{padding-top:24px}
+.universe .friends-list .friend-card[data-frame="christmas_icicles"]:not([data-sv-auto])::before,.friend-showcase.universe[data-frame="christmas_icicles"]:not([data-sv-auto])::before{content:"";position:absolute;inset:0 10px auto;height:22px;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22104%22%20height%3D%2222%22%20viewBox%3D%220%200%20104%2022%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22i%22%20x2%3D%220%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22%23f8ffff%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%2368bce8%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Cpath%20fill%3D%22url(%23i)%22%20d%3D%22M0%200H104V3L100%208%2095%203%2088%2017%2083%204%2077%209%2071%203%2064%2021%2059%204%2053%2012%2048%203%2040%2016%2035%204%2029%209%2024%203%2017%2020%2012%204%206%2011%200%203Z%22%2F%3E%3Cpath%20d%3D%22M0%201H104%22%20stroke%3D%22%23fff%22%20stroke-width%3D%222%22%2F%3E%3C%2Fsvg%3E") repeat-x top left / 104px 22px;pointer-events:none;z-index:3;opacity:.94}
+.friend-showcase.universe[data-frame="christmas_icicles"]:not([data-sv-auto]){position:relative}
+.universe .friends-list .friend-card[data-frame="christmas_icicles"]:not([data-sv-auto]){padding-top:24px}
 .universe.friends-mode .friends-list{padding:8px 12px 14px 8px}
 
 /* Selected learning world: keep its header fixed, let only the test list scroll.
@@ -3084,7 +3084,7 @@ html:has(.universe.subject-detail-mode),body:has(.universe.subject-detail-mode){
 .universe[data-theme="web_theme"]:is([data-banner="none"],[data-banner="default"]) .hero{background:linear-gradient(115deg,#231e2b,#754323)!important}
 .universe[data-atm="web_diff"]{background-image:url("../public/cosmetics/backgrounds/web_diff.svg");background-size:380px 260px}
 .universe[data-frame="web_brackets"] :is(.stat,.subject-card,.item,.profile-panel,.test-row,.level-card,.activity-card,.loot-card,.profile-showcase-card,.profile-card,.shop-frame-card):not([data-sv-auto]){border:1px solid #eea264!important;border-radius:7px!important;box-shadow:inset 3px 0 #f6a76699,inset -3px 0 #f6a76699}
-.friend-showcase.universe[data-frame="web_brackets"]{border:2px solid #ffad66}
+.friend-showcase.universe[data-frame="web_brackets"]:not([data-sv-auto]){border:2px solid #ffad66}
 .universe[data-font="web_mono"],[data-font="web_mono"]{font-family:"Cascadia Code",Consolas,monospace!important}
 .universe[data-banner="web_pipeline"] .hero{background:linear-gradient(115deg,#151b28,#593c29)!important}
 .universe[data-banner="web_pipeline"] .scene-web-pipeline,.shop-live-stage.universe[data-banner="web_pipeline"] .scene-web-pipeline{display:block!important}

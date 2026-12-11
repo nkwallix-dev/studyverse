@@ -6,7 +6,7 @@
   (keydown.escape)="closeRequested.emit()"
   (click)="closeRequested.emit()"
 >
-  <div class="modal kenny-dialog kenny-pool-dialog" (click)="$event.stopPropagation()">
+  <div class="modal kenny-dialog kenny-pool-dialog" data-sv-role="card" (click)="$event.stopPropagation()">
     <button
       type="button"
       class="kenny-dialog-close"

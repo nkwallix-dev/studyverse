@@ -1,0 +1,29 @@
+/* Phase 4: reserved insets, local context and status-safe UI chrome.
+ * This only targets marked, migrated surfaces; artwork and gameplay remain intact. */
+[data-sv-design][data-sv-rendered]:not(.friend-showcase){color:var(--sv-text)}
+[data-sv-rendered][data-sv-adapter="trainer"]{outline:none;outline-offset:0}
+[data-sv-rendered][data-sv-adapter="trainer"]:focus-visible{outline:2px solid var(--sv-accent);outline-offset:2px}
+[data-sv-rendered].friend-card{color:var(--text)}
+.friend-card[data-sv-context] :is(.friend-name,.friend-level,.friend-equipped-title,.friend-profile-button){color:var(--text)}
+.friend-card[data-sv-context] :is(.friend-name small,.friend-level small){color:var(--muted)}
+.friend-card[data-sv-auto][data-sv-rendered] .friend-profile-button{border-color:var(--border);background:var(--card2)}
+.friend-showcase-veil>.friend-showcase[data-sv-auto][data-sv-rendered]{padding:10px;overflow:hidden}
+.friend-showcase[data-sv-auto][data-sv-rendered]>.friend-showcase-cover{width:100%;border-radius:0}
+.friend-showcase[data-sv-auto][data-sv-rendered]>.friend-showcase-body{background:transparent}
+.friend-showcase[data-sv-auto][data-sv-rendered]>.friend-showcase-close{top:14px;right:14px}
+.friend-showcase[data-sv-design="paper"] .friend-showcase-cover,.friend-showcase[data-sv-design="sakura"] .friend-showcase-cover{color:#fff}
+[data-sv-auto][data-sv-rendered]:is(.store-item,.locker-slot){outline-offset:-3px}
+[data-sv-auto][data-sv-rendered]:is(.store-item,.locker-slot):is(.selected,.equipped){outline:2px solid var(--sv-accent)}
+[data-sv-auto][data-sv-rendered]:is(.store-item,.locker-slot):focus-visible{outline:2px solid var(--sv-accent);outline-offset:2px}
+[data-sv-auto][data-sv-rendered].notification-entry.unread{box-shadow:inset 3px 0 var(--sv-accent)!important}
+[data-sv-auto][data-sv-rendered].achievement-unlocked{box-shadow:inset 3px 0 #72c989!important}
+[data-sv-auto][data-sv-rendered].companion-choice.selected{outline:2px solid var(--sv-accent);outline-offset:-2px}
+[data-sv-auto][data-sv-rendered].skill-node.active{outline:2px solid var(--sv-accent);outline-offset:-2px}
+[data-sv-chrome]:is(.friend-profile-button,.notification-actions button,.notification-toolbar button,.notification-finish,.store-tabs button,.companion-actions button,.companion-enter,.kenny-feed-btn,.kenny-style-btn,.sidebar button[data-nav],.sidebar button[data-page],.sidebar button[data-view],.tabs button){border-radius:var(--sv-radius)}
+[data-sv-chrome]:is(.store-tabs button,.sidebar button[data-nav],.sidebar button[data-page],.sidebar button[data-view],.tabs button):is(.active,.selected,[aria-selected="true"]){box-shadow:inset 0 -2px var(--sv-accent)}
+/* Keep light theme text readable in independent cards without changing error/success colors. */
+:is([data-sv-design="paper"],[data-sv-design="sakura"]) :is(.friend-showcase-cosmetic,.friend-showcase-course,.friend-showcase-dino,.profile-stats>div,.locker-card-loadout>div){color:var(--text);background:var(--card2)}
+:is([data-sv-design="paper"],[data-sv-design="sakura"]) :is(.friend-showcase-cosmetic small,.friend-showcase-course-name small,.locker-card-loadout small){color:var(--muted)}
+/* Preserve all native scroll boundaries, including the scroll-free Spind preview. */
+[data-sv-chrome].locker-picker{overscroll-behavior:contain}
+@media(forced-colors:active){[data-sv-auto][data-sv-rendered]:is(.store-item,.locker-slot,.companion-choice,.skill-node):focus-visible{outline-color:Highlight}}

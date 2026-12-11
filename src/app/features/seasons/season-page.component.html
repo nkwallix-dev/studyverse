@@ -2,7 +2,7 @@
             <h1 class="page-title">Season<span *ngIf="definition"> {{seasonNumber}} · {{definition.title}}</span></h1>
             <div class="companion-kenny-back"><button type="button" (click)="companionRequested.emit()">Zu meinem Begleiter</button><button type="button" *ngIf="kennyPresent" (click)="playRequested.emit()" aria-label="Kennyverse betreten"><span class="kennyverse-action-full">Kennyverse betreten ↗</span><span class="kennyverse-action-compact">Kennyverse ↗</span></button></div>
           </header>
-          <section *ngIf="!kennyActive" class="season-empty">
+          <section *ngIf="!kennyActive" class="season-empty" data-sv-role="card">
             <h2>{{status==='planned'?'Season startet demnächst':status==='ended'?'Season beendet':'Keine aktive Season'}}</h2>
             <p *ngIf="definition">{{definition.title}} · {{kennyCountdown}}</p>
             <p>Deine bisherigen Belohnungen bleiben erhalten.</p>
@@ -22,7 +22,7 @@
                 <div class="kenny-sprite" role="img" aria-label="Kenny, der blaue Raptor" [attr.data-skin]="kennySkin"></div>
                 <div class="kenny-level-medal"><small>LEVEL</small><strong>{{kennyVisualLevel}}</strong><span>/ 5</span></div>
               </div>
-              <div class="kenny-controls">
+              <div class="kenny-controls" data-sv-role="card">
                 <div class="kenny-progress-top"><span>{{kennyLevel===5?'MAX-LEVEL ERREICHT':'NÄCHSTES LEVEL'}}</span><strong>{{kennyLevel===5?'∞ WEITERFÜTTERN':kennyRemainingFeeds===1?'NOCH 1× → LEVEL '+(kennyLevel+1):kennyRemainingFeeds+' FÜTTERUNGEN FEHLEN'}}</strong></div>
                 <div class="kenny-progress-track" role="progressbar" [attr.aria-valuenow]="kennyProgress" aria-valuemin="0" aria-valuemax="100" aria-label="Kenny-Level-Fortschritt"><i [style.width.%]="kennyProgress"></i></div>
                 <div class="kenny-action-row">
@@ -44,7 +44,7 @@
                 <p class="kenny-error" *ngIf="kennyError">{{kennyError}}</p>
               </div>
             </div>
-            <aside class="kenny-season-summary">
+            <aside class="kenny-season-summary" data-sv-role="card">
               <h2>Season {{seasonNumber}} · {{definition?.title}}</h2><p class="kenny-season-countdown">{{kennyCountdown}}</p>
               <p *ngIf="kennyActive&&!kennyPermanent">Noch {{25-kennyState.feeds}} Fütterungen bis zum permanenten Begleiter.</p>
               <app-context-help label="Season-Regeln">Eine Fütterung kostet 300 TT. Ab Level 5 bleibt Kenny dauerhaft. Jede weitere Fütterung bringt am Season-Ende 150 TT Rückerstattung. Alle bestehenden Drop-Chancen und exklusiven Gewinne findest du in der Gewinnübersicht.</app-context-help>

@@ -22,7 +22,24 @@ const progressPatterns={
  diagonal:'repeating-linear-gradient(120deg,transparent 0 7px,#1c1d2299 7px 10px)'
 };
 export function chromeRules(themes){
- return Object.entries(themes).filter(([,t])=>t.material!=='palette').map(([id,t])=>{
+ const defaults={
+ base:{bg:'#080d1c',sidebar:'#0d1123',card:'#151b30',card2:'#101629',border:'#29314c',text:'#eef0ff',muted:'#a1a6c3',accent:'#ac90ff',accent2:'#7cf0e6',glow:'#6040dc'},
+ gold:{bg:'#11100c',sidebar:'#1a160d',card:'#29231a',card2:'#1c1710',border:'#64512e',text:'#fff6db',muted:'#c3cbe0',accent:'#ffda76',accent2:'#e8bd5e',glow:'#b49342'},
+ ocean:{bg:'#071b29',sidebar:'#0a2332',card:'#123047',card2:'#0d2738',border:'#2e6074',text:'#e8faff',muted:'#c3cbe0',accent:'#71f0ce',accent2:'#71c0f9',glow:'#2cabc2'},
+ chem_reactor:{bg:'#041910',sidebar:'#062116',card:'#103126',card2:'#09271b',border:'#326b4a',text:'#effff1',muted:'#a8cfb9',accent:'#77f8a6',accent2:'#e1ff93',glow:'#1cc07a'}
+ };
+ const tokens=p=>Object.entries(p).map(([k,v])=>'--'+k+':'+v).join(';');
+ const contexts=Object.entries(themes).map(([id,t])=>{
+  const p=t.palette||defaults[id];if(!p)return '';
+  const own=`[data-sv-context][data-theme="${id}"]{${tokens(p)};color:var(--text);background:var(--card)}`;
+  if(!t.palette)return own;
+  const glow=p.glow||p.accent, hero=`radial-gradient(ellipse at 82% 24%,${glow}45,transparent 58%),linear-gradient(120deg,${p.sidebar},${p.card} 60%,${p.bg})`;
+  const aliases={bg2:p.sidebar,side:p.sidebar,'sidebar-bg':p.sidebar,panel:p.card,panel2:p.card2,surface:p.card,surface2:p.card2,surface3:p.border,ink:p.text,aqua:p.accent2,mint:p.accent2,violet:p.accent,pink:p.accent,white:p.text};
+  // --sidebar is a width in Chemverse; never override it in trainers.
+  const verse={...p,...aliases};delete verse.sidebar;
+  return own+`\n.universe.universe[data-theme="${id}"]{${tokens(p)};--theme-hero:${hero}}\nbody.studyverse-cosmetics[data-theme="${id}"]{${tokens(verse)};--theme-hero:${hero}}\nbody.sv-kenny-theme[data-theme="${id}"]{${tokens(verse)}}`;
+ }).join('\n');
+ return contexts+'\n'+Object.entries(themes).filter(([,t])=>t.material!=='palette').map(([id,t])=>{
   const p=t.palette,light=['sakura','paper'].includes(id),ink=t.buttonInk||'#111114';
   const fill=light?p.accent2:p.accent;
   const pattern=progressPatterns[t.progress];

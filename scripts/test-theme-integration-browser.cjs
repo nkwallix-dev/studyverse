@@ -1,0 +1,71 @@
+'use strict';
+const assert=require('node:assert/strict'),path=require('node:path');
+module.exports=async function(browser,base,screenshots){
+ // Real routes with all saved cosmetic slots independent of the selected theme.
+ const trainers=[
+  ['Chemverse 1','nawi/test-01/','nawi','[data-nav="academy"]'],
+  ['Chemverse 2','nawi/test-02/','nawi','[data-page="academy"]'],
+  ['DSAIVerse','dsai/test-01/','dsai','[data-nav="academy"]'],
+  ['Sharpverse','pos/pa-01/','pos',null],
+  ['MathsVerse','maths/sa-01/','mat','[data-nav="academy"]'],
+  ['Webverse','wmc/pa-01/','wmc','[data-nav="academy"]'],
+  ['NetVerse','nscs/smue-02/','nscs','[data-nav="academy"]']
+ ];
+ for(const [name,url,subject,nav] of trainers){
+  const c=await browser.newContext({viewport:{width:1366,height:850},reducedMotion:'reduce'}),p=await c.newPage();
+  const issues=[];p.on('pageerror',err=>issues.push(err.message));
+  try{
+   await p.addInitScript(()=>{localStorage.setItem('studyverse_import_prompt_seen_v1','1');if(!localStorage.getItem('studyverse_profile_v1'))localStorage.setItem('studyverse_profile_v1',JSON.stringify({xp:55,tokens:123,nickname:'Theme Integration',inventory:['sharp_cutline','goldframe','paper','sakura','cosmic','legend','pixel'],shopDropMigrationV1:true,rewardSeen:{},rewardQueue:[],equipped:{theme:'sharp_cutline',frame:'gold',atm:'dots',banner:'pink_paradise',font:'serif',fx:'thread_sparks',avatar:'kenny_avatar_zebra'}}));});
+   await p.goto(base+url,{waitUntil:'load'});
+   await p.waitForFunction(()=>document.querySelector('[data-sv-adapter="trainer"] svg[data-sv-layer][data-sv-theme="sharp_cutline"][data-sv-frame="gold"]'));
+   const verify=async(theme,frame)=>{
+    await p.waitForFunction(({theme,frame})=>{const el=[...document.querySelectorAll('[data-sv-adapter="trainer"] svg[data-sv-layer]')].filter(s=>s.clientWidth&&s.clientHeight);return el.length&&el.every(s=>s.dataset.svTheme===theme&&s.dataset.svFrame===frame)}, {theme,frame});
+    const result=await p.evaluate(()=>{const s=[...document.querySelectorAll('[data-sv-adapter="trainer"][data-sv-rendered]')].find(x=>x.offsetWidth&&x.offsetHeight);const c=getComputedStyle(s);return {border:c.borderTopColor,clip:c.clipPath,theme:document.body.dataset.theme,frame:document.body.dataset.frame,banner:document.body.dataset.banner,atm:document.body.dataset.atm,font:document.body.dataset.font,fx:document.body.dataset.fx,over:document.documentElement.scrollWidth-innerWidth,fxCount:document.querySelectorAll('.verse-fx i').length}});
+    assert.equal(result.border,'rgba(0, 0, 0, 0)',name+' native frame must be transparent');
+    assert.equal(result.clip,'none');assert.equal(result.theme,theme);assert.equal(result.frame,frame);
+    assert.equal(result.banner,'pink_paradise');assert.equal(result.atm,'dots');assert.equal(result.font,'serif');assert.equal(result.fx,'thread_sparks');assert.equal(result.fxCount,0);
+    assert(result.over<=2,name+' horizontal overflow '+result.over);
+   };
+   await verify('sharp_cutline','gold');
+   if(nav){await p.locator(nav).first().click();await verify('sharp_cutline','gold');}
+   else {
+    const academy=p.getByRole('button',{name:/Lernakademie|Lernmodus|Von Null lernen/i}).first();
+    if(await academy.isVisible()){await academy.click();await verify('sharp_cutline','gold');}
+   }
+   for(const [theme,frame] of [['paper','pixel'],['cosmic','legend'],['sakura','gold']]){
+    await p.evaluate(({theme,frame})=>{const s=JSON.parse(localStorage.getItem('studyverse_profile_v1'));Object.assign(s.equipped,{theme,frame});localStorage.setItem('studyverse_profile_v1',JSON.stringify(s));window.dispatchEvent(new Event('pageshow'));},{theme,frame});
+    await verify(theme,frame);
+   }
+   await p.setViewportSize({width:390,height:844});await verify('sakura','gold');
+   await p.screenshot({path:path.join(screenshots,'theme4-'+subject+'-'+url.replaceAll('/','-')+'-390.png')});
+   // Restore default and prove no renderer remains on adapter-owned legacy surfaces.
+   await p.evaluate(()=>{const s=JSON.parse(localStorage.getItem('studyverse_profile_v1'));s.equipped.theme='base';s.equipped.frame='none';localStorage.setItem('studyverse_profile_v1',JSON.stringify(s));window.dispatchEvent(new Event('pageshow'));});
+   await p.waitForFunction(()=>document.body.dataset.theme==='base'&&!document.querySelector('[data-sv-adapter="trainer"] svg[data-sv-layer]'));
+   assert(!issues.length,name+' JS errors '+issues.join('; '));
+   console.log('PASS Theme 4 trainer '+name+' direct entry, navigation, four designs, mobile and legacy fallback');
+  }finally{await c.close();}
+ }
+ // Angular public-facing surfaces and nested preview isolation, without real account writes.
+ for(const width of [390,1366]){
+  const c=await browser.newContext({viewport:{width,height:850},reducedMotion:'reduce'}),p=await c.newPage();
+  try{
+   await p.addInitScript(()=>{localStorage.setItem('studyverse_import_prompt_seen_v1','1');localStorage.setItem('studyverse_profile_v1',JSON.stringify({xp:55,tokens:777,nickname:'Integration Tester',inventory:['paper','goldframe'],shopDropMigrationV1:true,rewardSeen:{},rewardQueue:[],equipped:{theme:'paper',frame:'gold',banner:'default',avatar:'default'}}));});
+   await p.goto(base,{waitUntil:'load'});
+   const check=async(sel)=>{await p.locator(sel+'[data-sv-auto] svg[data-sv-layer]').first().waitFor();assert.equal(await p.locator(sel+'[data-sv-auto] svg[data-sv-layer]').first().getAttribute('data-sv-theme'),'paper');};
+   await p.locator('.navigation button[aria-label="Item-Shop"]').click();await p.getByRole('tab',{name:'Entdecken'}).click();await check('.store-item');
+   await p.locator('.store-item[data-item="cosmic"]').click();await p.locator('.preview-after .shop-frame-card svg[data-sv-layer][data-sv-theme="cosmic"]').first().waitFor();
+   assert.equal(await p.locator('.preview-before .shop-frame-card svg[data-sv-layer]').first().getAttribute('data-sv-theme'),'paper');
+   await p.locator('.navigation button[aria-label="Spind"]').click();await check('.locker-slot');
+   assert.equal(await p.locator('.locker-grid .locker-slot').count(),8);
+   assert.equal(await p.locator('.locker-preview').evaluate(el=>getComputedStyle(el).overflowY),'visible');
+   await p.locator('.notification-bell').click();await check('.notification-panel');
+   await p.locator('.notification-bell').click();
+   await p.locator('.top-profile-link').click();await check('.own-player-card');
+   assert.equal(await p.locator('.own-player-card [role="progressbar"]').getAttribute('aria-valuenow'),'50');
+   await p.screenshot({path:path.join(screenshots,'theme4-profile-'+width+'.png')});
+   const save=await p.evaluate(()=>JSON.parse(localStorage.getItem('studyverse_profile_v1')));
+   assert.equal(save.xp,55);assert.equal(save.tokens,777);assert.equal(save.equipped.theme,'paper');assert.equal(save.equipped.frame,'gold');
+   console.log('PASS Theme 4 real Angular Shop, preview, Spind, notifications and profile '+width);
+  }finally{await c.close();}
+ }
+};

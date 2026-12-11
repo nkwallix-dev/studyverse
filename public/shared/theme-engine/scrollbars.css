@@ -2,3 +2,5 @@
 
 [data-sv-chrome]:not([data-sv-razor-chrome]):is(.locker-picker,.ux-content-scroll,.all-subjects,.item-grid,.store-grid,.friends-list,.subject-test-list,.store-detail,.notification-list){scrollbar-color:var(--sv-scroll) var(--sv-scroll-track);scrollbar-width:thin}
 @media(forced-colors:active){[data-sv-chrome]{scrollbar-color:auto}}
+
+[data-sv-chrome]:is(.companion-hub-scroll,.skill-tree-viewport,.friend-showcase-courses,.academy-examples,.cheat-examples,#pages,#main,.workspace,.notification-list,.store-detail){scrollbar-color:var(--sv-scroll) var(--sv-scroll-track);scrollbar-width:thin}
