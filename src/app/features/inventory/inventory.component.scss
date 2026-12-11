@@ -264,3 +264,21 @@ button:disabled{opacity:.55;cursor:default}
  .locker-details{flex-basis:26px;grid-template-rows:12px 12px}
  .locker-details .locker-origins,.locker-equipped-hint{display:none}
 }
+
+/* The scrollport is shorter than its content on small screens. Give each
+   implicit row an intrinsic minimum independent of that available height.
+   The artwork uses size containment, so its aspect ratio alone cannot
+   contribute a reliable intrinsic row size during grid track sizing. */
+.locker-grid{
+ container-type:inline-size;
+ --locker-columns:4;
+ --locker-gap:8px;
+ gap:var(--locker-gap);
+ grid-auto-rows:max-content;
+}
+.locker-grid .locker-slot{
+ min-height:calc((100cqw - (var(--locker-columns) - 1) * var(--locker-gap)) / var(--locker-columns) + 1.2em + 2.4 * var(--locker-name-size) + 12px);
+ grid-template-rows:minmax(0,1fr) 1.2em calc(2.4 * var(--locker-name-size));
+}
+@media(min-width:1001px){.locker-grid{--locker-gap:clamp(10px,1vw,18px)}}
+@media(max-width:700px){.locker-grid{--locker-columns:2}}
