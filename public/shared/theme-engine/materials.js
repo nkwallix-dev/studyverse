@@ -1,7 +1,8 @@
+import {drawPattern} from './material-patterns.js';
 // SVG materials are decorative only; the interactive host is never clipped.
 export function renderMaterial({ids,svg,defs,state,w,h,path,line,node,geometry,material,accent,edge}){
  node('path',{d:path(.5),fill:material,stroke:ids.frameId==='none'?edge:'none','stroke-width':1,'data-sv-material':''},svg);
- if(geometry==='chamfer'||geometry==='folded'){
+ if(ids.theme.material!=='palette'||geometry==='chamfer'||geometry==='folded'){
   const clip=node('clipPath',{id:state.id+'-clip'},defs);node('path',{d:path(.5)},clip);
   const detail=node('g',{'clip-path':`url(#${state.id}-clip)`,'data-sv-theme-detail':''},svg);
   if(ids.theme.material==='carbon'){
@@ -18,6 +19,8 @@ export function renderMaterial({ids,svg,defs,state,w,h,path,line,node,geometry,m
    const run=Math.min(48,w*.22),rise=Math.min(13,h*.18);
    line(`M12 ${rise}H${12+run}l5 -5 M${w-12-run-5} ${h-rise+5}l5 -5H${w-12}`,accent,2,{opacity:.95},detail);
    line(`M${w-30} 9l8 8 M${w-24} 9l8 8`,'#c2c7d0',1,{opacity:.45},detail);
+  }else if(ids.theme.material!=='palette'){
+   drawPattern({kind:ids.theme.material,node,line,detail,defs,state,w,h,accent,palette:ids.theme.palette});
   }else if(geometry==='chamfer'){
    line(`M0 10H${Math.min(35,w/3)}M${w-Math.min(35,w/3)} ${h-10}H${w}`,accent,2,{opacity:.7},detail);
   }else{

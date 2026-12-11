@@ -14,3 +14,19 @@
 .ux-shell .own-player-card .progress-track[data-sv-razor-chrome]>i{
  border-radius:0;background:repeating-linear-gradient(120deg,transparent 0 7px,#1c1d2299 7px 10px),linear-gradient(90deg,#ff4d58,#e5a1a5);
 }
+
+.profile-xp-value:not([data-sv-chrome]){display:none}
+.profile-xp-value[data-sv-chrome]{display:block;text-align:right;font-size:11px;color:var(--sv-text);font-variant-numeric:tabular-nums}
+.universe [data-sv-chrome]:not([data-sv-razor-chrome]):is(.progress-track,.tiny-track),
+.universe .own-player-card .progress-track[data-sv-chrome]:not([data-sv-razor-chrome]){
+ background:var(--sv-track);border-radius:var(--sv-radius);outline:1px solid var(--sv-edge);outline-offset:-1px;overflow:hidden;
+}
+.universe [data-sv-chrome]:not([data-sv-razor-chrome]):is(.progress-track,.tiny-track)>i,
+.universe .own-player-card .progress-track[data-sv-chrome]:not([data-sv-razor-chrome])>i{
+ background:var(--sv-progress);background-size:var(--sv-progress-size);border-radius:var(--sv-radius);
+}
+progress[data-sv-chrome]{appearance:none;background:var(--sv-track);border:0;border-radius:var(--sv-radius);overflow:hidden;accent-color:var(--sv-accent)}
+progress[data-sv-chrome]::-webkit-progress-bar{background:var(--sv-track)}
+progress[data-sv-chrome]::-webkit-progress-value{background:var(--sv-progress);background-size:var(--sv-progress-size)}
+progress[data-sv-chrome]::-moz-progress-bar{background:var(--sv-progress);background-size:var(--sv-progress-size)}
+@media(forced-colors:active){[data-sv-chrome]:is(.progress-track,.tiny-track)>i{background:Highlight!important}progress[data-sv-chrome]{appearance:auto}}

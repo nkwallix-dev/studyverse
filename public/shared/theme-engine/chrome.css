@@ -1,0 +1,16 @@
+/* Native controls remain controls; theme chrome does not change hit boxes or layout. */
+[data-sv-chrome]:not([data-sv-razor-chrome]):is(.btn,.locker-action,.rail-button,.navigation button,.chips button){
+ border-radius:var(--sv-radius);
+}
+.universe [data-sv-chrome]:not([data-sv-razor-chrome]).btn.primary{background:var(--sv-button);color:var(--sv-ink)}
+.universe.ux-shell .navigation button[data-sv-chrome]:not([data-sv-razor-chrome]).active{
+ background:color-mix(in srgb,var(--sv-accent) 15%,var(--sv-track));box-shadow:inset 3px 0 var(--sv-accent);color:var(--sv-text)!important;
+}
+[data-sv-chrome]:is(button,a):not(:disabled):hover{filter:brightness(1.09)}
+[data-sv-chrome]:is(button,a):not(:disabled):active{filter:brightness(.94)}
+[data-sv-chrome]:is(button,a):focus-visible{outline:2px solid var(--sv-accent);outline-offset:3px}
+[data-sv-chrome]:is(button):disabled{opacity:.6;cursor:not-allowed}
+[data-sv-design="sakura"] .locker-card-tag,[data-sv-design="paper"] .locker-card-tag{color:var(--sv-ink)!important}
+[data-sv-design]:is(.profile-panel,.activity-card,.subject-card) h2{color:var(--sv-text)}
+[data-sv-design="sakura"] :is(.profile-current-title,.subject-icon),[data-sv-design="paper"] :is(.profile-current-title,.subject-icon){color:var(--sv-text)}
+@media(forced-colors:active){[data-sv-chrome]:is(button,a):focus-visible{outline-color:Highlight}}

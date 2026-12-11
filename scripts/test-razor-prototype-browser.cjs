@@ -53,7 +53,9 @@ module.exports=async function(browser,base,screenshots){
     await page.getByRole('tab',{name:'Entdecken'}).click();
     await page.locator('.store-item[data-item="cosmic"]').click();
     await page.locator('.preview-before .shop-frame-card[data-sv-auto] svg[data-sv-layer]').first().waitFor();
-    assert.equal(await page.locator('.preview-after .shop-frame-card[data-sv-auto]').count(),0,'Non-Razor candidate must remain legacy');
+    await page.locator('.preview-after .shop-frame-card[data-sv-auto] svg[data-sv-layer]').first().waitFor();
+    assert.equal(await page.locator('.preview-after .shop-frame-card svg[data-sv-layer]').first().getAttribute('data-sv-theme'),'cosmic');
+    assert.equal(await page.locator('.preview-after .shop-frame-card svg[data-sv-layer]').first().getAttribute('data-sv-geometry'),'rounded');
     assert.equal(await page.locator('.preview-after .shop-live-stage').getAttribute('data-theme'),'cosmic');
     await page.locator('.store-back').click();
     await page.locator('.navigation button[aria-label="Spind"]').click();

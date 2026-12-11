@@ -1,1 +1,4 @@
 [data-sv-razor-chrome]:is(.locker-picker,.ux-content-scroll,.all-subjects,.item-grid,.store-grid,.friends-list,.subject-test-list){scrollbar-color:#ff4d58 #292b31;scrollbar-width:thin}
+
+[data-sv-chrome]:not([data-sv-razor-chrome]):is(.locker-picker,.ux-content-scroll,.all-subjects,.item-grid,.store-grid,.friends-list,.subject-test-list,.store-detail,.notification-list){scrollbar-color:var(--sv-scroll) var(--sv-scroll-track);scrollbar-width:thin}
+@media(forced-colors:active){[data-sv-chrome]{scrollbar-color:auto}}

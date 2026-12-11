@@ -1,6 +1,26 @@
 import {razor} from './themes/razor-syntax.js';
+import t0 from './themes/holo-lab.js';
+import t1 from './themes/absolute-null.js';
+import t2 from './themes/blueprint.js';
+import t3 from './themes/cyber-grid.js';
+import t4 from './themes/emerald-chalk.js';
+import t5 from './themes/galaxy.js';
+import t6 from './themes/kawaii.js';
+import t7 from './themes/teacher-pizza.js';
+import t8 from './themes/matrix.js';
+import t9 from './themes/neural-core.js';
+import t10 from './themes/professor-paper.js';
+import t11 from './themes/reactor-core.js';
+import t12 from './themes/terminal-noir.js';
+import t13 from './themes/toxic-neon.js';
+import t14 from './themes/violet-overclock.js';
+import t15 from './themes/arcade-1987.js';
+import t16 from './themes/vaporwave-sunset.js';
+import t17 from './themes/amber-terminal.js';
+import t18 from './themes/christmas-candy.js';
+ const designs=Object.freeze({sharp_cutline:razor,hologram:t0,frost:t1,blueprint:t2,net_theme:t3,maths_chalk:t4,cosmic:t5,sakura:t6,pizza:t7,matrix:t8,dsai_neural:t9,paper:t10,lava:t11,dsai_terminal:t12,neon:t13,sharp_theme:t14,arcade:t15,sunset:t16,web_theme:t17,christmas_candy:t18});
  const freezeEntries=entries=>Object.freeze(Object.fromEntries(Object.entries(entries).map(([id,value])=>[id,Object.freeze(value)])));
- const themes=freezeEntries(Object.fromEntries(["base","gold","ocean","chem_reactor","net_theme","web_theme","christmas_candy","neon","pizza","cosmic","arcade","lava","frost","sakura","matrix","sunset","paper","hologram","blueprint","dsai_neural","dsai_terminal","maths_chalk","sharp_theme","sharp_cutline"].map(id=>[id,id==='sharp_cutline'?razor:{
+ const themes=freezeEntries(Object.fromEntries(["base","gold","ocean","chem_reactor","net_theme","web_theme","christmas_candy","neon","pizza","cosmic","arcade","lava","frost","sakura","matrix","sunset","paper","hologram","blueprint","dsai_neural","dsai_terminal","maths_chalk","sharp_theme","sharp_cutline"].map(id=>[id,designs[id]||{
   geometry:'rounded',radius:12,cut:14,material:'palette',focus:'native',
   progress:'legacy',scrollbar:'legacy'
  }])));

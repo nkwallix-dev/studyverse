@@ -1,7 +1,8 @@
-import {resolve,roles} from './theme-registry.js';
+import {resolve,roles,themes} from './theme-registry.js';
 import {contour,geometries} from './geometry.js';
 import {renderMaterial} from './materials.js';
 import {renderFrame} from './frame-renderer.js';
+import {chromeRules} from './chrome.js';
  function contextFor(el){
   // A miniature is a complete context even if it has no theme/frame attribute.
   // Never search beyond the nearest context for an individual slot.
@@ -10,20 +11,23 @@ import {renderFrame} from './frame-renderer.js';
  const ns='http://www.w3.org/2000/svg';
  const marker='[data-sv-surface]';
  const autoMarker='[data-sv-role]';
- const chromeSelector='.btn,.locker-action,.navigation button,.progress-track,.tiny-track,.profile-xp-value,.locker-picker,.ux-content-scroll,.all-subjects,.item-grid,.store-grid,.friends-list,.subject-test-list';
- function razorContext(el){return contextFor(el)?.dataset.theme==='sharp_cutline';}
+ const chromeSelector='.btn,.locker-action,.navigation button,.progress-track,.tiny-track,.profile-xp-value,progress,.locker-picker,.ux-content-scroll,.all-subjects,.item-grid,.store-grid,.friends-list,.subject-test-list,.store-detail,.notification-list,.rail-button,.chips button';
+ function themeContext(el){return resolve(contextFor(el)?.dataset.theme,'none');}
+ function activeDesign(el){const ids=themeContext(el);return ids.theme.material!=='palette'?ids.themeId:'';}
  function reconcile(doc){
   for(const el of doc.querySelectorAll(autoMarker)){
-   const enabled=razorContext(el);
-   if(enabled&&!el.hasAttribute('data-sv-auto')){
+   const enabled=activeDesign(el);
+   if(enabled) { if(el.dataset.svDesign!==enabled)el.dataset.svDesign=enabled;
+   if(!el.hasAttribute('data-sv-auto')){
     el.dataset.svAuto='';el.dataset.svSurface=el.dataset.svRole;
-   }else if(!enabled&&el.hasAttribute('data-sv-auto')){
-    el.removeAttribute('data-sv-auto');el.removeAttribute('data-sv-surface');
+   }}else if(el.hasAttribute('data-sv-auto')){
+    el.removeAttribute('data-sv-auto');el.removeAttribute('data-sv-surface');el.removeAttribute('data-sv-design');
    }
   }
   for(const el of doc.querySelectorAll(chromeSelector)){
-   const on=razorContext(el);
-   if(on!==el.hasAttribute('data-sv-razor-chrome'))el.toggleAttribute('data-sv-razor-chrome',on);
+   const id=activeDesign(el);
+   if(id){if(el.dataset.svChrome!==id)el.dataset.svChrome=id;}else el.removeAttribute('data-sv-chrome');
+   el.toggleAttribute('data-sv-razor-chrome',id==='sharp_cutline');
   }
  }
  let serial=0;
@@ -43,6 +47,7 @@ import {renderFrame} from './frame-renderer.js';
    @media(forced-colors:active){[data-sv-rendered]{border-color:CanvasText}[data-sv-rendered]>svg[data-sv-layer]{visibility:hidden}}
   `;
   doc.head.appendChild(style);
+  const chromeStyle=doc.createElement('style');chromeStyle.dataset.svChromeStyles='';chromeStyle.textContent=chromeRules(themes);doc.head.appendChild(chromeStyle);
   function node(tag,attrs={},parent){
    const el=doc.createElementNS(ns,tag);
    for(const [k,v] of Object.entries(attrs))el.setAttribute(k,String(v));
@@ -101,5 +106,5 @@ import {renderFrame} from './frame-renderer.js';
   });
   mutation.observe(doc.documentElement,{subtree:true,childList:true,attributes:true,attributeFilter:['data-theme','data-frame','data-sv-theme','data-sv-frame','data-sv-context','data-sv-surface','data-sv-geometry','data-sv-role']});
   win.addEventListener('pageshow',schedule);schedule();
-  return Object.freeze({refresh:schedule,disconnect(){stopped=true;if(pending)win.cancelAnimationFrame(pending);mutation.disconnect();resize.disconnect();win.removeEventListener('pageshow',schedule);for(const [el,state] of active)detach(el,state);style.remove();}});
+  return Object.freeze({refresh:schedule,disconnect(){stopped=true;if(pending)win.cancelAnimationFrame(pending);mutation.disconnect();resize.disconnect();win.removeEventListener('pageshow',schedule);for(const [el,state] of active)detach(el,state);style.remove();chromeStyle.remove();}});
  }

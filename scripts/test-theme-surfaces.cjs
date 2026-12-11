@@ -25,5 +25,10 @@ assert.notEqual(api.contour(220,90,'chamfer'),api.contour(220,90,'chamfer',12,14
 assert.equal(api.resolve('sharp_cutline','gold').theme.geometry,'chamfer');
 assert.equal(api.resolve('sharp_cutline','gold').theme.material,'carbon');
 assert.equal(api.resolve('cosmic','gold').theme.geometry,'rounded');
+const designed=Object.entries(api.themes).filter(([,t])=>t.material!=='palette');
+assert.equal(designed.length,20);
+assert.equal(new Set(designed.map(([,t])=>t.material)).size,20);
+assert.equal(new Set(designed.map(([,t])=>t.progress)).size,20);
+for(const [id,t] of designed)for(const frame of Object.keys(api.frames))assert.equal(api.resolve(id,frame).theme,t);
 assert(Object.isFrozen(api.themes)&&Object.isFrozen(api.frames.gold));
 console.log('PASS Theme 2 registry: '+Object.keys(api.themes).length+' themes, '+Object.keys(api.frames).length+' frames, aliases and responsive geometry');

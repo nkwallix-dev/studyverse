@@ -1,6 +1,7 @@
 @import url('../progress.css');
 @import url('../scrollbars.css');
-/* Only migrated Razor surfaces. Scoped compatibility boundary for old !important frames.
+@import url('../chrome.css');
+/* Only migrated Theme 2 surfaces. Scoped compatibility boundary for old !important frames.
    Keep the same native border box for every frame; no content clipping or layout-wide resets. */
 [data-sv-role][data-sv-auto][data-sv-rendered][data-sv-surface]{
  position:relative;isolation:isolate;
@@ -9,7 +10,7 @@
 }
 [data-sv-auto][data-sv-rendered]>.locker-card-body{background:transparent}
 [data-sv-auto][data-sv-rendered].subject-card:not(:disabled):hover{filter:brightness(1.12)}
-[data-sv-auto][data-sv-rendered]:focus-visible{outline:2px solid #fff;outline-offset:3px}
+[data-sv-auto][data-sv-rendered]:focus-visible{outline:2px solid var(--sv-accent,#fff);outline-offset:3px}
 [data-sv-auto][data-sv-rendered].own-player-card .own-profile-banner{margin-inline:0;max-width:100%}
 [data-sv-razor-chrome]:is(.btn,.locker-action,.navigation button){
  border-radius:3px;

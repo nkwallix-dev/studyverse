@@ -491,7 +491,7 @@
               <div class="own-profile-banner"><app-cosmetic-banner [banner]="profile.equipped['banner'] || 'default'" [loading]="'eager'" /></div>
               <div class="profile-avatar-wrap"><div class="large-avatar"><app-cosmetic-icon [id]="currentAvatar" [avatar]="true" [fallback]="currentAvatar || '🧪'" label="Mein Avatar" [decorative]="false" [lazy]="false" class="avatar-icon"/></div></div>
               <h2>{{profile.nickname}}</h2><p class="profile-current-title cosmetic-text" [attr.data-font]="profile.equipped['font'] || 'standard'">✦ {{title}}</p>
-              <span class="pill">⚡ LEVEL {{level}}</span><div class="progress-track" role="progressbar" aria-label="Level-XP" aria-valuemin="0" aria-valuemax="100" [attr.aria-valuenow]="levelProgress"><i [style.width.%]="levelProgress"></i></div><small *ngIf="previewTheme==='sharp_cutline'" class="profile-xp-value">{{levelProgress}} % · {{profile.xp-levelBegin | number}} / {{levelEnd-levelBegin | number}} XP</small>
+              <span class="pill">⚡ LEVEL {{level}}</span><div class="progress-track" role="progressbar" aria-label="Level-XP" aria-valuemin="0" aria-valuemax="100" [attr.aria-valuenow]="levelProgress"><i [style.width.%]="levelProgress"></i></div><small class="profile-xp-value">{{levelProgress}} % · {{profile.xp-levelBegin | number}} / {{levelEnd-levelBegin | number}} XP</small>
               <div class="profile-stats"><div><b>{{profile.xp | number}}</b><small>Gesamt-XP</small></div><div><b>{{claimed}}</b><small>Cosmetics</small></div></div>
               <button type="button" class="btn secondary profile-style-link" (click)="openInventory()">🖌 Profil gestalten</button>
             </div>

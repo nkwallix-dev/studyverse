@@ -172,7 +172,9 @@ button:disabled{opacity:.55;cursor:default}
 .locker-stage.universe .locker-profile.stat[data-sv-auto] .locker-cover{
  border-radius:0;
 }
-.locker-stage.universe .locker-profile.stat[data-sv-auto] .locker-cover :is(.locker-banner){
+.locker-stage.universe .locker-profile.stat[data-sv-design="sharp_cutline"] .locker-cover :is(.locker-banner){
  clip-path:polygon(5px 0,calc(100% - 5px) 0,100% 5px,100% 100%,0 100%,0 5px);
 }
 .locker-stage.universe .locker-profile.stat[data-sv-auto] .locker-card-body{background:transparent}
+
+.locker-stage.universe .locker-profile.stat[data-sv-auto]:not([data-sv-design="sharp_cutline"]) .locker-cover{border-radius:var(--sv-radius,4px)}
