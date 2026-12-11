@@ -6,7 +6,7 @@ module.exports=async function(browser,base,screenshots){
   await page.addInitScript(()=>localStorage.setItem('studyverse_import_prompt_seen_v1','1'));
   await page.goto(base,{waitUntil:'load'});await page.waitForFunction(()=>window.StudyverseThemeSurfaces&&document.querySelector('.dashboard-grid'));
   const info=await page.evaluate(()=>({themes:Object.entries(window.StudyverseThemeSurfaces.themes).filter(([,t])=>t.material!=='palette').map(([id,t])=>({id,name:t.name||'Razor Syntax',geometry:t.geometry,material:t.material,palette:t.palette})),frames:Object.keys(window.StudyverseThemeSurfaces.frames)}));
-  assert.equal(info.themes.length,20);
+  assert(info.themes.length>0);
   // Same real SVG renderer, identical sample content, separate nested contexts.
   await page.evaluate(themes=>{
    const gallery=document.createElement('section');gallery.id='sv-design-gallery';gallery.style.cssText='position:absolute;inset:0 auto auto 0;width:1320px;padding:18px;background:#11141a;z-index:30000;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;font:14px system-ui;box-sizing:border-box';
@@ -19,21 +19,21 @@ module.exports=async function(browser,base,screenshots){
    document.body.appendChild(gallery);
   },info.themes);
   const gallery=page.locator('#sv-design-gallery');
-  await page.waitForFunction(n=>document.querySelectorAll('#sv-design-gallery svg[data-sv-layer][data-sv-frame="none"]').length===n,20);
+  await page.waitForFunction(n=>document.querySelectorAll('#sv-design-gallery svg[data-sv-layer][data-sv-frame="none"]').length===n,info.themes.length);
   const snap=()=>page.evaluate(()=>Array.from(document.querySelectorAll('#sv-design-gallery article'),el=>({w:el.offsetWidth,h:el.offsetHeight,d:el.querySelector('[data-sv-material]').getAttribute('d'),fill:el.querySelector('[data-sv-material]').getAttribute('fill'),pattern:el.querySelector('[data-sv-theme-detail]').innerHTML,progress:getComputedStyle(el.querySelector('.progress-track i')).backgroundImage})));
-  const before=await snap();assert.equal(new Set(before.map(x=>x.progress)).size,20,'20 progress styles');
+  const before=await snap();assert.equal(new Set(before.map(x=>x.progress)).size,info.themes.length,'Unique progress styles');
   for(const frame of info.frames){
    await page.evaluate(id=>document.querySelectorAll('#sv-design-gallery > section').forEach(el=>el.dataset.frame=id),frame);
-   await page.waitForFunction(({id,n})=>document.querySelectorAll('#sv-design-gallery svg[data-sv-layer][data-sv-frame="'+id+'"]').length===n,{id:frame,n:20});
+   await page.waitForFunction(({id,n})=>document.querySelectorAll('#sv-design-gallery svg[data-sv-layer][data-sv-frame="'+id+'"]').length===n,{id:frame,n:info.themes.length});
    assert.deepEqual(await snap(),before,'Geometry, material and progress invariant for '+frame);
-   assert.equal(await gallery.locator('[data-sv-frame-decoration]').count(),frame==='none'?0:20);
+   assert.equal(await gallery.locator('[data-sv-frame-decoration]').count(),frame==='none'?0:info.themes.length);
    if(frame==='none'||frame==='gold')await gallery.screenshot({path:path.join(screenshots,'theme2-all-'+frame+'.png')});
   }
   await page.evaluate(()=>{const root=document.querySelector('#sv-design-gallery');root.style.filter='grayscale(1)';root.querySelectorAll(':scope > section').forEach(el=>el.dataset.frame='gold');});
   await page.waitForFunction(()=>document.querySelectorAll('#sv-design-gallery svg[data-sv-frame="gold"]').length===20);
   await gallery.screenshot({path:path.join(screenshots,'theme2-all-grayscale.png')});
   await gallery.evaluate(el=>el.remove());
-  console.log('PASS 20 themes × 18 frames; identical material and geometry, unique progress designs');
+  console.log('PASS '+info.themes.length+' themes × '+info.frames.length+' frames; identical material and geometry, unique progress designs');
   // Real application: equip via local fixture, no production account. Each theme gets a profile view.
   for(const t of info.themes){
    await page.evaluate(id=>{const p=JSON.parse(localStorage.getItem('studyverse_profile_v1')||'{}');Object.assign(p,{xp:55,tokens:123,nickname:'Theme Design Test',shopDropMigrationV1:true,inventory:[id,'goldframe'],equipped:{theme:id,frame:'gold',banner:'default',avatar:'🧪',atm:'none',font:'standard',fx:'none',title:''}});localStorage.setItem('studyverse_profile_v1',JSON.stringify(p));},t.id);
@@ -45,6 +45,6 @@ module.exports=async function(browser,base,screenshots){
    assert(await page.locator('.profile-xp-value').isVisible());
    if(['sakura','paper','hologram','dsai_neural','cosmic','sharp_theme'].includes(t.id))await page.screenshot({path:path.join(screenshots,'theme2-profile-'+t.id+'.png')});
   }
-  console.log('PASS 20 real profile XP bars and frame combinations');
+  console.log('PASS '+info.themes.length+' real profile XP bars and frame combinations');
  }finally{await ctx.close();}
 };

@@ -14,3 +14,15 @@
 [data-sv-design]:is(.profile-panel,.activity-card,.subject-card) h2{color:var(--sv-text)}
 [data-sv-design="sakura"] :is(.profile-current-title,.subject-icon),[data-sv-design="paper"] :is(.profile-current-title,.subject-icon){color:var(--sv-text)}
 @media(forced-colors:active){[data-sv-chrome]:is(button,a):focus-visible{outline-color:Highlight}}
+
+/* Standalone trainer controls: local hard-coded gradients no longer win on
+   ordinary actions. Semantic answer/feedback and disabled state remain native. */
+body.studyverse-cosmetics :is(button,a)[data-sv-chrome]:is(.btn,.primary):not(.secondary,.ghost,.danger,.danger-btn,.option,.choice,.correct,.incorrect){
+ color:var(--sv-ink);background:var(--sv-button);border-color:var(--sv-edge);border-radius:var(--sv-radius);
+}
+body.studyverse-cosmetics :is(button,a)[data-sv-chrome]:is(.btn,.primary):is(.secondary,.ghost){
+ color:var(--sv-text);background:var(--sv-track);border-color:var(--sv-edge);border-radius:var(--sv-radius);
+}
+body.studyverse-cosmetics .sidebar button[data-sv-chrome]:is(.active,.selected,[aria-selected="true"]){
+ color:var(--sv-text);background:color-mix(in srgb,var(--sv-accent) 15%,var(--sv-track));border-color:var(--sv-accent);
+}

@@ -1,10 +1,14 @@
+import {frameBacking} from './contrast.js';
 // Frame artists only decorate the geometry callback supplied by the theme.
-export function renderFrame({ids,svg,defs,state,w,h,path,line,node}){
+export function renderFrame({ids,svg,defs,state,w,h,path,line,node,material}){
    const frame=ids.frame;
    if(frame.kind==='none')return;
    const group=node('g',{'data-sv-frame-decoration':ids.frameId},svg);
    // Frame-independent geometry. No border widths, padding, clipping or host style changes.
-   const d=path(Math.max(1,frame.width/2+.5));
+   const backing=frameBacking(frame,material);
+   const d=path(Math.max(1,frame.width/2+.5)+(backing?1.4:0));
+   // Same contour and dash rhythm; no new native border or layout shift.
+   if(backing)line(d,backing,frame.width+2.6,{'data-sv-frame-contrast':'',...(frame.kind==='dashed'?{'stroke-dasharray':'7 4'}:{})},group);
    if(frame.glow)line(d,frame.glow,frame.width+4,{opacity:.22},group);
    let color=frame.color;
    if(frame.kind==='gradient'){
@@ -21,6 +25,7 @@ export function renderFrame({ids,svg,defs,state,w,h,path,line,node}){
     line(path(Math.min(5,Math.min(w,h)/6)),frame.secondary||frame.color,frame.kind==='double'?1.5:1,{opacity:frame.kind==='glass'?.55:.85},group);
    }
    if(frame.kind==='glass')line(d,frame.color,frame.width,{opacity:.35,'stroke-dasharray':'24 15'},group);
+   primary.setAttribute('data-sv-frame-primary','');
    const length=primary.getTotalLength();
    if(length<1)return;
    const at=fraction=>primary.getPointAtLength(length*fraction);

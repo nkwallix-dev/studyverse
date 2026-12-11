@@ -12,10 +12,11 @@ import {createSurfaceAdapter,trainerChrome} from './surface-adapters.js';
  const ns='http://www.w3.org/2000/svg';
  const marker='[data-sv-surface]';
  const autoMarker='[data-sv-role]';
- const chromeSelector=trainerChrome+',.btn,.locker-action,.navigation button,.progress-track,.tiny-track,.profile-xp-value,progress,.locker-picker,.ux-content-scroll,.all-subjects,.item-grid,.store-grid,.friends-list,.subject-test-list,.store-detail,.notification-list,.rail-button,.chips button';
+ const chromeSelector=trainerChrome+',.btn,button.primary,a.primary,.locker-action,.navigation button,.progress-track,.tiny-track,.profile-xp-value,progress,.locker-picker,.ux-content-scroll,.all-subjects,.item-grid,.store-grid,.friends-list,.subject-test-list,.store-detail,.notification-list,.rail-button,.chips button';
  function themeContext(el){return resolve(contextFor(el)?.dataset.theme,'none');}
  function activeDesign(el){const ids=themeContext(el);return ids.theme.material!=='palette'?ids.themeId:'';}
  function reconcile(doc){
+  for(const el of doc.querySelectorAll('[data-sv-chrome]'))if(!el.matches(chromeSelector)){el.removeAttribute('data-sv-chrome');el.removeAttribute('data-sv-razor-chrome');}
   for(const el of doc.querySelectorAll('[data-sv-auto]:not([data-sv-role])')){el.removeAttribute('data-sv-auto');el.removeAttribute('data-sv-surface');el.removeAttribute('data-sv-design');}
   for(const el of doc.querySelectorAll(autoMarker)){
    const enabled=activeDesign(el);
@@ -27,14 +28,16 @@ import {createSurfaceAdapter,trainerChrome} from './surface-adapters.js';
    }
   }
   for(const el of doc.querySelectorAll(chromeSelector)){
-   const id=activeDesign(el);
+   const id=el.closest('.answer-feedback,.feedback,.correct,.incorrect,.option,.choice,[role="alert"],[role="status"]')?'':activeDesign(el);
    if(id){if(el.dataset.svChrome!==id)el.dataset.svChrome=id;}else el.removeAttribute('data-sv-chrome');
    el.toggleAttribute('data-sv-razor-chrome',id==='sharp_cutline');
   }
  }
  let serial=0;
+ const installations=new WeakMap();
  export function install(doc){
   if(!doc||!doc.defaultView||!doc.documentElement)return null;
+  if(installations.has(doc))return installations.get(doc);
   const win=doc.defaultView;
   const active=new Map();
   const adapter=createSurfaceAdapter(doc);
@@ -103,16 +106,18 @@ import {createSurfaceAdapter,trainerChrome} from './surface-adapters.js';
   const mutation=new win.MutationObserver(records=>{
    for(const record of records){
     if(record.type==='attributes'){
-     if(record.attributeName==='class'&&!adapter.affects(record.target))continue;
+     if(record.attributeName==='class'&&!adapter.affects(record.target)&&!record.target.matches(chromeSelector+', [data-sv-chrome]'))continue;
      schedule();return;
     }
     if(record.target.nodeType===1&&record.target.closest('svg[data-sv-layer]'))continue;
     if([...record.addedNodes,...record.removedNodes].some(containsSurface)){schedule();return;}
    }
   });
-  mutation.observe(doc.documentElement,{subtree:true,childList:true,attributes:true,attributeFilter:['class','data-theme','data-frame','data-sv-theme','data-sv-frame','data-sv-context','data-sv-surface','data-sv-geometry','data-sv-role']});
+  mutation.observe(doc.documentElement,{subtree:true,childList:true,attributes:true,attributeFilter:['class','role','aria-live','data-theme','data-frame','data-sv-theme','data-sv-frame','data-sv-context','data-sv-surface','data-sv-geometry','data-sv-role']});
   win.addEventListener('pageshow',schedule);schedule();
-  return Object.freeze({refresh:schedule,disconnect(){stopped=true;if(pending)win.cancelAnimationFrame(pending);mutation.disconnect();resize.disconnect();adapter.disconnect();win.removeEventListener('pageshow',schedule);for(const [el,state] of active)detach(el,state);style.remove();chromeStyle.remove();
+  const installation=Object.freeze({refresh:schedule,disconnect(){stopped=true;if(pending)win.cancelAnimationFrame(pending);mutation.disconnect();resize.disconnect();adapter.disconnect();win.removeEventListener('pageshow',schedule);for(const [el,state] of active)detach(el,state);style.remove();chromeStyle.remove();
    for(const el of doc.querySelectorAll('[data-sv-auto]')){el.removeAttribute('data-sv-auto');el.removeAttribute('data-sv-surface');el.removeAttribute('data-sv-design');}
-   for(const el of doc.querySelectorAll('[data-sv-chrome],[data-sv-razor-chrome]')){el.removeAttribute('data-sv-chrome');el.removeAttribute('data-sv-razor-chrome');}}});
+   for(const el of doc.querySelectorAll('[data-sv-chrome],[data-sv-razor-chrome]')){el.removeAttribute('data-sv-chrome');el.removeAttribute('data-sv-razor-chrome');}
+   installations.delete(doc);}});
+  installations.set(doc,installation);return installation;
  }

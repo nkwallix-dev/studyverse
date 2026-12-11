@@ -20,10 +20,11 @@ import t17 from './themes/amber-terminal.js';
 import t18 from './themes/christmas-candy.js';
  const designs=Object.freeze({sharp_cutline:razor,hologram:t0,frost:t1,blueprint:t2,net_theme:t3,maths_chalk:t4,cosmic:t5,sakura:t6,pizza:t7,matrix:t8,dsai_neural:t9,paper:t10,lava:t11,dsai_terminal:t12,neon:t13,sharp_theme:t14,arcade:t15,sunset:t16,web_theme:t17,christmas_candy:t18});
  const freezeEntries=entries=>Object.freeze(Object.fromEntries(Object.entries(entries).map(([id,value])=>[id,Object.freeze(value)])));
- const themes=freezeEntries(Object.fromEntries(["base","gold","ocean","chem_reactor","net_theme","web_theme","christmas_candy","neon","pizza","cosmic","arcade","lava","frost","sakura","matrix","sunset","paper","hologram","blueprint","dsai_neural","dsai_terminal","maths_chalk","sharp_theme","sharp_cutline"].map(id=>[id,designs[id]||{
+ const legacyTheme=Object.freeze({
   geometry:'rounded',radius:12,cut:14,material:'palette',focus:'native',
   progress:'legacy',scrollbar:'legacy'
- }])));
+ });
+ const themes=freezeEntries({base:legacyTheme,gold:legacyTheme,ocean:legacyTheme,chem_reactor:legacyTheme,...designs});
  const frames=freezeEntries({
   "none": {
     "kind": "none",

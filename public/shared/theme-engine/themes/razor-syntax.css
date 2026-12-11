@@ -1,18 +1,3 @@
-@import url('../progress.css');
-@import url('../scrollbars.css');
-@import url('../chrome.css');
-@import url('../integration.css');
-/* Only migrated Theme 2 surfaces. Scoped compatibility boundary for old !important frames.
-   Keep the same native border box for every frame; no content clipping or layout-wide resets. */
-[data-sv-role][data-sv-auto][data-sv-rendered][data-sv-surface]{
- position:relative;isolation:isolate;
- background:none!important;border:1px solid transparent!important;border-image:none!important;
- border-radius:0!important;box-shadow:none!important;backdrop-filter:none!important;
-}
-[data-sv-auto][data-sv-rendered]>.locker-card-body{background:transparent}
-[data-sv-auto][data-sv-rendered].subject-card:not(:disabled):hover{filter:brightness(1.12)}
-[data-sv-auto][data-sv-rendered]:focus-visible{outline:2px solid var(--sv-accent,#fff);outline-offset:3px}
-[data-sv-auto][data-sv-rendered].own-player-card .own-profile-banner{margin-inline:0;max-width:100%}
 [data-sv-razor-chrome]:is(.btn,.locker-action,.navigation button){
  border-radius:3px;
  background-image:linear-gradient(135deg,#ffffff0b 0 11px,transparent 11px),linear-gradient(315deg,#ffffff0b 0 11px,transparent 11px);
@@ -21,9 +6,6 @@
 [data-sv-razor-chrome]:is(.btn,.locker-action):not(:disabled):hover{filter:brightness(1.16)}
 [data-sv-razor-chrome]:is(button,a):focus-visible{outline:2px solid #fff;outline-offset:3px}
 [data-sv-razor-chrome]:is(button):disabled{opacity:.55;cursor:not-allowed}
-@media(forced-colors:active){
- [data-sv-role][data-sv-auto][data-sv-rendered][data-sv-surface]{border-color:CanvasText!important}
-}
 
 /* Only the default dashboard ornament, never an equipped banner artwork. */
 .universe.ux-shell[data-theme="sharp_cutline"]:is([data-banner="default"],[data-banner="none"]) .dashboard-view .planet{
