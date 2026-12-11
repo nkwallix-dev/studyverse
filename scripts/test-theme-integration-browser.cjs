@@ -76,7 +76,7 @@ module.exports=async function(browser,base,screenshots){
   const parts=require('./firestore-snapshot-v2.cjs').splitSnapshot(save);
   const docs=new Map([[root,{name:root,updateTime:time,fields:{schemaVersion:{integerValue:'2'},revision:{integerValue:'0'},updatedAt:{timestampValue:time}}}]]);
   for(const [key,payload] of Object.entries(parts))docs.set(root+'/'+key,{name:root+'/'+key,updateTime:time,fields:{schemaVersion:{integerValue:'2'},payload:{stringValue:payload}}});
-  const profile=(id,nickname,theme,frame,avatar)=>({name:'projects/'+project+'/databases/(default)/documents/publicProfiles/'+id,fields:{nickname:{stringValue:nickname},avatar:{stringValue:avatar},selectedTitle:{stringValue:'Weltenentdecker'},level:{integerValue:'10'},showcase:{stringValue:JSON.stringify({theme,frame,atm:'dots',banner:'pink_paradise',font:'serif',fx:'thread_sparks',courses:[],dino:{level:5}})}}});
+  const profile=(id,nickname,theme,frame,avatar)=>({name:'projects/'+project+'/databases/(default)/documents/publicProfiles/'+id,fields:{nickname:{stringValue:nickname},avatar:{stringValue:avatar},selectedTitle:{stringValue:'Weltenentdecker'},level:{integerValue:'10'},showcase:{stringValue:JSON.stringify({theme,frame,atm:'dots',banner:'pink_paradise',font:'serif',fx:'thread_sparks',courses:[{id:'dsai-test-01',done:2,total:16}],dino:{id:'kenny-2026',level:5}})}}});
   const publicDocs=[profile('one','Razor Tester','sharp_cutline','gold','kenny_avatar_zebra'),profile('two','Galaxy Tester','cosmic','legend','dsai_panda')];
   let seq=0;
   await c.route('**/cloud-config.json',r=>r.fulfill({json:{apiKey:'synthetic-test-api-key',projectId:project,migrationV2:true}}));
