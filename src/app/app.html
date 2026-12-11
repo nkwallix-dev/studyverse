@@ -610,7 +610,7 @@
           <div class="friend-showcase-cosmetic"><span>✨</span><div><small>EFFEKT</small><strong>{{playerCosmetic(player,'fx')}}</strong></div></div>
         </div>
         <div class="friend-showcase-progress">
-          <div class="friend-showcase-section-heading friend-showcase-course-heading"><span>🎓 LERNFORTSCHRITT</span><label class="friend-showcase-course-filter" title="Nur Prüfungsvorbereitungen mit 100 % abgeschlossenen Lektionen"><input type="checkbox" [(ngModel)]="playerCompletedOnly"> Abgeschlossene Prüfungen</label></div>
+          <div class="friend-showcase-section-heading friend-showcase-course-heading"><span>🎓 LERNFORTSCHRITT</span><label class="friend-showcase-course-filter" title="Nur Prüfungsvorbereitungen mit 100 % abgeschlossenen Lektionen"><input #completedFilter type="checkbox" [checked]="playerCompletedOnly" (change)="setPlayerCompletedOnly(completedFilter.checked)"> Abgeschlossene Prüfungen</label></div>
           <div class="friend-showcase-courses" *ngIf="visiblePlayerCourses.length;else noPlayerCourses">
           <article class="friend-showcase-course" data-sv-role="card" *ngFor="let course of visiblePlayerCourses;trackBy:trackPlayerCourse">
             <div class="friend-showcase-course-top">

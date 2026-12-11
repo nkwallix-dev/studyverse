@@ -108,9 +108,11 @@ module.exports=async function(browser,base,screenshots){
    assert.equal(await courses.count(),1);
    assert((await courses.first().innerText()).includes('NetVerse'));
    await filter.uncheck();
+   await p.waitForFunction(()=>document.querySelectorAll('.friend-showcase-course').length===7);
    assert.equal(await courses.count(),7,'All current exams appear with the filter disabled');
    assert((await courses.nth(1).innerText()).includes('Dsaiverse'));
    await filter.check();
+   await p.waitForFunction(()=>document.querySelectorAll('.friend-showcase-course').length===1);
    assert.equal(await courses.count(),1);
    await p.screenshot({path:path.join(screenshots,'theme4-public-'+theme+'.png')});
    await p.locator('.friend-showcase-close').click();await p.locator('.friend-showcase').waitFor({state:'detached'});

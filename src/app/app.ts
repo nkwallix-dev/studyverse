@@ -640,6 +640,10 @@ export class App implements OnInit,OnDestroy {
      ...(dino.feeds>0?{dino:{id:KENNY_SEASON.id,level:dinoLevel(dino.feeds)}}:{})};
  }
  playerCompletedOnly=true;
+ setPlayerCompletedOnly(checked:boolean):void{
+   this.playerCompletedOnly=checked;
+   this.changeDetector.markForCheck();
+ }
  get visiblePlayerCourses(){return showcaseCourses(TRAINERS,this.selectedPlayer?.showcase.courses??[],this.playerCompletedOnly);}
  trackPlayerCourse(_index:number,course:{id:string}){return course.id;}
  openPlayerProfile(player:PublicPlayer):void {
