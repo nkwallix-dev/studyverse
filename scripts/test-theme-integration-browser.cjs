@@ -94,6 +94,7 @@ module.exports=async function(browser,base,screenshots){
   });
   await p.addInitScript(uid=>{localStorage.setItem('studyverse_import_prompt_seen_v1','1');localStorage.setItem('studyverse_cloud_session_v1',JSON.stringify({uid,username:'themeowner',idToken:'mock-id-token',refreshToken:'mock-refresh-token',expiresAt:Date.now()+3600000}));},uid);
   await p.goto(base+'#/community',{waitUntil:'load'});
+  await p.waitForFunction(()=>document.querySelector('.ux-shell')?.dataset.theme==='paper'&&!document.querySelector('.cloud-auth-veil'));
   const one=p.locator('.friend-card').filter({hasText:'Razor Tester'}),two=p.locator('.friend-card').filter({hasText:'Galaxy Tester'});
   await one.locator(':scope > svg[data-sv-layer][data-sv-theme="sharp_cutline"][data-sv-frame="gold"]').waitFor();
   await two.locator(':scope > svg[data-sv-layer][data-sv-theme="cosmic"][data-sv-frame="legend"]').waitFor();

@@ -145,7 +145,7 @@ export class App implements OnInit,OnDestroy {
    }
    if(page.profileTab==='achievements')this.achievementStatus='all';
    if(page.profileTab==='settings')this.nicknameEdit=this.profile.nickname;
-   if(page.view==='friends')void this.refreshFriends();
+   if(page.view==='friends'&&this.cloudReady&&!this.cloudHydrating)void this.refreshFriends();
    document.querySelector('.ux-shell > .workspace > main')?.scrollTo({top:0,behavior:'instant'});
    window.scrollTo({top:0,behavior:'instant'});
    this.changeDetector.markForCheck();
@@ -256,6 +256,7 @@ export class App implements OnInit,OnDestroy {
    }
    this.kennyTimer=setInterval(()=>{
      this.kennyClock=Date.now();if(!this.currentSeason)this.kennyPoolOpen=false;this.settleKennyIfExpired();
+     if(this.view==='friends'&&!this.cloud.session)void this.refreshFriends();
      if(this.currentPage.companionId&&this.currentPage.view!=='platformer'&&!this.canAccessCompanion(this.currentPage.companionId))this.navigate('/companions',true);
      this.changeDetector.markForCheck();
    },60_000);
@@ -894,7 +895,8 @@ export class App implements OnInit,OnDestroy {
      this.kennyClock=Date.now();this.settleKennyIfExpired();
      if(this.cloud.session&&this.cloudMaySave){
        void this.checkOwnAccountNotice();
-       void this.refreshExclusiveTitle().then(()=>this.publishFriendCard());
+       if(this.view==='friends')void this.refreshFriends();
+       else void this.refreshExclusiveTitle().then(()=>this.publishFriendCard());
        this.queueCloudSave();
      }
      if(this.currentPage.companionId&&this.currentPage.view!=='platformer'&&!this.canAccessCompanion(this.currentPage.companionId))this.navigate('/companions',true);
@@ -999,7 +1001,8 @@ export class App implements OnInit,OnDestroy {
      // Never publish client-editable XP/TT or overwrite legacy levels.
      if(this.cloud.session&&this.cloudMaySave&&this.cloudStatus==='✓ Online gespeichert'){
        this.queueCloudSave();
-       void this.refreshExclusiveTitle().then(()=>this.publishFriendCard());
+       if(this.view==='friends')void this.refreshFriends();
+       else void this.refreshExclusiveTitle().then(()=>this.publishFriendCard());
      }
      // Angular's zoneless change detection needs an explicit notification after fetch promises.
      // Notify it when cloud data is loaded, so the login modal closes without an extra click.
