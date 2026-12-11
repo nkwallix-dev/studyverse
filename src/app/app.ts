@@ -13,7 +13,7 @@ import { Subscription } from 'rxjs';
 import { View, PageRoute, resolvePage, VIEW_PATH, normalizeLegacyHash } from './layout/page-routes';
 import { DashboardPageComponent } from './features/dashboard/dashboard-page.component';
 import { dashboardModel, DashboardState, resumeEntries, dailyStatus, localDay, dashboardMissions, dashboardEvent, currentNews } from './features/dashboard/dashboard.model';
-import { DASHBOARD_NEWS } from './features/dashboard/dashboard-news';
+import { DASHBOARD_NEWS, publishedPatches } from './features/dashboard/dashboard-news';
 import { CompanionHubComponent } from './features/companions/companion-hub.component';
 import { COMPANIONS, CompanionSection, companionById, availableCompanions, ownedSkinChoices } from './features/companions/companion-registry';
 import { readCompanion, readCompanionEquipment } from './features/companions/companion-access';
@@ -172,7 +172,7 @@ export class App implements OnInit,OnDestroy {
  shopDrop='Alle'; shopMode:'buyable'|'discover'='buyable'; shopSort='default'; inventoryGroup='Alle'; inventorySearch=''; previewed:ShopItem|null=null; profileTab:'overview'|'achievements'|'settings'='overview';
  kennyAutoTutorial = false;
   kennyClock=Date.now();kennyBusy=false;kennyFeeding=false;kennyVisibleFeeds:number|null=null;kennyError='';private designerReturnPath='/companions/kenny';kennySkinSaving=false;kennyPoolOpen=false;
- notificationsOpen=false; noticeSaveError=''; celebration:NoticeEvent[]=[]; private noticeGroup=''; private toastTimer:ReturnType<typeof setTimeout>|null=null;
+ notificationsOpen=false; notificationTab:'events'|'patches'='events'; selectedPatch=''; noticeSaveError=''; celebration:NoticeEvent[]=[]; private noticeGroup=''; private toastTimer:ReturnType<typeof setTimeout>|null=null;
  private kennyTimer:ReturnType<typeof setInterval>|null=null;
  intro=!read(INTRO); importOpen=false; info=''; toastTokens=0; nicknameEdit='';
  readonly cloud=new StudyverseCloud();
@@ -455,7 +455,12 @@ export class App implements OnInit,OnDestroy {
  }
  private save(){this.mergeLocalNotices();write(KEY,JSON.stringify(this.profile));this.queueCloudSave();void this.publishFriendCard();}
  get notificationEvents(){return this.profile.notificationOwner===(this.cloud.session?.uid||null)||(!this.profile.notificationOwner&&!this.cloud.session)?this.profile.notifications||[]:[];}
- get unreadNotifications(){return this.notificationEvents.filter(e=>!e.read).length;}
+ get patchNotes(){return publishedPatches(localDay(new Date()));}
+ get patchEvents():NoticeEvent[]{const saved=new Map(this.notificationEvents.filter(e=>e.id.startsWith('patch:')).map(e=>[e.id,e]));return this.patchNotes.map(p=>({id:'patch:'+p.id,date:p.published+'T12:00:00Z',title:p.title,detail:p.body,group:'patch',importance:'normal',target:'none',item:'',icon:'✦',read:saved.get('patch:'+p.id)?.read===true}));}
+ get inboxEvents(){return [...this.notificationEvents.filter(e=>!e.id.startsWith('patch:')),...this.patchEvents];}
+ get unreadNotifications(){return this.inboxEvents.filter(e=>!e.read).length;}
+ toggleNotifications(){this.notificationsOpen=!this.notificationsOpen;if(this.notificationsOpen){this.notificationTab='events';this.selectedPatch='';}}
+ selectNotificationTab(tab:'events'|'patches'){this.notificationTab=tab;this.selectedPatch='';}
  get notificationError(){return this.noticeSaveError||(this.cloudStatus.includes('fehlgeschlagen')?this.cloudStatus:'');}
  private mergeLocalNotices(){
    const local=parse(read(KEY)),uid=this.cloud.session?.uid||null;
@@ -505,7 +510,9 @@ export class App implements OnInit,OnDestroy {
    if(isObj(local)&&(local['notificationOwner']||null)===uid)write(KEY,JSON.stringify({...local,notifications:notices.merge(local['notifications'],this.profile.notifications),notificationOwner:uid}));
  }
  markNotice(id:string|null){
-   this.mergeLocalNotices();this.profile.notifications=notices.mark(this.profile.notifications,id);this.persistNoticeHistory();
+   this.mergeLocalNotices();
+   const patches=this.patchEvents.filter(e=>id===null||e.id===id);
+   this.profile.notifications=notices.mark(notices.merge(this.profile.notifications,patches),id);this.persistNoticeHistory();
    const uid=this.cloud.session?.uid;if(!uid||!this.cloudMaySave)return;
    const snapshot=this.cloudSnapshot();
    this.cloudWrites=this.cloudWrites.catch(()=>{}).then(async()=>{
@@ -1054,7 +1061,7 @@ export class App implements OnInit,OnDestroy {
    const url=new URL(def.world.path,document.baseURI);url.searchParams.set('mode',event.mode);window.location.assign(url.href);
  }
  openDashboardSeason(id:string){if(this.currentSeason?.id===id)this.navigate('/season/'+id);}
- openDashboardNews(route:string){if(currentNews(DASHBOARD_NEWS,localDay(new Date())).some(n=>n.route===route))this.navigate(route);}
+ openDashboardNews(id:string){if(!this.patchNotes.some(p=>p.id===id))return;this.notificationTab='patches';this.selectedPatch=id;this.notificationsOpen=true;if(!this.accountDataPending)this.markNotice('patch:'+id);}
 
  get filteredSubjects(){return filterLearningWorlds(this.orderedSubjects,this.group,this.search);}
  get drops(){return SHOP_DROPS.filter(d=>d.status==='live');}

@@ -588,8 +588,7 @@ async function main(){
     if(width===1280){
       const size=await p.evaluate(()=>({document:document.documentElement.scrollHeight,height:innerHeight,bottom:document.querySelector('.dashboard-grid').getBoundingClientRect().bottom}));
       assert(size.document<=size.height+3&&size.bottom<=size.height+3,'Desktop action dashboard fits 1280x720 '+JSON.stringify(size));
-      await p.locator('.dashboard-news button').click();await p.waitForURL('**/#/locker');await p.locator('.locker-grid').waitFor();
-      await p.locator('.navigation button[aria-label="Dashboard"]').click();
+      await p.getByRole('button',{name:/Details ansehen/}).click();await p.locator('.patch-note[data-patch="2026-12-08-locker"]').waitFor();assert.equal(await p.locator('.notification-tabs button[aria-pressed="true"]').innerText(),'Patch Notes');assert(p.url().endsWith('#/'));await p.locator('.notification-close').click();
       await p.locator('.dashboard-season button').click();await p.waitForURL('**/#/season/kenny-2026');
       await p.locator('.navigation button[aria-label="Dashboard"]').click();
       await p.locator('.dashboard-daily button').filter({hasText:'Quiz'}).click();await p.waitForURL('**/kennyverse/index.html?mode=quiz');
@@ -725,15 +724,23 @@ async function main(){
         await comparisonPage.waitForFunction(()=>{const nodes=[...document.querySelectorAll('.locker-choice')];return nodes.length>0&&nodes.every(n=>n.getAttribute('data-exclusive')==='false');});
         assert((await cards.evaluateAll(nodes=>nodes.map(n=>n.dataset.exclusive))).every(value=>value==='false'),'Only nonexclusive items on learning page');
       }
-      if(width===390){
+      if(width===390||width===1366){
+        const stableSizes=await cards.evaluateAll(nodes=>nodes.map(n=>[n.offsetWidth,n.offsetHeight]));
         const defaults={avatar:'🧪',title:'',theme:'base',banner:'default',atm:'none',fx:'none',frame:'none',font:'standard'};
         await card.click();
         await card.locator('.equipped-status').waitFor({state:'hidden'});
         const removed=await comparisonPage.evaluate(()=>JSON.parse(localStorage.getItem('studyverse_profile_v1')));
         assert.equal(removed.equipped[group],defaults[group],'Unequip returns to the original default: '+group);
+        assert.deepEqual(await cards.evaluateAll(nodes=>nodes.map(n=>[n.offsetWidth,n.offsetHeight])),stableSizes,'Unequip must retain picker tile dimensions '+group);
+        await comparisonPage.locator('.locker-back').click();
+        const overview=await comparisonPage.locator('.locker-grid .locker-slot').evaluateAll(nodes=>nodes.map(n=>[n.offsetWidth,n.offsetHeight]));
+        await comparisonPage.locator('.locker-grid [data-slot="'+group+'"]').click();
         await card.click();await card.locator('.equipped-status').waitFor();
         const restored=await comparisonPage.evaluate(()=>JSON.parse(localStorage.getItem('studyverse_profile_v1')));
         assert.deepEqual(restored.equipped,saved.equipped);
+        await comparisonPage.locator('.locker-back').click();
+        assert.deepEqual(await comparisonPage.locator('.locker-grid .locker-slot').evaluateAll(nodes=>nodes.map(n=>[n.offsetWidth,n.offsetHeight])),overview,'Overview size must not change after re-equip '+group);
+        await comparisonPage.locator('.locker-grid [data-slot="'+group+'"]').click();
         assert.equal(restored.tokens,baseline.tokens);assert.equal(restored.xp,baseline.xp);assert.deepEqual(restored.inventory,baseline.inventory);
       }
       if(group==='banner')assert(await cards.evaluateAll(nodes=>nodes.every(n=>{const el=n.querySelector('.item-name');return getComputedStyle(el).whiteSpace==='nowrap'&&el.scrollWidth<=el.clientWidth+1;})),'Full banner name on one line');
@@ -1833,7 +1840,7 @@ async function main(){
   await legacyPage.reload({waitUntil:'load'});
   await legacyPage.locator('.dashboard-grid').waitFor();
   const migratedAgain=await legacyPage.evaluate(()=>JSON.parse(localStorage.getItem('studyverse_profile_v1')));
-  assert.equal(migratedAgain.tokens,777);assert.equal(migratedAgain.notifications.length,oldHistory.notifications.length);
+  assert.equal(migratedAgain.tokens,777);assert.equal(migratedAgain.notifications.filter(e=>!e.id.startsWith('patch:')).length,oldHistory.notifications.filter(e=>!e.id.startsWith('patch:')).length);
   assert(migratedAgain.notifications.every(e=>e.read));
   await legacyContext.close();
   // A full history has readable rows and only its list scrolls. Bell toggles without marking.
@@ -1862,7 +1869,7 @@ async function main(){
     await p.waitForFunction(()=>document.querySelectorAll('.notification-entry').length===35);
     await bell.click();await p.locator('.notification-panel').waitFor({state:'hidden'});
     assert.equal(await bell.getAttribute('aria-expanded'),'false');
-    assert(await bell.getAttribute('aria-label').then(label=>label.includes('1 ungelesen')));
+    assert(await bell.getAttribute('aria-label').then(label=>/\d+ ungelesen/.test(label)));
   }
   await historyPage.goto(base,{waitUntil:'load'});
   await checkHistoryLayout(historyPage);

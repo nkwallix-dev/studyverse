@@ -1,0 +1,40 @@
+[
+  {
+    "id": "2026-12-11-02-patch-notes",
+    "published": "2026-12-11",
+    "expires": "2027-01-11",
+    "title": "Patch Notes & Spind",
+    "body": "Updates an einem Ort und einheitliche Kacheln im Spind.",
+    "route": "/locker",
+    "changes": [
+      "Neuer Patch-Notes-Tab in den Benachrichtigungen. Dashboard-Neuigkeiten öffnen jetzt die passenden Update-Details.",
+      "Spind-Kacheln behalten beim Ausrüsten und Ablegen ihre Größe. Bildflächen und Textplätze sind fest reserviert."
+    ]
+  },
+  {
+    "id": "2026-12-11-01-theme-2",
+    "published": "2026-12-11",
+    "expires": "2027-01-11",
+    "title": "Theme 2.0",
+    "body": "Dein Lernuniversum bekommt neue Formen, Materialien und Details.",
+    "route": "/locker",
+    "changes": [
+      "20 Themes mit eigener Geometrie, Materialstruktur und Gestaltung.",
+      "Rahmen folgen der Theme-Kontur und bleiben unabhängig ausrüstbar.",
+      "Individuelle XP-Balken, Buttons und Scrollbars in Studyverse und den Lernwelten.",
+      "Überarbeitete Vorschauen und besser lesbare helle Themes."
+    ]
+  },
+  {
+    "id": "2026-12-08-locker",
+    "published": "2026-12-08",
+    "expires": "2027-01-08",
+    "title": "Dein Spind, aufgeräumt.",
+    "body": "Spieler-Cosmetics und Begleiter-Ausrüstung haben jetzt eigene Bereiche.",
+    "route": "/locker",
+    "changes": [
+      "Spieler-Cosmetics und Begleiter-Ausrüstung sind getrennt.",
+      "Der Spind hat acht Cosmetic-Slots und eine Live-Vorschau. Lernwelten und exklusive Gegenstände lassen sich getrennt auswählen."
+    ]
+  }
+]

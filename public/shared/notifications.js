@@ -75,7 +75,14 @@
    if(!years)return 'vor '+monthText(months);
    return 'vor '+years+' '+(years===1?'Jahr':'Jahren')+(rest?' und '+monthText(rest):'');
  }
- const api={merge,add,mark,fit,backfill,restoreDates,formatDate,detail,LIMIT};
+ function publishedPatches(catalog,today){
+   return (Array.isArray(catalog)?catalog:[]).filter(p=>p&&typeof p.id==='string'&&typeof p.published==='string'&&p.published<=today&&Array.isArray(p.changes)).sort((a,b)=>b.published.localeCompare(a.published)||b.id.localeCompare(a.id));
+ }
+ function patchEvents(catalog,saved,today){
+   const read=new Map((Array.isArray(saved)?saved:[]).filter(e=>e.id.startsWith('patch:')).map(e=>[e.id,e.read]));
+   return publishedPatches(catalog,today).map(p=>({id:'patch:'+p.id,date:p.published+'T12:00:00Z',title:p.title,detail:p.body,group:'patch',importance:'normal',target:'none',item:'',icon:'✦',read:read.get('patch:'+p.id)===true}));
+ }
+ const api={merge,add,mark,fit,backfill,restoreDates,formatDate,detail,publishedPatches,patchEvents,LIMIT};
  if(typeof module!=='undefined'&&module.exports)module.exports=api;
  else root.STUDYVERSE_NOTIFICATIONS=api;
 })(typeof window==='undefined'?globalThis:window);
@@ -91,10 +98,15 @@
  const owner=()=>read(SESSION)?.uid||null;
  const list=()=>{const p=read(KEY);return p&&(p.notificationOwner||null)===owner()?model.merge(p.notifications):[];};
  const el=(tag,cls,txt)=>{const node=document.createElement(tag);if(cls)node.className=cls;if(txt!==undefined)node.textContent=txt;return node;};
- let bell=null,panel=null,limit=20,loading=false,error='',openedOwner=null,request=0;
+ let bell=null,panel=null,limit=20,loading=false,error='',openedOwner=null,request=0,tab='events',catalog=[];
+ const today=()=>{const d=new Date();return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');};
+ const patches=()=>model.patchEvents(catalog,list(),today());
+ const inbox=()=>[...list().filter(e=>!e.id.startsWith('patch:')),...patches()];
+ // Public release metadata: never creates rewards or writes an account on load.
+ fetch(new URL('shared/patch-notes.json',home)).then(r=>r.ok?r.json():[]).then(data=>{catalog=Array.isArray(data)?data:[];badge();render();}).catch(()=>{});
  function badge(){
    if(!bell?.isConnected)return;
-   const n=list().filter(e=>!e.read).length,tag=bell.querySelector('span');
+   const n=inbox().filter(e=>!e.read).length,tag=bell.querySelector('span');
    tag.hidden=!n;tag.textContent=n>9?'9+':String(n);
    bell.setAttribute('aria-label','Benachrichtigungen'+(n?', '+n+' ungelesen':''));
  }
@@ -120,13 +132,13 @@
    finally{if(serial===request){loading=false;render();badge();}}
  }
  function mark(id){
-   try{persist(model.mark(list(),id));error='';badge();render();void refresh(true);}
+   try{persist(model.mark(model.merge(list(),patches().filter(e=>id===null||e.id===id)),id));error='';badge();render();void refresh(true);}
    catch{error='Gelesen-Status konnte nicht gespeichert werden.';render();}
  }
  function render(){
    if(!panel)return;
    if(openedOwner!==owner()){close();return;}
-   const events=list(),unread=events.filter(e=>!e.read).length;
+   const events=list().filter(e=>!e.id.startsWith('patch:')),unread=inbox().filter(e=>!e.read).length;
    const oldScroll=panel.querySelector('.notification-list')?.scrollTop||0;
    const focused=document.activeElement;
    const restoreFocus=panel.contains(focused);
@@ -137,13 +149,32 @@
    const section=el('section','notification-panel');section.setAttribute('role','dialog');section.setAttribute('aria-label','Benachrichtigungen');
    const header=el('header','notification-heading'),title=el('h2','','Benachrichtigungen');
    const closeButton=button('✕',close,'notification-close');closeButton.setAttribute('aria-label','Schließen');header.append(title,closeButton);section.append(header);
+   const tabs=el('div','notification-tabs');tabs.setAttribute('role','group');tabs.setAttribute('aria-label','Benachrichtigungsbereiche');
+   for(const [id,label] of [['events','Benachrichtigungen'],['patches','Patch Notes']]){
+     const b=button(label,()=>{tab=id;render();});b.setAttribute('aria-pressed',String(tab===id));
+     if(id==='patches'){const n=patches().filter(e=>!e.read).length;if(n)b.append(el('span','patch-count',String(n)));}
+     tabs.append(b);
+   }section.append(tabs);
    const toolbar=el('div','notification-toolbar'),all=button('Alle als gelesen',()=>mark(null));
    all.disabled=!unread;toolbar.append(el('span','',unread?unread+' ungelesen':events.length?'Alles gelesen':''),all);section.append(toolbar);
    if(loading){const status=el('p','','Benachrichtigungen werden geladen …');status.setAttribute('role','status');section.append(status);}
    if(error){const e=el('p','',error);e.setAttribute('role','alert');section.append(e,button('Erneut versuchen',()=>refresh(true)));}
-   if(!events.length&&!loading&&!error)section.append(el('p','','Du hast noch keine Benachrichtigungen.'));
-   const items=el('div','notification-list');items.tabIndex=0;items.setAttribute('role','region');items.setAttribute('aria-label','Ereignisse');
-   for(const event of events.slice(0,limit)){
+   if(tab==='events'&&!events.length&&!loading&&!error)section.append(el('p','','Du hast noch keine Benachrichtigungen.'));
+   const items=el('div','notification-list');items.tabIndex=0;items.setAttribute('role','region');items.setAttribute('aria-label',tab==='patches'?'Patch Notes':'Ereignisse');
+   if(tab==='patches'){
+     items.classList.add('patch-list');
+     const releases=model.publishedPatches(catalog,today()),byId=new Map(patches().map(e=>[e.id,e]));
+     if(!releases.length)items.append(el('p','','Noch keine Updates veröffentlicht.'));
+     for(const patch of releases){
+       const row=el('article','patch-note');row.dataset.patch=patch.id;
+       const header=el('div','patch-note-header'),date=el('time','',patch.published.split('-').reverse().join('.'));date.dateTime=patch.published;header.append(date);
+       if(!byId.get('patch:'+patch.id)?.read){const b=button('✓',()=>mark('patch:'+patch.id));b.setAttribute('aria-label','Update als gelesen markieren');header.append(b);}
+       const changes=el('ul');for(const change of patch.changes)changes.append(el('li','',change));
+       row.append(header,el('h3','',patch.title),el('p','',patch.body),changes);
+       if(!byId.get('patch:'+patch.id)?.read)row.append(el('small','notification-new','Neu'));
+       items.append(row);
+     }
+   }else for(const event of events.slice(0,limit)){
      const row=el('article','notification-entry'+(event.read?'':' unread'));row.dataset.event=event.id;
      const art=el('span','notification-art',event.icon||'✦');
      if(/^kenny_skin_(blue|pink|green|red|zebra|reindeer)$/.test(event.item)){
@@ -156,7 +187,7 @@
      if(event.target!=='none'){const a=el('a','notification-action','↗');a.href=new URL('#notification='+encodeURIComponent(event.id),home).href;a.setAttribute('aria-label','Ereignis öffnen');actions.append(a);}
      row.append(art,copy,actions);items.append(row);
    }
-   if(events.length>limit)items.append(button('Ältere laden',()=>{limit+=20;render();}));
+   if(tab==='events'&&events.length>limit)items.append(button('Ältere laden',()=>{limit+=20;render();}));
    section.append(items);panel.append(section);items.scrollTop=oldScroll;
    if(restoreFocus){
      const row=focusedEvent?[...items.children].find(node=>node.dataset.event===focusedEvent):null;
@@ -167,7 +198,7 @@
  }
  function toggle(){
    if(panel){close();return;}
-   openedOwner=owner();limit=20;panel=el('div','notification-anchor standalone-notifications');document.body.append(panel);
+   openedOwner=owner();limit=20;tab='events';panel=el('div','notification-anchor standalone-notifications');document.body.append(panel);
    bell.setAttribute('aria-expanded','true');render();panel.querySelector('button')?.focus();void refresh();
  }
  function mount(){

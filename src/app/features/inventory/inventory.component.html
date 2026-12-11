@@ -17,7 +17,7 @@
               }
             </span>
             <strong>{{ slot.label }}</strong>
-            <small>{{ equipped(slot.id)?.item?.name || slot.empty }}</small>
+            <small [title]="equipped(slot.id)?.item?.name || slot.empty">{{ equipped(slot.id)?.item?.name || slot.empty }}</small>
           </button>
         }
       </div>

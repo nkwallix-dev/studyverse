@@ -178,3 +178,21 @@ button:disabled{opacity:.55;cursor:default}
 .locker-stage.universe .locker-profile.stat[data-sv-auto] .locker-card-body{background:transparent}
 
 .locker-stage.universe .locker-profile.stat[data-sv-auto]:not([data-sv-design="sharp_cutline"]) .locker-cover{border-radius:var(--sv-radius,4px)}
+
+/* Stable geometry: fixed text tracks and aspect-ratio derived from the grid
+   column, not intrinsic item content. Reserve the scrollbar gutter even
+   when a preview description appears/disappears. */
+:host,.locker-picker{scrollbar-gutter:stable}
+.locker-grid,.locker-choices{align-items:start;grid-auto-rows:auto;min-width:0}
+.locker-grid .locker-slot{grid-template-columns:minmax(0,1fr);grid-template-rows:auto 1.2em calc(2 * 1.2 * var(--locker-name-size));align-self:start;--locker-name-size:clamp(10px,.8vw,13px);font-size:clamp(12px,.95vw,16px);min-width:0}
+.locker-grid .locker-slot>strong{font-size:inherit;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.locker-grid .locker-slot>small{font-size:var(--locker-name-size);line-height:1.2;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;min-width:0}
+.locker-grid .slot-art,.locker-choice[data-category="theme"] .slot-art{position:relative;display:block;width:100%;height:auto;aspect-ratio:1;contain:size layout;min-height:0}
+.locker-grid .slot-art>*,.locker-choice[data-category="theme"] .slot-art>*{position:absolute;inset:0;width:100%;height:100%;min-width:0;min-height:0}
+.locker-grid .slot-art>.slot-empty{display:grid;place-items:center;line-height:1}
+.locker-grid .slot-art>app-cosmetic-icon.art-icon{inset:7.5%;width:85%;height:85%}
+.locker-choices .locker-choice.locker-slot{grid-template-rows:auto 41.4px;align-self:start;align-content:start}
+.locker-choices .locker-item-detail{height:41.4px;min-height:41.4px;max-height:41.4px}
+.locker-choices .slot-art{min-height:0;position:relative;contain:layout size}
+.locker-choices .slot-art>app-cosmetic-art{position:absolute;inset:0;width:100%;height:100%;min-width:0;min-height:0}
+.locker-choices .equipped-status{overflow:hidden;text-overflow:ellipsis}

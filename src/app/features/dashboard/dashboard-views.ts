@@ -53,7 +53,7 @@ export class DashboardEventComponent{
 <section class="activity-card dashboard-news" data-sv-role="card" *ngIf="entries.length">
  <h2>Neuigkeiten</h2><article *ngFor="let item of entries" [attr.data-news]="item.id">
  <time [attr.datetime]="item.published">{{item.published | date:'dd.MM.yyyy':'UTC'}}</time><h3>{{item.title}}</h3><p>{{item.body}}</p>
- <button class="btn plain" (click)="newsRequested.emit(item.route)">Ansehen ↗</button></article>
+ <button class="btn plain" (click)="newsRequested.emit(item.id)">Details ansehen ↗</button></article>
 </section>`})
 export class DashboardNewsComponent{
  @Input() entries:readonly DashboardNews[]=[];

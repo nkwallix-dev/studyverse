@@ -450,3 +450,16 @@
  .ux-verse .topbar button.notification-bell,.ux-kenny button.notification-bell{width:32px;height:34px}
  .ux-verse .topbar button.notification-bell>svg,.ux-kenny button.notification-bell>svg{width:18px;height:18px}
 }
+
+/* Release inbox, shared between Angular and standalone trainers. */
+.notification-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;flex-shrink:0}
+.notification-tabs button{font-size:12px;min-width:0;display:flex;align-items:center;justify-content:center;gap:6px}
+.notification-tabs button[aria-pressed="true"]{border-color:var(--accent);box-shadow:inset 0 -2px var(--accent);font-weight:750}
+.patch-count{font-size:10px;font-weight:800;background:var(--accent);color:var(--bg);border-radius:8px;padding:2px 5px}
+.patch-note{position:relative;display:grid;gap:7px;min-width:0;padding:12px;background:var(--card2);border:1px solid var(--border);border-radius:10px}
+.patch-note.patch-selected{outline:2px solid var(--accent);outline-offset:-3px}
+.patch-note-header{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.patch-note time{color:var(--muted);font-size:11px}
+.patch-note h3{margin:0;font-size:15px;line-height:1.35}
+.patch-note p,.patch-note li{font-size:12px;line-height:1.45;margin:0}
+.patch-note ul{padding-inline-start:18px;margin:0;display:grid;gap:5px}
