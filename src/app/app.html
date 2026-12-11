@@ -648,7 +648,7 @@
     [ownedEventIds]="kennyOwnedEventIds" (closeRequested)="kennyPoolOpen=false"/>
 
   <div class="veil" *ngIf="intro && cloudReady && !cloudConfigured" role="dialog" aria-modal="true">
-    <div class="modal welcome" data-sv-role="panel"><div class="modal-symbol" data-sv-role="panel">🧪</div><span class="eyebrow">A LEGEND RETURNS</span><h2>Willkommen im <span>STUDYVERSE.</span></h2><p>Du hast schon in CHEMVERSE gelernt? Willst du deinen bisherigen Spielstand mit XP, TT und gekauften Items übernehmen?</p>
+    <div class="modal welcome" data-sv-role="panel"><div class="modal-symbol">🧪</div><span class="eyebrow">A LEGEND RETURNS</span><h2>Willkommen im <span>STUDYVERSE.</span></h2><p>Du hast schon in CHEMVERSE gelernt? Willst du deinen bisherigen Spielstand mit XP, TT und gekauften Items übernehmen?</p>
       <button class="btn primary full" (click)="startImport()">Ja, CHEMVERSE übertragen ↗</button><button class="btn secondary full" (click)="skipIntro()">Nein, frisch anfangen</button>
       <small>Die Frage erscheint nur beim ersten Aufruf in diesem Browser. Für Notfälle bleibt eine Importmöglichkeit in der erweiterten Datenverwaltung.</small>
     </div>
@@ -656,7 +656,7 @@
 
   <div class="veil cloud-auth-veil" *ngIf="cloudReady && cloudConfigured && (!cloud.session || cloudBusy || !cloudMaySave)" role="dialog" aria-modal="true" aria-label="STUDYVERSE Konto anmelden">
     <div class="modal cloud-auth-modal" data-sv-role="panel">
-      <div class="modal-symbol" data-sv-role="panel">☁️</div>
+      <div class="modal-symbol">☁️</div>
       <span class="eyebrow">STUDYVERSE · CLOUD ACCOUNTS</span>
       <h2>Dein Fortschritt. <span>Überall.</span></h2>
       <p>Einmal anmelden, dann bleiben XP, TastyTokens, Items und Lernwelten auf deinen Geräten erhalten. Kein E-Mail-Konto notwendig.</p>
@@ -674,7 +674,7 @@
     </div>
   </div>
   <div class="veil" *ngIf="importOpen && canRestoreBackup" role="dialog" aria-modal="true">
-    <div class="modal" data-sv-role="panel"><div class="modal-symbol" data-sv-role="panel">📦</div><span class="eyebrow">SAVE TRANSFER</span><h2>Deinen Fortschritt <span>mitnehmen.</span></h2>
+    <div class="modal" data-sv-role="panel"><div class="modal-symbol">📦</div><span class="eyebrow">SAVE TRANSFER</span><h2>Deinen Fortschritt <span>mitnehmen.</span></h2>
       <p>Hast du einen alten Studyverse- oder Chemverse-Spielstand? Lade die JSON-Datei hoch. Im normalen Alltag wird dein Fortschritt automatisch über dein Onlinekonto synchronisiert.</p>
       <label class="upload">📁 Backup-Datei (.json) auswählen <input type="file" accept=".json,application/json" (change)="importFile($event)"></label>
       <button class="btn secondary full" *ngIf="canImport" (click)="importBrowser()">Im Browser gespeicherten CHEMVERSE-Stand versuchen</button>

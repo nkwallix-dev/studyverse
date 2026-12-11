@@ -19,6 +19,15 @@
   }
   function apply(){
     const skin=current();
+    // Kenny's skin remains independent. Read only the player theme and frame for decorative UI cards.
+    if(document.body?.classList.contains('ux-kenny')){
+      let equipped={};try{equipped=JSON.parse(localStorage.getItem(PROFILE_KEY)||'null')?.equipped||{}}catch{}
+      document.body.classList.add('sv-kenny-theme');
+      for(const slot of ['theme','frame']){
+        const value=typeof equipped[slot]==='string'&&equipped[slot].length<80?equipped[slot]:(slot==='theme'?'base':'none');
+        if(document.body.dataset[slot]!==value)document.body.dataset[slot]=value;
+      }
+    }
     document.documentElement.dataset.kennySkin=skin;
     document.querySelectorAll?.('.kenny-visual img').forEach(image=>{
       const path='../kenny/skins/kenny-'+skin+'-portrait.png';
@@ -31,6 +40,7 @@
   root.STUDYVERSE_KENNY_STYLE={fromProfile,current,apply};
   apply();
   root.addEventListener?.("pageshow",apply);
+  root.addEventListener?.("studyverse-equipment-change",apply);
   root.addEventListener?.("storage",event=>{
     if(!event||event.key===PROFILE_KEY)apply();
   });

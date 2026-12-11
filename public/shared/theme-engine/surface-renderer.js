@@ -16,6 +16,7 @@ import {createSurfaceAdapter,trainerChrome} from './surface-adapters.js';
  function themeContext(el){return resolve(contextFor(el)?.dataset.theme,'none');}
  function activeDesign(el){const ids=themeContext(el);return ids.theme.material!=='palette'?ids.themeId:'';}
  function reconcile(doc){
+  for(const el of doc.querySelectorAll('[data-sv-auto]:not([data-sv-role])')){el.removeAttribute('data-sv-auto');el.removeAttribute('data-sv-surface');el.removeAttribute('data-sv-design');}
   for(const el of doc.querySelectorAll(autoMarker)){
    const enabled=activeDesign(el);
    if(enabled) { if(el.dataset.svDesign!==enabled)el.dataset.svDesign=enabled;

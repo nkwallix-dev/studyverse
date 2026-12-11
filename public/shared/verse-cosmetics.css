@@ -209,7 +209,7 @@ body.studyverse-cosmetics[data-frame="maths_fibonacci"]{--verse-frame-color:#bdd
 body.studyverse-cosmetics[data-frame="glass"]{--verse-frame-color:#86e6ff}
 body.studyverse-cosmetics[data-frame="kenny_fossil"]{--verse-frame-color:#f1bf7d}
 /* Global stylesheet only; maths source/exam layout is left untouched. */
-body.studyverse-cosmetics[data-frame]:not([data-frame="none"]) :is(.source-task,.source-detail,.source-exam-card){outline:2px solid var(--verse-frame-color,var(--border));outline-offset:-2px}
+body.studyverse-cosmetics[data-frame]:not([data-frame="none"]) :is(.source-task,.source-detail,.source-exam-card):not([data-sv-auto]){outline:2px solid var(--verse-frame-color,var(--border));outline-offset:-2px}
 
 
 /* MathsVerse vector banners are rendered in all standalone training worlds. */

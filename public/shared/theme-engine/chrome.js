@@ -29,6 +29,7 @@ export function chromeRules(themes){
  chem_reactor:{bg:'#041910',sidebar:'#062116',card:'#103126',card2:'#09271b',border:'#326b4a',text:'#effff1',muted:'#a8cfb9',accent:'#77f8a6',accent2:'#e1ff93',glow:'#1cc07a'}
  };
  const tokens=p=>Object.entries(p).map(([k,v])=>'--'+k+':'+v).join(';');
+ const fallback=`[data-sv-context]{${tokens(defaults.base)};color:var(--text);background:var(--card)}`;
  const contexts=Object.entries(themes).map(([id,t])=>{
   const p=t.palette||defaults[id];if(!p)return '';
   const own=`[data-sv-context][data-theme="${id}"]{${tokens(p)};color:var(--text);background:var(--card)}`;
@@ -39,7 +40,7 @@ export function chromeRules(themes){
   const verse={...p,...aliases};delete verse.sidebar;
   return own+`\n.universe.universe[data-theme="${id}"]{${tokens(p)};--theme-hero:${hero}}\nbody.studyverse-cosmetics[data-theme="${id}"]{${tokens(verse)};--theme-hero:${hero}}\nbody.sv-kenny-theme[data-theme="${id}"]{${tokens(verse)}}`;
  }).join('\n');
- return contexts+'\n'+Object.entries(themes).filter(([,t])=>t.material!=='palette').map(([id,t])=>{
+ return fallback+'\n'+contexts+'\n'+Object.entries(themes).filter(([,t])=>t.material!=='palette').map(([id,t])=>{
   const p=t.palette,light=['sakura','paper'].includes(id),ink=t.buttonInk||'#111114';
   const fill=light?p.accent2:p.accent;
   const pattern=progressPatterns[t.progress];

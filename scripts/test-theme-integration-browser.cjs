@@ -68,4 +68,42 @@ module.exports=async function(browser,base,screenshots){
    console.log('PASS Theme 4 real Angular Shop, preview, Spind, notifications and profile '+width);
   }finally{await c.close();}
  }
+ // Two real directory entries, with independent public showcase values.
+ const c=await browser.newContext({viewport:{width:1366,height:850},reducedMotion:'reduce'}),p=await c.newPage();
+ try{
+  const uid='theme4-owner',project='demo-theme4',root='projects/'+project+'/databases/(default)/documents/users/'+uid,time='2026-12-11T09:00:00Z';
+  const save={version:1,profile:{nickname:'ThemeOwner',xp:55,tokens:777,inventory:['paper','goldframe'],equipped:{theme:'paper',frame:'gold',banner:'default'},claimedLevels:{},activity:[],trainerSaves:{},christmas2026Granted:true,christmas2026PopupSeen:true,noticeBackfillV1:true,rewardSeen:{},rewardQueue:[],shopDropMigrationV1:true},trainers:{}};
+  const parts=require('./firestore-snapshot-v2.cjs').splitSnapshot(save);
+  const docs=new Map([[root,{name:root,updateTime:time,fields:{schemaVersion:{integerValue:'2'},revision:{integerValue:'0'},updatedAt:{timestampValue:time}}}]]);
+  for(const [key,payload] of Object.entries(parts))docs.set(root+'/'+key,{name:root+'/'+key,updateTime:time,fields:{schemaVersion:{integerValue:'2'},payload:{stringValue:payload}}});
+  const profile=(id,nickname,theme,frame,avatar)=>({name:'projects/'+project+'/databases/(default)/documents/publicProfiles/'+id,fields:{nickname:{stringValue:nickname},avatar:{stringValue:avatar},selectedTitle:{stringValue:'Weltenentdecker'},level:{integerValue:'10'},showcase:{stringValue:JSON.stringify({theme,frame,atm:'dots',banner:'pink_paradise',font:'serif',fx:'thread_sparks',courses:[],dino:{level:5}})}}});
+  const publicDocs=[profile('one','Razor Tester','sharp_cutline','gold','kenny_avatar_zebra'),profile('two','Galaxy Tester','cosmic','legend','dsai_panda')];
+  let seq=0;
+  await c.route('**/cloud-config.json',r=>r.fulfill({json:{apiKey:'synthetic-test-api-key',projectId:project,migrationV2:true}}));
+  await c.route('https://firestore.googleapis.com/**',async r=>{
+   const u=new URL(r.request().url()),name=decodeURIComponent(u.pathname.slice(4)),method=r.request().method();
+   if(method==='POST'&&name.endsWith('/documents:commit')){
+    const writes=r.request().postDataJSON().writes,writeResults=[];
+    for(const w of writes){const key=w.update?.name||w.delete;if(w.delete){docs.delete(key);writeResults.push({});continue;}const old=docs.get(key),updateTime=new Date(Date.parse(time)+ ++seq*1000).toISOString();docs.set(key,{name:key,updateTime,fields:w.updateMask?{...old?.fields,...w.update.fields}:w.update.fields});writeResults.push({updateTime});}
+    return r.fulfill({json:{writeResults}});
+   }
+   if(method==='GET'&&docs.has(name))return r.fulfill({json:docs.get(name)});
+   if(method==='GET'&&name.endsWith('/publicProfiles'))return r.fulfill({json:{documents:publicDocs}});
+   if(method==='PATCH'&&name.includes('/publicProfiles/'))return r.fulfill({json:{name,fields:{}}});
+   return r.fulfill({status:404,json:{error:{status:'NOT_FOUND'}}});
+  });
+  await p.addInitScript(uid=>{localStorage.setItem('studyverse_import_prompt_seen_v1','1');localStorage.setItem('studyverse_cloud_session_v1',JSON.stringify({uid,username:'themeowner',idToken:'mock-id-token',refreshToken:'mock-refresh-token',expiresAt:Date.now()+3600000}));},uid);
+  await p.goto(base+'#/community',{waitUntil:'load'});
+  const one=p.locator('.friend-card').filter({hasText:'Razor Tester'}),two=p.locator('.friend-card').filter({hasText:'Galaxy Tester'});
+  await one.locator(':scope > svg[data-sv-layer][data-sv-theme="sharp_cutline"][data-sv-frame="gold"]').waitFor();
+  await two.locator(':scope > svg[data-sv-layer][data-sv-theme="cosmic"][data-sv-frame="legend"]').waitFor();
+  for(const [card,theme,frame] of [[one,'sharp_cutline','gold'],[two,'cosmic','legend']]){
+   await card.locator('.friend-profile-button').click();
+   await p.locator('.friend-showcase > svg[data-sv-layer][data-sv-theme="'+theme+'"][data-sv-frame="'+frame+'"]').waitFor();
+   assert.equal(await p.locator('.ux-shell').getAttribute('data-theme'),'paper');
+   await p.screenshot({path:path.join(screenshots,'theme4-public-'+theme+'.png')});
+   await p.locator('.friend-showcase-close').click();await p.locator('.friend-showcase').waitFor({state:'detached'});
+  }
+  console.log('PASS Theme 4 actual authenticated public directory fixture, two independent cards and modal contexts');
+ }finally{await c.close();}
 };

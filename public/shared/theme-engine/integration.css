@@ -27,3 +27,6 @@
 /* Preserve all native scroll boundaries, including the scroll-free Spind preview. */
 [data-sv-chrome].locker-picker{overscroll-behavior:contain}
 @media(forced-colors:active){[data-sv-auto][data-sv-rendered]:is(.store-item,.locker-slot,.companion-choice,.skill-node):focus-visible{outline-color:Highlight}}
+
+/* Kennyverse retains its own skin-defined scenery and functional colors. Only its cards use the player theme. */
+body.sv-kenny-theme [data-sv-rendered][data-sv-adapter="trainer"]{color:var(--sv-text)}
