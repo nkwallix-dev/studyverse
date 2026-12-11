@@ -76,7 +76,7 @@ module.exports=async function(browser,base,screenshots){
   const parts=require('./firestore-snapshot-v2.cjs').splitSnapshot(save);
   const docs=new Map([[root,{name:root,updateTime:time,fields:{schemaVersion:{integerValue:'2'},revision:{integerValue:'0'},updatedAt:{timestampValue:time}}}]]);
   for(const [key,payload] of Object.entries(parts))docs.set(root+'/'+key,{name:root+'/'+key,updateTime:time,fields:{schemaVersion:{integerValue:'2'},payload:{stringValue:payload}}});
-  const profile=(id,nickname,theme,frame,avatar)=>({name:'projects/'+project+'/databases/(default)/documents/publicProfiles/'+id,fields:{nickname:{stringValue:nickname},avatar:{stringValue:avatar},selectedTitle:{stringValue:'Weltenentdecker'},level:{integerValue:'10'},showcase:{stringValue:JSON.stringify({theme,frame,atm:'dots',banner:'pink_paradise',font:'serif',fx:'thread_sparks',courses:[{id:'dsai-test-01',done:2,total:16}],dino:{id:'kenny-2026',level:5}})}}});
+  const profile=(id,nickname,theme,frame,avatar)=>({name:'projects/'+project+'/databases/(default)/documents/publicProfiles/'+id,fields:{nickname:{stringValue:nickname},avatar:{stringValue:avatar},selectedTitle:{stringValue:'Weltenentdecker'},level:{integerValue:'10'},showcase:{stringValue:JSON.stringify({theme,frame,atm:'dots',banner:'pink_paradise',font:'serif',fx:'thread_sparks',courses:[{id:'dsai-test-01',done:2,total:16},{id:'nscs-smue-02',done:15,total:15},{id:'wmc-pa-01',done:0,total:4}],dino:{id:'kenny-2026',level:5}})}}});
   const publicDocs=[profile('one','Razor Tester','sharp_cutline','gold','kenny_avatar_zebra'),profile('two','Galaxy Tester','cosmic','legend','dsai_panda')];
   let seq=0;
   await c.route('**/cloud-config.json',r=>r.fulfill({json:{apiKey:'synthetic-test-api-key',projectId:project,migrationV2:true}}));
@@ -102,6 +102,16 @@ module.exports=async function(browser,base,screenshots){
    await card.locator('.friend-profile-button').click();
    await p.locator('.friend-showcase > svg[data-sv-layer][data-sv-theme="'+theme+'"][data-sv-frame="'+frame+'"]').waitFor();
    assert.equal(await p.locator('.ux-shell').getAttribute('data-theme'),'paper');
+   const filter=p.getByRole('checkbox',{name:'Abgeschlossene Prüfungen'});
+   assert(await filter.isChecked(),'Every player card defaults to completed exams only');
+   const courses=p.locator('.friend-showcase-course');
+   assert.equal(await courses.count(),1);
+   assert((await courses.first().innerText()).includes('NetVerse'));
+   await filter.uncheck();
+   assert.equal(await courses.count(),7,'All current exams appear with the filter disabled');
+   assert((await courses.nth(1).innerText()).includes('Dsaiverse'));
+   await filter.check();
+   assert.equal(await courses.count(),1);
    await p.screenshot({path:path.join(screenshots,'theme4-public-'+theme+'.png')});
    await p.locator('.friend-showcase-close').click();await p.locator('.friend-showcase').waitFor({state:'detached'});
   }

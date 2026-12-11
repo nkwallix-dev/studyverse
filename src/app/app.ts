@@ -34,7 +34,7 @@ import { SHOP_ITEMS, SHOP_DROPS, ShopItem, ShopRequirement } from './shop-items'
 import { cosmeticGroupLabel, cosmeticNameSuffix, cosmeticDisplayName } from './features/shop/cosmetic-labels';
 import { LEGACY_OWNED_ITEMS } from './legacy-owned-items';
 import { TRAINERS, TrainerDef, achievementValue, mathsProgress, fossilQuizProgress } from './trainer-registry';
-import { StudyverseCloud, CloudSnapshot, PublicPlayer, PublicShowcase, PublicCourseProgress, AccountNotice, CLOUD_DAILY_KEY, CLOUD_SESSION_KEY, cloudError, isAllowedNickname } from './cloud';
+import { StudyverseCloud, CloudSnapshot, PublicPlayer, PublicShowcase, AccountNotice, CLOUD_DAILY_KEY, CLOUD_SESSION_KEY, cloudError, isAllowedNickname } from './cloud';
 import { KENNY_SEASON, KENNY_THRESHOLDS, KENNY_ODDS, KENNY_ITEMS, KENNY_EVENT_ITEMS, KENNY_ZEBRA_SKIN, KENNY_BLUE_SKIN, KENNY_BLUE_AVATAR, KENNY_SKIN_AVATARS, DinoSeasonState,
   freshDinoState, normalizeDinoState, dinoLevel, nextDinoLevel, isKennyActive, cashbackDue, kennyCountdown,
   eligibleDinoItems, actualDinoOdds, drawDinoReward, settleDinoSeason, hasKennyCompanion, kennyStaysAfterSeason, kennyAvatarForSkin, kennyAvatarSkin, kennyPortrait } from './dino-season';
@@ -42,7 +42,7 @@ import { KENNY_SEASON, KENNY_THRESHOLDS, KENNY_ODDS, KENNY_ITEMS, KENNY_EVENT_IT
 import { SUBJECTS, Subject, learningChapter, learningAssessment, packagesForWorld, chapterRoute, assessmentRoute, findLearningTrainer, orderLearningWorlds, filterLearningWorlds, hasLearningWorld } from './features/learning/learning-registry';
 import { LearningWorldsPage, LearningWorldDetailPage } from './features/learning/learning-pages.component';
 import type { LearningDetailCard } from './features/learning/learning-pages.component';
-import { trainerProgress } from './features/learning/learning-progress';
+import { trainerProgress, collectCourseProgress, showcaseCourses } from './features/learning/learning-progress';
 export { SUBJECTS } from './features/learning/learning-registry';
 interface Activity {label:string;date:string;amount?:number}
 interface Profile {
@@ -634,21 +634,16 @@ export class App implements OnInit,OnDestroy {
      banner:equipped['banner']||'default',font:equipped['font']||'standard',
      atm:equipped['atm']||'none',fx:equipped['fx']||'none'
    };
-   const totals:Record<string,number>={'nawi-test-01':13,'nawi-test-02':12,'dsai-test-01':16,'pos-pa-01':20};
-   const courses:PublicCourseProgress[]=[];
-   for(const trainer of TRAINERS){
-     const total=totals[trainer.id];
-     if(!total)continue;
-     const snapshot=this.snapshot(trainer);
-     const completed=isObj(snapshot['courseDone'])?snapshot['courseDone']:{};
-     const done=Math.min(total,Object.values(completed).filter(v=>v===true).length);
-     if(done>0)courses.push({id:trainer.id,done,total,percent:Math.round(done/total*100)});
-   }
+   const courses=collectCourseProgress(TRAINERS,trainer=>this.snapshot(trainer));
    const dino=this.kennyState;
    return {...cosmetics,courses,
      ...(dino.feeds>0?{dino:{id:KENNY_SEASON.id,level:dinoLevel(dino.feeds)}}:{})};
  }
+ playerCompletedOnly=true;
+ get visiblePlayerCourses(){return showcaseCourses(TRAINERS,this.selectedPlayer?.showcase.courses??[],this.playerCompletedOnly);}
+ trackPlayerCourse(_index:number,course:{id:string}){return course.id;}
  openPlayerProfile(player:PublicPlayer):void {
+   this.playerCompletedOnly=true;
    this.selectedPlayer=this.isOwnPlayer(player)
      ?{...player,avatar:this.currentAvatar,title:this.title,level:this.level,
        showcase:this.ownPublicShowcase()}:player;
@@ -706,7 +701,7 @@ export class App implements OnInit,OnDestroy {
  }
  playerCourse(id:string):{name:string;icon:string}{
    const trainer=TRAINERS.find(t=>t.id===id);
-   return {name:trainer?.title||'Lernwelt',icon:trainer?.subjectId==='nawi'?'🧪':trainer?.subjectId==='dsai'?'🤖':'♯'};
+   return {name:trainer?.title||'Lernwelt',icon:SUBJECTS.find(s=>s.id===trainer?.subjectId)?.icon||'🎓'};
  }
  private async refreshExclusiveTitle():Promise<void>{
    const uid=this.cloud.session?.uid;

@@ -158,6 +158,19 @@ assert.equal(parsePublicShowcase(JSON.stringify({
   courses:[{id:'dsai-test-01',done:8,total:16,percent:999}]
 })).courses[0].percent,50,'Recalculate percentages from validated completion totals');
 assert.equal(parsePublicShowcase('broken').theme,'base','Old and corrupted cards use safe defaults');
+assert.equal(parsePublicShowcase(JSON.stringify({courses:[{id:'nscs-smue-02',done:0,total:15}]})).courses[0].percent,0);
+const {TRAINERS}=require('../src/app/trainer-registry.ts');
+const {collectCourseProgress,showcaseCourses}=require('../src/app/features/learning/learning-progress.ts');
+const completions={ 'nscs-smue-02':15,'maths-sa-01':5,'nawi-test-01':13 };
+const aggregate=collectCourseProgress(TRAINERS,t=>({courseDone:Object.fromEntries(Array.from({length:completions[t.id]||0},(_,i)=>[i,true]))}));
+assert.equal(aggregate.length,TRAINERS.filter(t=>t.path).length,'Every registered exam has a public aggregate');
+assert.equal(aggregate.find(c=>c.id==='wmc-pa-01').total,4);
+assert.equal(aggregate.find(c=>c.id==='maths-sa-01').total,11);
+assert.deepEqual(showcaseCourses(TRAINERS,aggregate,true).map(c=>c.id),['nscs-smue-02','nawi-test-01']);
+const all=showcaseCourses(TRAINERS,aggregate,false);
+assert.equal(all.length,aggregate.length);
+assert(all.every((c,i)=>!i||all[i-1].percent>=c.percent),'All exams are sorted by progress descending');
+assert.equal(showcaseCourses(TRAINERS,[],false).find(c=>c.id==='nscs-smue-02').published,false,'Legacy cards do not invent progress');
 assert.equal(parsePublicShowcase(JSON.stringify({dino:{id:'kenny-2026',level:5}})).dino.level,5);
 assert.equal(parsePublicShowcase(JSON.stringify({dino:{id:'kenny-2026',level:42}})).dino,undefined);
 assert.equal(parsePublicShowcase(JSON.stringify({theme:'url(evil)',courses:[{id:'x',done:999,total:1}]})).courses.length,0,

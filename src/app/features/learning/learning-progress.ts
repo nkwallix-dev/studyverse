@@ -12,3 +12,23 @@ export function trainerProgress(trainer:TrainerDef,snapshot:unknown):TrainerProg
  const summary=[lessons?lessons+' Lernlektionen abgeschlossen':'',tasks?tasks+' Aufgaben gelöst':'',boss!==null?'Boss: '+boss+' %':''].filter(Boolean).join(' · ');
  return {lessons,tasks,boss,started,summary:summary||(started?'Lernstand vorhanden':'Noch nicht begonnen')};
 }
+
+/** Player cards use the central trainer catalog and publish only lesson aggregates. */
+export interface CourseSummary {id:string;done:number;total:number;percent:number;}
+export interface ShowcaseCourse extends CourseSummary {published:boolean;}
+function courseSummary(trainer:TrainerDef,done:number):CourseSummary {
+ const total=trainer.lessonTotal;
+ done=Math.max(0,Math.min(total,Math.floor(done)));
+ return {id:trainer.id,done,total,percent:done===total?100:Math.min(99,Math.round(100*done/total))};
+}
+export function collectCourseProgress(trainers:readonly TrainerDef[],snapshot:(t:TrainerDef)=>unknown):CourseSummary[]{
+ return trainers.filter(t=>!!t.path&&Number.isInteger(t.lessonTotal)&&t.lessonTotal>0)
+  .map(t=>courseSummary(t,count(object(snapshot(t))['courseDone'])));
+}
+export function showcaseCourses(trainers:readonly TrainerDef[],published:readonly CourseSummary[],completedOnly:boolean):ShowcaseCourse[]{
+ const byId=new Map(published.map(c=>[c.id,c]));
+ return trainers.filter(t=>!!t.path&&Number.isInteger(t.lessonTotal)&&t.lessonTotal>0)
+  .map(t=>({...courseSummary(t,byId.get(t.id)?.done??0),published:byId.has(t.id)}))
+  .filter(c=>!completedOnly||(c.published&&c.done===c.total))
+  .sort((a,b)=>b.percent-a.percent||Number(b.published)-Number(a.published));
+}

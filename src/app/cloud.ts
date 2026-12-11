@@ -54,10 +54,10 @@ export function parsePublicShowcase(text:string|undefined):PublicShowcase {
     if(!entry||typeof entry!=='object'||Array.isArray(entry))continue;
     const c=entry as Record<string,unknown>,id=c['id'],done=c['done'],total=c['total'];
     if(typeof id!=='string'||!/^[a-z0-9_-]{1,64}$/.test(id)||seen.has(id)||
-      typeof done!=='number'||!Number.isInteger(done)||done<1||
+      typeof done!=='number'||!Number.isInteger(done)||done<0||
       typeof total!=='number'||!Number.isInteger(total)||total<1||total>200||done>total)continue;
     seen.add(id);
-    courses.push({id,done,total,percent:Math.round(100*done/total)});
+    courses.push({id,done,total,percent:done===total?100:Math.min(99,Math.round(100*done/total))});
   }
   const rawDino=data['dino'];
   const dino=rawDino&&typeof rawDino==='object'&&!Array.isArray(rawDino)
