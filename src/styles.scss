@@ -3242,3 +3242,55 @@ html:has(.universe.subject-detail-mode),body:has(.universe.subject-detail-mode){
 .universe.universe:is([data-theme="hologram"],[data-theme="frost"],[data-theme="blueprint"],[data-theme="net_theme"],[data-theme="maths_chalk"],[data-theme="cosmic"],[data-theme="sakura"],[data-theme="pizza"],[data-theme="matrix"],[data-theme="dsai_neural"],[data-theme="paper"],[data-theme="sharp_cutline"],[data-theme="lava"],[data-theme="dsai_terminal"],[data-theme="neon"],[data-theme="sharp_theme"]).shop-live-stage:not(.miniature){background-color:var(--bg);color:var(--text)}
 .universe.universe:is([data-theme="hologram"],[data-theme="frost"],[data-theme="blueprint"],[data-theme="net_theme"],[data-theme="maths_chalk"],[data-theme="cosmic"],[data-theme="sakura"],[data-theme="pizza"],[data-theme="matrix"],[data-theme="dsai_neural"],[data-theme="paper"],[data-theme="sharp_cutline"],[data-theme="lava"],[data-theme="dsai_terminal"],[data-theme="neon"],[data-theme="sharp_theme"]).shop-live-stage .shop-frame-card{background-color:var(--card)}
 .universe.universe:is([data-theme="hologram"],[data-theme="frost"],[data-theme="blueprint"],[data-theme="net_theme"],[data-theme="maths_chalk"],[data-theme="cosmic"],[data-theme="sakura"],[data-theme="pizza"],[data-theme="matrix"],[data-theme="dsai_neural"],[data-theme="paper"],[data-theme="sharp_cutline"],[data-theme="lava"],[data-theme="dsai_terminal"],[data-theme="neon"],[data-theme="sharp_theme"]) .locker-cover .locker-identity strong{color:#fff}
+
+/* Shop and locker own their viewport; only designated content lists scroll. */
+.universe.ux-shell.locker-mode>.workspace>main{
+ display:flex;flex-direction:column;min-height:0;overflow:hidden!important;
+}
+.universe.ux-shell.locker-mode>.workspace>main>.page-title{flex:0 0 auto}
+.universe.ux-shell .store-detail.shop-preview-modal{
+ display:grid;grid-template-columns:minmax(0,1fr);
+ grid-template-rows:clamp(28px,4dvh,38px) minmax(0,1fr) 32px clamp(115px,23dvh,200px) clamp(65px,9dvh,88px);
+ align-items:stretch;gap:6px;min-height:0;height:100%;max-height:100%;overflow:hidden!important;
+ box-sizing:border-box;
+}
+.universe.ux-shell .store-detail .store-back{justify-self:end;align-self:stretch;width:auto;min-height:0;padding:4px 9px;margin:0}
+.universe.ux-shell .store-detail .preview-comparison{
+ min-height:0!important;height:100%!important;max-height:none!important;margin:0!important;
+}
+.universe.ux-shell .store-detail .preview-comparison-control{
+ min-height:0;max-height:32px;overflow:hidden;align-content:center;margin:0;gap:0;
+}
+.universe.ux-shell .store-detail .preview-comparison-control input{min-height:16px;height:16px}
+.preview-control-placeholder,.store-action-placeholder{visibility:hidden;pointer-events:none}
+.store-detail-copy{display:grid;align-content:start;gap:5px;min-height:0;min-width:0;overflow-y:auto;overflow-x:hidden;scrollbar-width:thin;scrollbar-gutter:stable;overscroll-behavior:contain}
+.store-detail-copy>p{margin:0;line-height:1.35}
+.store-detail-copy .preview-item-name{margin:0;line-height:1.15;overflow-wrap:anywhere}
+.store-detail-copy .preview-requirement{min-width:0;overflow-wrap:anywhere}
+.store-detail-actions{display:grid;grid-template-rows:repeat(2,minmax(0,1fr));gap:5px;min-height:0}
+.universe.ux-shell .store-detail .store-detail-actions>.btn{height:100%;min-height:0;padding:4px 8px;margin:0;font-size:clamp(10px,1vw,13px)}
+/* All preview categories share a single outer box. Scale mini-dashboard
+   contents to the available block instead of overflowing the comparison. */
+.universe.ux-shell .store-detail .preview-comparison .shop-live-stage.universe{
+ display:grid!important;grid-template-rows:minmax(0,.19fr) minmax(0,.49fr) minmax(0,.32fr);
+ gap:5px;padding:5px;box-sizing:border-box;height:100%!important;
+}
+.universe.ux-shell .store-detail .shop-live-stage.universe .shop-live-topbar.topbar{
+ height:100%;min-height:0;max-height:none;padding:3px 6px;margin:0;overflow:hidden;
+}
+.universe.ux-shell .store-detail .shop-live-stage.universe .shop-live-hero.hero{
+ height:100%;min-height:0!important;max-height:none;margin:0;padding:6px;overflow:hidden;
+}
+.universe.ux-shell .store-detail .shop-live-cards{margin:0;min-height:0;gap:5px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.universe.ux-shell .store-detail .shop-live-stage .shop-frame-card:is(.profile-panel,.stat){
+ min-height:0!important;height:100%;padding:5px!important;gap:5px;
+}
+.universe.ux-shell .store-detail .shop-frame-card>div{min-width:0}
+.universe.ux-shell .store-detail .shop-frame-card b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:clamp(9px,.8vw,13px)}
+.universe.ux-shell .store-detail .shop-frame-card small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.universe.ux-shell .store-detail .shop-live-hero-copy strong{font-size:clamp(12px,1.3vw,20px)}
+.universe.ux-shell .store-detail .preview-visual>span{max-height:100%;max-width:100%}
+@media(max-height:620px){
+ .universe.ux-shell .store-detail.shop-preview-modal{grid-template-rows:26px minmax(0,1fr) 28px clamp(65px,19dvh,116px) 60px;gap:4px;padding:7px}
+ .universe.ux-shell .store-detail .shop-live-hero-copy .hero-badge{display:none}
+}

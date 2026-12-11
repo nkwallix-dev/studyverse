@@ -196,3 +196,71 @@ button:disabled{opacity:.55;cursor:default}
 .locker-choices .slot-art{min-height:0;position:relative;contain:layout size}
 .locker-choices .slot-art>app-cosmetic-art{position:absolute;inset:0;width:100%;height:100%;min-width:0;min-height:0}
 .locker-choices .equipped-status{overflow:hidden;text-overflow:ellipsis}
+
+/* The page never scrolls. Its left panel owns the single item scroll area;
+   the live card always fits its assigned space. */
+:host{height:100%;flex:1 1 0;min-height:0;overflow:hidden;scrollbar-gutter:auto}
+.locker,.locker.is-picking{height:100%;min-height:0;grid-template-rows:minmax(0,1fr);align-items:stretch;overflow:hidden}
+.locker-main,.locker.is-picking .locker-main,.locker-preview{height:100%;min-height:0;align-self:stretch}
+.locker-main{overflow:hidden}
+.locker-main>h2,.locker-heading{flex:0 0 auto}
+.locker-grid,.locker-main .locker-picker,.locker.is-picking .locker-picker{
+ flex:1 1 0;min-height:0;max-height:none;overflow-y:auto;overflow-x:hidden;
+ scrollbar-gutter:stable;scrollbar-width:thin;overscroll-behavior:contain;align-content:start;
+}
+.locker-grid{padding:3px}
+.locker-preview{overflow:visible;gap:7px}
+.locker-stage.universe{flex:1 1 0;height:auto!important;min-height:0!important}
+.locker-stage.universe .locker-profile.stat{height:100%;min-height:0!important;padding:9px!important;display:flex!important;overflow:hidden}
+.locker-cover{flex:0 0 37%;min-height:0;gap:4px;padding:clamp(6px,.8vw,14px)}
+.locker-identity{min-height:0;grid-template-columns:clamp(35px,4.5vw,78px) minmax(0,1fr) auto}
+.locker-identity>div{min-width:0}
+.locker-identity strong,.locker-identity .cosmetic-text{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+.locker-card-body{flex:1 1 0;min-height:0;grid-template-rows:auto minmax(0,1fr) clamp(20px,5dvh,52px);gap:5px;padding:clamp(5px,.8vw,12px)}
+.locker-card-loadout{grid-template-rows:repeat(3,minmax(0,1fr));min-height:0;gap:5px}
+.locker-card-loadout>div{min-height:0;padding:4px 6px;gap:1px;overflow:hidden}
+.locker-card-loadout strong,.locker-card-loadout small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.locker-effect{height:100%;min-height:0}
+.effect-empty{visibility:hidden}
+.locker-details{flex:0 0 clamp(80px,13dvh,115px);display:grid;grid-template-rows:auto minmax(0,1fr) auto auto;gap:3px;min-height:0;overflow:hidden}
+.locker-details>strong,.locker-details>p{overflow:hidden;text-overflow:ellipsis}
+.locker-details>strong{white-space:nowrap}
+.locker-details>p{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}
+.details-empty{visibility:hidden}
+.locker-equipped-hint{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media(max-width:1000px){
+ .locker,.locker.is-picking{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) minmax(0,46%);gap:6px}
+ .locker-main,.locker-preview{padding:7px}
+ .locker-preview{gap:4px}
+ .locker-preview>h2{font-size:14px}
+ .locker-stage.universe .locker-profile.stat{padding:4px!important}
+ .locker-cover{flex:0 0 40%;padding:4px 7px;gap:2px}
+ .locker-cover .locker-card-tag{display:none}
+ .locker-identity{grid-template-columns:clamp(28px,9vw,44px) minmax(0,1fr) auto;gap:5px}
+ .locker-identity strong{font-size:clamp(12px,3vw,17px)}
+ .locker-identity .cosmetic-text{font-size:10px;padding:0}
+ .locker-identity small,.locker-level small{font-size:8px}
+ .locker-level{padding:3px 5px;gap:0}
+ .locker-stage .locker-profile .locker-level b{font-size:15px}
+ .locker-card-body{padding:4px;gap:3px;grid-template-rows:minmax(0,1fr) 15px}
+ .locker-card-body>.locker-card-tag{display:none}
+ .locker-card-loadout{grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));gap:3px}
+ .locker-card-loadout>div{padding:2px 3px}
+ .locker-stage .locker-card-loadout small{font-size:8px}
+ .locker-card-loadout strong{font-size:9px}
+ .locker-details{flex:0 0 55px;gap:2px;grid-template-rows:13px 15px 11px 10px}
+ .locker-details>strong,.locker-details>p{font-size:10px;line-height:1.2}
+ .locker-details>p{-webkit-line-clamp:1}
+ .locker-details .locker-origins{gap:3px;flex-wrap:nowrap;overflow:hidden}
+ .locker-details .locker-origins small{padding:0 3px;font-size:9px;white-space:nowrap}
+ .locker-equipped-hint{font-size:9px!important}
+}
+@media(max-width:1000px) and (max-height:620px){
+ .locker,.locker.is-picking{grid-template-rows:minmax(0,1fr) minmax(0,48%)}
+ .locker-preview>h2{font-size:12px}
+ .locker-cover{flex-basis:42%}
+ .locker-card-body{grid-template-rows:minmax(0,1fr)}
+ .locker-effect{display:none}
+ .locker-details{flex-basis:26px;grid-template-rows:12px 12px}
+ .locker-details .locker-origins,.locker-equipped-hint{display:none}
+}

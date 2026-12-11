@@ -74,16 +74,18 @@
                 }
               }
             </div>
-            @if (previewEffect; as effect) {
-              <div class="locker-effect"><app-cosmetic-art [item]="effect.item" /></div>
-            }
+            <div class="locker-effect" [class.effect-empty]="!previewEffect" aria-hidden="true">@if (previewEffect; as effect) {<app-cosmetic-art [item]="effect.item" />}</div>
           </div>
         </div>
       </div>
-      @if (candidate; as card) {
-        <strong>{{ card.item.name }}</strong><p>{{ card.item.desc }}</p>
-        <div class="locker-origins"><small class="locker-origin">{{card.collection}}</small><small *ngIf="card.sourceLabel" class="locker-source">{{card.sourceLabel}}</small></div>
-        <small *ngIf="card.equipped">✓ Ausgerüstet · Erneut anklicken zum Ablegen</small>
+      @if (category) {
+      <div class="locker-details" [class.details-empty]="!candidate">
+        @if (candidate; as card) {
+          <strong [title]="card.item.name">{{ card.item.name }}</strong><p [title]="card.item.desc">{{ card.item.desc }}</p>
+          <div class="locker-origins"><small class="locker-origin">{{card.collection}}</small><small *ngIf="card.sourceLabel" class="locker-source">{{card.sourceLabel}}</small></div>
+          <small class="locker-equipped-hint" [class.details-empty]="!card.equipped">✓ Ausgerüstet · Erneut anklicken zum Ablegen</small>
+        }
+      </div>
       }
   </aside>
 </div>

@@ -8,7 +8,8 @@
     "route": "/locker",
     "changes": [
       "Neuer Patch-Notes-Tab in den Benachrichtigungen. Dashboard-Neuigkeiten öffnen jetzt die passenden Update-Details.",
-      "Spind-Kacheln behalten beim Ausrüsten und Ablegen ihre Größe. Bildflächen und Textplätze sind fest reserviert."
+      "Spind-Kacheln behalten beim Ausrüsten und Ablegen ihre Größe. Bildflächen und Textplätze sind fest reserviert.",
+      "Nur die Item-Liste im Spind scrollt. Shop-Vorschauen und Kaufbuttons behalten eine einheitliche Position."
     ]
   },
   {

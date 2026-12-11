@@ -1,7 +1,7 @@
 <section class="notification-panel" data-sv-role="card" [class.notification-celebration]="celebration" role="dialog" [attr.aria-modal]="celebration?'true':null" [attr.aria-label]="heading" (keydown.escape)="closeRequested.emit()">
  <header class="notification-heading"><h2>{{heading}}</h2><button type="button" class="notification-close" aria-label="Schließen" (click)="closeRequested.emit()">✕</button></header>
  <div class="notification-tabs" *ngIf="!celebration" role="group" aria-label="Benachrichtigungsbereiche"><button type="button" [attr.aria-pressed]="tab==='events'" (click)="tabRequested.emit('events')">Benachrichtigungen</button><button type="button" [attr.aria-pressed]="tab==='patches'" (click)="tabRequested.emit('patches')">Patch Notes <span *ngIf="unreadPatches" class="patch-count">{{unreadPatches}}</span></button></div>
- <div class="notification-toolbar" *ngIf="!celebration"><span>{{unread?unread+' ungelesen':events.length?'Alles gelesen':''}}</span><button type="button" [disabled]="!unread" (click)="markRequested.emit(null)">Alle als gelesen</button></div>
+ <div class="notification-toolbar" *ngIf="!celebration"><span>{{unread?unread+' ungelesen':events.length?'Alles gelesen':''}}</span><button type="button" [disabled]="!unread||loading" (click)="markRequested.emit(null)">Alle als gelesen</button></div>
  <p *ngIf="loading" role="status">Benachrichtigungen werden geladen …</p>
  <p *ngIf="error" role="alert">{{error}}</p>
  <p *ngIf="(celebration||tab==='events')&&!ordinaryEvents.length&&!loading&&!error">Du hast noch keine Benachrichtigungen.</p>

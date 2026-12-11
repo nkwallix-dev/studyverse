@@ -358,6 +358,7 @@ async function main(){
       const slotGeometry=await page.locator('.locker-grid .slot-art').evaluateAll(nodes=>nodes.map(el=>{const r=el.getBoundingClientRect();return [r.width,r.height];}));
       assert(slotGeometry.every(([w,h])=>w>0&&Math.abs(w-h)<=2),'Spind artwork must be square: '+JSON.stringify(slotGeometry));
       assert.equal(await page.locator('.locker-preview').evaluate(el=>getComputedStyle(el).overflowY),'visible','Live preview must not have a dedicated scrollbar');
+      assert(await page.locator('app-inventory').evaluate(el=>el.clientHeight>=el.scrollHeight-2&&getComputedStyle(el).overflowY==='hidden'),'Spind host must fit without outer scrolling');
      assert.equal(await page.locator('.locker-slot').count(),8,'Exactly eight player slots; no duplicate companion loadout');
      assert.deepEqual(await page.locator('.locker-grid .locker-slot').evaluateAll(nodes=>nodes.map(n=>n.dataset.slot)),['avatar','title','theme','banner','atm','fx','frame','font']);
      assert.equal(await page.locator('.inventory-filter-bar').count(),0);
@@ -588,7 +589,7 @@ async function main(){
     if(width===1280){
       const size=await p.evaluate(()=>({document:document.documentElement.scrollHeight,height:innerHeight,bottom:document.querySelector('.dashboard-grid').getBoundingClientRect().bottom}));
       assert(size.document<=size.height+3&&size.bottom<=size.height+3,'Desktop action dashboard fits 1280x720 '+JSON.stringify(size));
-      await p.getByRole('button',{name:/Details ansehen/}).click();await p.locator('.patch-note[data-patch="2026-12-08-locker"]').waitFor();assert.equal(await p.locator('.notification-tabs button[aria-pressed="true"]').innerText(),'Patch Notes');assert(p.url().endsWith('#/'));await p.locator('.notification-close').click();
+      await p.getByRole('button',{name:/Details ansehen/}).click();await p.locator('.patch-note[data-patch="2026-12-08-locker"]').waitFor();assert.match(await p.locator('.notification-tabs button[aria-pressed="true"]').innerText(),/^Patch Notes/);assert(p.url().endsWith('#/'));await p.locator('.notification-close').click();
       await p.locator('.dashboard-season button').click();await p.waitForURL('**/#/season/kenny-2026');
       await p.locator('.navigation button[aria-label="Dashboard"]').click();
       await p.locator('.dashboard-daily button').filter({hasText:'Quiz'}).click();await p.waitForURL('**/kennyverse/index.html?mode=quiz');
@@ -724,7 +725,7 @@ async function main(){
         await comparisonPage.waitForFunction(()=>{const nodes=[...document.querySelectorAll('.locker-choice')];return nodes.length>0&&nodes.every(n=>n.getAttribute('data-exclusive')==='false');});
         assert((await cards.evaluateAll(nodes=>nodes.map(n=>n.dataset.exclusive))).every(value=>value==='false'),'Only nonexclusive items on learning page');
       }
-      if(width===390||width===1366){
+      if(width===390||width===1365){
         const stableSizes=await cards.evaluateAll(nodes=>nodes.map(n=>[n.offsetWidth,n.offsetHeight]));
         const defaults={avatar:'🧪',title:'',theme:'base',banner:'default',atm:'none',fx:'none',frame:'none',font:'standard'};
         await card.click();
@@ -2358,6 +2359,10 @@ async function main(){
   assert(beforeShopSize&&afterShopSize&&['x','y','width','height'].every(k=>Math.abs(beforeShopSize[k]-afterShopSize[k])<=1),'Shop grid stays unchanged when selection opens');
   const shopDetailSize=await desktopPage.locator('.store-detail').evaluate(el=>({height:el.clientHeight,scroll:el.scrollHeight}));
   assert(shopDetailSize.scroll<=shopDetailSize.height+2,'Normal desktop shop detail must fit without scrolling: '+JSON.stringify(shopDetailSize));
+  const detailGeometry=()=>desktopPage.locator('.store-detail').evaluate(el=>{const box=s=>{const r=el.querySelector(s).getBoundingClientRect();return [Math.round(r.x),Math.round(r.y),Math.round(r.width),Math.round(r.height)]};return {preview:box('.preview-comparison'),copy:box('.store-detail-copy'),buy:box('.btn.primary.full'),detail:box('.store-detail-actions')}});
+  const fixedDetail=await detailGeometry();
+  const candidates=await desktopPage.locator('.store-item').evaluateAll(nodes=>{const seen=new Set();return nodes.filter(n=>{const g=n.dataset.category||n.dataset.group||n.dataset.item;if(seen.has(g))return false;seen.add(g);return true;}).slice(0,8).map(n=>n.dataset.item)});
+  for(const id of candidates){await desktopPage.locator('.store-item[data-item="'+id+'"]').click();await desktopPage.locator('.store-item.selected[data-item="'+id+'"]').waitFor();assert.deepEqual(await detailGeometry(),fixedDetail,'Shop preview and buy button stay fixed for '+id);}
   await desktopPage.screenshot({path:path.join(screenshots,'studyverse-shop-desktop.png')});
   await desktopPage.locator('.season-link:visible').click();
   await desktopPage.getByRole('button',{name:/Season-Regeln/}).click();

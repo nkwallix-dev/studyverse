@@ -190,7 +190,7 @@
           aria-hidden="true"
         ></div>
       </div>
-      <label class="preview-comparison-control" *ngIf="compare">
+      <label class="preview-comparison-control" [class.preview-control-placeholder]="!compare" [attr.aria-hidden]="!compare">
         <span><span>Vorher</span><span>Nachher</span></span>
         <input
           type="range"
@@ -205,7 +205,7 @@
                 ? 'Nachher'
                 : previewPosition + ' % Nachher'
           "
-          [(ngModel)]="previewPosition"
+          [disabled]="!compare" [(ngModel)]="previewPosition"
         />
       </label>
       <ng-template #cosmeticPreview let-after>
@@ -388,6 +388,7 @@
           </div>
         }
       </ng-template>
+      <div class="store-detail-copy" tabindex="0" role="region" aria-label="Item-Beschreibung und Freischaltung">
       <div class="eyebrow">
         LIVE-VORSCHAU ·
         {{ previewDropLabel(item.drop) }}
@@ -407,10 +408,13 @@
         <small>{{itemProgressPercent(item)}}%</small>
       </div>
       <p *ngIf="isUnlocked(item)&&profile.tokens<item.cost">Dir fehlen {{item.cost-profile.tokens | number}} TT.</p>
+      </div>
+      <div class="store-detail-actions">
+      <button class="btn secondary full" [class.store-action-placeholder]="isUnlocked(item)||item.drop==='global'" [disabled]="isUnlocked(item)||item.drop==='global'" [attr.aria-hidden]="isUnlocked(item)||item.drop==='global'" (click)="openTrainer(item.drop, item.requirement?.metric==='boss'?'boss':undefined)">Zur Lernwelt ↗</button>
       <button class="btn primary full" [disabled]="!canShopBuy(item)" (click)="buyShopItem(item)">
         <app-cosmetic-icon id="tasty_token" fallback="◉" class="token-icon"/> Für {{item.cost | number}} TT kaufen
       </button>
-      <button *ngIf="!isUnlocked(item)&&item.drop!=='global'" class="btn secondary full" (click)="openTrainer(item.drop, item.requirement?.metric==='boss'?'boss':undefined)">Zur Lernwelt ↗</button>
+      </div>
   </aside>
 
             </div>
