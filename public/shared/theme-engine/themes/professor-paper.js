@@ -9,7 +9,7 @@ export default Object.freeze({
   "progress": "ink",
   "scrollbar": "ink",
   "buttonRadius": 2,
-  "buttonInk": "#3A2719",
+  "buttonInk": "#281A10",
   "palette": Object.freeze({
     "bg": "#EFE0C1",
     "card": "#FAEED6",

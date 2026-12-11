@@ -104,17 +104,50 @@ module.exports=async function(browser,base,screenshots,{engine='chromium',captur
       n++;
      }
     }
+    // Default and legacy designs intentionally retain the original native CSS.
+    // Exercise every such pair on this same real card, not just the fallback ID.
+    let legacy=0;
+    for(const theme of Object.keys(api.themes).filter(id=>!designed.includes(id))){
+     for(const frame of frames){
+      root.dataset.theme=theme;root.dataset.frame=frame;
+      await new Promise(requestAnimationFrame);await new Promise(requestAnimationFrame);
+      const native=getComputedStyle(card);
+      if(card.querySelector(':scope > svg[data-sv-layer]')||card.hasAttribute('data-sv-auto')||card.hasAttribute('data-sv-rendered'))throw Error('Legacy renderer leaked '+theme+'/'+frame);
+      if(!card.clientWidth||!card.clientHeight||native.clipPath!=='none')throw Error('Legacy card unusable '+theme+'/'+frame);
+      legacy++;
+     }
+    }
     root.dataset.theme=original.theme||'base';root.dataset.frame=original.frame||'none';
     for(let i=0;i<80&&card.querySelector('svg[data-sv-layer]');i++)await new Promise(requestAnimationFrame);
     if(card.querySelector('svg[data-sv-layer]'))throw Error('Legacy fallback retained SVG');
-    return n;
+    return {designed:n,legacy};
    },info);
-   assert.equal(tested,info.designed.length*info.frames.length);
+   assert.equal(tested.designed,info.designed.length*info.frames.length);
+   assert.equal(tested.legacy,(info.themes.length-info.designed.length)*info.frames.length);
    assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+3),'Dashboard horizontal overflow');
-   console.log('PASS '+engine+' real dashboard '+width+'px '+tested+' combinations');
+   console.log('PASS '+engine+' real dashboard '+width+'px '+(tested.designed+tested.legacy)+' combinations ('+tested.legacy+' native legacy)');
   }
+  // A real profile and a real trainer, using the same synthetic loadout in
+  // both engines. Do not rely on the gallery's local CSS alone.
+  await page.evaluate(()=>{
+   const save=JSON.parse(localStorage.getItem('studyverse_profile_v1')||'{}');
+   Object.assign(save,{xp:55,tokens:123,nickname:'Theme final review',inventory:['paper','goldframe'],shopDropMigrationV1:true,rewardSeen:{},rewardQueue:[],equipped:{theme:'paper',frame:'gold',atm:'none',fx:'none',font:'standard',banner:'default',avatar:'🧪',title:''}});
+   localStorage.setItem('studyverse_profile_v1',JSON.stringify(save));
+  });
+  await page.goto(base+'#/profile');await page.reload({waitUntil:'load'});
+  await page.locator('.own-player-card svg[data-sv-layer][data-sv-theme="paper"][data-sv-frame="gold"]').waitFor();
+  assert.equal(await page.locator('.own-player-card [role="progressbar"]').getAttribute('aria-valuenow'),'50');
+  assert.equal(await page.locator('.own-player-card [role="progressbar"] i').evaluate(el=>el.style.width),'50%');
+  if(capture||engine==='firefox')await page.screenshot({path:path.join(screenshots,'theme5-profile-'+engine+'.png')});
+  await page.goto(base+'nscs/smue-02/',{waitUntil:'load'});
+  await page.locator('[data-sv-adapter="trainer"] svg[data-sv-layer][data-sv-theme="paper"][data-sv-frame="gold"]').first().waitFor();
+  assert.equal(await page.locator('body').getAttribute('data-theme'),'paper');
+  assert.equal(await page.locator('body').getAttribute('data-frame'),'gold');
+  const actualScroll=await page.locator('.workspace').evaluate(el=>getComputedStyle(el).scrollbarColor);
+  assert.notEqual(actualScroll,'auto','Trainer scrollbar is themed');
+  if(capture||engine==='firefox')await page.screenshot({path:path.join(screenshots,'theme5-netverse-'+engine+'.png')});
   assert.deepEqual(failures,[],'Runtime exceptions');
-  const report={engine,themeVariants:info.themes,frameVariants:info.frames,uniquePairs:info.themes.length*info.frames.length,rendererRoleSizes:count*info.frames.length,roleSizes:['card/118px','profile/68px'],productiveDashboardPairs:info.designed.length*info.frames.length,productiveWidths:engine==='chromium'?[1366,390]:[390],legacy:'explicit shared renderer plus native app fallback',screenshots:capture};
+  const report={engine,themeVariants:info.themes,frameVariants:info.frames,uniquePairs:info.themes.length*info.frames.length,rendererRoleSizes:count*info.frames.length,roleSizes:['card/118px','profile/68px'],productiveDashboardPairs:info.themes.length*info.frames.length,productiveLegacyPairs:(info.themes.length-info.designed.length)*info.frames.length,productiveWidths:engine==='chromium'?[1366,390]:[390],legacy:'explicit shared renderer plus native app fallback',screenshots:capture};
   fs.writeFileSync(path.join(screenshots,'theme5-matrix-'+engine+'.json'),JSON.stringify(report,null,2));
   console.log('PASS '+engine+' full '+report.uniquePairs+' theme/frame pairs, '+report.rendererRoleSizes+' role/size checks; keyboard, scroll and cleanup');
  }finally{await ctx.close();}

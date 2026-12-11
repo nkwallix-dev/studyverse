@@ -6,7 +6,7 @@ const path=require('node:path');
 const http=require('node:http');
 const assert=require('node:assert/strict');
 const {execFileSync}=require('node:child_process');
-const {chromium}=require('playwright');
+const {chromium,firefox}=require('playwright');
 
 const root=path.resolve('dist/site/browser');
 const screenshots=path.resolve('mobile-screenshots');
@@ -82,6 +82,13 @@ async function main(){
   await require('./test-theme-designs-browser.cjs')(browser,base,screenshots);
   await require('./test-theme-integration-browser.cjs')(browser,base,screenshots);
   await require('./test-theme-final-browser.cjs')(browser,base,screenshots);
+  // CI installs Firefox explicitly. This is a mandatory second engine for
+  // the final matrix, not a silently skipped optional smoke test.
+  if(process.env.STUDYVERSE_FIREFOX==='1'){
+   const fox=await firefox.launch({headless:true});
+   try{await require('./test-theme-final-browser.cjs')(fox,base,screenshots,{engine:'firefox',capture:false});}
+   finally{await fox.close();}
+  }
   // Phase 1: the same shell stays fixed across desktop routes.
   for (const viewport of [{width:1920,height:1080},{width:1600,height:900},{width:1366,height:768},{width:1280,height:720}]) {
    const context=await browser.newContext({viewport});

@@ -132,7 +132,12 @@ jobs:
       - name: Install Chromium test driver
         run: npm install --no-save --package-lock=false playwright
 
+      - name: Install Firefox for Theme 2 cross-browser acceptance
+        run: npx playwright install --with-deps firefox
+
       - name: Test real mobile browser layouts (320–768 px)
+        env:
+          STUDYVERSE_FIREFOX: '1'
         run: |
           node scripts/test-mobile-layout.cjs
           node scripts/test-kenny-platformer-browser.cjs
