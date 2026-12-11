@@ -463,3 +463,6 @@
 .patch-note h3{margin:0;font-size:15px;line-height:1.35}
 .patch-note p,.patch-note li{font-size:12px;line-height:1.45;margin:0}
 .patch-note ul{padding-inline-start:18px;margin:0;display:grid;gap:5px}
+
+.patch-inbox-link{flex:0 0 auto;padding:7px 9px;border:1px solid var(--border);border-radius:8px;background:var(--card2);color:var(--text);font-size:12px;text-align:left;cursor:pointer}
+.patch-inbox-link:hover{border-color:var(--accent)}

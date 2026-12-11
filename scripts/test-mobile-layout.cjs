@@ -1868,8 +1868,28 @@ async function main(){
     assert(size.bottom<=await p.evaluate(()=>innerHeight)+2,'Notification panel stays inside viewport');
     await p.getByRole('button',{name:'Ältere laden',exact:true}).click();
     await p.waitForFunction(()=>document.querySelectorAll('.notification-entry').length===35);
-    await bell.click();await p.locator('.notification-panel').waitFor({state:'hidden'});
+    // Inside actions keep the panel open. A genuine outside click closes it,
+    // without stealing focus or cancelling the clicked control.
+    await p.locator('.notification-tabs button').nth(1).click();
+    await p.locator('.patch-list').waitFor();
+    assert.equal(await bell.getAttribute('aria-expanded'),'true');
+    await p.locator('.notification-tabs button').first().click();
+    await p.locator('.notification-panel').waitFor();
+    const outside=await p.evaluate(()=>{
+      const panel=document.querySelector('.notification-panel').getBoundingClientRect();
+      const bell=document.querySelector('.notification-bell').getBoundingClientRect();
+      const inside=(r,x,y)=>x>=r.left&&x<=r.right&&y>=r.top&&y<=r.bottom;
+      for(let y=8;y<innerHeight-8;y+=24)for(let x=8;x<innerWidth-8;x+=24){
+       const el=document.elementFromPoint(x,y);
+       if(el&&!inside(panel,x,y)&&!inside(bell,x,y)&&!el.closest('button,a,input,select,textarea,[role="button"],.notification-anchor'))return {x,y};
+      }
+      throw Error('No outside click target');
+    });
+    await p.mouse.click(outside.x,outside.y);
+    await p.locator('.notification-panel').waitFor({state:'hidden'});
     assert.equal(await bell.getAttribute('aria-expanded'),'false');
+    await bell.click();await p.locator('.notification-panel').waitFor();
+    await bell.click();await p.locator('.notification-panel').waitFor({state:'hidden'});
     assert(await bell.getAttribute('aria-label').then(label=>/\d+ ungelesen/.test(label)));
   }
   await historyPage.goto(base,{waitUntil:'load'});

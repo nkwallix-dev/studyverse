@@ -4,7 +4,7 @@ import { CompanionEquipmentComponent } from './features/dinoverse/equipment/comp
 import { COMPANION_SKILL_TREE } from './features/dinoverse/equipment/companion-skill-tree';
 import { CompanionState, EquipmentSlots, FusionId, FUSION_GOALS, ItemId, ItemSlot, COMPANION_ITEMS, amberTotal, recordAmber, normalizeCompanions, mergeCompanions, countItem, countFusionRuns, recordPickup, recordFusionRun, equipCompanion, equipCompanionKit } from './features/dinoverse/equipment/companion-equipment.model';
 import { CommonModule } from '@angular/common';
-import { ChangeDetectorRef, Component, OnInit, OnDestroy, inject } from '@angular/core';
+import { ChangeDetectorRef, Component, HostListener, OnInit, OnDestroy, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterOutlet, NavigationEnd } from '@angular/router';
 import { SidebarComponent } from './layout/sidebar.component';
@@ -460,6 +460,13 @@ export class App implements OnInit,OnDestroy {
  get inboxEvents(){return [...this.notificationEvents.filter(e=>!e.id.startsWith('patch:')),...this.patchEvents];}
  get unreadNotifications(){return this.inboxEvents.filter(e=>!e.read).length;}
  toggleNotifications(){this.notificationsOpen=!this.notificationsOpen;if(this.notificationsOpen){this.notificationTab='events';this.selectedPatch='';}}
+ @HostListener('document:click',['$event'])
+ closeNotificationsOutside(event:MouseEvent){
+   if(!this.notificationsOpen)return;
+   // The original event path survives tab rerenders and removed read buttons.
+   if(event.composedPath().some(node=>node instanceof Element&&node.matches('.notification-panel,.notification-anchor,.notification-bell,.dashboard-news button')))return;
+   this.notificationsOpen=false;
+ }
  selectNotificationTab(tab:'events'|'patches'){this.notificationTab=tab;this.selectedPatch='';}
  get notificationError(){return this.noticeSaveError||(this.cloudStatus.includes('fehlgeschlagen')?this.cloudStatus:'');}
  private mergeLocalNotices(){

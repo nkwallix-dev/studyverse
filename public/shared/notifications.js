@@ -110,9 +110,9 @@
    tag.hidden=!n;tag.textContent=n>9?'9+':String(n);
    bell.setAttribute('aria-label','Benachrichtigungen'+(n?', '+n+' ungelesen':''));
  }
- function close(){
+ function close(restoreFocus=true){
    request++;panel?.remove();panel=null;loading=false;error='';
-   bell?.setAttribute('aria-expanded','false');bell?.focus();
+   bell?.setAttribute('aria-expanded','false');if(restoreFocus!==false)bell?.focus();
  }
  function button(label,fn,cls=''){const b=el('button',cls,label);b.type='button';b.addEventListener('click',fn);return b;}
  function persist(events){
@@ -159,7 +159,8 @@
    all.disabled=!unread;toolbar.append(el('span','',unread?unread+' ungelesen':events.length?'Alles gelesen':''),all);section.append(toolbar);
    if(loading){const status=el('p','','Benachrichtigungen werden geladen …');status.setAttribute('role','status');section.append(status);}
    if(error){const e=el('p','',error);e.setAttribute('role','alert');section.append(e,button('Erneut versuchen',()=>refresh(true)));}
-   if(tab==='events'&&!events.length&&!loading&&!error)section.append(el('p','','Du hast noch keine Benachrichtigungen.'));
+   if(tab==='events'&&patches().some(e=>!e.read))section.append(button('✦ Neue Updates · Patch Notes ansehen',()=>{tab='patches';render();},'patch-inbox-link'));
+   if(tab==='events'&&!events.length&&!loading&&!error&&!patches().some(e=>!e.read))section.append(el('p','','Du hast noch keine Benachrichtigungen.'));
    const items=el('div','notification-list');items.tabIndex=0;items.setAttribute('role','region');items.setAttribute('aria-label',tab==='patches'?'Patch Notes':'Ereignisse');
    if(tab==='patches'){
      items.classList.add('patch-list');
@@ -217,6 +218,9 @@
    window.addEventListener('focus',badge);
    // Same-document game saves do not generate a StorageEvent.
    document.addEventListener('click',()=>queueMicrotask(badge));
+   document.addEventListener('click',event=>{
+     if(panel&&!event.composedPath().includes(panel)&&!event.composedPath().includes(bell))close(false);
+   },true);
    document.addEventListener('keydown',e=>{if(e.key==='Escape'&&panel){e.stopPropagation();close();}},true);
  }
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
