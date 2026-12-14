@@ -16,6 +16,7 @@ export interface TrainerDef {
 }
 /** Add one entry for each new test. XP/coins are synced per trainer, not per subject. */
 export const TRAINERS: TrainerDef[] = [
+  {id:'bwm-test-02',subjectId:'bwm',lessonTotal:10,title:'BWMVerse · 2. Test',subtitle:'Rechnungsabgrenzung · Vorauszahlungen und Rückstände · 10 Lektionen, offene Fragen und 4 Buchbeispiele',path:'bwm/test-02/index.html',saveKey:'bwmverse_test02_v1',achievements:[{id:'learn10',icon:'▤',title:'Bilanzprofi',description:'Alle zehn Lernlektionen abgeschlossen',metric:'academy',target:10,reward:300},{id:'theory22',icon:'?',title:'Theorie gemeistert',description:'22 offene Theoriefragen als richtig bewertet',metric:'quiz',target:22,reward:300},{id:'boss100',icon:'♛',title:'Vorauszahlungsmaus',description:'100 % im BWM-Bosskampf',metric:'boss',target:100,reward:500}]},
   {id:'nscs-smue-02',subjectId:'nscs',lessonTotal:15,title:'NetVerse · 2. SMÜ',subtitle:'E-Mail & VPN · 15 Lektionen, 19 Lehrerfragen, Quiz, Baukasten und Bosskampf',path:'nscs/smue-02/index.html',saveKey:'netverse_smue02_v1',examDate:'2026-12-09',achievements:[
     {id:'learn1',icon:'▤',title:'Erstes Datenpaket',description:'Erste Lernlektion abgeschlossen',metric:'academy',target:1,reward:100},
     {id:'learn15',icon:'⌘',title:'NetVerse Scholar',description:'Alle 15 Lernlektionen abgeschlossen',metric:'academy',target:15,reward:400},

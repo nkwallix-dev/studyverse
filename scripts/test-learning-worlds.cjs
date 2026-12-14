@@ -39,12 +39,13 @@ for(const trainer of TRAINERS){const source=fs.readFileSync('public/'+trainer.pa
 const ordered=orderLearningWorlds(SUBJECTS,TRAINERS);
 assert.deepEqual(ordered.slice(0,5).map(s=>s.id),['nawi','dsai','pos','mat','wmc']);
 assert.equal(ordered[5].id,'nscs');
-assert(ordered.slice(6).every(s=>!hasLearningWorld(TRAINERS,s.id)));
+assert.equal(ordered[6].id,'bwm');
+assert(ordered.slice(7).every(s=>!hasLearningWorld(TRAINERS,s.id)));
 assert.deepEqual(filterLearningWorlds(ordered,'Alle',' sharpverse ').map(s=>s.id),['pos']);
 assert.deepEqual(filterLearningWorlds(ordered,'Naturwissenschaften','chemverse').map(s=>s.id),['nawi']);
 assert.equal(filterLearningWorlds(ordered,'Wirtschaft','chemverse').length,0);
 const future={...synthetic,subjectId:'dbi'};
-assert(orderLearningWorlds(SUBJECTS,[...TRAINERS,future]).slice(0,6).some(s=>s.id==='dbi'));
+assert(orderLearningWorlds(SUBJECTS,[...TRAINERS,future]).slice(0,8).some(s=>s.id==='dbi'));
 assert(!hasLearningWorld([{...future,path:''}],'dbi'));
 assert.deepEqual(SUBJECTS.map(s=>s.id),['wmc','bwm','ggp','pos','mat','dbi','nscs','dsai','nawi','syp']);
 const {cosmeticGroupLabel,cosmeticNameSuffix,cosmeticDisplayName}=load('src/app/features/shop/cosmetic-labels.ts');
@@ -56,3 +57,5 @@ assert.equal(cosmeticNameSuffix({id:'example',name:'Gold Rahmen',group:'frame'})
 console.log('PASS: shared learning availability/order/search and presentation-only cosmetic labels.');
 
 require('./test-netverse.cjs');
+
+require('./test-bwmverse.cjs');

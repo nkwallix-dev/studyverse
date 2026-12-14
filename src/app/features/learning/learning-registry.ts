@@ -1,11 +1,11 @@
 import type { TrainerDef } from '../../trainer-registry';
 export interface LearningWorld { id:string; short:string; name:string; icon:string; group:string; color:string; desc:string; }
 export type Subject=LearningWorld;
-export const WORLD_NAMES:Readonly<Record<string,string>>={nawi:'Chemverse',dsai:'Dsaiverse',pos:'Sharpverse',mat:'MathsVerse',wmc:'Webverse',nscs:'NetVerse'};
+export const WORLD_NAMES:Readonly<Record<string,string>>={nawi:'Chemverse',dsai:'Dsaiverse',pos:'Sharpverse',mat:'MathsVerse',wmc:'Webverse',nscs:'NetVerse',bwm:'BWMVerse'};
 export function worldName(world:LearningWorld):string{return WORLD_NAMES[world.id]||world.name;}
 export const SUBJECTS:Subject[]=[
   {id:'wmc',short:'WMC',name:'Website Design & Mobile Computing',icon:'🌐',group:'Informatik',color:'#ffad66',desc:'Webverse · Angular, Signals, Signal Forms, HTTP und Routing.'},
-  {id:'bwm',short:'BWM',name:'Betriebswirtschaft',icon:'📊',group:'Wirtschaft',color:'#ffd18d',desc:'Unternehmen, Märkte und wirtschaftliche Entscheidungen.'},
+  {id:'bwm',short:'BWM',name:'Betriebswirtschaft',icon:'📊',group:'Wirtschaft',color:'#ffd18d',desc:'BWMVerse · Rechnungsabgrenzung, Vorauszahlungen und Rückstände.'},
   {id:'ggp',short:'GGP',name:'Geschichte',icon:'🏛️',group:'Gesellschaft',color:'#ffbca9',desc:'Geschichte, Politik und Gesellschaft.'},
   {id:'pos',short:'POS',name:'C# Programmieren',icon:'💻',group:'Informatik',color:'#9dc3ff',desc:'C#, WPF, Algorithmen und Softwareentwicklung.'},
   {id:'mat',short:'AM',name:'Mathematik',icon:'🧮',group:'Naturwissenschaften',color:'#51b879',desc:'Differential- und Integralrechnung, Graphen, Handrechnen und Prüfungsvorbereitung.'},
@@ -27,6 +27,7 @@ const PACKAGE_METADATA:Readonly<Record<string,LearningPackageMetadata>>={
  'pos-pa-01':{kind:'practical',topic:'C# und Threading'},
  'maths-sa-01':{kind:'schoolwork',topic:'Differential- und Integralrechnung'},
  'wmc-pa-01':{kind:'practical',topic:'Angular'},
+ 'bwm-test-02':{kind:'test',topic:'Rechnungsabgrenzung'},
  'nscs-smue-02':{kind:'smue',topic:'E-Mail und VPN'}
 };
 export function learningPackageMetadata(trainer:TrainerDef):LearningPackageMetadata{
@@ -50,6 +51,7 @@ const MODES:Readonly<Record<string,readonly string[]>>={
  'pos-pa-01':['Lernlektionen','Code- und Transferfragen','Schreibaufgaben','Threading-Labor','Bosskampf','Quellen'],
  'maths-sa-01':['Lernakademie','Buchbeispiele','4. Deskriptor','Cheat Sheet','Bosskampf','Quellen'],
  'wmc-pa-01':['Lernakademie','Code-Werkstatt','Signal-Labor','Cheat Sheet','Bosskampf','Quellen'],
+ 'bwm-test-02':['Lernakademie','Offene Fragen','Buchbeispiele','Cheat Sheet','Bosskampf','Quellen'],
  'nscs-smue-02':['Lernakademie','Lehrerfragen','Quiz','Baukasten','Cheat Sheet','Bosskampf','Quellen']
 };
 export function learningChapter(trainer:TrainerDef):LearningChapter{
@@ -67,7 +69,7 @@ export function hasLearningWorld(trainers:readonly TrainerDef[],id:string):boole
  return trainers.some(t=>t.subjectId===id&&!!t.path);
 }
 export function orderLearningWorlds(worlds:readonly LearningWorld[],trainers:readonly TrainerDef[]):LearningWorld[]{
- const pinned:Record<string,number>={nawi:0,dsai:1,pos:2,mat:3,wmc:4};
+ const pinned:Record<string,number>={nawi:0,dsai:1,pos:2,mat:3,wmc:4,nscs:5,bwm:6};
  const position=(s:LearningWorld)=>pinned[s.id]??(100+worlds.indexOf(s));
  return [...worlds].sort((a,b)=>Number(hasLearningWorld(trainers,b.id))-Number(hasLearningWorld(trainers,a.id))||position(a)-position(b));
 }
