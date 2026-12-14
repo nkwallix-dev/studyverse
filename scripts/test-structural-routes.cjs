@@ -53,7 +53,8 @@ for(const p of legacySources){
 }
 assert(sourceFor('public/daily/index.html').includes("../kennyverse/index.html'+location.search+location.hash"));
 assert(sourceFor('public/daily/app.js').includes('?kenny-panel=designer'));
-assert(sourceFor('public/shared/notifications.js').includes("'#notification='+encodeURIComponent(event.id)"));
+assert(sourceFor('src/app/layout/topbar.component.html').includes('notification-bell'),'Central Studyverse keeps its notification entry point');
+assert(!sourceFor('public/shared/notifications.js').includes('standalone-notifications'),'Standalone worlds do not mount an inbox');
 console.log('PASS: eight trainer entry points, standalone return aliases, daily redirect and panel/notification entry points');
 
 assert.equal(resolve('/companions/kenny/equipment').companionSection,'equipment');

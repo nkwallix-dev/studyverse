@@ -48,3 +48,9 @@ const patches=n.patchEvents(catalog,[],'2026-12-11');assert.equal(patches.length
 const marked=n.mark(n.merge(first,patches),patches[0].id);assert(n.patchEvents(catalog,marked,'2026-12-11')[0].read);assert.equal(n.patchEvents(catalog,marked,'2026-12-11')[1].read,false);assert.equal(n.merge(marked,patches).find(e=>e.id===patches[0].id).read,true);
 const rules=fs.readFileSync('firestore.rules','utf8');assert(rules.includes('request.auth.uid == userId'));
 console.log('PASS: stable IDs, read union, ordering, operation separation, size budget, private owner rule.');
+
+// Loading the shared model in a standalone document must not mount account UI or start an inbox fetch.
+const vm=require('node:vm');
+const browser={window:{},document:{},fetch(){throw Error('Standalone inbox must not fetch');}};
+vm.runInNewContext(fs.readFileSync('public/shared/notifications.js','utf8'),browser);
+assert.equal(typeof browser.window.STUDYVERSE_NOTIFICATIONS.merge,'function');

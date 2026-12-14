@@ -163,7 +163,7 @@ async function main(){
    await context.close();
   }
   // Mobile regressions: the real catalogue must keep its artwork/footer and
-  // the standalone bell must remain centered even with the Christmas theme.
+  // standalone worlds keep their topbar focused on learning.
   for(const width of [320,360,390,430,768]){
    const context=await browser.newContext({viewport:{width,height:800},deviceScaleFactor:1,isMobile:true,hasTouch:true});
    const p=await context.newPage();
@@ -184,13 +184,7 @@ async function main(){
    await check(p,'Shop artwork '+width);
    await p.screenshot({path:path.join(screenshots,'shop-art-'+width+'.png')});
    await p.goto(base+'nscs/smue-02/',{waitUntil:'load'});
-   const bell=p.locator('.topbar .notification-bell');
-   await bell.waitFor();
-   const pos=await bell.evaluate(el=>{
-    const b=el.getBoundingClientRect(),s=el.querySelector('svg').getBoundingClientRect();
-    return {dx:Math.abs((b.left+b.right-s.left-s.right)/2),dy:Math.abs((b.top+b.bottom-s.top-s.bottom)/2),inside:s.left>=b.left&&s.right<=b.right&&s.top>=b.top&&s.bottom<=b.bottom};
-   });
-   assert(pos.inside&&pos.dx<=1.5&&pos.dy<=1.5,'NetVerse notification bell off center: '+JSON.stringify(pos));
+   assert.equal(await p.locator('.notification-bell,.notification-panel,.verse-equipped-title').count(),0,'NetVerse keeps account navigation in Studyverse');
    if(width<=640)await p.locator('#menu').click();
    await p.locator('[data-nav="academy"]').click();
    await check(p,'NetVerse academy '+width);
@@ -1997,23 +1991,23 @@ async function main(){
   await second.locator('.store-grid').waitFor();
   await second.getByRole('tab',{name:'Entdecken',exact:true,selected:true}).waitFor();
   assert.equal(await second.getByRole('tab',{name:'Entdecken',exact:true}).getAttribute('aria-selected'),'true');
-  for(const world of ['nawi/test-01/','nawi/test-02/','dsai/test-01/','pos/pa-01/','maths/sa-01/','wmc/pa-01/','kennyverse/']){
+  // The central inbox persists across standalone learning sessions without being mounted there.
+  const beforeWorlds=await second.evaluate(()=>JSON.parse(localStorage.getItem('studyverse_profile_v1')).notifications);
+  const trainers=require('../src/app/trainer-registry.ts').TRAINERS;
+  for(const world of [...trainers.filter(t=>t.path).map(t=>t.path.replace(/index\.html$/,'')),'kennyverse/']){
     await second.goto(base+world,{waitUntil:'load'});
-    const bell=second.locator('.notification-bell');
-    await bell.waitFor();
-    await bell.click();
-    await second.locator('.notification-panel').waitFor();
-    assert(await second.locator('.notification-entry').count()>0,'Same history in '+world);
-    assert.equal(await second.locator('.notification-entry.unread').count(),0);
-    // Rerender after a storage event must not drop keyboard focus to the body.
-    await second.locator('.notification-close').focus();
-    await second.evaluate(()=>window.dispatchEvent(new StorageEvent('storage',{key:'studyverse_profile_v1'})));
-    assert(await second.locator('.notification-close').evaluate(el=>document.activeElement===el),'Inbox focus survives refresh: '+world);
-    await second.keyboard.press('Escape');
-    assert.equal(await second.locator('.notification-panel').count(),0);
-    assert(await bell.evaluate(el=>document.activeElement===el),'Focus returns to bell: '+world);
-    await check(second,'Notification inbox closed '+world);
+    await second.evaluate(()=>{window.dispatchEvent(new Event('pageshow'));window.dispatchEvent(new StorageEvent('storage',{key:'studyverse_profile_v1'}));});
+    await second.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+    assert.equal(await second.locator('.notification-bell,.notification-panel,.verse-equipped-title').count(),0,'No duplicate account controls in '+world);
+    assert(await second.evaluate(()=>typeof window.STUDYVERSE_NOTIFICATIONS?.merge==='function'),'Event model remains available in '+world);
+    await check(second,'Focused standalone header '+world);
   }
+  await second.goto(base,{waitUntil:'load'});
+  await second.locator('.notification-bell').click();
+  await second.locator('.notification-panel').waitFor();
+  const afterWorlds=await second.evaluate(()=>JSON.parse(localStorage.getItem('studyverse_profile_v1')).notifications);
+  for(const event of beforeWorlds){const actual=afterWorlds.find(e=>e.id===event.id);assert(actual&&(!event.read||actual.read),'Central inbox preserves history and read state: '+event.id);}
+  await second.locator('.notification-close').click();
   await rewardContext.close();
   console.log('PASS: training events grouped, unread history retained, read state persisted, no reward side effects.');
   // MathsVerse is now a playable SA1 trainer with a green learning world.
@@ -2124,7 +2118,8 @@ async function main(){
     world+' must show the equipped Dots & Lines atmosphere');
    assert(appearance.cards>=3&&appearance.effectCount===0,
     world+' must render the equipped banner but keep particles absent until a correct answer');
-   assert(appearance.title.includes('Professor Spermann'),world+' must display equipped title');
+   assert.equal(appearance.title,'',world+' must not duplicate the equipped title in the topbar');
+   assert.equal(await cosmeticPage.locator('.verse-equipped-title,.notification-bell').count(),0,world+' keeps account controls in Studyverse');
    assert(!issues.length,world+' cosmetics caused JS errors: '+issues.join('; '));
    if(world==='Sharpverse')assert(await cosmeticPage.locator('.studyverse-back').isVisible(),
     'Sharpverse must have a top-right back button just like Chemverse and Dsaiverse');

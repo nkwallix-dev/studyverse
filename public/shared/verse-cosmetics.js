@@ -81,15 +81,6 @@ const BANNERS={
  web_pipeline:['</>','⚙','✓'],
  maths_curve:['f′(x)','∿','∂'],maths_integral:['∫','dx','∑']
 };
-const TITLES={
- title_chaos:'Professor Fischer',title_pizza:'Mozzarella-Magister',title_orbit:'Orbit-Gott',
- title_legend:'Labor-Legende',dsai_title_code:'Snippet-Slayer',
- dsai_title_crisp:'CRISP-DM-Guru',dsai_title_weber:'Professorin Weber',
- dsai_title_boss:'Artificial Legend',sharp_title_thread:'Threadstarter',
- sharp_title_lock:'Lockpicker',sharp_title_spermann:'Professor Spermann',
- web_title_pilhar:'Professor Pilhar',net_title_protocol:'Protokollprofi',
- maths_title_integral:'Integral-Genie',maths_boss_title:'Professor Filipp',christmas_gluhwein_title:'Glühwein Enjoyer',chem_fossil_title:'Fossiler Chemiker'
-};
 const EFFECTS={
  effects:'🎊',effect_coinrain:'🪙',effect_discoin:'🪩',
  neural_spark:'✧',thread_sparks:'⚡',pulse_rings:'◯',
@@ -224,15 +215,8 @@ function applyEquipment(){
    document.querySelectorAll(sel).forEach((element) => {if(!element.closest('.brand'))renderAvatar(element, avatar);});
   }
  }
- const title=typeof equip.title==='string'?TITLES[equip.title]:null;
- const topbar=document.querySelector('.topbar');
- if(topbar){
-  let tag=topbar.querySelector('.verse-equipped-title');
-  if(title){
-   if(!tag){tag=document.createElement('span');tag.className='verse-equipped-title';topbar.appendChild(tag)}
-   if(tag.textContent!=='🏅 '+title)tag.textContent='🏅 '+title;
-  }else if(tag)tag.remove();
- }
+ // Titles remain equipped in the account but are displayed only in Studyverse.
+ document.querySelectorAll('.topbar .verse-equipped-title').forEach(tag=>tag.remove());
 }
 let scheduled=false;
 function schedule(){

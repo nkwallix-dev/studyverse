@@ -11,3 +11,5 @@
 
 - Use existing shared learning-world navigation, progress, and theme components. The document and main viewport must not scroll; only nested content panels may scroll.
 - Keep existing CI checks enabled. Add focused regression tests for changed behavior; derive catalog counts from the registry where possible.
+
+- Keep the notification inbox and equipped-title display centralized in Studyverse. Standalone trainers and Kennyverse must not mount duplicate account controls. Keep the notification event model and account persistence available for learning and gameplay rewards.
