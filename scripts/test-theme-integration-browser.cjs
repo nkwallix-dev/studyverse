@@ -14,7 +14,7 @@ module.exports=async function(browser,base,screenshots){
    const verify=async()=>{
     await art.waitFor({state:'visible'});
     assert(await art.evaluate(async img=>{await img.decode();const r=img.getBoundingClientRect();return img.naturalWidth===1800&&img.naturalHeight===677&&r.width>0&&r.height>0;}),'Original banner must render at '+width);
-    assert.equal(await p.locator('.dashboard-hero .planet-stage:visible').count(),0);
+    assert.equal(await p.locator('.dashboard-hero .planet-stage').count(),0);
     assert(await p.locator('.dashboard-hero .hero-actions button').last().isVisible(),'Learning CTA stays available');
     assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),'Default banner does not widen viewport');
    };

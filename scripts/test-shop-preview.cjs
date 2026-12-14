@@ -31,7 +31,8 @@ for(const [id,p] of Object.entries(approved)){
 }
 assert.equal(Object.keys(approved).length,16);
 assert(new Set(Object.values(approved).map(p=>p.bg)).size===16);
-assert(mainPalette.includes('.planet{background:radial-gradient(circle at 26% 23%,#ffe1f1'),'Kawaii planet stays pink');
+assert(!mainPalette.includes('.planet-stage')&&!mainPalette.includes('.planet-glow'),'Retired planet styles must not inflate the initial bundle');
+assert(c.includes('scene-studyverse-default'),'The standard logo artwork replaces the old planet in every theme');
 assert(c.includes(':is([data-banner="none"],[data-banner="default"])'),'Equipped banners remain separate');
 
 assert(preview.includes('class="universe shop-live-stage"'),'A live mini-universe must be in the popup');
