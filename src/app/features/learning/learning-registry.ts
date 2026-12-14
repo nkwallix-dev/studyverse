@@ -1,10 +1,10 @@
 import type { TrainerDef } from '../../trainer-registry';
 export interface LearningWorld { id:string; short:string; name:string; icon:string; group:string; color:string; desc:string; }
 export type Subject=LearningWorld;
-export const WORLD_NAMES:Readonly<Record<string,string>>={nawi:'Chemverse',dsai:'Dsaiverse',pos:'Sharpverse',mat:'MathsVerse',wmc:'Webverse',nscs:'NetVerse',bwm:'BWMVerse'};
+export const WORLD_NAMES:Readonly<Record<string,string>>={nawi:'ChemVerse',dsai:'DsaiVerse',pos:'SharpVerse',mat:'MathsVerse',wmc:'WebVerse',nscs:'NetVerse',bwm:'BWMVerse'};
 export function worldName(world:LearningWorld):string{return WORLD_NAMES[world.id]||world.name;}
 export const SUBJECTS:Subject[]=[
-  {id:'wmc',short:'WMC',name:'Website Design & Mobile Computing',icon:'🌐',group:'Informatik',color:'#ffad66',desc:'Webverse · Angular, Signals, Signal Forms, HTTP und Routing.'},
+  {id:'wmc',short:'WMC',name:'Website Design & Mobile Computing',icon:'🌐',group:'Informatik',color:'#ffad66',desc:'WebVerse · Angular, Signals, Signal Forms, HTTP und Routing.'},
   {id:'bwm',short:'BWM',name:'Betriebswirtschaft',icon:'📊',group:'Wirtschaft',color:'#ffd18d',desc:'BWMVerse · Rechnungsabgrenzung, Vorauszahlungen und Rückstände.'},
   {id:'ggp',short:'GGP',name:'Geschichte',icon:'🏛️',group:'Gesellschaft',color:'#ffbca9',desc:'Geschichte, Politik und Gesellschaft.'},
   {id:'pos',short:'POS',name:'C# Programmieren',icon:'💻',group:'Informatik',color:'#9dc3ff',desc:'C#, WPF, Algorithmen und Softwareentwicklung.'},

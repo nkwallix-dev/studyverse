@@ -25,7 +25,7 @@ export const TRAINERS: TrainerDef[] = [
     {id:'boss80',icon:'♜',title:'SMÜ bereit',description:'80 % im Bosskampf',metric:'boss',target:80,reward:300},
     {id:'boss100',icon:'♛',title:'Professor Fuxreiter',description:'100 % im Bosskampf',metric:'boss',target:100,reward:800}
   ]},
-  {id:'wmc-pa-01',subjectId:'wmc',lessonTotal:4,title:'Webverse · 1. PA',subtitle:'Angular · Signal Forms, Code-Werkstatt, Signal-Labor & PA-Simulation',path:'wmc/pa-01/index.html',saveKey:'webverse_pa01_v1',examDate:'2026-12-02',achievements:[{"id":"hello","icon":"⌘","title":"Hello, Webverse!","description":"Erste Code-Lücke gelöst","metric":"draw","target":1,"reward":100},{"id":"code10","icon":"⌨","title":"Syntax-Tamer","description":"10 Code-Aufgaben gelöst","metric":"draw","target":10,"reward":200},{"id":"code25","icon":"⚡","title":"Signal Architect","description":"25 Code-Aufgaben gelöst","metric":"draw","target":25,"reward":300},{"id":"code46","icon":"✓","title":"Build successful","description":"Alle 46 Code-Aufgaben gelöst","metric":"draw","target":46,"reward":400},{"id":"learn4","icon":"▤","title":"Angular Scholar","description":"Alle vier Lernlektionen abgeschlossen","metric":"academy","target":4,"reward":200},{"id":"boss80","icon":"♜","title":"PA ready","description":"Mindestens 80 % im Bosskampf","metric":"boss","target":80,"reward":300},{"id":"boss100","icon":"♛","title":"Professor Pilhar","description":"100 % im Bosskampf","metric":"boss","target":100,"reward":800}]},
+  {id:'wmc-pa-01',subjectId:'wmc',lessonTotal:4,title:'WebVerse · 1. PA',subtitle:'Angular · Signal Forms, Code-Werkstatt, Signal-Labor & PA-Simulation',path:'wmc/pa-01/index.html',saveKey:'webverse_pa01_v1',examDate:'2026-12-02',achievements:[{"id":"hello","icon":"⌘","title":"Hello, WebVerse!","description":"Erste Code-Lücke gelöst","metric":"draw","target":1,"reward":100},{"id":"code10","icon":"⌨","title":"Syntax-Tamer","description":"10 Code-Aufgaben gelöst","metric":"draw","target":10,"reward":200},{"id":"code25","icon":"⚡","title":"Signal Architect","description":"25 Code-Aufgaben gelöst","metric":"draw","target":25,"reward":300},{"id":"code46","icon":"✓","title":"Build successful","description":"Alle 46 Code-Aufgaben gelöst","metric":"draw","target":46,"reward":400},{"id":"learn4","icon":"▤","title":"Angular Scholar","description":"Alle vier Lernlektionen abgeschlossen","metric":"academy","target":4,"reward":200},{"id":"boss80","icon":"♜","title":"PA ready","description":"Mindestens 80 % im Bosskampf","metric":"boss","target":80,"reward":300},{"id":"boss100","icon":"♛","title":"Professor Pilhar","description":"100 % im Bosskampf","metric":"boss","target":100,"reward":800}]},
   {
     id:'maths-sa-01',subjectId:'mat',lessonTotal:11,title:'MathsVerse · 1. Schularbeit',
     subtitle:'AM · Differential- & Integralrechnung · 11 Lernlektionen, Buchbeispiele, 4. Deskriptor & Boss',
@@ -44,7 +44,7 @@ export const TRAINERS: TrainerDef[] = [
     ]
   },
   {
-    id:'nawi-test-01',subjectId:'nawi',lessonTotal:13,title:'Chemverse 1. Test',
+    id:'nawi-test-01',subjectId:'nawi',lessonTotal:13,title:'ChemVerse 1. Test',
     subtitle:'Chemie · Lernakademie, Quiz, Formeln & Bosskampf',
     path:'nawi/test-01/index.html',saveKey:'chemverse_niklas_v1',examDate:'2026-11-10',
     achievements:[
@@ -62,13 +62,13 @@ export const TRAINERS: TrainerDef[] = [
     ]
   },
   {
-    id:'nawi-test-02',subjectId:'nawi',lessonTotal:12,title:'Chemverse 2. Test',
+    id:'nawi-test-02',subjectId:'nawi',lessonTotal:12,title:'ChemVerse 2. Test',
     subtitle:'Chemie · Fossile Rohstoffe · Lernakademie, Quiz, Oktanzahl-Labor und Stundenwiederholung',
     path:'nawi/test-02/index.html',saveKey:'chemverse_test02_v1',
     achievements:[]
   },
   {
-    id:'dsai-test-01',subjectId:'dsai',lessonTotal:16,title:'Dsaiverse 1. Test',
+    id:'dsai-test-01',subjectId:'dsai',lessonTotal:16,title:'DsaiVerse 1. Test',
     subtitle:'Data Science & AI · 16 Lektionen, 106 Fragen, Code-Detective, Data-Sorter & Boss',
     path:'dsai/test-01/index.html',saveKey:'dsai_studyverse_v1',
     achievements:[
@@ -87,11 +87,11 @@ export const TRAINERS: TrainerDef[] = [
     ]
   },
   {
-    id:'pos-pa-01',subjectId:'pos',lessonTotal:20,title:'Sharpverse 1. PA',
+    id:'pos-pa-01',subjectId:'pos',lessonTotal:20,title:'SharpVerse 1. PA',
     subtitle:'C# · 20 Lektionen · 44 Code- und Transferfragen · 8 Schreibaufgaben · Threading-Labor & Boss',
     path:'pos/pa-01/index.html',saveKey:'sharpverse_pa01_v1',
     achievements:[
-      {id:'hello',icon:'♯',title:'Hello, Sharpverse!',description:'Erste praktische Codefrage gemeistert',metric:'draw',target:1,reward:100},
+      {id:'hello',icon:'♯',title:'Hello, SharpVerse!',description:'Erste praktische Codefrage gemeistert',metric:'draw',target:1,reward:100},
       {id:'code10',icon:'🧩',title:'Syntax-Tamer',description:'10 Code-/Transferaufgaben gemeistert',metric:'draw',target:10,reward:200},
       {id:'code25',icon:'🧠',title:'Concurrency Mind',description:'25 Code-/Transferaufgaben gemeistert',metric:'draw',target:25,reward:300},
       {id:'code44',icon:'🚀',title:'PA-Vorbereitungsmaschine',description:'Alle 44 Code-/Transferaufgaben gemeistert',metric:'draw',target:44,reward:500},

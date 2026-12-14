@@ -1,9 +1,17 @@
 'use strict';
 const fs=require('node:fs'),assert=require('node:assert/strict'),ts=require('typescript');
 function load(path){const m={exports:{}};new Function('module','exports',ts.transpileModule(fs.readFileSync(path,'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText)(m,m.exports);return m.exports;}
-const {TRAINERS}=load('src/app/trainer-registry.ts'),{SUBJECTS,packagesForWorld,learningPackageMetadata,packageKindLabel,learningChapter,learningAssessment,chapterRoute,assessmentRoute,hasLearningWorld,orderLearningWorlds,filterLearningWorlds}=load('src/app/features/learning/learning-registry.ts');
+const {TRAINERS}=load('src/app/trainer-registry.ts'),{SUBJECTS,WORLD_NAMES,worldName,packagesForWorld,learningPackageMetadata,packageKindLabel,learningChapter,learningAssessment,chapterRoute,assessmentRoute,hasLearningWorld,orderLearningWorlds,filterLearningWorlds}=load('src/app/features/learning/learning-registry.ts');
 const {trainerProgress,courseProgress,collectCourseProgress}=load('src/app/features/learning/learning-progress.ts');
 assert.equal(new Set(SUBJECTS.map(s=>s.id)).size,SUBJECTS.length);
+ const expectedWorldNames={nawi:'ChemVerse',dsai:'DsaiVerse',pos:'SharpVerse',mat:'MathsVerse',wmc:'WebVerse',nscs:'NetVerse',bwm:'BWMVerse'};
+ assert.deepEqual(WORLD_NAMES,expectedWorldNames);
+ for(const [id,name] of Object.entries(expectedWorldNames)){
+  assert.equal(worldName(SUBJECTS.find(s=>s.id===id)),name);
+  assert(packagesForWorld(TRAINERS,id).every(t=>t.title.startsWith(name+' ')),name+' trainer titles must use the same casing');
+ }
+ assert.equal(worldName(SUBJECTS.find(s=>s.id==='ggp')),'Geschichte');
+
 assert.equal(new Set(TRAINERS.map(t=>t.id)).size,TRAINERS.length);
 assert.equal(new Set(TRAINERS.map(t=>t.saveKey)).size,TRAINERS.length);
 for(const trainer of TRAINERS){
