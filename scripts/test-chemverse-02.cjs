@@ -18,5 +18,5 @@ new Function(read('public/nawi/test-02/trainer.js'));
 assert(read('public/shared/cloud-progress.js').includes("'nawi-test-02':'chemverse_test02_v1'"));
 assert(read('public/shared/daily-rewards.js').includes("['chem2','chemverse_test02_v1']"));
 assert(read('src/app/shop-items.ts').includes("item.id==='chem_fossil_title'"));
-assert(read('public/shared/verse-cosmetics.js').includes("chem_fossil_title:'Fossiler Chemiker'"));
+assert(/\{id:'chem_fossil_title',kind:'title',[^\n]*name:'Fossiler Chemiker'/.test(read('src/app/shop-items.ts')),'Central catalog retains fossil title and saved ID');
 console.log('PASS Chemverse 2: 12 lessons, '+questions.length+' unique questions, category-isolated free title, separate save and shared daily economy.');

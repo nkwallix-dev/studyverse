@@ -57,4 +57,4 @@ grant.call(old,{now:()=>Date.parse('2026-12-01T00:00:00+01:00'),parse:Date.parse
 assert(old.profile.inventory.includes('snow')&&giftIds.every(id=>old.profile.inventory.includes(id)));
 assert.equal(old.profile.christmas2026PopupSeen,undefined);
 assert(app.includes('this.profile.christmas2026Granted===true&&!this.profile.christmas2026PopupSeen'));
-assert(read('public/shared/verse-cosmetics.js').includes("christmas_gluhwein_title:'Glühwein Enjoyer'"));
+assert(/\{id:'christmas_gluhwein_title',kind:'title',[^\n]*name:'Glühwein Enjoyer'/.test(shop),'Central catalog retains Christmas title and saved ID');

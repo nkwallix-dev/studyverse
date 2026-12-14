@@ -55,7 +55,7 @@ assert(mjs.includes("['hand','✎ Nur Handrechnen']"),'Hand calculation question
 assert(mjs.includes('id="topicSelect"'),'Compact practice topic selector must be present');
 assert(shop.includes("name:'Professor Filipp'"),'100% title must be Professor Filipp');
 assert(trainerRegistry.includes("title:'Professor Filipp'"),'Achievement title must match boss title');
-assert(sharedCosmetics.includes("maths_boss_title:'Professor Filipp'"),'Equipped titles must update without changing saved item IDs');
+assert(/\{id:'maths_boss_title',kind:'title',[^\n]*name:'Professor Filipp'/.test(shop),'Central catalog retains the MathsVerse boss title and saved ID');
 assert(shop.includes("name:'Pi-Fuchs',desc:'Ein schlauer Mathe-Fuchs"),'Pi-Fuchs description must not claim a past owner');
 assert(shop.includes("name:'Integral-Genie',desc:'Für alle"),'Integral title description must not claim past ownership');
 assert(appHtml.includes("item.group !== 'avatar' && item.group !== 'title'"),'Avatar and title previews must not use before/after slider');
