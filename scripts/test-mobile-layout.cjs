@@ -741,13 +741,24 @@ async function main(){
         assert.equal(removed.equipped[group],defaults[group],'Unequip returns to the original default: '+group);
         assert.deepEqual(await cards.evaluateAll(nodes=>nodes.map(n=>[n.offsetWidth,n.offsetHeight])),stableSizes,'Unequip must retain picker tile dimensions '+group);
         await comparisonPage.locator('.locker-back').click();
-        const overview=await comparisonPage.locator('.locker-grid .locker-slot').evaluateAll(nodes=>nodes.map(n=>[n.offsetWidth,n.offsetHeight]));
+        // Route changes and cosmetic re-rendering can complete after the click.
+         // Require all real overview slots, then measure on a rendered frame.
+         const overviewSlots=comparisonPage.locator('.locker-grid .locker-slot');
+         const overviewDimensions=async()=>{
+           await comparisonPage.waitForFunction(()=>{const slots=[...document.querySelectorAll('.locker-grid .locker-slot')];return slots.length===8&&slots.every(el=>el.offsetWidth>0&&el.offsetHeight>0)});
+           await comparisonPage.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+           const dimensions=await overviewSlots.evaluateAll(nodes=>nodes.map(n=>[n.offsetWidth,n.offsetHeight]));
+           assert.equal(dimensions.length,8,'All eight overview slots must be rendered');
+           assert(dimensions.every(([w,h])=>w>0&&h>0),'Overview slots must have measurable dimensions');
+           return dimensions;
+         };
+         const overview=await overviewDimensions();
         await comparisonPage.locator('.locker-grid [data-slot="'+group+'"]').click();
         await card.click();await card.locator('.equipped-status').waitFor();
         const restored=await comparisonPage.evaluate(()=>JSON.parse(localStorage.getItem('studyverse_profile_v1')));
         assert.deepEqual(restored.equipped,saved.equipped);
         await comparisonPage.locator('.locker-back').click();
-        assert.deepEqual(await comparisonPage.locator('.locker-grid .locker-slot').evaluateAll(nodes=>nodes.map(n=>[n.offsetWidth,n.offsetHeight])),overview,'Overview size must not change after re-equip '+group);
+        assert.deepEqual(await overviewDimensions(),overview,'Overview size must not change after re-equip '+group);
         await comparisonPage.locator('.locker-grid [data-slot="'+group+'"]').click();
         assert.equal(restored.tokens,baseline.tokens);assert.equal(restored.xp,baseline.xp);assert.deepEqual(restored.inventory,baseline.inventory);
       }
