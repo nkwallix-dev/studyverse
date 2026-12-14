@@ -3,6 +3,7 @@
  <div class="hero-copy"><h1>Deine Noten.<br><span>Dein Universum.</span></h1>
  <div class="hero-actions"><button type="button" class="btn primary" *ngIf="hasResume" (click)="resumeRequested.emit()">Weiterlernen ↗</button><button type="button" class="btn" [class.primary]="!hasResume" [class.secondary]="hasResume" (click)="learningRequested.emit()">Lernwelten entdecken ↗</button></div></div>
  <div class="banner-scenery" aria-hidden="true">
+  <div class="banner-scene scene-studyverse-default"><img src="cosmetics/banners/default.webp" alt="" decoding="async" /></div>
   <div class="banner-scene scene-gold"><div class="gold-rays"></div><div class="gold-trophy">🏆</div><span class="gold-spark sp1">✦</span><span class="gold-spark sp2">✧</span><span class="gold-spark sp3">✦</span></div>
   <div class="banner-scene scene-warning"><div class="warning-chevrons"></div><div class="warning-flask">⚗️</div><div class="warning-bio">☣</div><span class="warning-ident">LAB · 001 / HAZARD</span></div>
   <div class="banner-scene scene-galaxy"><div class="galaxy-halo"></div><div class="galaxy-orbit a"></div><div class="galaxy-orbit b"></div><div class="galaxy-core"></div><span class="galaxy-star a">✦</span><span class="galaxy-star b">✧</span><span class="galaxy-star c">✶</span></div>

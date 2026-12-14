@@ -3306,3 +3306,39 @@ html:has(.universe.subject-detail-mode),body:has(.universe.subject-detail-mode){
 }
 .universe[data-banner="bwm_balance"] .hero .hero-copy,
 .universe[data-banner="bwm_balance"] .hero .shop-live-hero-copy{color:#fff7e2}
+
+/* StudyVerse identity is the free, unequipped banner. Preserve each equipped
+   theme and all earned banner scenes; isolate nested previews by their own slot. */
+.universe.ux-shell:is([data-banner="default"],[data-banner="none"]) .dashboard-hero > .banner-scenery > .scene-studyverse-default,
+.shop-live-stage.universe:is([data-banner="default"],[data-banner="none"]) > .shop-live-hero .scene-studyverse-default,
+.universe .friend-showcase:is([data-banner="default"],[data-banner="none"]) > .friend-showcase-cover .scene-studyverse-default{
+ display:block!important;opacity:1!important;left:42%;background:#10102b;
+}
+.universe .scene-studyverse-default img{
+ display:block;width:100%;height:100%;object-fit:contain;object-position:center;
+}
+.universe.ux-shell:is([data-banner="default"],[data-banner="none"]) .dashboard-hero .planet-stage,
+.shop-live-stage.universe:is([data-banner="default"],[data-banner="none"]) > .shop-live-hero .shop-live-hero-icon{display:none!important}
+.universe.ux-shell:is([data-banner="default"],[data-banner="none"]) .dashboard-hero > .hero-copy{max-width:56%}
+.shop-live-stage.universe:is([data-banner="default"],[data-banner="none"]) > .shop-live-hero .scene-studyverse-default{left:52%}
+.universe .friend-showcase:is([data-banner="default"],[data-banner="none"]) > .friend-showcase-cover .scene-studyverse-default{left:0;opacity:.85!important}
+@media(min-width:701px){
+ .universe.ux-shell:is([data-banner="default"],[data-banner="none"]) .dashboard-hero .scene-studyverse-default{
+  mask-image:linear-gradient(90deg,transparent 0,#000 20%);
+ }
+}
+@media(max-width:700px){
+ .universe.ux-shell:is([data-banner="default"],[data-banner="none"]) .dashboard-view .dashboard-hero{
+  flex-direction:column;justify-content:center;gap:4px;
+ }
+ .universe.ux-shell:is([data-banner="default"],[data-banner="none"]) .dashboard-hero > .banner-scenery{
+  position:relative;inset:auto;order:-1;flex:0 0 auto;width:100%;height:clamp(60px,10dvh,90px);
+ }
+ .universe.ux-shell:is([data-banner="default"],[data-banner="none"]) .dashboard-hero > .banner-scenery > .scene-studyverse-default{left:0;border-radius:8px}
+ .universe.ux-shell:is([data-banner="default"],[data-banner="none"]) .dashboard-hero > .hero-copy{max-width:100%;width:100%}
+ /* The artwork already contains the headline; retain the semantic h1 for AT. */
+ .universe.ux-shell:is([data-banner="default"],[data-banner="none"]) .dashboard-hero h1{
+  position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;margin:0;
+ }
+ .universe.ux-shell:is([data-banner="default"],[data-banner="none"]) .dashboard-hero .hero-actions{justify-content:center}
+}

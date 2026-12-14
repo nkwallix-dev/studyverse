@@ -40,3 +40,8 @@ assert.equal(input.nickname,'Old User');
 const hero=fs.readFileSync('src/app/features/dashboard/dashboard-hero.component.html','utf8'),page=fs.readFileSync('src/app/features/dashboard/dashboard-page.component.html','utf8');
 assert(hero.includes('Deine Noten.')&&hero.includes('Dein Universum.')&&hero.includes('banner-scenery'));assert(!/dashboard-level|subject-card|loot-card|achievements-preview/.test(page));
 console.log('PASS: dashboard real trainer evidence, deterministic order, shared daily parity, active/retained/absent companion, news validity and hydration gating.');
+
+const defaultBanner=fs.readFileSync('public/cosmetics/banners/default.webp');
+assert.equal(defaultBanner.toString('ascii',0,4),'RIFF');assert.equal(defaultBanner.toString('ascii',8,12),'WEBP');
+assert.equal(require('node:crypto').createHash('sha1').update('blob '+defaultBanner.length+'\0').update(defaultBanner).digest('hex'),'34ccd6f39b072c9f00ffa64384a051dce6997add','Use the supplied StudyVerse artwork, not a recreated placeholder');
+assert(hero.includes('scene-studyverse-default')&&hero.includes('cosmetics/banners/default.webp'),'Dashboard loads the standard artwork');

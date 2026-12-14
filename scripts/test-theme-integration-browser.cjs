@@ -3,6 +3,35 @@ const assert=require('node:assert/strict'),path=require('node:path');
 const {TRAINERS}=require('../src/app/trainer-registry.ts');
 const examCount=TRAINERS.filter(t=>!!t.path&&Number.isInteger(t.lessonTotal)&&t.lessonTotal>0).length;
 module.exports=async function(browser,base,screenshots){
+
+ // The original brand banner must survive missing/default/none and yield to an equipped banner.
+ for(const width of [320,390,1366]){
+  const c=await browser.newContext({viewport:{width,height:width===320?568:850},reducedMotion:'reduce'}),p=await c.newPage();
+  try{
+   await p.addInitScript(()=>{localStorage.setItem('studyverse_import_prompt_seen_v1','1');if(!localStorage.getItem('studyverse_profile_v1'))localStorage.setItem('studyverse_profile_v1',JSON.stringify({xp:0,tokens:0,nickname:'Banner Test',inventory:['banner_gold'],shopDropMigrationV1:true,rewardSeen:{},rewardQueue:[],equipped:{theme:'base',frame:'none'}}));});
+   await p.goto(base,{waitUntil:'load'});
+   const art=p.locator('.dashboard-hero .scene-studyverse-default img');
+   const verify=async()=>{
+    await art.waitFor({state:'visible'});
+    assert(await art.evaluate(async img=>{await img.decode();const r=img.getBoundingClientRect();return img.naturalWidth===1800&&img.naturalHeight===677&&r.width>0&&r.height>0;}),'Original banner must render at '+width);
+    assert.equal(await p.locator('.dashboard-hero .planet-stage:visible').count(),0);
+    assert(await p.locator('.dashboard-hero .hero-actions button').last().isVisible(),'Learning CTA stays available');
+    assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),'Default banner does not widen viewport');
+   };
+   await verify();
+   for(const banner of ['gold','none','default']){
+    await p.evaluate(banner=>{const profile=JSON.parse(localStorage.getItem('studyverse_profile_v1'));profile.equipped.banner=banner;localStorage.setItem('studyverse_profile_v1',JSON.stringify(profile));},banner);
+    await p.reload({waitUntil:'load'});
+    await p.locator('.ux-shell[data-banner="'+banner+'"]').waitFor();
+    if(banner==='gold'){
+     await p.locator('.dashboard-hero .scene-gold').waitFor({state:'visible'});
+     assert.equal(await art.isVisible(),false,'Equipped gold banner takes priority');
+    }else await verify();
+   }
+   await p.screenshot({path:path.join(screenshots,'studyverse-default-banner-'+width+'.png')});
+  }finally{await c.close();}
+ }
+ console.log('PASS StudyVerse original standard banner, missing/none/default, equipped priority and viewport');
  // Real routes with all saved cosmetic slots independent of the selected theme.
  const trainers=[
   ['Chemverse 1','nawi/test-01/','nawi','[data-nav="academy"]'],
