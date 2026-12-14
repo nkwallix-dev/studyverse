@@ -5,7 +5,7 @@
     "expires": "2027-01-14",
     "title": "Neue Lernwelt: BWMVerse",
     "body": "Der 2. BWM-Test ist verfügbar.",
-    "route": "/learning/bwm",
+    "route": "/learning",
     "changes": [
       "Vorauszahlungen und Rückstände in 10 Lektionen.",
       "22 offene Theoriefragen, vier Buchbeispiele und Bosskampf."
