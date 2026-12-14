@@ -121,3 +121,25 @@ html,body{overflow:hidden;height:100%}.app{height:100dvh;overflow:hidden}.worksp
 #main .bwm-question-row>span:first-child{text-align:left}
 #main .bwm-question-row.active{border-color:var(--accent);color:var(--accent)}
 .bwm-question-check{color:var(--mint);text-align:center}
+
+/* Academy uses a BWM panel, not the inherited Webverse academy-examples grid.
+   Keep the same bounded flex chain at every viewport, including landscape phones. */
+#main[data-page="academy"] .page-body,#main[data-page="cheat"] .page-body{display:flex;flex-direction:column;flex:1 1 0;min-height:0;overflow:hidden}
+#main .page-body>.bwm-panel,#main .page-body>.bwm-split{flex:1 1 0;min-height:0;min-width:0;max-width:100%;-webkit-overflow-scrolling:touch}
+#main .bwm-panel{overflow-y:auto;overflow-x:hidden;touch-action:pan-y}
+#main .bwm-panel>.grid{align-content:start;grid-auto-rows:max-content;min-width:0}
+#main .page-head,#main .page-head>.bwm-tabs{flex-shrink:0}
+@media(max-width:850px){
+ #main .bwm-split{overflow-y:auto;overflow-x:hidden;touch-action:pan-y}
+ #main .bwm-split>.card{overflow:visible}
+ #main .bwm-check{position:static}
+}
+@media(max-height:500px){
+ .topbar{height:44px;min-height:44px;flex-basis:44px}
+ #main{padding-top:5px;padding-bottom:5px}
+ .page-title h1{font-size:23px;margin:2px 0}
+ .page-title p{margin:2px 0 5px}
+ .page-title .eyebrow{margin-bottom:0}
+ .bwm-tabs{margin-bottom:5px}
+ footer{padding-block:3px;min-height:0}
+}

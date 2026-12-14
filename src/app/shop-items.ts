@@ -25,6 +25,7 @@ export function itemPrice(item:UnpricedItem):number {
   return price[item.group]||300;
 }
 export const SHOP_DROPS:ShopDrop[]=[
+  {id:'bwm-test-02',icon:'📊',title:'BWMVerse · 2. Test',subtitle:'BWM · Rechnungsabgrenzung',description:'Cosmetics für kleine Bilanzprofis.',status:'live'},
   {id:'nscs-smue-02',icon:'⌘',title:'NetVerse · 2. SMÜ',subtitle:'NSCS · E-Mail & VPN',description:'Cosmetics für Netzwerkprofis.',status:'live'},
   {id:'wmc-pa-01',icon:'🌐',title:'Webverse · 1. PA',subtitle:'WMC · Angular',description:'Cosmetics für Signals, Code und die praktische Arbeit.',status:'live'},
   {id:'global',icon:'🌐',title:'STUDYVERSE Essentials',subtitle:'Profil-Level',description:'Globale Cosmetics, freigeschaltet durch dein Profil-Level.',status:'live'},
@@ -35,6 +36,9 @@ export const SHOP_DROPS:ShopDrop[]=[
   {id:'maths-sa-01',icon:'∫',title:'MathsVerse · 1. SA',subtitle:'AM · Ableitungen & Integrale',description:'MathsVerse-Cosmetics mit Mathematik statt Galaxy: grüne Designs und händische Aufgaben.',status:'live'}
 ];
 export const SHOP_ITEMS:ShopItem[]=([
+{id:'bwm_mouse',kind:'avatar',icon:'🐭',name:'Bilanzmaus',desc:'Eine kleine Buchhaltungsmaus mit runder Brille, goldenem Schal und Rechnungsbuch.',group:'avatar',drop:'bwm-test-02',requirement:{metric:'academy',value:2}},
+{id:'bwm_balance_banner',kind:'banner',icon:'📊',name:'Goldene Bilanz',desc:'Ein gemütliches Rechnungswesen-Studio in Smaragdgrün und Gold.',group:'banner',equip:'bwm_balance',drop:'bwm-test-02',requirement:{metric:'academy',value:10}},
+{id:'bwm_head_title',kind:'title',icon:'♛',name:'Abteilungsvorständin',desc:'100 % im BWMVerse-Bosskampf. Die Abteilung gehört dir.',group:'title',drop:'bwm-test-02',requirement:{metric:'boss',value:100}},
 {id:'net_professor',kind:'avatar',icon:'🦊',name:'Professor Fuxreiter',desc:'Der Professor reitet auf einem Fuchs. Belohnung für 100 % im Bosskampf.',group:'avatar',drop:'nscs-smue-02',requirement:{metric:'boss',value:100}},
 {id:'net_theme',kind:'theme',icon:'⌘',name:'Cyber Grid',desc:'Petrol, Stahlblau und Cyan für leuchtende Datenlinien.',group:'theme',bg:'linear-gradient(135deg,#10262D,#20464F 65%,#55DFE5)',drop:'nscs-smue-02',requirement:{metric:'academy',value:5}},
 {id:'net_packet_frame',kind:'frame',icon:'▦',name:'Datenpaket-Rahmen',desc:'Cyanfarbene technische Ecken und Datenlinien.',group:'frame',equip:'net_packet_frame',drop:'nscs-smue-02',requirement:{metric:'draw',value:3}},

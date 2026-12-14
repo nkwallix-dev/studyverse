@@ -1500,7 +1500,7 @@ export class App implements OnInit,OnDestroy {
  kennyAvatarSkin(value:string):ReturnType<typeof kennyAvatarSkin>{return kennyAvatarSkin(value);}
  kennyAvatarForSkin(id:string|undefined){return kennyAvatarForSkin(id);}
 
- avatarEquipValue(item:ShopItem):string{return item.group==='avatar'?(kennyAvatarSkin(item.id)||item.id==='maths_avatar_pi'||item.id==='maths_owl'||item.id==='web_avatar_bug'?item.id:item.icon):(item.equip||item.id);}
+ avatarEquipValue(item:ShopItem):string{return item.group==='avatar'?(kennyAvatarSkin(item.id)||item.id==='maths_avatar_pi'||item.id==='maths_owl'||item.id==='web_avatar_bug'||item.id==='bwm_mouse'?item.id:item.icon):(item.equip||item.id);}
  go(page:View){this.navigate(VIEW_PATH[page]);}
  choose(id:string){if(!this.subjectHasTrainer(id))return;this.navigate('/learning/'+encodeURIComponent(id));}
  startImport(){if(this.rejectUnsafeBackupRestore())return;this.intro=false;this.importOpen=true;write(INTRO,'1');}

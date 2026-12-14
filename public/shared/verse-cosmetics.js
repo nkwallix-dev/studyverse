@@ -14,6 +14,7 @@ const AVATAR_ROOT = new URL('../cosmetics/avatars/', document.currentScript.src)
 const AVATAR_FILES = new Map(Object.entries({
   default: 'default_avatar.png',
   net_professor: 'net_professor_fuxreiter.png',
+  bwm_mouse: 'bwm_balance_mouse.svg',
   web_avatar_bug: 'web_debug_bug.svg',
   maths_avatar_pi: 'maths_pi_fox.svg',
   maths_owl: 'maths_euler_owl.svg',
@@ -39,7 +40,7 @@ const AVATAR_FILES = new Map(Object.entries({
 }));
 // Fixed world branding; the account avatar belongs in the profile/topbar only.
 const WORLD_BRANDS={
- nawi:'chem_flask',dsai:'dsai_bot',pos:'sharp_sheep',maths:'maths_avatar_pi',wmc:'web_avatar_bug',nscs:'net_professor'
+ nawi:'chem_flask',dsai:'dsai_bot',pos:'sharp_sheep',maths:'maths_avatar_pi',wmc:'web_avatar_bug',nscs:'net_professor',bwm:'bwm_mouse'
 };
 const worldPath=new URL('../',document.currentScript.src).pathname;
 const world=location.pathname.startsWith(worldPath)?location.pathname.slice(worldPath.length).split('/')[0]:'';

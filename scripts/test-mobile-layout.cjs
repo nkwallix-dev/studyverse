@@ -196,6 +196,18 @@ async function main(){
    const layout=await p.evaluate(()=>{const main=document.querySelector('#main'),body=main.querySelector('.page-body'),split=body.querySelector('.bwm-split'),cards=[...split.querySelectorAll(':scope > .card')];return {main:getComputedStyle(main).overflowY,body:getComputedStyle(body).overflowY,root:document.documentElement.scrollHeight<=innerHeight+1,panels:cards.length,innerScroll:[split,...cards].some(el=>getComputedStyle(el).overflowY==='auto'&&el.scrollHeight>el.clientHeight)}});
    assert(layout.main==='hidden'&&layout.body==='hidden'&&layout.root&&layout.panels===2&&layout.innerScroll,'BWMVerse must scroll only inner panels: '+JSON.stringify(layout));
    await p.screenshot({path:path.join(screenshots,'bwmverse-practice-'+width+'.png')});
+   if(width<=850){
+    if(width<=640)await p.locator('#menu').click();
+    await p.locator('[data-nav="academy"]').click();
+    for(const group of ['Vorauszahlungen','Rückstände']){
+     await p.getByRole('button',{name:group,exact:true}).click();
+     const scroll=await p.locator('.bwm-panel').evaluate(el=>{el.scrollTop=el.scrollHeight;return {height:el.clientHeight,overflow:getComputedStyle(el).overflowY,top:el.scrollTop,full:el.scrollHeight,root:document.documentElement.scrollHeight<=innerHeight+1}});
+     assert(scroll.height>0&&scroll.overflow==='auto'&&scroll.full>scroll.height&&scroll.top>0&&scroll.root,'BWM academy must scroll to last lesson: '+JSON.stringify(scroll));
+     await p.locator('.bwm-panel [data-action="learn"]').last().click();
+     assert((await p.locator('.bwm-panel [data-action="learn"]').last().textContent()).includes('Abgeschlossen'));
+    }
+    await check(p,'BWMVerse academy '+width);
+   }
    if(width<=640)await p.locator('#menu').click();
    await p.locator('[data-nav="questions"]').click();
    for(const group of ['Vorauszahlungen','Rückstände']){
