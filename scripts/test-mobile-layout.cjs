@@ -353,7 +353,9 @@ async function main(){
      await page.locator('.achievement-sort summary').click();
      await page.getByLabel('Achievements sortieren').selectOption('title');
      await page.locator('.achievement-sort summary').click();
-     const gallery=await page.locator('.achievement-card').first().evaluate(card=>{
+     await page.locator('.achievement-card:visible').first().waitFor();
+     const gallery=await page.evaluate(()=>{
+      const card=[...document.querySelectorAll('.achievement-card')].find(el=>el.getBoundingClientRect().height>0);
       const icon=card.querySelector('.achievement-symbol'),title=card.querySelector('h3');
       return {height:card.getBoundingClientRect().height,icon:icon.getBoundingClientRect().width,font:parseFloat(getComputedStyle(title).fontSize),cols:getComputedStyle(card.parentElement).gridTemplateColumns.split(' ').length,overflow:card.scrollWidth>card.clientWidth+2};
      });
@@ -521,7 +523,8 @@ async function main(){
    await p.goto(base+'#profile/achievements');
    await p.waitForURL('**/#/profile/achievements');await p.locator('.achievement-results').waitFor();
    if((await p.evaluate(()=>innerWidth))>=1001){
-    const gallery=await p.locator('.achievement-card').first().evaluate(card=>({height:card.getBoundingClientRect().height,icon:card.querySelector('.achievement-symbol').getBoundingClientRect().width,font:parseFloat(getComputedStyle(card.querySelector('h3')).fontSize),cols:getComputedStyle(card.parentElement).gridTemplateColumns.split(' ').length}));
+    await p.locator('.achievement-card:visible').first().waitFor();
+    const gallery=await p.evaluate(()=>{const card=[...document.querySelectorAll('.achievement-card')].find(el=>el.getBoundingClientRect().height>0);return ({height:card.getBoundingClientRect().height,icon:card.querySelector('.achievement-symbol').getBoundingClientRect().width,font:parseFloat(getComputedStyle(card.querySelector('h3')).fontSize),cols:getComputedStyle(card.parentElement).gridTemplateColumns.split(' ').length});});
     assert(gallery.height>=140&&gallery.icon>=90&&gallery.font>=20&&gallery.cols===2,'Desktop achievements should have large icons and two readable columns: '+JSON.stringify(gallery));
    }
    await p.goto(base+'#/learning/unknown');
