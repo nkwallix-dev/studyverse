@@ -195,6 +195,13 @@ async function main(){
    await p.locator('[data-nav="academy"]').click();
    await check(p,'NetVerse academy '+width);
    await p.screenshot({path:path.join(screenshots,'netverse-academy-'+width+'.png')});
+   await p.goto(base+'bwm/test-02/',{waitUntil:'load'});
+   if(width<=640)await p.locator('#menu').click();
+   await p.locator('[data-nav="practice"]').click();
+   await check(p,'BWMVerse practice '+width);
+   const layout=await p.evaluate(()=>{const main=document.querySelector('#main'),body=main.querySelector('.page-body'),split=body.querySelector('.bwm-split'),cards=[...split.querySelectorAll(':scope > .card')];return {main:getComputedStyle(main).overflowY,body:getComputedStyle(body).overflowY,root:document.documentElement.scrollHeight<=innerHeight+1,panels:cards.length,innerScroll:[split,...cards].some(el=>getComputedStyle(el).overflowY==='auto'&&el.scrollHeight>el.clientHeight)}});
+   assert(layout.main==='hidden'&&layout.body==='hidden'&&layout.root&&layout.panels===2&&layout.innerScroll,'BWMVerse must scroll only inner panels: '+JSON.stringify(layout));
+   await p.screenshot({path:path.join(screenshots,'bwmverse-practice-'+width+'.png')});
    await context.close();
   }
   // New Chemverse: test the actual final-question, shared daily and free-title flow.
