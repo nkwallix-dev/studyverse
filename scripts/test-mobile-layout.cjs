@@ -202,7 +202,8 @@ async function main(){
     for(const group of ['Vorauszahlungen','Rückstände']){
      await p.getByRole('button',{name:group,exact:true}).click();
      const scroll=await p.locator('.bwm-panel').evaluate(el=>{el.scrollTop=el.scrollHeight;return {height:el.clientHeight,overflow:getComputedStyle(el).overflowY,top:el.scrollTop,full:el.scrollHeight,root:document.documentElement.scrollHeight<=innerHeight+1}});
-     assert(scroll.height>0&&scroll.overflow==='auto'&&scroll.full>scroll.height&&scroll.top>0&&scroll.root,'BWM academy must scroll to last lesson: '+JSON.stringify(scroll));
+     assert(scroll.height>0&&scroll.overflow==='auto'&&scroll.root&&(scroll.full<=scroll.height+1||scroll.top>0),'BWM academy must scroll when lessons exceed panel: '+JSON.stringify(scroll));
+     if(width<=390)assert(scroll.full>scroll.height&&scroll.top>0,'Phone lessons must have a usable scroll range');
      await p.locator('.bwm-panel [data-action="learn"]').last().click();
      assert((await p.locator('.bwm-panel [data-action="learn"]').last().textContent()).includes('Abgeschlossen'));
     }
@@ -216,6 +217,13 @@ async function main(){
     assert(geometry.length>0&&geometry.every(g=>g.width===geometry[0].width&&g.height===geometry[0].height&&g.align==='left'&&g.scroll<=g.client+2),'BWM question tiles must be equal, left-aligned and readable '+JSON.stringify(geometry));
    }
    await check(p,'BWMVerse questions '+width);
+   if(width===768){
+    await p.setViewportSize({width:834,height:375});
+    await p.locator('[data-nav="academy"]').click();
+    const landscape=await p.locator('.bwm-panel').evaluate(el=>{el.scrollTop=el.scrollHeight;return {height:el.clientHeight,top:el.scrollTop,root:document.documentElement.scrollHeight<=innerHeight+1}});
+    assert(landscape.height>30&&landscape.top>0&&landscape.root,'Landscape BWM lessons must scroll: '+JSON.stringify(landscape));
+    await p.locator('.bwm-panel [data-action="learn"]').last().click();
+   }
    await context.close();
   }
   // New Chemverse: test the actual final-question, shared daily and free-title flow.
