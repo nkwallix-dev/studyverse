@@ -1,4 +1,4 @@
-/* Sharpverse · 1. PA — source-grounded interactive C#/threading trainer.
+/* SharpVerse · 1. PA — source-grounded interactive C#/threading trainer.
  * Save keys and reward fields intentionally match the Studyverse trainer bridge.
  * All snippets are learning examples, not an in-browser C# compiler. */
 (function(){
@@ -39,7 +39,7 @@ const money=n=>Number(n||0).toLocaleString('de-AT');
 const percent=(a,b)=>b?Math.round(a*100/b):0;
 const choice=(text,action,cls)=>'<button type="button" class="'+(cls||'btn')+'" data-action="'+h(action)+'">'+h(text)+'</button>';
 function save(){
- try{localStorage.setItem(KEY,JSON.stringify(s));}catch(e){console.warn('Sharpverse save:',e);}
+ try{localStorage.setItem(KEY,JSON.stringify(s));}catch(e){console.warn('SharpVerse save:',e);}
  if(typeof window.studyverseCloudTouch==='function')window.studyverseCloudTouch();
 }
 function reward(key,xp,tt){
@@ -73,7 +73,7 @@ function show(next,detail){
  render();(window.studyverseScrollTo || window.scrollTo).call(window,0,0);
 }
 
-// Same progress-first completion pattern as DSAIVERSE and Chemverse.
+// Same progress-first completion pattern as DSAIVERSE and ChemVerse.
 function sharpPending(mode){
  if(mode==='academy')return D.lessons.filter(x=>!s.courseDone[x.id]);
  if(mode==='writing')return WRITING.filter(x=>!s.writingDone[x.id]);
@@ -180,11 +180,11 @@ function endgameLink(name,label,icon){
  return '<button type="button" class="verse-endgame-button'+(view===name?' active':'')+'" data-action="view:'+name+'"><span class="verse-endgame-icon" aria-hidden="true">'+icon+'</span><span class="verse-endgame-label">'+h(label)+'</span></button>';
 }
 function header(){
- return '<header class="topbar"><button type="button" class="mobile-menu" data-action="menu">☰</button><div class="breadcrumbs">✦ SHARPVERSE <span>/</span> <b>1. PA</b></div>'+
+ return '<header class="topbar"><button type="button" class="mobile-menu" data-action="menu">☰</button><div class="breadcrumbs">✦ SharpVerse <span>/</span> <b>1. PA</b></div>'+
  '<div class="top-info"><a class="studyverse-back" href="../../#/learning/pos" title="Zur Lernwelt"><span>↩</span><span>STUDYVERSE</span></a><a class="profile-link" href="../../#profile"><span class="avatar">🐑</span> Mein Profil</a></div></header>';
 }
 function sidebar(){
- return '<aside class="sidebar'+(menuOpen?' open':'')+'"><a class="brand" href="../../#/learning/pos"><span class="logo">♯</span><span><b>Sharpverse</b><small>1. PA · C# &amp; THREADING</small></span></a>'+
+ return '<aside class="sidebar'+(menuOpen?' open':'')+'"><a class="brand" href="../../#/learning/pos"><span class="logo">♯</span><span><b>SharpVerse</b><small>1. PA · C# &amp; THREADING</small></span></a>'+
  '<p class="nav-title">DEIN PROGRAMMIER-UNIVERSUM</p>'+navLink('home','Kommandozentrale','◈')+
  '<p class="nav-title">LERNEN</p>'+navLink('academy','Lernakademie','📘')+navLink('vs','Visual Studio Crashkurs','🖥️')+navLink('lab','Threading-Labor','⚡')+navLink('bridgeguide','Brückenbeispiel','🌉')+navLink('scaling','GUI skalieren','📐')+
  '<p class="nav-title">ANWENDEN</p>'+navLink('code','Code-Detective','🧩')+navLink('writing','Code-Schreibtrainer','✍️')+navLink('transfer','PA-Transferaufgaben','🧠')+navLink('extras','Extra Extensions','🔥')+
@@ -325,7 +325,7 @@ function render(){
   case 'boss':page=bossPage();break;
   default:page=home();
  }
- document.getElementById('app').innerHTML=sidebar()+'<div class="workspace">'+header()+'<main id="main" aria-live="polite">'+page+'</main><footer>♯ Sharpverse · 1. PA · C# · Multithreading · WPF <span>Eigene Lernhilfe auf Basis eurer Unterrichtsangaben · Kein C#-Compiler</span></footer></div>';
+ document.getElementById('app').innerHTML=sidebar()+'<div class="workspace">'+header()+'<main id="main" aria-live="polite">'+page+'</main><footer>♯ SharpVerse · 1. PA · C# · Multithreading · WPF <span>Eigene Lernhilfe auf Basis eurer Unterrichtsangaben · Kein C#-Compiler</span></footer></div>';
 }
 document.addEventListener('click',function(e){
  const el=e.target.closest('[data-action]');if(!el)return;

@@ -1,20 +1,20 @@
-// Sharpverse runtime, academic coverage, save, achievements and 100% PA boss regression tests.
+// SharpVerse runtime, academic coverage, save, achievements and 100% PA boss regression tests.
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
 const dataJS=fs.readFileSync('public/pos/pa-01/data.js','utf8');
 const appJS=fs.readFileSync('public/pos/pa-01/app.js','utf8');
 const css=fs.readFileSync('public/pos/pa-01/style.css','utf8');
 const html=fs.readFileSync('public/pos/pa-01/index.html','utf8');
 new Function(dataJS);new Function(appJS);
-assert(html.includes('src="app.js"')&&html.includes('src="../../shared/cloud-progress.js"'),'Sharpverse must load the trainer and shared cloud sync');
-assert(css.includes('@media(max-width:520px)')&&css.includes('.writing-layout'),'Sharpverse needs responsive screens and a real writing trainer');
-assert(!appJS.includes('class="token"'),'Sharpverse top header should no longer display a Token balance');
-assert(appJS.includes('s.coins+=tt'),'Token rewards must still accumulate in the Sharpverse save');
+assert(html.includes('src="app.js"')&&html.includes('src="../../shared/cloud-progress.js"'),'SharpVerse must load the trainer and shared cloud sync');
+assert(css.includes('@media(max-width:520px)')&&css.includes('.writing-layout'),'SharpVerse needs responsive screens and a real writing trainer');
+assert(!appJS.includes('class="token"'),'SharpVerse top header should no longer display a Token balance');
+assert(appJS.includes('s.coins+=tt'),'Token rewards must still accumulate in the SharpVerse save');
 assert(appJS.includes('class="studyverse-back"')&&appJS.includes('class="profile-link"'),
- 'Sharpverse keeps Studyverse back and profile navigation after removing the Token pill');
+ 'SharpVerse keeps Studyverse back and profile navigation after removing the Token pill');
 const w={};
 vm.runInNewContext(dataJS,{window:w});
 const D=w.SHARPVERSE_DATA;
-assert.equal(D.name,'Sharpverse');
+assert.equal(D.name,'SharpVerse');
 assert.equal(D.exam,'1. PA');
 assert.equal(D.lessons.length,20);
 assert.equal(D.challenges.length,44);
@@ -37,8 +37,8 @@ assert(D.challenges.some(q=>q.source.includes('Kreuzung EXTRA')),'Must cover int
 const shop=fs.readFileSync('src/app/shop-items.ts','utf8');
 const registry=fs.readFileSync('src/app/trainer-registry.ts','utf8');
 const cloud=fs.readFileSync('public/shared/cloud-progress.js','utf8');
-assert(registry.includes("id:'pos-pa-01'")&&registry.includes("saveKey:'sharpverse_pa01_v1'"),'Sharpverse registered as the third trainer');
-assert(cloud.includes("'pos-pa-01':'sharpverse_pa01_v1'"),'Cloud sync includes Sharpverse');
+assert(registry.includes("id:'pos-pa-01'")&&registry.includes("saveKey:'sharpverse_pa01_v1'"),'SharpVerse registered as the third trainer');
+assert(cloud.includes("'pos-pa-01':'sharpverse_pa01_v1'"),'Cloud sync includes SharpVerse');
 assert(shop.includes("name:'Professor Spermann'")&&shop.includes("requirement:{metric:'boss',value:100}"),'Boss prestige requires 100%');
 assert(shop.includes("name:'Pink Paradise'")&&shop.includes("name:'Solitaire Cascade'"),'Both requested banners in the shop');
 assert(shop.includes("name:'Velvet Voltage'")&&shop.includes("name:'Scharfes Schaf'"),'Font and sheep avatar present');
@@ -121,5 +121,5 @@ for(let run=0;run<4;run++){
  assert.equal(state().bestBoss,100,'Correct displayed answers must give perfect 12/12 Boss');
  assert(elements.app.innerHTML.includes('Professor Spermann'),'Perfect result should announce title unlock');
 }
-assert(cloudTouches>=3,'Sharpverse must request shared account cloud sync after progress updates');
+assert(cloudTouches>=3,'SharpVerse must request shared account cloud sync after progress updates');
 console.log('SHARPVERSE PASS: 20 lessons, 44 grounded questions, clearer ThreadPool exercise, balanced/shuffled boss answers, C# writing, threading labs, cloud saves and perfect Boss.');
