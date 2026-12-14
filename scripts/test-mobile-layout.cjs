@@ -353,6 +353,11 @@ async function main(){
      await page.locator('.achievement-sort summary').click();
      await page.getByLabel('Achievements sortieren').selectOption('title');
      await page.locator('.achievement-sort summary').click();
+     const gallery=await page.locator('.achievement-card').first().evaluate(card=>{
+      const icon=card.querySelector('.achievement-symbol'),title=card.querySelector('h3');
+      return {height:card.getBoundingClientRect().height,icon:icon.getBoundingClientRect().width,font:parseFloat(getComputedStyle(title).fontSize),cols:getComputedStyle(card.parentElement).gridTemplateColumns.split(' ').length,overflow:card.scrollWidth>card.clientWidth+2};
+     });
+     assert(gallery.height>=110&&gallery.icon>=64&&gallery.font>=17&&gallery.cols===1&&!gallery.overflow,'Readable full-width achievement cards on mobile: '+JSON.stringify(gallery));
      const details=page.locator('.achievement-details summary').first();
      await details.click();
      assert(await page.locator('.achievement-details[open]').first().isVisible());
@@ -515,6 +520,10 @@ async function main(){
    await p.goForward();await p.waitForURL('**/#/locker');await p.locator('.locker-grid').waitFor();
    await p.goto(base+'#profile/achievements');
    await p.waitForURL('**/#/profile/achievements');await p.locator('.achievement-results').waitFor();
+   if((await p.evaluate(()=>innerWidth))>=1001){
+    const gallery=await p.locator('.achievement-card').first().evaluate(card=>({height:card.getBoundingClientRect().height,icon:card.querySelector('.achievement-symbol').getBoundingClientRect().width,font:parseFloat(getComputedStyle(card.querySelector('h3')).fontSize),cols:getComputedStyle(card.parentElement).gridTemplateColumns.split(' ').length}));
+    assert(gallery.height>=140&&gallery.icon>=90&&gallery.font>=20&&gallery.cols===2,'Desktop achievements should have large icons and two readable columns: '+JSON.stringify(gallery));
+   }
    await p.goto(base+'#/learning/unknown');
    await p.waitForURL('**/#/learning');await p.locator('.all-subjects').waitFor();
    await p.goto(base+'#/companions/unknown/skins');
