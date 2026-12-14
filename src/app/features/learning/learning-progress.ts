@@ -21,9 +21,12 @@ function courseSummary(trainer:TrainerDef,done:number):CourseSummary {
  done=Math.max(0,Math.min(total,Math.floor(done)));
  return {id:trainer.id,done,total,percent:done===total?100:Math.min(99,Math.round(100*done/total))};
 }
+export function courseProgress(trainer:TrainerDef,snapshot:unknown):CourseSummary{
+ return courseSummary(trainer,count(object(snapshot)['courseDone']));
+}
 export function collectCourseProgress(trainers:readonly TrainerDef[],snapshot:(t:TrainerDef)=>unknown):CourseSummary[]{
  return trainers.filter(t=>!!t.path&&Number.isInteger(t.lessonTotal)&&t.lessonTotal>0)
-  .map(t=>courseSummary(t,count(object(snapshot(t))['courseDone'])));
+  .map(t=>courseProgress(t,snapshot(t)));
 }
 export function showcaseCourses(trainers:readonly TrainerDef[],published:readonly CourseSummary[],completedOnly:boolean):ShowcaseCourse[]{
  const byId=new Map(published.map(c=>[c.id,c]));

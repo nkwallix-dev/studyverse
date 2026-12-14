@@ -42,6 +42,8 @@ const catalog=require('../public/shared/patch-notes.json');
 assert.equal(new Set(catalog.map(p=>p.id)).size,catalog.length);
 assert.equal(n.publishedPatches(catalog,'2026-12-07').length,0);
 assert.equal(n.publishedPatches(catalog,'2027-02-01').length,catalog.length);
+assert.equal(n.publishedPatches(catalog,'2026-12-14')[0].id,'2026-12-14-bwmverse');
+assert(catalog.every(p=>!/^patch notes/i.test(p.title)));
 const patches=n.patchEvents(catalog,[],'2026-12-11');assert.equal(patches.length,3);assert(patches.every(e=>!e.read));
 const marked=n.mark(n.merge(first,patches),patches[0].id);assert(n.patchEvents(catalog,marked,'2026-12-11')[0].read);assert.equal(n.patchEvents(catalog,marked,'2026-12-11')[1].read,false);assert.equal(n.merge(marked,patches).find(e=>e.id===patches[0].id).read,true);
 const rules=fs.readFileSync('firestore.rules','utf8');assert(rules.includes('request.auth.uid == userId'));

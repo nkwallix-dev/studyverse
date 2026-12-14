@@ -56,3 +56,9 @@
 @media(min-width:1001px){.learning-directory{overflow:hidden}.learning-directory>.all-subjects{flex:1 1 0;min-height:0;overflow:auto}.learning-directory>:not(.all-subjects){flex-shrink:0}}
 @media(max-width:1250px){.learning-page .all-subjects{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:700px){.learning-page .filterbar input{flex:1 1 100%;min-width:0;width:100%}.learning-page .filterbar .btn{width:100%}.learning-page .page-title{font-size:clamp(24px,6.5vw,32px)}.learning-page .world-subject{font-size:9px}.learning-page .learning-package-details{font-size:10px}}
+
+/* Same progress track and percentage calculation as public player cards. */
+.learning-page .learning-package-progress{display:grid;gap:4px;max-width:100%;margin:7px 0 9px;min-width:0}
+.learning-page .learning-package-progress-label{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums}
+.learning-page .learning-package-progress-label strong{color:var(--accent2,var(--accent));white-space:nowrap}
+.learning-page .learning-package-progress .friend-showcase-track{margin:0;width:100%;height:8px}

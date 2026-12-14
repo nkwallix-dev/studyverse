@@ -202,6 +202,14 @@ async function main(){
    const layout=await p.evaluate(()=>{const main=document.querySelector('#main'),body=main.querySelector('.page-body'),split=body.querySelector('.bwm-split'),cards=[...split.querySelectorAll(':scope > .card')];return {main:getComputedStyle(main).overflowY,body:getComputedStyle(body).overflowY,root:document.documentElement.scrollHeight<=innerHeight+1,panels:cards.length,innerScroll:[split,...cards].some(el=>getComputedStyle(el).overflowY==='auto'&&el.scrollHeight>el.clientHeight)}});
    assert(layout.main==='hidden'&&layout.body==='hidden'&&layout.root&&layout.panels===2&&layout.innerScroll,'BWMVerse must scroll only inner panels: '+JSON.stringify(layout));
    await p.screenshot({path:path.join(screenshots,'bwmverse-practice-'+width+'.png')});
+   if(width<=640)await p.locator('#menu').click();
+   await p.locator('[data-nav="questions"]').click();
+   for(const group of ['Vorauszahlungen','Rückstände']){
+    await p.getByRole('button',{name:group,exact:true}).click();
+    const geometry=await p.locator('.bwm-question-row').evaluateAll(nodes=>nodes.map(el=>({width:el.offsetWidth,height:el.offsetHeight,align:getComputedStyle(el).textAlign,scroll:el.scrollHeight,client:el.clientHeight})));
+    assert(geometry.length>0&&geometry.every(g=>g.width===geometry[0].width&&g.height===geometry[0].height&&g.align==='left'&&g.scroll<=g.client+2),'BWM question tiles must be equal, left-aligned and readable '+JSON.stringify(geometry));
+   }
+   await check(p,'BWMVerse questions '+width);
    await context.close();
   }
   // New Chemverse: test the actual final-question, shared daily and free-title flow.
@@ -2052,6 +2060,7 @@ async function main(){
     assert(metrics.height>50&&metrics.bottom<=metrics.viewport+1&&metrics.outer<=metrics.viewport+1&&metrics.overflow==='auto'&&metrics.header<115&&metrics.scrollWidth<=metrics.vw+1,label+' must use a compact header and internal scrolling: '+JSON.stringify(metrics));
     assert(metrics.iconGap>=5&&metrics.iconWidth<=50&&metrics.iconInside,label+' heading icon must not overlap its text: '+JSON.stringify(metrics));
     assert(await list.locator('.test-row').count()>0);
+     assert.equal(await list.locator('.learning-package-progress [role="progressbar"]').count(),await list.locator('.test-row').count(),'Every registered exam has a progress bar');
     if(label.includes('Chemie')){
      assert.equal(await list.locator('.test-row').count(),2);
      await list.evaluate(el=>{el.scrollTop=el.scrollHeight;window.scrollTo(0,1000)});

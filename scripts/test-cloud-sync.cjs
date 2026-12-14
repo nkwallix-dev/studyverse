@@ -68,6 +68,18 @@ async function exercise(expired){
   const before=JSON.parse(JSON.stringify(remote));
   await browser.window.studyverseCloudNoticeSync(true);
   assert.deepEqual(remote,{...before,profile:{...before.profile,notifications:[{...event,read:true}]}},'Standalone read update preserves remote economy and trainer data');
+  // Old unowned cache may hydrate, but its unknown-account notices cannot upload.
+  set('studyverse_profile_v1',{...profile,notifications:[{...event,id:'unowned'}]});
+  const hydrated=await browser.window.studyverseCloudNoticeSync(true);
+  assert(hydrated.some(e=>e.id===event.id&&e.read));assert(!hydrated.some(e=>e.id==='unowned'));
+  assert(!remote.profile.notifications.some(e=>e.id==='unowned'));
+  // Reopening retries a previously local-only receipt; a fresh device reads the same state.
+  const patch=model.add([],{...event,id:'patch:2026-12-14-bwmverse',title:'Neue Lernwelt'})[0];
+  set('studyverse_profile_v1',{...local,notificationOwner:'firebase-user-123',notifications:model.mark([patch],patch.id)});
+  await browser.window.studyverseCloudNoticeSync(true);
+  set('studyverse_profile_v1',{...profile,notificationOwner:'firebase-user-123',notifications:[]});
+  assert((await browser.window.studyverseCloudNoticeSync()).some(e=>e.id===patch.id&&e.read));
+  assert.equal(remote.profile.tokens,987);
   set('studyverse_profile_v1',{...local,notificationOwner:'other-user',notifications:[{...event,id:'foreign'}]});
   await assert.rejects(()=>browser.window.studyverseCloudNoticeSync(true),/Konto nicht abgeglichen/);
   assert(!remote.profile.notifications.some(e=>e.id==='foreign'));

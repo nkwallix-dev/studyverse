@@ -29,9 +29,10 @@ const season=seasons.SEASONS[0],card={definition:COMPANIONS[0],level:5,maxLevel:
 assert.equal(m.dashboardEvent(season,[card],season.start).progress,'Level 5 / 5');
 assert.equal(m.dashboardEvent(season,[card],season.end),null);assert.equal(m.dashboardEvent(season,[card],season.start-1),null);
 assert.equal(m.dashboardMissions([],result).length,0);assert.equal(m.dashboardMissions([{...card,seasonActive:false}],result)[0].remaining,160);
-assert.equal(m.currentNews(DASHBOARD_NEWS,'2026-12-07').length,0);assert.equal(m.currentNews(DASHBOARD_NEWS,'2026-12-08').length,1);assert.equal(m.currentNews(DASHBOARD_NEWS,'2027-01-11').length,0);
+assert.equal(m.currentNews(DASHBOARD_NEWS,'2026-12-07').length,0);assert.equal(m.currentNews(DASHBOARD_NEWS,'2026-12-08').length,1);assert.equal(m.currentNews(DASHBOARD_NEWS,'2027-01-14').length,0);
 assert.equal(m.currentNews(DASHBOARD_NEWS,'2026-12-11')[0].id,'2026-12-11-02-patch-notes');
-assert.equal(publishedPatches('2027-02-01').length,3,'Expired news remain archived');
+assert.equal(m.currentNews(DASHBOARD_NEWS,'2026-12-14')[0].id,'2026-12-14-bwmverse');
+assert.equal(publishedPatches('2027-02-01').length,DASHBOARD_NEWS.length,'Expired news remain archived');
 assert.equal(m.currentNews([{...DASHBOARD_NEWS[0],route:'https://example.com'}],'2026-12-08').length,0);
 const input={state:'loading',nickname:'Old User',resume:entries,missions:m.dashboardMissions([card],result),event:m.dashboardEvent(season,[card],season.start),news:[]};
 for(const state of ['loading','error','signed-out']){const gated=m.dashboardModel({...input,state});assert.equal(gated.nickname,'');assert.equal(gated.resume.length,0);assert.equal(gated.missions.length,0);assert.equal(gated.event,null);}

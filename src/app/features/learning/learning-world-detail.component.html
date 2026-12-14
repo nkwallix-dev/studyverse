@@ -14,6 +14,10 @@
    <h3>{{routeAssessment?card.trainer.title:card.chapter.title}}</h3>
    <p>{{card.trainer.subtitle}}</p>
    <p class="learning-progress" *ngIf="card.progress as progress">{{progress.summary}}</p>
+   <div *ngIf="card.course as course" class="learning-package-progress">
+    <div class="learning-package-progress-label"><span>{{course.done}} / {{course.total}} Lektionen</span><strong>{{course.percent}} %</strong></div>
+    <div class="friend-showcase-track" role="progressbar" aria-label="Lernfortschritt" [attr.aria-valuemin]="0" [attr.aria-valuemax]="100" [attr.aria-valuenow]="course.percent"><i [style.width.%]="course.percent"></i></div>
+   </div>
    <p *ngIf="routeChapter && card.assessment.date">Prüfungstermin: {{card.assessment.date | date:'dd.MM.yyyy':'UTC'}} · Lerninhalte bleiben verfügbar.</p>
    <p *ngIf="routeChapter&&!routeAssessment&&card.chapter.modes.length" class="learning-modes">{{card.chapter.modes.join(' · ')}}</p>
    <div class="learning-package-actions">

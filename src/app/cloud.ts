@@ -321,6 +321,9 @@ export class StudyverseCloud{
       }
       outgoing.profile['notifications']=notices.merge(remote?.profile?.['notifications'],snapshot.profile['notificationOwner']===this.session?.uid?snapshot.profile['notifications']:[]);
       outgoing.profile['notificationOwner']=this.session?.uid||null;
+      if(noticeOnly&&remote&&remote.profile['notificationOwner']===uid&&JSON.stringify(notices.merge(remote.profile['notifications']))===JSON.stringify(outgoing.profile['notifications'])){
+        snapshot.profile['notifications']=outgoing.profile['notifications'];return;
+      }
       if(!state.parts)notices.fit(outgoing);
       if(this.session?.uid!==uid)throw Error('Konto gewechselt');
       const response=await store.write(ctx,state,outgoing);

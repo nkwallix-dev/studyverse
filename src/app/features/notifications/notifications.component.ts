@@ -17,6 +17,7 @@ export class NotificationsComponent implements OnChanges {
  @Output() tabRequested=new EventEmitter<'events'|'patches'>();
  @Output() closeRequested=new EventEmitter<void>();
  @Output() markRequested=new EventEmitter<string|null>();
+ @Output() retryRequested=new EventEmitter<void>();
  @Output() navigateRequested=new EventEmitter<NoticeEvent>();
  limit=20;
  date(event:NoticeEvent){return notices.formatDate?.(event)||'';}

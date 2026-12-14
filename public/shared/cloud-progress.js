@@ -13,7 +13,9 @@
   const TRAINERS={'nawi-test-01':'chemverse_niklas_v1','nawi-test-02':'chemverse_test02_v1','dsai-test-01':'dsai_studyverse_v1','pos-pa-01':'sharpverse_pa01_v1','maths-hw-02':'mathsverse_hw02_v1','maths-sa-01':'mathsverse_sa01_v1','wmc-pa-01':'webverse_pa01_v1','nscs-smue-02':'netverse_smue02_v1','bwm-test-02':'bwmverse_test02_v1'};
   const script=document.currentScript;
   const configUrl=new URL('../cloud-config.json',script&&script.src?script.src:document.baseURI).href;
-  const configPromise=fetch(configUrl,{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null);
+  const fetchConfig=()=>fetch(configUrl,{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null);
+  let configPromise=fetchConfig();
+  async function cloudConfig(){let config=await configPromise;if(!config?.apiKey||!config.projectId){configPromise=fetchConfig();config=await configPromise;}return config;}
   let timer=null,chain=Promise.resolve();
   function parse(key){try{return JSON.parse(localStorage.getItem(key)||'null')}catch{return null}}
   function obj(x){return x!==null&&typeof x==='object'&&!Array.isArray(x)}
@@ -51,7 +53,7 @@
   function store(){const api=window.STUDYVERSE_FIRESTORE_DATA;if(!api)throw Error('Cloud-Datenzugriff nicht geladen. Bitte neu laden.');return api;}
   function context(endpoint,authenticated){return {endpoint,token:authenticated.token,fetcher:fetch,isCurrent:()=>parse(SESSION)?.uid===authenticated.session.uid};}
   async function upload(){
-    const config=await configPromise;
+    const config=await cloudConfig();
     if(!config||!config.apiKey||!config.projectId)return;
     const authenticated=await authToken(config);
     if(!authenticated)return;
@@ -88,7 +90,7 @@
     const owner=parse(SESSION)?.uid;
     if(!owner)return Promise.resolve([]);
     const task=chain.catch(()=>{}).then(async()=>{
-      const config=await configPromise;
+      const config=await cloudConfig();
       if(!config?.apiKey||!config.projectId)throw Error('Cloud nicht verfügbar');
       const authenticated=await authToken(config);
       if(!authenticated||authenticated.session.uid!==owner)throw Error('Konto gewechselt');
@@ -102,15 +104,23 @@
         if((!state.notice&&!obj(remote?.profile))||!state.root?.updateTime)throw Error('Ungültiger Cloud-Spielstand');
         if(parse(SESSION)?.uid!==owner)throw Error('Konto gewechselt');
         const local=parse(PROFILE);
-        if(!obj(local)||local.notificationOwner!==owner)throw Error('Lokales Konto nicht abgeglichen');
+        if(!obj(local)||(local.notificationOwner&&local.notificationOwner!==owner))throw Error('Lokales Konto nicht abgeglichen');
+        // Hydrate unowned legacy caches from the verified account, never upload their unknown-owner notices.
         const profile=state.notice?JSON.parse(state.notice.payload||'{}'):remote.profile;
-        profile.notifications=model.merge(profile.notifications,local.notifications);
+        const previous=model.merge(profile.notifications);
+        const merged=model.merge(previous,local.notificationOwner===owner?local.notifications:[]);
+        const changed=profile.notificationOwner!==owner||JSON.stringify(previous)!==JSON.stringify(merged);
+        profile.notifications=merged;
         profile.notificationOwner=owner;
-        if(!write)return profile.notifications;
+        if(!write||!changed)return merged;
         if(!state.notice)model.fit(remote);
         const saved=state.notice?await api.writeNotice(ctx,state,profile):await api.write(ctx,state,remote);
         if(saved.status===409||saved.status===412)continue;
-        if(!saved.ok)throw Error('Gelesen-Status konnte nicht gespeichert werden ('+saved.status+')');
+        if(!saved.ok){
+          const failure=await saved.json().catch(()=>({}));
+          if(['FAILED_PRECONDITION','ABORTED','ALREADY_EXISTS'].includes(failure.error?.status))continue;
+          throw Error('Gelesen-Status konnte nicht gespeichert werden ('+saved.status+')');
+        }
         return profile.notifications;
       }
       throw Error('Gleichzeitige Cloud-Änderung. Bitte erneut versuchen.');

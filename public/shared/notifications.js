@@ -115,20 +115,21 @@
    bell?.setAttribute('aria-expanded','false');if(restoreFocus!==false)bell?.focus();
  }
  function button(label,fn,cls=''){const b=el('button',cls,label);b.type='button';b.addEventListener('click',fn);return b;}
- function persist(events){
-   const p=read(KEY);
-   if(!p||(p.notificationOwner||null)!==owner())throw Error('Konto nicht abgeglichen');
-   p.notifications=model.merge(p.notifications,events);p.notificationOwner=owner();
-   localStorage.setItem(KEY,JSON.stringify(p));
- }
+ function persist(events,verifiedOwner=false){
+    const p=read(KEY),uid=owner();
+    if(!p||((p.notificationOwner||null)!==uid&&!(verifiedOwner&&uid&&!p.notificationOwner)))throw Error('Konto nicht abgeglichen');
+    p.notifications=model.merge((p.notificationOwner||null)===uid?p.notifications:[],events);p.notificationOwner=uid;
+    localStorage.setItem(KEY,JSON.stringify(p));
+  }
  async function refresh(write=false){
-   if(!owner()||typeof window.studyverseCloudNoticeSync!=='function')return;
+   if(!owner())return;
+    if(typeof window.studyverseCloudNoticeSync!=='function'){error='Benachrichtigungen konnten nicht mit deinem Konto synchronisiert werden.';render();return;}
    const serial=++request,uid=owner();loading=true;error='';render();
    try{
      const events=await window.studyverseCloudNoticeSync(write);
      if(serial!==request||uid!==owner())return;
-     persist(events);
-   }catch(e){if(serial===request)error=write?'Gelesen-Status lokal gespeichert. Cloud-Abgleich fehlgeschlagen.':'Cloud-Historie konnte nicht geladen werden.';}
+     persist(events,true);
+    }catch(e){if(serial===request&&uid===owner()){console.warn('Studyverse notification sync:',e);error='Benachrichtigungen konnten nicht mit deinem Konto synchronisiert werden.';}}
    finally{if(serial===request){loading=false;render();badge();}}
  }
  function mark(id){
@@ -156,7 +157,7 @@
      tabs.append(b);
    }section.append(tabs);
    const toolbar=el('div','notification-toolbar'),all=button('Alle als gelesen',()=>mark(null));
-   all.disabled=!unread;toolbar.append(el('span','',unread?unread+' ungelesen':events.length?'Alles gelesen':''),all);section.append(toolbar);
+   all.disabled=!unread||loading;toolbar.append(el('span','',unread?unread+' ungelesen':events.length?'Alles gelesen':''),all);section.append(toolbar);
    if(loading){const status=el('p','','Benachrichtigungen werden geladen …');status.setAttribute('role','status');section.append(status);}
    if(error){const e=el('p','',error);e.setAttribute('role','alert');section.append(e,button('Erneut versuchen',()=>refresh(true)));}
    if(tab==='events'&&patches().some(e=>!e.read))section.append(button('✦ Neue Updates · Patch Notes ansehen',()=>{tab='patches';render();},'patch-inbox-link'));
@@ -169,7 +170,7 @@
      for(const patch of releases){
        const row=el('article','patch-note');row.dataset.patch=patch.id;
        const header=el('div','patch-note-header'),date=el('time','',patch.published.split('-').reverse().join('.'));date.dateTime=patch.published;header.append(date);
-       if(!byId.get('patch:'+patch.id)?.read){const b=button('✓',()=>mark('patch:'+patch.id));b.setAttribute('aria-label','Update als gelesen markieren');header.append(b);}
+       if(!byId.get('patch:'+patch.id)?.read){const b=button('✓',()=>mark('patch:'+patch.id));b.setAttribute('aria-label','Update als gelesen markieren');b.disabled=loading;header.append(b);}
        const changes=el('ul');for(const change of patch.changes)changes.append(el('li','',change));
        row.append(header,el('h3','',patch.title),el('p','',patch.body),changes);
        if(!byId.get('patch:'+patch.id)?.read)row.append(el('small','notification-new','Neu'));
@@ -200,7 +201,7 @@
  function toggle(){
    if(panel){close();return;}
    openedOwner=owner();limit=20;tab='events';panel=el('div','notification-anchor standalone-notifications');document.body.append(panel);
-   bell.setAttribute('aria-expanded','true');render();panel.querySelector('button')?.focus();void refresh();
+   bell.setAttribute('aria-expanded','true');render();panel.querySelector('button')?.focus();void refresh(true);
  }
  function mount(){
    if(bell?.isConnected)return;
@@ -215,7 +216,8 @@
    if(document.querySelector('app-root'))return;
    mount();new MutationObserver(()=>{if(!bell?.isConnected)mount();}).observe(document.body,{childList:true,subtree:true});
    window.addEventListener('storage',e=>{if(e.key===KEY||e.key===SESSION){badge();render();}});
-   window.addEventListener('focus',badge);
+   window.addEventListener('focus',()=>{badge();if(panel&&!loading)void refresh(true);});
+    window.addEventListener('online',()=>{if(panel&&!loading)void refresh(true);});
    // Same-document game saves do not generate a StorageEvent.
    document.addEventListener('click',()=>queueMicrotask(badge));
    document.addEventListener('click',event=>{

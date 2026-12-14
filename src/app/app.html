@@ -42,7 +42,7 @@
     <header class="topbar" studyverseTopbar [routeTitle]="routeTitle" [season]="currentSeason" [level]="level" [levelProgress]="levelProgress" [tokens]="profile.tokens" [currentAvatar]="currentAvatar" [notificationsOpen]="notificationsOpen" [unreadNotifications]="unreadNotifications" (toggleNotifications)="toggleNotifications()"></header>
     @if (notificationsOpen) {
       @defer (when notificationsOpen) {
-        <div class="notification-anchor"><app-notifications [events]="inboxEvents" [patches]="patchNotes" [tab]="notificationTab" [selectedPatch]="selectedPatch" (tabRequested)="selectNotificationTab($event)" [catalog]="items" [loading]="!cloudReady||cloudHydrating" [error]="notificationError" (closeRequested)="notificationsOpen=false" (markRequested)="markNotice($event)" (navigateRequested)="openNotice($event)"/></div>
+        <div class="notification-anchor"><app-notifications [events]="inboxEvents" [patches]="patchNotes" [tab]="notificationTab" [selectedPatch]="selectedPatch" (tabRequested)="selectNotificationTab($event)" [catalog]="items" [loading]="!cloudReady||cloudHydrating" [error]="notificationError" (closeRequested)="notificationsOpen=false" (markRequested)="markNotice($event)" (retryRequested)="syncNoticeHistory()" (navigateRequested)="openNotice($event)"/></div>
       }
     }
     <main

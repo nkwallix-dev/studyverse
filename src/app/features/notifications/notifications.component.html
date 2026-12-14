@@ -4,6 +4,7 @@
  <div class="notification-toolbar" *ngIf="!celebration"><span>{{unread?unread+' ungelesen':events.length?'Alles gelesen':''}}</span><button type="button" [disabled]="!unread||loading" (click)="markRequested.emit(null)">Alle als gelesen</button></div>
  <p *ngIf="loading" role="status">Benachrichtigungen werden geladen …</p>
  <p *ngIf="error" role="alert">{{error}}</p>
+ <button *ngIf="error&&!celebration" type="button" class="notification-more" (click)="retryRequested.emit()">Erneut versuchen</button>
  <button *ngIf="!celebration&&tab==='events'&&unreadPatches" type="button" class="patch-inbox-link" (click)="tabRequested.emit('patches')">✦ Neue Updates · Patch Notes ansehen ({{unreadPatches}})</button>
  <p *ngIf="(celebration||tab==='events')&&!ordinaryEvents.length&&!loading&&!error&&!unreadPatches">Du hast noch keine Benachrichtigungen.</p>
  <div *ngIf="celebration||tab==='events';else patchList" class="notification-list" role="region" aria-label="Ereignisse" tabindex="0">

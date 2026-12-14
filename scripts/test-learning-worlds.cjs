@@ -2,7 +2,7 @@
 const fs=require('node:fs'),assert=require('node:assert/strict'),ts=require('typescript');
 function load(path){const m={exports:{}};new Function('module','exports',ts.transpileModule(fs.readFileSync(path,'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText)(m,m.exports);return m.exports;}
 const {TRAINERS}=load('src/app/trainer-registry.ts'),{SUBJECTS,packagesForWorld,learningPackageMetadata,packageKindLabel,learningChapter,learningAssessment,chapterRoute,assessmentRoute,hasLearningWorld,orderLearningWorlds,filterLearningWorlds}=load('src/app/features/learning/learning-registry.ts');
-const {trainerProgress}=load('src/app/features/learning/learning-progress.ts');
+const {trainerProgress,courseProgress,collectCourseProgress}=load('src/app/features/learning/learning-progress.ts');
 assert.equal(new Set(SUBJECTS.map(s=>s.id)).size,SUBJECTS.length);
 assert.equal(new Set(TRAINERS.map(t=>t.id)).size,TRAINERS.length);
 assert.equal(new Set(TRAINERS.map(t=>t.saveKey)).size,TRAINERS.length);
@@ -26,6 +26,9 @@ assert.equal(learningPackageMetadata(maths).kind,'schoolwork');
 assert(packagesForWorld(TRAINERS,'mat').includes(maths),'Past exams must remain available');
 const save=Object.freeze({courseDone:Object.freeze({a:true,b:false}),learned:Object.freeze({orb:true,a:true}),bookCompleted:Object.freeze({a:true}),descriptorCompleted:Object.freeze({a:true}),bestBoss:86});
 assert.deepEqual(trainerProgress(maths,save),{lessons:1,tasks:2,boss:86,started:true,summary:'1 Lernlektionen abgeschlossen · 2 Aufgaben gelöst · Boss: 86 %'});
+assert.deepEqual(courseProgress(maths,save),collectCourseProgress([maths],()=>save)[0]);
+assert.deepEqual(courseProgress(maths,save),{id:maths.id,done:1,total:11,percent:9});
+assert.equal(courseProgress(maths,{courseDone:Object.fromEntries(Array.from({length:20},(_,i)=>[i,true]))}).percent,100);
 assert.equal(trainerProgress(maths,null).started,false);assert.equal(trainerProgress(maths,{bestBoss:Infinity}).boss,null);
 assert.equal(trainerProgress(maths,{xp:1}).summary,'Lernstand vorhanden');
 const synthetic={...maths,id:'maths-sa-02',path:'future/index.html',saveKey:'future'};

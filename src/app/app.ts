@@ -42,7 +42,7 @@ import { KENNY_SEASON, KENNY_THRESHOLDS, KENNY_ODDS, KENNY_ITEMS, KENNY_EVENT_IT
 import { SUBJECTS, Subject, learningChapter, learningAssessment, packagesForWorld, chapterRoute, assessmentRoute, findLearningTrainer, orderLearningWorlds, filterLearningWorlds, hasLearningWorld } from './features/learning/learning-registry';
 import { LearningWorldsPage, LearningWorldDetailPage } from './features/learning/learning-pages.component';
 import type { LearningDetailCard } from './features/learning/learning-pages.component';
-import { trainerProgress, collectCourseProgress, showcaseCourses } from './features/learning/learning-progress';
+import { trainerProgress, courseProgress, collectCourseProgress, showcaseCourses } from './features/learning/learning-progress';
 export { SUBJECTS } from './features/learning/learning-registry';
 interface Activity {label:string;date:string;amount?:number}
 interface Profile {
@@ -459,7 +459,7 @@ export class App implements OnInit,OnDestroy {
  get patchEvents():NoticeEvent[]{const saved=new Map(this.notificationEvents.filter(e=>e.id.startsWith('patch:')).map(e=>[e.id,e]));return this.patchNotes.map(p=>({id:'patch:'+p.id,date:p.published+'T12:00:00Z',title:p.title,detail:p.body,group:'patch',importance:'normal',target:'none',item:'',icon:'✦',read:saved.get('patch:'+p.id)?.read===true}));}
  get inboxEvents(){return [...this.notificationEvents.filter(e=>!e.id.startsWith('patch:')),...this.patchEvents];}
  get unreadNotifications(){return this.inboxEvents.filter(e=>!e.read).length;}
- toggleNotifications(){this.notificationsOpen=!this.notificationsOpen;if(this.notificationsOpen){this.notificationTab='events';this.selectedPatch='';}}
+ toggleNotifications(){this.notificationsOpen=!this.notificationsOpen;if(this.notificationsOpen){this.notificationTab='events';this.selectedPatch='';this.syncNoticeHistory();}}
  @HostListener('document:click',['$event'])
  closeNotificationsOutside(event:MouseEvent){
    if(!this.notificationsOpen)return;
@@ -468,7 +468,7 @@ export class App implements OnInit,OnDestroy {
    this.notificationsOpen=false;
  }
  selectNotificationTab(tab:'events'|'patches'){this.notificationTab=tab;this.selectedPatch='';}
- get notificationError(){return this.noticeSaveError||(this.cloudStatus.includes('fehlgeschlagen')?this.cloudStatus:'');}
+ get notificationError(){return this.noticeSaveError;}
  private mergeLocalNotices(){
    const local=parse(read(KEY)),uid=this.cloud.session?.uid||null;
    const own=this.profile.notificationOwner===uid||(uid===null&&!this.profile.notificationOwner);
@@ -520,14 +520,18 @@ export class App implements OnInit,OnDestroy {
    this.mergeLocalNotices();
    const patches=this.patchEvents.filter(e=>id===null||e.id===id);
    this.profile.notifications=notices.mark(notices.merge(this.profile.notifications,patches),id);this.persistNoticeHistory();
-   const uid=this.cloud.session?.uid;if(!uid||!this.cloudMaySave)return;
+   this.syncNoticeHistory();
+ }
+ syncNoticeHistory(){
+   const uid=this.cloud.session?.uid;if(!uid||!this.cloudMaySave||this.cloudHydrating)return;
+   this.mergeLocalNotices();
    const snapshot=this.cloudSnapshot();
    this.cloudWrites=this.cloudWrites.catch(()=>{}).then(async()=>{
      if(this.cloud.session?.uid!==uid)return;
      await this.cloud.save(snapshot,false,undefined,true);
      if(this.cloud.session?.uid!==uid)return;
      this.profile.notifications=notices.merge(this.profile.notifications,snapshot.profile['notifications']);this.persistNoticeHistory();this.noticeSaveError='';
-   }).catch(()=>{if(this.cloud.session?.uid===uid)this.noticeSaveError='Gelesen-Status lokal gespeichert. Cloud-Abgleich fehlgeschlagen.';}).finally(()=>this.changeDetector.markForCheck());
+   }).catch(error=>{if(this.cloud.session?.uid===uid){console.warn('Studyverse notification sync:',error);this.noticeSaveError='Benachrichtigungen konnten nicht mit deinem Konto synchronisiert werden.';}}).finally(()=>this.changeDetector.markForCheck());
  }
  openNotice(event:NoticeEvent){
    this.markNotice(event.id);this.notificationsOpen=false;
@@ -1050,7 +1054,7 @@ export class App implements OnInit,OnDestroy {
  get selected(){return this.currentPage.world;}
  get selectedSubject(){return this.subjectsAll.find(s=>s.id===this.selected);}
  get learningCounts(){return Object.fromEntries(this.subjectsAll.map(s=>[s.id,this.getTrainerForSubject(s.id).length]));}
- get learningDetailCards():LearningDetailCard[]{return this.getTrainerForSubject(this.selected||'').map(trainer=>({trainer,chapter:learningChapter(trainer),assessment:learningAssessment(trainer),progress:this.learningPackageProgress(trainer)}));}
+ get learningDetailCards():LearningDetailCard[]{return this.getTrainerForSubject(this.selected||'').map(trainer=>({trainer,chapter:learningChapter(trainer),assessment:learningAssessment(trainer),progress:this.learningPackageProgress(trainer),course:this.accountDataPending?null:courseProgress(trainer,this.snapshot(trainer))}));}
  get orderedSubjects():Subject[]{return orderLearningWorlds(this.subjectsAll,TRAINERS);}
  get dashboard(){
    const state:DashboardState=!this.cloudReady||this.cloudHydrating?'loading':this.cloudConfigured&&!this.cloud.session?'signed-out':this.cloudConfigured&&!this.cloudMaySave?'error':'ready';

@@ -3,8 +3,8 @@ import { Component, EventEmitter, Input, Output, ViewEncapsulation } from '@angu
 import { FormsModule } from '@angular/forms';
 import type { TrainerDef } from '../../trainer-registry';
 import { LearningWorld, LearningChapter, LearningAssessment, worldName, packageKindLabel } from './learning-registry';
-import type { TrainerProgress } from './learning-progress';
-export interface LearningDetailCard {trainer:TrainerDef;chapter:LearningChapter;assessment:LearningAssessment;progress:TrainerProgress|null;}
+import type { TrainerProgress, CourseSummary } from './learning-progress';
+export interface LearningDetailCard {trainer:TrainerDef;chapter:LearningChapter;assessment:LearningAssessment;progress:TrainerProgress|null;course:CourseSummary|null;}
 @Component({selector:'app-learning-worlds',standalone:true,imports:[CommonModule,FormsModule],templateUrl:'./learning-worlds.component.html',styleUrl:'./learning-page.scss',encapsulation:ViewEncapsulation.None,host:{class:'learning-page learning-directory'}})
 export class LearningWorldsPage{
  @Input() filteredSubjects:readonly LearningWorld[]=[];

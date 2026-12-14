@@ -304,7 +304,7 @@ function createStore(codec) {
   }
   async function request(ctx,url,method,body){
     check(ctx);
-    const response=await ctx.fetcher(url,{headers:{Authorization:'Bearer '+ctx.token,...(body?{'Content-Type':'application/json'}:{})},...(method?{method}:{}),...(body?{body:JSON.stringify(body)}:{})});
+    const response=await ctx.fetcher(url,{cache:'no-store',headers:{Authorization:'Bearer '+ctx.token,...(body?{'Content-Type':'application/json'}:{})},...(method?{method}:{}),...(body?{body:JSON.stringify(body)}:{})});
     check(ctx);
     return response;
   }
