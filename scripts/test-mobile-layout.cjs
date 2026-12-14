@@ -1916,8 +1916,16 @@ async function main(){
   await checkHistoryLayout(historyPage);
   await historyPage.setViewportSize({width:390,height:800});
   await checkHistoryLayout(historyPage);
+  // Webverse no longer owns an inbox. A round trip must preserve the central history.
+  const beforeHistory=await historyPage.evaluate(()=>JSON.parse(localStorage.getItem('studyverse_profile_v1')).notifications);
   await historyPage.goto(base+'wmc/pa-01/',{waitUntil:'load'});
+  await historyPage.locator('#main .hero').waitFor();
+  assert.equal(await historyPage.locator('.notification-bell,.notification-panel,.verse-equipped-title').count(),0,'Webverse has no duplicate account controls');
+  assert(await historyPage.evaluate(()=>typeof window.STUDYVERSE_NOTIFICATIONS?.merge==='function'),'Standalone history model still available');
+  await historyPage.goto(base,{waitUntil:'load'});
   await checkHistoryLayout(historyPage);
+  const afterHistory=await historyPage.evaluate(()=>JSON.parse(localStorage.getItem('studyverse_profile_v1')).notifications);
+  for(const event of beforeHistory){const actual=afterHistory.find(e=>e.id===event.id);assert(actual&&actual.read===event.read,'Round trip preserves receipt '+event.id);}
   await historyContext.close();
   // Fixed branding must not use a player's equipped Kenny avatar.
   const brandingContext=await browser.newContext({viewport:{width:1366,height:768}});
