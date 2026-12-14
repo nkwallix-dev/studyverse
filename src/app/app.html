@@ -534,8 +534,8 @@
                 <button type="button" class="btn secondary" *ngIf="hasLocalArchive" (click)="exportLocalArchive()">⬇️ Früheren lokalen Spielstand herunterladen</button>
               </div>
               <div class="legacy-recovery" *ngIf="canImport">
-                <p>Hast du noch einen Chemverse-Spielstand aus einer früheren Version im Browser? Du kannst ihn einmalig übernehmen.</p>
-                <button type="button" class="btn secondary" (click)="importOpen=true">Chemverse-Altstand importieren</button>
+                <p>Hast du noch einen ChemVerse-Spielstand aus einer früheren Version im Browser? Du kannst ihn einmalig übernehmen.</p>
+                <button type="button" class="btn secondary" (click)="importOpen=true">ChemVerse-Altstand importieren</button>
               </div>
               <button type="button" class="btn secondary" *ngIf="canUndoRestore" (click)="undoStudyverseRestore()">↶ Letzte Wiederherstellung rückgängig machen</button>
               <p class="small muted">Offline kannst du eine JSON-Sicherung weiterhin wiederherstellen. Cloud-Accounts übernehmen aus JSON keine XP, TastyTokens oder Cosmetics mehr. Ein archivierter Altstand dient nur als herunterladbare Kopie.</p>
@@ -679,11 +679,11 @@
   </div>
   <div class="veil" *ngIf="importOpen && canRestoreBackup" role="dialog" aria-modal="true">
     <div class="modal" data-sv-role="panel"><div class="modal-symbol">📦</div><span class="eyebrow">SAVE TRANSFER</span><h2>Deinen Fortschritt <span>mitnehmen.</span></h2>
-      <p>Hast du einen alten Studyverse- oder Chemverse-Spielstand? Lade die JSON-Datei hoch. Im normalen Alltag wird dein Fortschritt automatisch über dein Onlinekonto synchronisiert.</p>
+      <p>Hast du einen alten Studyverse- oder ChemVerse-Spielstand? Lade die JSON-Datei hoch. Im normalen Alltag wird dein Fortschritt automatisch über dein Onlinekonto synchronisiert.</p>
       <label class="upload">📁 Backup-Datei (.json) auswählen <input type="file" accept=".json,application/json" (change)="importFile($event)"></label>
       <button class="btn secondary full" *ngIf="canImport" (click)="importBrowser()">Im Browser gespeicherten CHEMVERSE-Stand versuchen</button>
       <button class="btn plain full" (click)="importOpen=false">Später machen</button>
-      <small>Ein Studyverse-Backup ersetzt den bestehenden Stand nach Rückfrage. Vorher wird eine lokale Rückfallkopie angelegt. Alte Chemverse-Daten lassen sich einmalig übernehmen.</small>
+      <small>Ein Studyverse-Backup ersetzt den bestehenden Stand nach Rückfrage. Vorher wird eine lokale Rückfallkopie angelegt. Alte ChemVerse-Daten lassen sich einmalig übernehmen.</small>
     </div>
   </div>
   <div class="veil christmas-gift-veil" *ngIf="showChristmasGift" role="dialog" aria-modal="true" aria-labelledby="christmas-gift-title">

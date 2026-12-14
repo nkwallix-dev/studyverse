@@ -27,7 +27,7 @@ for(const [id,p] of Object.entries(approved)){
   assert(a[1].includes('--'+key+':#'+value+';'),'App '+id+' '+key);
   assert(v[1].includes('--'+(key==='sidebar'?'side':key)+':#'+value+';'),'Verse '+id+' '+key);
  }
- assert(!v[1].includes('--sidebar:'),'Do not overwrite Chemverse sidebar width');
+ assert(!v[1].includes('--sidebar:'),'Do not overwrite ChemVerse sidebar width');
 }
 assert.equal(Object.keys(approved).length,16);
 assert(new Set(Object.values(approved).map(p=>p.bg)).size===16);
@@ -142,14 +142,14 @@ assert(h.includes('[(ngModel)]="achievementSort"') &&
  t.includes("achievementSort:'open'|'done'|'progress'|'reward'|'title'='open'"),
  'Achievements need working configurable sorting');
 const chemversePage=fs.readFileSync('public/nawi/test-01/index.html','utf8');
-assert(chemversePage.includes('<strong>Chemverse</strong>'),'Chemverse header should use standard casing');
-assert(!chemversePage.includes("toast('Achievement:"),'Chemverse should never spam achievement notifications');
+assert(chemversePage.includes('<strong>ChemVerse</strong>'),'ChemVerse header should use standard casing');
+assert(!chemversePage.includes("toast('Achievement:"),'ChemVerse should never spam achievement notifications');
 for(const path of ['src/app/app.html','src/app/trainer-registry.ts','src/app/shop-items.ts',
  'public/dsai/test-01/index.html','public/dsai/test-01/app.js','public/daily/index.html','public/daily/app.js']){
  assert(!fs.readFileSync(path,'utf8').includes('DSAIVERSE'),
-  path+' must display Dsaiverse in consistent title case');
+  path+' must display DsaiVerse in consistent title case');
 }
-console.log('PASS: active dashboard worlds, C# third, achievements sorting, verse names and quiet Chemverse.');
+console.log('PASS: active dashboard worlds, C# third, achievements sorting, verse names and quiet ChemVerse.');
 
 const sharpTeacher=newShop.split('\n').find(x=>x.includes("id:'sharp_title_spermann'"));
 const pinkBanner=newShop.split('\n').find(x=>x.includes("id:'sharp_pink'"));
@@ -160,7 +160,7 @@ assert(pinkBanner?.includes("equip:'pink_paradise'"),'Pink Paradise must be a re
 assert(solitaireBanner?.includes("equip:'solitaire'"),'Solitaire Cascade must be a real purchasable banner');
 assert(h.includes('scene-solitaire')&&h.includes('scene-pink'),'Both banners must render in main and live preview');
 assert(newShop.includes("id:'g_thread_sparks'")&&newShop.includes("id:'g_pulse_rings'"),
- 'Two new VFX must remain available, even though Thread Sparks moves to Sharpverse');
+ 'Two new VFX must remain available, even though Thread Sparks moves to SharpVerse');
 
 const styles=fs.readFileSync('src/styles.scss','utf8');
 assert(styles.includes('.shop-live-stage.universe[data-atm="dots"]::after') &&

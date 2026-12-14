@@ -359,7 +359,7 @@ export class App implements OnInit,OnDestroy {
    profile.kennyWonItems=won;
    profile.kennySharpRefundedIds=refunded;
    profile.tokens+=revoked.length*KENNY_SEASON.price;
-   profile.activity=[{label:`🦖 Kenny · ${revoked.length} Sharpverse-${revoked.length===1?'Item':'Items'} zurückgegeben`,
+   profile.activity=[{label:`🦖 Kenny · ${revoked.length} SharpVerse-${revoked.length===1?'Item':'Items'} zurückgegeben`,
      date:new Date().toISOString(),amount:revoked.length*KENNY_SEASON.price},...profile.activity].slice(0,30);
    if(isObj(profile.trainerSaves)){
      profile.trainerSaves=Object.fromEntries(Object.entries(profile.trainerSaves)
@@ -1160,7 +1160,7 @@ export class App implements OnInit,OnDestroy {
    return this.ownedCatalogItems.slice().sort((a,b)=>a.name.localeCompare(b.name,'de')).map((item) => ({
      item,
      equipped: this.active(item),
-     collection: ({nawi:'Chemverse',dsai:'Dsaiverse',pos:'Sharpverse',maths:'MathsVerse',wmc:'Webverse',global:'Studyverse',kenny:'Dino-Verse',christmas:'Weihnachten 2026'} as Record<string,string>)[item.drop.split('-')[0]]||this.dropLabel(item.drop),
+     collection: ({nawi:'ChemVerse',dsai:'DsaiVerse',pos:'SharpVerse',maths:'MathsVerse',wmc:'WebVerse',global:'Studyverse',kenny:'Dino-Verse',christmas:'Weihnachten 2026'} as Record<string,string>)[item.drop.split('-')[0]]||this.dropLabel(item.drop),
      category: this.groupLabel(item.group),
      nameSuffix: this.itemNameSuffix(item),
      sourceLabel: this.isKennyReward(item) ? 'Durch Kenny freigeschaltet' : '',
