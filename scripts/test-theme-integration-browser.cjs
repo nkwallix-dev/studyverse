@@ -1,5 +1,7 @@
 'use strict';
 const assert=require('node:assert/strict'),path=require('node:path');
+const {TRAINERS}=require('../src/app/trainer-registry.ts');
+const examCount=TRAINERS.filter(t=>!!t.path&&Number.isInteger(t.lessonTotal)&&t.lessonTotal>0).length;
 module.exports=async function(browser,base,screenshots){
  // Real routes with all saved cosmetic slots independent of the selected theme.
  const trainers=[
@@ -108,8 +110,9 @@ module.exports=async function(browser,base,screenshots){
    assert.equal(await courses.count(),1);
    assert((await courses.first().innerText()).includes('NetVerse'));
    await filter.uncheck();
-   await p.waitForFunction(()=>document.querySelectorAll('.friend-showcase-course').length===7);
-   assert.equal(await courses.count(),7,'All current exams appear with the filter disabled');
+   await p.waitForFunction(expected=>document.querySelectorAll('.friend-showcase-course').length===expected,examCount);
+   assert.equal(await courses.count(),examCount,'All registered exams appear with the filter disabled');
+    assert((await courses.allTextContents()).some(t=>t.includes('BWMVerse')),'BWMVerse must appear even without published progress');
    assert((await courses.nth(1).innerText()).includes('Dsaiverse'));
    await filter.check();
    await p.waitForFunction(()=>document.querySelectorAll('.friend-showcase-course').length===1);
