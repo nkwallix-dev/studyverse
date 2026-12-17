@@ -107,7 +107,7 @@ module.exports=async function(browser,base,screenshots){
   const parts=require('./firestore-snapshot-v2.cjs').splitSnapshot(save);
   const docs=new Map([[root,{name:root,updateTime:time,fields:{schemaVersion:{integerValue:'2'},revision:{integerValue:'0'},updatedAt:{timestampValue:time}}}]]);
   for(const [key,payload] of Object.entries(parts))docs.set(root+'/'+key,{name:root+'/'+key,updateTime:time,fields:{schemaVersion:{integerValue:'2'},payload:{stringValue:payload}}});
-  const profile=(id,nickname,theme,frame,avatar)=>({name:'projects/'+project+'/databases/(default)/documents/publicProfiles/'+id,fields:{nickname:{stringValue:nickname},avatar:{stringValue:avatar},selectedTitle:{stringValue:'Weltenentdecker'},level:{integerValue:'10'},showcase:{stringValue:JSON.stringify({theme,frame,atm:'dots',banner:'pink_paradise',font:'serif',fx:'thread_sparks',courses:[{id:'dsai-test-01',done:2,total:16},{id:'nscs-smue-02',done:15,total:15},{id:'wmc-pa-01',done:0,total:4}],dino:{id:'kenny-2026',level:5}})}}});
+  const profile=(id,nickname,theme,frame,avatar)=>({name:'projects/'+project+'/databases/(default)/documents/publicProfiles/'+id,fields:{nickname:{stringValue:nickname},avatar:{stringValue:avatar},selectedTitle:{stringValue:'Weltenentdecker'},level:{integerValue:'10'},showcase:{stringValue:JSON.stringify({theme,frame,atm:'dots',banner:'pink_paradise',font:'serif',fx:'thread_sparks',courses:[{id:'dsai-test-01',done:2,total:16,assessment:{version:1,tasksDone:0,tasksTotal:170,boss:0}},{id:'nscs-smue-02',done:15,total:15,assessment:{version:1,tasksDone:38,tasksTotal:38,boss:100}},{id:'wmc-pa-01',done:0,total:4,assessment:{version:1,tasksDone:0,tasksTotal:46,boss:0}},{id:'bwm-test-02',done:10,total:10,percent:100,assessment:{version:1,tasksDone:0,tasksTotal:26,boss:0}},{id:'pos-pa-01',done:20,total:20,percent:100}],dino:{id:'kenny-2026',level:5}})}}});
   const publicDocs=[profile('one','Razor Tester','sharp_cutline','gold','kenny_avatar_zebra'),profile('two','Galaxy Tester','cosmic','legend','dsai_panda')];
   let seq=0;
   await c.route('**/cloud-config.json',r=>r.fulfill({json:{apiKey:'synthetic-test-api-key',projectId:project,migrationV2:true}}));
@@ -142,7 +142,11 @@ module.exports=async function(browser,base,screenshots){
    await p.waitForFunction(expected=>document.querySelectorAll('.friend-showcase-course').length===expected,examCount);
    assert.equal(await courses.count(),examCount,'All registered exams appear with the filter disabled');
     assert((await courses.allTextContents()).some(t=>t.includes('BWMVerse')),'BWMVerse must appear even without published progress');
-   assert((await courses.nth(1).innerText()).includes('Dsaiverse'));
+   assert((await courses.nth(1).innerText()).includes('BWMVerse'));
+   assert((await courses.nth(1).innerText()).includes('33%'),'All BWM lessons alone are only a third of the exam preparation');
+   assert(/dsaiverse/i.test(await courses.nth(2).innerText()));
+   const legacySharp=courses.filter({hasText:'SharpVerse'});
+   assert((await legacySharp.innerText()).includes('Lernstand wird neu synchronisiert'),'Legacy lesson-only 100% is not presented as an exam result');
    await filter.check();
    await p.waitForFunction(()=>document.querySelectorAll('.friend-showcase-course').length===1);
    assert.equal(await courses.count(),1);
