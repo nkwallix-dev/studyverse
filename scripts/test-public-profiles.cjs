@@ -140,6 +140,7 @@ const sandbox={module:moduleStub,exports:moduleStub.exports,fetch,
  setTimeout,clearTimeout,console};
 require.extensions['.ts'] = (module, filename) => module._compile(ts.transpileModule(fs.readFileSync(filename, 'utf8'), { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 } }).outputText, filename);
 sandbox.require = name => {
+ if(name==='./features/learning/assessment-progress.mjs')return require('../src/app/features/learning/assessment-progress.mjs');
  if(name==='./notifications')return {notices:require('../public/shared/notifications.js')};
  if (name !== './features/dinoverse/equipment/companion-equipment.model') throw Error('Unexpected dependency: ' + name);
  return require('../src/app/features/dinoverse/equipment/companion-equipment.model.ts');
@@ -157,6 +158,8 @@ assert.equal(parsePublicShowcase(JSON.stringify({
   theme:'gold',frame:'gold',banner:'pink_paradise',font:'serif',
   courses:[{id:'dsai-test-01',done:8,total:16,percent:999}]
 })).courses[0].percent,50,'Recalculate percentages from validated completion totals');
+const newAssessment={version:1,tasksDone:0,tasksTotal:26,boss:0};
+assert.deepEqual(JSON.parse(JSON.stringify(parsePublicShowcase(JSON.stringify({courses:[{id:'bwm-test-02',done:10,total:10,percent:100,assessment:newAssessment}]})).courses[0])),{id:'bwm-test-02',done:10,total:10,percent:33,assessment:newAssessment});
 assert.equal(parsePublicShowcase('broken').theme,'base','Old and corrupted cards use safe defaults');
 assert.equal(parsePublicShowcase(JSON.stringify({courses:[{id:'nscs-smue-02',done:0,total:15}]})).courses[0].percent,0);
 const {TRAINERS}=require('../src/app/trainer-registry.ts');

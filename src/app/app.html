@@ -611,18 +611,18 @@
           <div class="friend-showcase-cosmetic"><span>✨</span><div><small>EFFEKT</small><strong>{{playerCosmetic(player,'fx')}}</strong></div></div>
         </div>
         <div class="friend-showcase-progress">
-          <div class="friend-showcase-section-heading friend-showcase-course-heading"><span>🎓 LERNFORTSCHRITT</span><label class="friend-showcase-course-filter" title="Nur Prüfungsvorbereitungen mit 100 % abgeschlossenen Lektionen"><input #completedFilter type="checkbox" [checked]="playerCompletedOnly" (change)="setPlayerCompletedOnly(completedFilter.checked)"> Abgeschlossene Prüfungen</label></div>
+          <div class="friend-showcase-section-heading friend-showcase-course-heading"><span>🎓 PRÜFUNGSVORBEREITUNG</span><label class="friend-showcase-course-filter" title="Nur vollständig abgeschlossene Lernlektionen, Aufgaben und verfügbare Bosskämpfe"><input #completedFilter type="checkbox" [checked]="playerCompletedOnly" (change)="setPlayerCompletedOnly(completedFilter.checked)"> Abgeschlossene Prüfungen</label></div>
           <div class="friend-showcase-courses" *ngIf="visiblePlayerCourses.length;else noPlayerCourses">
           <article class="friend-showcase-course" data-sv-role="card" *ngFor="let course of visiblePlayerCourses;trackBy:trackPlayerCourse">
             <div class="friend-showcase-course-top">
               <span class="friend-showcase-course-icon">{{playerCourse(course.id).icon}}</span>
-              <div class="friend-showcase-course-name"><strong>{{playerCourse(course.id).name}}</strong><small>{{course.published ? course.done+' von '+course.total+' Lektionen' : 'Noch kein Lernstand veröffentlicht'}}</small></div>
+              <div class="friend-showcase-course-name"><strong>{{playerCourse(course.id).name}}</strong><small>{{course.published ? course.done+'/'+course.total+' Lektionen · '+course.tasksDone+'/'+course.tasksTotal+' Aufgaben · '+(course.boss === null ? 'Boss noch nicht verfügbar' : 'Boss '+course.boss+'%') : 'Lernstand wird neu synchronisiert'}}</small></div>
               <b>{{course.published ? course.percent+'%' : '–'}}</b>
             </div>
             <div class="friend-showcase-track"><i [style.width.%]="course.percent"></i></div>
           </article>
           </div>
-          <ng-template #noPlayerCourses><div class="friend-showcase-no-courses">{{playerCompletedOnly ? '🪐 Noch keine Prüfungsvorbereitung vollständig abgeschlossen.' : '🪐 Noch keine Prüfungen verfügbar.'}}</div></ng-template>
+          <ng-template #noPlayerCourses><div class="friend-showcase-no-courses">{{playerCompletedOnly ? '🪐 Keine vollständig abgeschlossene Prüfungsvorbereitung veröffentlicht.' : '🪐 Noch keine Prüfungen verfügbar.'}}</div></ng-template>
         </div>
         <div class="friend-showcase-dino" data-sv-role="card"><span>🦖 KENNY</span><strong>{{player.showcase.dino?.level ? 'Kenny Level: '+(player.showcase.dino?.level===5?'max.':player.showcase.dino?.level) : 'Kenny noch nicht gefüttert'}}</strong></div>
       </div>

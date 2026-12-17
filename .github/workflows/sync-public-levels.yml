@@ -9,6 +9,8 @@ on:
     paths:
       - '.github/workflows/sync-public-levels.yml'
       - 'scripts/sync-public-levels.cjs'
+      - 'src/app/features/learning/assessment-catalog.mjs'
+      - 'src/app/features/learning/assessment-progress.mjs'
   workflow_dispatch:
 
 concurrency:
@@ -42,7 +44,9 @@ jobs:
           GCLOUD_ACCESS_TOKEN: ${{ steps.auth.outputs.access_token }}
           GH_TOKEN: ${{ github.token }}
         run: |
-          if [ "$GITHUB_EVENT_NAME" = "workflow_dispatch" ]; then
+          if [ "$GITHUB_EVENT_NAME" = "workflow_dispatch" ] || [ "$GITHUB_EVENT_NAME" = "push" ]; then
+            # Repair old lesson-only showcases once when the sync/catalog changes.
+            # Ordinary scheduled runs remain incremental.
             node scripts/sync-public-levels.cjs
           else
             since="$(gh run list --workflow sync-public-levels.yml --status success --limit 1 --json createdAt --jq '.[0].createdAt // empty')"

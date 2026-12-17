@@ -106,6 +106,8 @@ jobs:
       - name: Test public friends directory and responsive shop/profile UI
         if: ${{ !cancelled() && steps.dependencies.outcome == 'success' }}
         run: |
+          node scripts/generate-assessment-catalog.cjs --check
+          node scripts/test-assessment-progress.cjs
           node scripts/test-public-profiles.cjs
           node scripts/test-reward-carousel-and-ranks.cjs
           node scripts/test-notifications.cjs

@@ -8,6 +8,7 @@
  * GitHub OIDC obtains short-lived access tokens; no service account JSON keys.
  */
 const {joinSnapshot,decodePart}=require('./firestore-snapshot-v2.cjs');
+const {assessmentsFromSnapshot,currentAssessmentCatalog}=require('../src/app/features/learning/assessment-progress.mjs');
 const PROJECT='studyverse-logins';
 const BASE='https://firestore.googleapis.com/v1/projects/'+PROJECT+'/databases/(default)/documents';
 const levelFor=xp=>1+Math.floor(Math.sqrt(xp/110));
@@ -51,7 +52,8 @@ function allowedName(v){
   .replace(/[1!|]/g,'i').replace(/0/g,'o').replace(/9/g,'g').replace(/[^a-z]/g,'');
  return !/n(?:i)?gg(?:a|e|er|ers)|^(?:admin|administrator|moderator|support|studyverse)$/.test(n);
 }
-const courseTotals={'nawi-test-01':13,'nawi-test-02':12,'dsai-test-01':16,'pos-pa-01':20};
+function savedShowcase(doc){try{const v=JSON.parse(doc?.fields?.showcase?.stringValue||'null');return v&&typeof v==='object'&&!Array.isArray(v)?v:null;}catch{return null;}}
+const needsAssessmentRefresh=doc=>!currentAssessmentCatalog(savedShowcase(doc)?.courses);
 function showcaseFromDoc(doc,p){
  const defaults={theme:'base',frame:'none',banner:'default',font:'standard',atm:'none',fx:'none'};
  const equipped=p.equipped&&typeof p.equipped==='object'?p.equipped:{};
@@ -62,16 +64,7 @@ function showcaseFromDoc(doc,p){
  }
  let envelope={};
  try{envelope=JSON.parse(doc?.fields?.profile?.stringValue||'{}')}catch{}
- const trainers=envelope.trainers&&typeof envelope.trainers==='object'?envelope.trainers:{};
- const saved=p.trainerSaves&&typeof p.trainerSaves==='object'?p.trainerSaves:{};
- showcase.courses=[];
- for(const [id,total] of Object.entries(courseTotals)){
-  const trainer=trainers[id]||saved[id]||(id==='nawi-test-01'?p.chemverseSave:null);
-  const completed=trainer?.courseDone;
-  if(!completed||typeof completed!=='object'||Array.isArray(completed))continue;
-  const done=Math.min(total,Object.values(completed).filter(v=>v===true).length);
-  if(done)showcase.courses.push({id,done,total,percent:Math.round(done/total*100)});
- }
+ showcase.courses=assessmentsFromSnapshot({...envelope,profile:p});
  return JSON.stringify(showcase);
 }
 function fieldsForNewCard(p,doc){
@@ -171,7 +164,7 @@ async function run({token,fetcher=fetch,base=BASE,project=PROJECT,readOnly=false
     if(part?.inProfile)p.trainerSaves={[id]:Object.hasOwn(part,'profileValue')?part.profileValue:part.value};
    }
    const existing=await api(base+'/publicProfiles/'+encodeURIComponent(uid));
-   if(!existing||existing.fields?.showcase?.stringValue===undefined){
+   if(!existing||needsAssessmentRefresh(existing)){
     const manifestRaw=await getRawPart('state/manifest'),manifest=JSON.parse(manifestRaw||'null');
     if(!Array.isArray(manifest?.paths)||manifest.paths.length>99)throw Error('Invalid v2 rank manifest');
     const parts={'state/manifest':manifestRaw};
@@ -205,12 +198,18 @@ async function run({token,fetcher=fetch,base=BASE,project=PROJECT,readOnly=false
    if(existing.fields?.level?.integerValue!==desired)fields.level={integerValue:desired};
    // Older cards had no showcase. Fill that gap without overwriting a player's
    // newer self-published cosmetics or their administrator-managed fields.
-   if(existing.fields?.showcase?.stringValue===undefined){
-    fields.showcase={stringValue:showcaseFromDoc(doc,p)};
+   if(needsAssessmentRefresh(existing)){
+    const previous=savedShowcase(existing),fresh=JSON.parse(showcaseFromDoc(doc,p));
+    // Change only aggregated progress. Preserve equipped cosmetics and companion info.
+    fields.showcase={stringValue:JSON.stringify(previous?{...previous,courses:fresh.courses}:fresh)};
     showcasesBackfilled++;
    }
    if(!Object.keys(fields).length){skipped++;continue;}
-   if(!readOnly)await api(url+'?'+Object.keys(fields).map(k=>'updateMask.fieldPaths='+k).join('&'),'PATCH',{fields});
+   if(!readOnly){
+    const precondition=fields.showcase&&existing.updateTime?'&currentDocument.updateTime='+encodeURIComponent(existing.updateTime):'';
+    try{await api(url+'?'+Object.keys(fields).map(k=>'updateMask.fieldPaths='+k).join('&')+precondition,'PATCH',{fields});}
+    catch(e){if(fields.showcase&&/Firestore PATCH (409|412):/.test(e.message)){skipped++;continue;}throw e;}
+   }
    patched++;
   }else if(allowedName(p.nickname)){
    // Repair older failed registrations without modifying private balance.

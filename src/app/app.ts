@@ -42,7 +42,8 @@ import { KENNY_SEASON, KENNY_THRESHOLDS, KENNY_ODDS, KENNY_ITEMS, KENNY_EVENT_IT
 import { SUBJECTS, Subject, learningChapter, learningAssessment, packagesForWorld, chapterRoute, assessmentRoute, findLearningTrainer, orderLearningWorlds, filterLearningWorlds, hasLearningWorld } from './features/learning/learning-registry';
 import { LearningWorldsPage, LearningWorldDetailPage } from './features/learning/learning-pages.component';
 import type { LearningDetailCard } from './features/learning/learning-pages.component';
-import { trainerProgress, courseProgress, collectCourseProgress, showcaseCourses } from './features/learning/learning-progress';
+import { trainerProgress, courseProgress } from './features/learning/learning-progress';
+import { collectAssessmentProgress, showcaseAssessments } from './features/learning/assessment-progress.mjs';
 export { SUBJECTS } from './features/learning/learning-registry';
 interface Activity {label:string;date:string;amount?:number}
 interface Profile {
@@ -630,7 +631,7 @@ export class App implements OnInit,OnDestroy {
    return this.friendSync;
  }
 
- /** Only publish aggregated academy results, not raw saves, tokens, XP or exercises. */
+ /** Only publish aggregated assessment results, never raw saves, tokens, XP or exercise answers. */
  private ownPublicShowcase():PublicShowcase {
    const equipped=this.profile.equipped;
    const cosmetics={
@@ -638,7 +639,7 @@ export class App implements OnInit,OnDestroy {
      banner:equipped['banner']||'default',font:equipped['font']||'standard',
      atm:equipped['atm']||'none',fx:equipped['fx']||'none'
    };
-   const courses=collectCourseProgress(TRAINERS,trainer=>this.snapshot(trainer));
+   const courses=collectAssessmentProgress(TRAINERS,trainer=>this.snapshot(trainer));
    const dino=this.kennyState;
    return {...cosmetics,courses,
      ...(dino.feeds>0?{dino:{id:KENNY_SEASON.id,level:dinoLevel(dino.feeds)}}:{})};
@@ -648,7 +649,7 @@ export class App implements OnInit,OnDestroy {
    this.playerCompletedOnly=checked;
    this.changeDetector.markForCheck();
  }
- get visiblePlayerCourses(){return showcaseCourses(TRAINERS,this.selectedPlayer?.showcase.courses??[],this.playerCompletedOnly);}
+ get visiblePlayerCourses(){return showcaseAssessments(TRAINERS,this.selectedPlayer?.showcase.courses??[],this.playerCompletedOnly);}
  trackPlayerCourse(_index:number,course:{id:string}){return course.id;}
  openPlayerProfile(player:PublicPlayer):void {
    this.playerCompletedOnly=true;

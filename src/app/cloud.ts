@@ -1,3 +1,5 @@
+import { assessmentPercent, validateAssessment } from './features/learning/assessment-progress.mjs';
+import type { AssessmentSummary } from './features/learning/assessment-progress.mjs';
 import { notices } from './notifications';
 import { mergeCompanions } from './features/dinoverse/equipment/companion-equipment.model';
 /**
@@ -14,7 +16,7 @@ export interface CloudSnapshot{
   daily?:unknown;
   bridge?:unknown;
 }
-export interface PublicCourseProgress {id:string;done:number;total:number;percent:number}
+export interface PublicCourseProgress {id:string;done:number;total:number;percent:number;assessment?:AssessmentSummary}
 export interface PublicShowcase {
   theme:string;frame:string;banner:string;font:string;atm:string;fx:string;
   courses:PublicCourseProgress[];
@@ -36,7 +38,7 @@ export function decodePublicAvatar(avatar:string):string{
 export const emptyPublicShowcase=():PublicShowcase=>({
   theme:'base',frame:'none',banner:'default',font:'standard',atm:'none',fx:'none',courses:[]
 });
-/** Only equipped cosmetics and aggregated lesson counts are public, never a private save. */
+/** Only equipped cosmetics and aggregated assessment counts are public, never a private save. */
 export function parsePublicShowcase(text:string|undefined):PublicShowcase {
   const fallback=emptyPublicShowcase();
   if(typeof text!=='string'||text.length>3000)return fallback;
@@ -57,7 +59,8 @@ export function parsePublicShowcase(text:string|undefined):PublicShowcase {
       typeof done!=='number'||!Number.isInteger(done)||done<0||
       typeof total!=='number'||!Number.isInteger(total)||total<1||total>200||done>total)continue;
     seen.add(id);
-    courses.push({id,done,total,percent:done===total?100:Math.min(99,Math.round(100*done/total))});
+    const assessment=validateAssessment(id,done,total,c['assessment']);
+    courses.push({id,done,total,percent:assessment?assessmentPercent(done,total,assessment.tasksDone,assessment.tasksTotal,assessment.boss):done===total?100:Math.min(99,Math.round(100*done/total)),...(assessment?{assessment}:{})});
   }
   const rawDino=data['dino'];
   const dino=rawDino&&typeof rawDino==='object'&&!Array.isArray(rawDino)

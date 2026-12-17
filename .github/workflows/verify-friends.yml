@@ -8,6 +8,9 @@ on:
       - 'src/app/cloud.ts'
       - 'src/app/app.scss'
       - 'scripts/test-public-profiles.cjs'
+      - 'scripts/test-assessment-progress.cjs'
+      - 'scripts/generate-assessment-catalog.cjs'
+      - 'src/app/features/learning/assessment-*.mjs'
       - '.github/workflows/verify-friends.yml'
   workflow_dispatch:
 
@@ -27,6 +30,8 @@ jobs:
         run: npm ci
       - name: Test friends, nickname, admin title and notices
         run: |
+          node scripts/generate-assessment-catalog.cjs --check
+          node scripts/test-assessment-progress.cjs
           node scripts/test-public-profiles.cjs
           node scripts/test-account-warning.cjs
       - name: Build Angular

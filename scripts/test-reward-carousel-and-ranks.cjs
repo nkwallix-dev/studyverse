@@ -36,8 +36,8 @@ assert.deepEqual(Object.keys(fieldsForNewCard({nickname:'Julian',xp:120,equipped
  ['nickname','avatar','selectedTitle','showcase','updatedAt','level'].sort());
 const prior={fields:{profile:{stringValue:JSON.stringify({profile:{xp:0,equipped:{theme:'galaxy',frame:'gold'},
  trainerSaves:{'dsai-test-01':{courseDone:{intro:true,bigdata:true}}}}})}}};
-assert.deepEqual(JSON.parse(showcaseFromDoc(prior,profileFromDoc(prior))).courses,
- [{id:'dsai-test-01',done:2,total:16,percent:13}]);
+assert.deepEqual(JSON.parse(showcaseFromDoc(prior,profileFromDoc(prior))).courses.find(c=>c.id==='dsai-test-01'),
+ {id:'dsai-test-01',done:2,total:16,percent:4,assessment:{version:1,tasksDone:0,tasksTotal:170,boss:0}});
 const users=[
  {name:'projects/studyverse-logins/databases/(default)/documents/users/Julian0001',
   fields:{profile:{stringValue:JSON.stringify({profile:{xp:5768,nickname:'Julian',tokens:400,inventory:['panda'],equipped:{avatar:'🐼',frame:'gold'},
@@ -51,7 +51,7 @@ const pages=async(url,options)=>{
  const json=value=>({ok:true,status:200,json:async()=>value});
  if(url.endsWith('/users?pageSize=100'))return json({documents:users});
  if(url.endsWith('/publicProfiles/Julian0001')&&method==='GET')
-   return json({fields:{nickname:{stringValue:'Julian'},level:{integerValue:'1'},moderatorTitle:{stringValue:'VIP'}}});
+   return json({fields:{nickname:{stringValue:'Julian'},level:{integerValue:'1'},moderatorTitle:{stringValue:'VIP'},showcase:{stringValue:JSON.stringify({theme:'galaxy',frame:'gold',banner:'unique',dino:{id:'kenny-2026',level:4},courses:[{id:'dsai-test-01',done:16,total:16,percent:100}]})}}});
  if(url.endsWith('/publicProfiles/User000002')&&method==='GET')
    return {ok:false,status:404};
  if(method==='PATCH')return json({});
@@ -66,7 +66,9 @@ const pages=async(url,options)=>{
  assert.equal(julian.body.fields.level.integerValue,'8');
  assert.deepEqual(Object.keys(julian.body.fields),['level','showcase'],'Backfill a legacy card without overwriting admin display name or title');
  assert.equal(JSON.parse(julian.body.fields.showcase.stringValue).frame,'gold');
- assert.equal(JSON.parse(julian.body.fields.showcase.stringValue).courses[0].percent,13);
+ assert.equal(JSON.parse(julian.body.fields.showcase.stringValue).banner,'unique');
+ assert.equal(JSON.parse(julian.body.fields.showcase.stringValue).dino.level,4);
+ assert.equal(JSON.parse(julian.body.fields.showcase.stringValue).courses.find(c=>c.id==='dsai-test-01').percent,4);
  const fresh=requests.find(r=>r.method==='PATCH'&&r.url.includes('User000002'));
  assert.equal(fresh.body.fields.level.integerValue,'2');
  assert.equal(fresh.body.fields.nickname.stringValue,'Klar');
