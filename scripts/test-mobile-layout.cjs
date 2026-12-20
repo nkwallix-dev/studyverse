@@ -1371,19 +1371,19 @@ async function main(){
   const itemPage=await itemContext.newPage();
   await itemPage.addInitScript(ids=>{
    localStorage.setItem('studyverse_import_prompt_seen_v1','1');
-   localStorage.setItem('studyverse_profile_v1',JSON.stringify({xp:0,tokens:900,nickname:'BubbleTester',
+   localStorage.setItem('studyverse_profile_v1',JSON.stringify({xp:0,tokens:900,nickname:'OrbitalTester',
     inventory:ids,equipped:{theme:'base',atm:'none',frame:'none',avatar:'🧪',font:'standard',banner:'default',title:'',fx:'none'},
     claimedLevels:{},activity:[],shopDropMigrationV1:true,rewardSeen:{},rewardQueue:[]}));
    const original=crypto.getRandomValues.bind(crypto);
    crypto.getRandomValues=array=>{if(array instanceof Uint32Array){array[0]=0;return array;}return original(array)};
-  },allIds.filter(id=>id!=='bubbles'));
+  },allIds.filter(id=>id!=='chem_atom_cloud'));
   await itemPage.goto(base,{waitUntil:'load'});
   await itemPage.locator('.season-link:visible').click();
   await itemPage.locator('.kenny-feed-btn').click();
   await itemPage.locator('.notification-celebration').waitFor({state:'visible'});
   const itemSave=await itemPage.evaluate(()=>JSON.parse(localStorage.getItem('studyverse_profile_v1')));
-  assert(itemSave.inventory.includes('bubbles'));
-  assert(itemSave.notifications.some(e=>e.item==='bubbles'));
+  assert(itemSave.inventory.includes('chem_atom_cloud'));
+  assert(itemSave.notifications.some(e=>e.item==='chem_atom_cloud'));
   await itemPage.screenshot({path:path.join(screenshots,'kenny-item-drop-390.png')});
   await itemContext.close();
   console.log('PASS: non-avatar drop appears in the shared celebration and history.');
