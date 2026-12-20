@@ -7,7 +7,7 @@ function load(path){
  return m.exports;
 }
 const {SHOP_ITEMS:items,SHOP_DROPS:drops}=load('src/app/shop-items.ts');
-const {fossilQuizProgress,FOSSIL_QUIZ_IDS}=load('src/app/trainer-registry.ts');
+const {fossilQuizProgress,FOSSIL_QUIZ_IDS,chemProgress,CHEM2_ACHIEVEMENT_IDS}=load('src/app/trainer-registry.ts');
 const {advanceFischer,sharedFischerProgress,itemInChemDrop}=load('src/app/fischer-rewards.ts');
 const app=read('src/app/app.ts'),html=read('src/app/app.html');
 assert(items.length>65);
@@ -31,7 +31,7 @@ assert.equal(sharedFischerProgress([{bestBoss:100},{bestBoss:0}]),100);
 assert.equal(sharedFischerProgress([{bestBoss:0},{bestBoss:100}]),100);
 assert.equal(sharedFischerProgress([{bestBoss:99},{bestBoss:101}]),99);
 assert.equal(sharedFischerProgress([{bestBoss:'100'}]),0);
-for(const [id,value,cost] of [['chem_refinery_font',5,300],['chem_oil_film_fx',30,200],['chem_fossil_title',37,0]]){
+for(const [id,value,cost] of [['chem_fossil_title',37,0]]){
  const i=item(id);assert.equal(i.drop,'nawi-test-02');assert.equal(i.requirement.metric,'fossilQuiz');assert.equal(i.requirement.value,value);assert.equal(i.cost,cost);
  const solved=Object.fromEntries(FOSSIL_QUIZ_IDS.slice(0,value-1).map(k=>[k,true]));
  solved['q-other']=true;solved[FOSSIL_QUIZ_IDS[value-1]]=false;
@@ -39,6 +39,18 @@ for(const [id,value,cost] of [['chem_refinery_font',5,300],['chem_oil_film_fx',3
  solved[FOSSIL_QUIZ_IDS[value-1]]=true;
  assert.equal(fossilQuizProgress({solved}),value);
 }
+for(const [id,metric,value] of [
+ ['chem_refinery_font','chemQuiz',10],['chem_oil_film_fx','chemLab',25],
+ ['banner_warning','chemLab',10],['chem_flask','chemLesson',1],['chem_safety','chemWorkshop',10]
+]){
+ const i=item(id);assert.equal(i.drop,'nawi-test-02');assert.deepEqual(i.requirement,{metric,value});
+ const field=metric==='chemLesson'?'courseDone':'solved',ids=CHEM2_ACHIEVEMENT_IDS[metric];
+ const save={[field]:Object.fromEntries(ids.slice(0,value-1).map(k=>[k,true]))};
+ assert.equal(chemProgress(save,metric),value-1);
+ save[field][ids[value-1]]=true;
+ assert.equal(chemProgress(save,metric),value);
+}
+assert.deepEqual(item('hologram').requirement,{metric:'boss',value:80});
 const p={inventory:['pizza','title_chaos'],equipped:{theme:'pizza',title:'title_chaos'},tokens:500,activity:[]};
 assert.equal(advanceFischer(p,{bestBoss:99}).completed,false);
 p.equipped.title='other';

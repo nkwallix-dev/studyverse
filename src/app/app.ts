@@ -34,17 +34,17 @@ import { FitCosmeticTextDirective } from './fit-cosmetic-text.directive';
 import { SHOP_ITEMS, SHOP_DROPS, ShopItem, ShopRequirement } from './shop-items';
 import { cosmeticGroupLabel, cosmeticNameSuffix, cosmeticDisplayName } from './features/shop/cosmetic-labels';
 import { LEGACY_OWNED_ITEMS } from './legacy-owned-items';
-import { TRAINERS, TrainerDef, achievementValue, mathsProgress, fossilQuizProgress } from './trainer-registry';
+import { TRAINERS, TrainerDef, achievementValue, mathsProgress, fossilQuizProgress, chemProgress } from './trainer-registry';
 import { StudyverseCloud, CloudSnapshot, PublicPlayer, PublicShowcase, AccountNotice, CLOUD_DAILY_KEY, CLOUD_SESSION_KEY, cloudError, isAllowedNickname } from './cloud';
 import { KENNY_SEASON, KENNY_THRESHOLDS, KENNY_ODDS, KENNY_ITEMS, KENNY_EVENT_ITEMS, KENNY_ZEBRA_SKIN, KENNY_BLUE_SKIN, KENNY_BLUE_AVATAR, KENNY_SKIN_AVATARS, DinoSeasonState,
   freshDinoState, normalizeDinoState, dinoLevel, nextDinoLevel, isKennyActive, cashbackDue, kennyCountdown,
   eligibleDinoItems, actualDinoOdds, drawDinoReward, settleDinoSeason, hasKennyCompanion, kennyStaysAfterSeason, kennyAvatarForSkin, kennyAvatarSkin, kennyPortrait } from './dino-season';
 
-import { SUBJECTS, Subject, learningChapter, learningAssessment, packagesForWorld, chapterRoute, assessmentRoute, findLearningTrainer, orderLearningWorlds, filterLearningWorlds, hasLearningWorld } from './features/learning/learning-registry';
+import { SUBJECTS, Subject, learningPackageMetadata, packagesForWorld, findLearningTrainer, orderLearningWorlds, filterLearningWorlds, hasLearningWorld } from './features/learning/learning-registry';
 import { LearningWorldsPage, LearningWorldDetailPage } from './features/learning/learning-pages.component';
 import type { LearningDetailCard } from './features/learning/learning-pages.component';
-import { trainerProgress, courseProgress } from './features/learning/learning-progress';
-import { collectAssessmentProgress, showcaseAssessments } from './features/learning/assessment-progress.mjs';
+import { trainerProgress } from './features/learning/learning-progress';
+import { assessmentProgress, collectAssessmentProgress, showcaseAssessments } from './features/learning/assessment-progress.mjs';
 export { SUBJECTS } from './features/learning/learning-registry';
 interface Activity {label:string;date:string;amount?:number}
 interface Profile {
@@ -130,7 +130,6 @@ export class App implements OnInit,OnDestroy {
  private routeNoticeId=new URLSearchParams(normalizeLegacyHash(window.location.hash).split('?')[1]||'').get('notice');
  currentPage:PageRoute=resolvePage('/',()=>false,()=>false,KENNY_SEASON.id);
  get routeTitle(){return this.currentPage.title;}
- get routeChapter(){return this.currentPage.chapter;}
  private pageFor(url:string){return resolvePage(url,id=>this.subjectHasTrainer(id),(world,id)=>TRAINERS.some(t=>t.id===id&&t.subjectId===world),SEASONS.map(s=>s.id),id=>!!companionById(id));}
  private applyRoute(url:string,force=false):void{
    let page=this.pageFor(url);
@@ -551,7 +550,7 @@ export class App implements OnInit,OnDestroy {
    }
    if(event.target==='shop'){this.go('shop');this.shopMode='discover';if(item&&this.shopUnowned.some(i=>i.id===item.id))this.preview(item);return;}
    if(event.target==='locker'){this.openInventory();return;}
-   if(event.target==='none'&&event.id.startsWith('trainer:')){const trainer=findLearningTrainer(TRAINERS,event.id.split(':')[1]);if(trainer){this.navigate(chapterRoute(trainer));return;}}
+   if(event.target==='none'&&event.id.startsWith('trainer:')){const trainer=findLearningTrainer(TRAINERS,event.id.split(':')[1]);if(trainer){this.navigate('/learning/'+trainer.subjectId);return;}}
    if(event.id.startsWith('level:'))this.go('profile');else this.go('achievements');
  }
  private readonly onNoticeStorage=(event:StorageEvent)=>{
@@ -1058,7 +1057,7 @@ export class App implements OnInit,OnDestroy {
  get selected(){return this.currentPage.world;}
  get selectedSubject(){return this.subjectsAll.find(s=>s.id===this.selected);}
  get learningCounts(){return Object.fromEntries(this.subjectsAll.map(s=>[s.id,this.getTrainerForSubject(s.id).length]));}
- get learningDetailCards():LearningDetailCard[]{return this.getTrainerForSubject(this.selected||'').map(trainer=>({trainer,chapter:learningChapter(trainer),assessment:learningAssessment(trainer),progress:this.learningPackageProgress(trainer),course:this.accountDataPending?null:courseProgress(trainer,this.snapshot(trainer))}));}
+ get learningDetailCards():LearningDetailCard[]{return this.getTrainerForSubject(this.selected||'').map(trainer=>({trainer,topic:learningPackageMetadata(trainer).topic,course:this.accountDataPending?null:assessmentProgress(trainer.id,this.snapshot(trainer))}));}
  get orderedSubjects():Subject[]{return orderLearningWorlds(this.subjectsAll,TRAINERS);}
  get dashboard(){
    const state:DashboardState=!this.cloudReady||this.cloudHydrating?'loading':this.cloudConfigured&&!this.cloud.session?'signed-out':this.cloudConfigured&&!this.cloudMaySave?'error':'ready';
@@ -1115,6 +1114,7 @@ export class App implements OnInit,OnDestroy {
  metricProgress(drop:string,metric:ShopRequirement['metric']):number{
    const trainer=TRAINERS.find(t=>t.id===drop);if(!trainer)return 0;
    const save=this.snapshot(trainer),solved=isObj(save['solved'])?save['solved']:{};
+   if(metric==='chemLesson'||metric==='chemQuiz'||metric==='chemWorkshop'||metric==='chemLab')return drop==='nawi-test-02'?chemProgress(save,metric):0;
    if(metric==='fossilQuiz')return drop==='nawi-test-02'?fossilQuizProgress(save):0;
    if(drop==='maths-sa-01'){
     // MathsVerse awards now use whole book exercises, original descriptors and lessons.
@@ -1138,7 +1138,7 @@ export class App implements OnInit,OnDestroy {
    if(item.drop==='global')return 'Ab Profil-Level '+(item.level||1);
    const r=item.requirement;if(!r)return 'Drop noch nicht verfügbar';
    const value=this.itemMetricProgress(item);
-   const captions={academy:'Lernlektionen',book:'vollständig gelöste Buchbeispiele',descriptor:'richtig gelöste Deskriptor-Aufgaben',quiz:'Quizfragen',draw:'Code- oder Zeichenaufgaben',reaction:'Reaktionsaufgaben',sorter:'Data-Sorter-Aufgaben',pipeline:'Prozess-Puzzles',forecast:'Festival-Prognosen',fossilQuiz:'Erdöl-Quizfragen',boss:'Boss-Ergebnis'};
+   const captions={academy:'Lernlektionen',book:'vollständig gelöste Buchbeispiele',descriptor:'richtig gelöste Deskriptor-Aufgaben',quiz:'Quizfragen',draw:'Code- oder Zeichenaufgaben',reaction:'Reaktionsaufgaben',sorter:'Data-Sorter-Aufgaben',pipeline:'Prozess-Puzzles',forecast:'Festival-Prognosen',fossilQuiz:'Erdöl-Quizfragen',chemLesson:'Lernlektionen',chemQuiz:'Quizfragen',chemWorkshop:'Molekülwerkstatt-Missionen',chemLab:'Labormissionen',boss:'Boss-Ergebnis'};
    const proof=item.id==='title_chaos'?'ChemVerse-Boss (beliebiger Test): '+value+'% / 100%':r.metric==='boss'?'Boss: '+value+'% / '+r.value+'%':value+'/'+r.value+' '+captions[r.metric];
    return proof;
  }
@@ -1415,8 +1415,6 @@ export class App implements OnInit,OnDestroy {
     if(this.accountDataPending)return null;
     return trainerProgress(trainer,this.snapshot(trainer));
   }
-  openLearningChapter(id:string){const trainer=this.getTrainerForSubject(this.selected||'').find(t=>t.id===id);if(trainer)this.navigate(chapterRoute(trainer));}
-  openLearningAssessment(id:string){const trainer=this.getTrainerForSubject(this.selected||'').find(t=>t.id===id);if(trainer)this.navigate(assessmentRoute(trainer));}
  subjectHasTrainer(id:string):boolean{return hasLearningWorld(TRAINERS,id);}
  private snapshot(t:TrainerDef):Record<string,unknown>{const local=parse(read(t.saveKey));if(isObj(local))return local;const saved=this.profile.trainerSaves?.[t.id];if(isObj(saved))return saved;if(t.id==='nawi-test-01'&&isObj(this.profile.chemverseSave))return this.profile.chemverseSave;return {};}
  private grantAchievementTokens():number{

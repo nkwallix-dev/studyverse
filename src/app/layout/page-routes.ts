@@ -33,9 +33,8 @@ export function resolvePage(url:string,hasWorld:(id:string)=>boolean,hasChapter:
  if(area==='learning'){
   if(!id||!hasWorld(id))return learning();
   const p={...learning(),path:'/learning/'+id,world:id};
-  if(section==='assessment'&&rest.length===1&&hasChapter(id,rest[0]))return {...p,path:p.path+'/assessment/'+rest[0],chapter:rest[0],assessment:rest[0]};
-  if(rest.length)return p;
-  return section&&hasChapter(id,section)?{...p,path:p.path+'/'+section,chapter:section}:p;
+  // Legacy chapter and assessment links resolve to the same learning world.
+  return p;
  }
  if(rest.length)return base;
  if(path==='/shop')return page({path,view:'shop',title:'Item-Shop',main:'shop'});

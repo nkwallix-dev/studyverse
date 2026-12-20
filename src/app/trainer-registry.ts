@@ -11,6 +11,11 @@ export const CHEM2_ACHIEVEMENT_IDS = {
   chemWorkshop: "m-fg-01 m-fg-02 m-fg-03 m-fg-04 m-fg-05 m-fg-06 m-fg-07 m-fg-08 m-fg-09 m-fg-10 m-fg-11 m-fg-12 m-fg-13 m-fg-14 m-arom-05 name-01 name-02 name-03 name-04 name-05 name-06 name-07 name-08 name-09 name-10 det-01 det-02 det-03 det-04 det-05 det-06 det-07".split(' '),
   chemLab: "m-arom-01 m-arom-02 m-arom-03 m-arom-04 m-iso-01 m-iso-02 m-iso-03 m-iso-04 m-iso-05 m-iso-06 m-iso-07 tower-01 tower-02 tower-03 tower-04 tower-05 oil-origin-01 oil-origin-02 oil-search-01 oil-motor-01 oil-motor-02 rx-crack-01 rx-crack-02 rx-crack-03 rx-sulfur-01 rx-combustion-01 roz-01 roz-02 roz-03 roz-03b roz-04 roz-05 roz-06 roz-07 roz-08 roz-09 roz-10 roz-11 reform-01 reform-02 reform-03 reform-04 reform-05 orb-01 orb-02 orb-03 rx-arom-01 rx-arom-02 arom-name-01 prop-force-01 prop-force-02 prop-boil-01 prop-boil-02 prop-sol-01 prop-sol-02 prop-brom-01 prop-toll-01 prop-toll-02 prop-synth-01 prop-synth-02".split(' ')
 };
+export type ChemMetric=keyof typeof CHEM2_ACHIEVEMENT_IDS;
+export function chemProgress(save:unknown,metric:ChemMetric):number{
+ const s=object(save),values=object(s[metric==='chemLesson'?'courseDone':'solved']);
+ return CHEM2_ACHIEVEMENT_IDS[metric].filter(id=>values[id]===true).length;
+}
 export interface AchievementDef {
   id: string; icon: string; title: string; description: string;
   metric: 'academy'|'book'|'descriptor'|'quiz'|'draw'|'reaction'|'flash'|'learn'|'combo'|'boss'|'purchase'|'sorter'|'pipeline'|'forecast'|'chemLesson'|'chemQuiz'|'chemWorkshop'|'chemLab';
@@ -140,8 +145,7 @@ export function mathsProgress(save:unknown,metric:'academy'|'book'|'descriptor'|
 export function achievementValue(a:AchievementDef,save:unknown):number{
  const s=object(save),solved=object(s['solved']);
  switch(a.metric){
-  case 'chemLesson':return CHEM2_ACHIEVEMENT_IDS.chemLesson.filter(id=>object(s['courseDone'])[id]===true).length;
-  case 'chemQuiz':case 'chemWorkshop':case 'chemLab':return CHEM2_ACHIEVEMENT_IDS[a.metric].filter(id=>solved[id]===true).length;
+  case 'chemLesson':case 'chemQuiz':case 'chemWorkshop':case 'chemLab':return chemProgress(s,a.metric);
   case 'academy':return mathsProgress(s,'academy');
   case 'book':return mathsProgress(s,'book');
   case 'descriptor':return mathsProgress(s,'descriptor');

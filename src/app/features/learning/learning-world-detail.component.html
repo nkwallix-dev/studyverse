@@ -1,33 +1,23 @@
 <h1 class="page-title">Deine <span>Lernwelten.</span></h1>
-<button class="back" *ngIf="!routeChapter" (click)="worldsRequested.emit()">← Alle Fächer</button>
-<button class="back" *ngIf="routeChapter" (click)="worldRequested.emit(world.id)">← Zur Lernwelt</button>
+<button class="back" (click)="worldsRequested.emit()">← Alle Fächer</button>
 <div class="subject-heading" [style.--tilecolor]="world.color">
  <div class="subject-heading-icon" aria-hidden="true">{{world.icon}}</div>
  <div class="subject-heading-copy"><span class="eyebrow">{{world.short}} / LERNWELT</span><h2>{{worldName(world)}}</h2><p>{{world.name===worldName(world)?world.desc:world.name+' · '+world.desc}}</p></div>
 </div>
-<div class="section-heading lower"><h2>{{routeAssessment?'Prüfung':routeChapter?'Lerninhalt':'Lerninhalte & Prüfungen'}}</h2></div>
-<div class="subject-test-list" role="region" aria-label="Lernpakete und Prüfungen" tabindex="0">
- <article class="test-row" data-sv-role="card" *ngFor="let card of cards;trackBy:trackCard" [hidden]="!!routeChapter&&card.chapter.id!==routeChapter">
+<div class="section-heading lower"><h2>Lerninhalte</h2></div>
+<div class="subject-test-list" role="region" aria-label="Lernangebote" tabindex="0">
+ <article class="test-row" data-sv-role="card" *ngFor="let card of cards;trackBy:trackCard">
   <div class="test-ico" aria-hidden="true">{{world.icon}}</div>
   <div class="learning-package-copy">
-   <small>{{routeAssessment?'PRÜFUNG':'KAPITEL'}} · {{kindLabel(card.assessment.kind)}}</small>
-   <h3>{{routeAssessment?card.trainer.title:card.chapter.title}}</h3>
-   <p>{{card.trainer.subtitle}}</p>
-   <p class="learning-progress" *ngIf="card.progress as progress">{{progress.summary}}</p>
+   <h3>{{card.trainer.title}}</h3>
+   <p>{{card.topic}}</p>
    <div *ngIf="card.course as course" class="learning-package-progress">
-    <div class="learning-package-progress-label"><span>{{course.done}} / {{course.total}} Lektionen</span><strong>{{course.percent}} %</strong></div>
-    <div class="friend-showcase-track" role="progressbar" aria-label="Lernfortschritt" [attr.aria-valuemin]="0" [attr.aria-valuemax]="100" [attr.aria-valuenow]="course.percent"><i [style.width.%]="course.percent"></i></div>
-   </div>
-   <p *ngIf="routeChapter && card.assessment.date">Prüfungstermin: {{card.assessment.date | date:'dd.MM.yyyy':'UTC'}} · Lerninhalte bleiben verfügbar.</p>
-   <p *ngIf="routeChapter&&!routeAssessment&&card.chapter.modes.length" class="learning-modes">{{card.chapter.modes.join(' · ')}}</p>
-   <div class="learning-package-actions">
-    <span class="pill ready">● SPIELBEREIT</span>
-    <button *ngIf="!routeChapter" type="button" class="learning-package-details" (click)="chapterRequested.emit(card.chapter.id)" [attr.aria-label]="card.trainer.title+' Details öffnen'">Kapitel →</button>
-    <button *ngIf="!routeAssessment" type="button" class="learning-package-details" (click)="assessmentRequested.emit(card.assessment.id)" [attr.aria-label]="card.trainer.title+' Prüfung öffnen'">{{routeChapter?'Zur Prüfung':card.trainer.title+' →'}}</button>
-    <button *ngIf="routeAssessment" type="button" class="learning-package-details" (click)="chapterRequested.emit(card.chapter.id)">Zum Lerninhalt →</button>
+    <p class="learning-progress">{{course.done}} / {{course.total}} Lektionen<span *ngIf="course.assessment as a"> · {{a.tasksDone}} / {{a.tasksTotal}} Aufgaben<span *ngIf="a.boss !== null"> · Boss: {{a.boss}} %</span></span></p>
+    <div class="learning-package-progress-label"><span>Gesamtfortschritt</span><strong>{{course.percent}} %</strong></div>
+    <div class="friend-showcase-track" role="progressbar" aria-label="Gesamtfortschritt" [attr.aria-valuemin]="0" [attr.aria-valuemax]="100" [attr.aria-valuenow]="course.percent"><i [style.width.%]="course.percent"></i></div>
    </div>
   </div>
   <button class="btn primary" (click)="trainerRequested.emit(card.trainer.id)">Spielen ↗</button>
  </article>
- <div class="empty-tests" *ngIf="!cards.length"><span>🪐</span><h3>Diese Lernwelt ist in Vorbereitung.</h3><p>Hier erscheinen neue Kapitel und Prüfungsvorbereitungen, sobald sie verfügbar sind.</p></div>
+ <div class="empty-tests" *ngIf="!cards.length"><span>🪐</span><h3>Diese Lernwelt ist in Vorbereitung.</h3></div>
 </div>

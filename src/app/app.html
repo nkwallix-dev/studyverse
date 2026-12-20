@@ -78,8 +78,8 @@
 
         <ng-container *ngSwitchCase="'subjects'">
           @defer (on immediate) {
-            <app-learning-world-detail *ngIf="selectedSubject as world;else worldDirectory" [world]="world" [cards]="learningDetailCards" [routeChapter]="routeChapter" [routeAssessment]="currentPage.assessment"
-              (worldsRequested)="go('subjects')" (worldRequested)="choose($event)" (chapterRequested)="openLearningChapter($event)" (assessmentRequested)="openLearningAssessment($event)" (trainerRequested)="openTrainer($event)" />
+            <app-learning-world-detail *ngIf="selectedSubject as world;else worldDirectory" [world]="world" [cards]="learningDetailCards"
+              (worldsRequested)="go('subjects')" (trainerRequested)="openTrainer($event)" />
             <ng-template #worldDirectory>
               <app-learning-worlds [filteredSubjects]="filteredSubjects" [counts]="learningCounts" [categories]="categories" [(search)]="search" [(group)]="group" (worldRequested)="choose($event)" (customRequested)="addSubject()" />
             </ng-template>

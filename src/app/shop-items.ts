@@ -1,5 +1,5 @@
 /** Each trainer contributes a drop; the global catalog contains only general STUDYVERSE cosmetics. */
-export type ShopMetric = 'academy' | 'book' | 'descriptor' | 'quiz' | 'draw' | 'reaction' | 'boss' | 'sorter' | 'pipeline' | 'forecast' | 'fossilQuiz';
+export type ShopMetric = 'academy' | 'book' | 'descriptor' | 'quiz' | 'draw' | 'reaction' | 'boss' | 'sorter' | 'pipeline' | 'forecast' | 'fossilQuiz' | 'chemLesson' | 'chemQuiz' | 'chemWorkshop' | 'chemLab';
 export interface ShopRequirement { metric: ShopMetric; value: number }
 export interface ShopDrop {id:string;icon:string;title:string;subtitle:string;description:string;status:'live'|'upcoming'}
 export interface ShopItem {
@@ -30,7 +30,7 @@ export const SHOP_DROPS:ShopDrop[]=[
   {id:'wmc-pa-01',icon:'🌐',title:'WebVerse · 1. PA',subtitle:'WMC · Angular',description:'Cosmetics für Signals, Code und die praktische Arbeit.',status:'live'},
   {id:'global',icon:'🌐',title:'STUDYVERSE Essentials',subtitle:'Profil-Level',description:'Globale Cosmetics, freigeschaltet durch dein Profil-Level.',status:'live'},
   {id:'nawi-test-01',icon:'🧪',title:'ChemVerse 1. Test',subtitle:'Lernfortschritt',description:'ChemVerse-Cosmetics durch Lernziele freischalten.',status:'live'},
-  {id:'nawi-test-02',icon:'🛢️',title:'ChemVerse 2. Test',subtitle:'Fossile Rohstoffe',description:'Themenbezogene Lernziel-Belohnungen.',status:'live'},
+  {id:'nawi-test-02',icon:'🛢️',title:'ChemVerse 2. Test',subtitle:'Organische Chemie',description:'Belohnungen aus Quiz, Lernakademie, Werkstatt und Laboren.',status:'live'},
   {id:'nawi-test-03',icon:'🧪',title:'ChemVerse 3. Test',subtitle:'Archiv',description:'Für einen zukünftigen Test reserviert.',status:'upcoming'},
   {id:'nawi-test-04',icon:'🧪',title:'ChemVerse 4. Test',subtitle:'Archiv',description:'Für einen zukünftigen Test reserviert.',status:'upcoming'},
   {id:'dsai-test-01',icon:'🤖',title:'DsaiVerse · 1. Test',subtitle:'Lernfortschritt',description:'DsaiVerse-Cosmetics durch Lernziele freischalten.',status:'live'},
@@ -54,8 +54,8 @@ export const SHOP_ITEMS:ShopItem[]=([
 {"id":"web_signal_fx","kind":"extra","icon":"⚡","name":"Signal Burst","desc":"Codezeichen und elektrische Impulse bei einer richtigen Lösung.","group":"fx","requirement":{"metric":"draw","value":18},"drop":"wmc-pa-01","equip":"web_signal_fx"},
 {"id":"web_title_pilhar","kind":"title","icon":"♛","name":"Professor Pilhar","desc":"100 % im WebVerse-PA-Bosskampf.","group":"title","requirement":{"metric":"boss","value":100},"drop":"wmc-pa-01"},
 {id:'chem_fossil_title',kind:'title',icon:'🛢️',name:'Fossiler Chemiker',desc:'Beantworte alle Quizfragen der Erdölaufbereitung mindestens einmal richtig. Gratis.',group:'title',drop:'nawi-test-02',requirement:{metric:'fossilQuiz',value:37}},
-{id:'chem_refinery_font',kind:'font',icon:'Aa',name:'Refinery',desc:'Industrielle, kompakte Typografie.',group:'font',equip:'refinery',drop:'nawi-test-02',requirement:{metric:'fossilQuiz',value:5}},
-{id:'chem_oil_film_fx',kind:'extra',icon:'◉',name:'Ölfilm',desc:'Irisierender Flüssigkeitsfilm bei richtigen Antworten.',group:'fx',equip:'chem_oil_film',drop:'nawi-test-02',requirement:{metric:'fossilQuiz',value:30}},
+{id:'chem_refinery_font',kind:'font',icon:'Aa',name:'Refinery',desc:'Industrielle, kompakte Typografie.',group:'font',equip:'refinery',drop:'nawi-test-02',requirement:{metric:'chemQuiz',value:10}},
+{id:'chem_oil_film_fx',kind:'extra',icon:'◉',name:'Ölfilm',desc:'Irisierender Flüssigkeitsfilm bei richtigen Antworten.',group:'fx',equip:'chem_oil_film',drop:'nawi-test-02',requirement:{metric:'chemLab',value:25}},
 {id:'christmas_candy',kind:'theme',icon:'🍬',name:'Zuckerstange',desc:'Weihnachtsgeschenk 2026.',group:'theme',drop:'christmas-2026',bg:'linear-gradient(135deg,#a71930,#fff4ed)'},
 {id:'christmas_snowflakes',kind:'atm',icon:'❄️',name:'Weihnachtliche Flocken',desc:'Filigrane, langsam fallende Schneekristalle in Weiß und Eisblau. Weihnachtsgeschenk 2026.',group:'atm',drop:'christmas-2026'},
 {id:'christmas_gluhwein_title',kind:'title',icon:'☕',name:'Glühwein Enjoyer',desc:'Weihnachtsgeschenk 2026.',group:'title',drop:'christmas-2026'},
@@ -71,7 +71,7 @@ export const SHOP_ITEMS:ShopItem[]=([
 {id:'matrix',kind:'theme',icon:'💾',name:'Matrix.EXE',desc:'Tiefschwarz, Giftgrün, laufende Code-Atmosphäre.',group:'theme',bg:'linear-gradient(135deg,#031508,#103A1C 65%,#46FF68)',drop:'global',level:16},
 {id:'sunset',kind:'theme',icon:'🌅',name:'Vaporwave Sunset',desc:'Sonnenuntergang mit Neon-Himmel und Retro-Energie.',group:'theme',bg:'linear-gradient(125deg,#47115e,#e56d77,#ffbd64)',drop:'global',level:18},
 {id:'paper',kind:'theme',icon:'📜',name:'Professor Papier',desc:'Komplett anderes Design: helles Papier, Tinte und Notizbuch.',group:'theme',bg:'linear-gradient(135deg,#EFE0C1,#FAEED6 65%,#934F32)',drop:'nawi-test-04',requirement:{metric:'academy',value:5}},
-{id:'hologram',kind:'theme',icon:'🧬',name:'Holo-Labor',desc:'Türkis glasige Terminals, wissenschaftliches Zukunftslabor.',group:'theme',bg:'linear-gradient(135deg,#10132B,#252F52 65%,#37E5EE)',drop:'nawi-test-02',requirement:{metric:'fossilQuiz',value:25}},
+{id:'hologram',kind:'theme',icon:'🧬',name:'Holo-Labor',desc:'Türkis glasige Terminals, wissenschaftliches Zukunftslabor.',group:'theme',bg:'linear-gradient(135deg,#10132B,#252F52 65%,#37E5EE)',drop:'nawi-test-02',requirement:{metric:'boss',value:80}},
 {id:'blueprint',kind:'theme',icon:'📐',name:'Blaupausen-Design',desc:'Helleres technisches Blau mit eisblauen Linien wie ein klassischer Bauplan.',group:'theme',bg:'linear-gradient(135deg,#173B62,#2B5B8A 65%,#8CD5FF)',drop:'global',level:8},
 {id:'ionstorm',kind:'atm',icon:'⚡',name:'Ionengewitter',desc:'Geladene Ionenbahnen aus dem ChemVerse-Drop. Freischaltung durch Lernlektionen.',group:'atm',drop:'nawi-test-04',requirement:{metric:'academy',value:4}},
 {id:'stars',kind:'atm',icon:'✨',name:'Sternenhimmel',desc:'Funkelnde Sternpunkte über deiner gesamten App.',group:'atm',drop:'global',level:2},
@@ -102,14 +102,14 @@ export const SHOP_ITEMS:ShopItem[]=([
 {id:'font_comic',kind:'font',icon:'😂',name:'Comic-Katastrophe',desc:'Eine komplett andere, verspielte Schriftart.',group:'font',equip:'comic',drop:'global',level:8},
 {id:'font_wide',kind:'font',icon:'🖋️',name:'Designer-Typo',desc:'Klarere breite Schrift, viel Premium-Gefühl.',group:'font',equip:'wide',drop:'global',level:10},
 {id:'banner_gold',kind:'banner',icon:'🎖️',name:'Gold-Command',desc:'Vergoldetes Dashboard für dein STUDYVERSE.',group:'banner',equip:'gold',drop:'global',level:15},
-{id:'banner_warning',kind:'banner',icon:'⚠️',name:'Gefahrenlabor',desc:'Labor-Warnstreifen im Dashboard.',group:'banner',equip:'warning',drop:'nawi-test-02',requirement:{metric:'fossilQuiz',value:12}},
+{id:'banner_warning',kind:'banner',icon:'⚠️',name:'Gefahrenlabor',desc:'Labor-Warnstreifen im Dashboard.',group:'banner',equip:'warning',drop:'nawi-test-02',requirement:{metric:'chemLab',value:10}},
 {id:'banner_galaxy',kind:'banner',icon:'🌠',name:'Galaxie-Portal',desc:'Space-Portal als riesiges Dashboard-Banner.',group:'banner',equip:'galaxy',drop:'global',level:19},
 {id:'effects',kind:'extra',icon:'🎉',name:'Confetti Overdrive',desc:'Buntes Konfetti bei richtigen Aufgaben.',group:'fx',drop:'global',level:3},
 {id:'effect_coinrain',kind:'extra',icon:'🪙',name:'Coin-Regen',desc:'Münzregen als Effekt nach 20 gelösten DsaiVerse-Quizfragen.',group:'fx',drop:'dsai-test-01',requirement:{metric:'quiz',value:20}},
 {id:'effect_discoin',kind:'extra',icon:'🪩',name:'Disco-Glow',desc:'Dauerhaft pulsierende Topbar-Glows.',group:'fx',drop:'global',level:18},
-{id:'chem_flask',kind:'avatar',icon:'⚗️',name:'Erlenmeyer-Elite',desc:'Du hast deine erste Lektion gemeistert.',group:'avatar',drop:'nawi-test-02',requirement:{metric:'fossilQuiz',value:1}},
+{id:'chem_flask',kind:'avatar',icon:'⚗️',name:'Erlenmeyer-Elite',desc:'Du hast deine erste Lektion gemeistert.',group:'avatar',drop:'nawi-test-02',requirement:{metric:'chemLesson',value:1}},
 {id:'chem_atom_cloud',kind:'atm',icon:'⚛️',name:'Orbital-Aura',desc:'Kreisende Atome im Hintergrund.',group:'atm',equip:'atom_orbit',drop:'nawi-test-01',requirement:{metric:'academy',value:8}},
-{id:'chem_safety',kind:'frame',icon:'☣️',name:'Gefahrenklasse X',desc:'Sicherheitsstreifen um deine Karten.',group:'frame',equip:'safety',drop:'nawi-test-02',requirement:{metric:'fossilQuiz',value:20}},
+{id:'chem_safety',kind:'frame',icon:'☣️',name:'Gefahrenklasse X',desc:'Sicherheitsstreifen um deine Karten.',group:'frame',equip:'safety',drop:'nawi-test-02',requirement:{metric:'chemWorkshop',value:10}},
 {id:'chem_link',kind:'banner',icon:'🔬',name:'Molekül-Matrix',desc:'Ein molekulares Netz über deinem Dashboard.',group:'banner',equip:'molecule',drop:'nawi-test-01',requirement:{metric:'draw',value:8}},
 {id:'dsai_bot',kind:'avatar',icon:'🤖',name:'Data-Bot',desc:'Dein erster Lernfortschritt schaltet den Roboter frei.',group:'avatar',drop:'dsai-test-01',requirement:{metric:'academy',value:1}},
 {id:'dsai_panda',kind:'avatar',icon:'🐼',name:'Pandas-Panda',desc:'Der kuschelige DataFrame-Experte.',group:'avatar',drop:'dsai-test-01',requirement:{metric:'academy',value:3}},

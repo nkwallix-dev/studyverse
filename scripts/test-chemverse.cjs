@@ -80,7 +80,9 @@ const maths=allItems.filter(line=>line.includes("drop:'maths-sa-01'"));
 assert.equal(maths.length,14);
 assert(maths.every(line=>line.includes(",requirement:")));
 const chem2=allItems.filter(line=>line.includes("drop:'nawi-test-02'"));
-assert.equal(chem2.length,1);assert(chem2[0].includes("id:'chem_fossil_title'")&&chem2[0].includes("metric:'fossilQuiz',value:37"));
+assert.equal(chem2.length,8);assert(chem2.some(line=>line.includes("id:'chem_fossil_title'")&&line.includes("metric:'fossilQuiz',value:37")));
+const reserved=allItems.filter(line=>/drop:'nawi-test-0[34]'/.test(line));
+assert.equal(reserved.length,6);
 const net=allItems.filter(line=>line.includes("drop:'nscs-smue-02'"));
 assert.equal(net.length,4,'NetVerse contributes exactly four cosmetics');
 assert.deepEqual(net.map(line=>line.match(/group:'([^']+)'/)[1]).sort(),['avatar','frame','theme','title']);
@@ -89,8 +91,8 @@ assert(net.find(line=>line.includes("id:'net_professor'")).includes("metric:'bos
 const bwm=allItems.filter(line=>line.includes("drop:'bwm-test-02'"));
 assert.deepEqual(bwm.map(line=>line.match(/group:'([^']+)'/)[1]).sort(),['avatar','banner','title']);
 assert(bwm.every(line=>line.includes(',requirement:')&&!/,level:\d+/.test(line)),'BWMVerse must use learning-only gates');
-const items=allItems.filter(line=>!seasonal.includes(line)&&!maths.includes(line)&&!chem2.includes(line)&&!net.includes(line)&&!bwm.includes(line));
-assert.equal(items.length,86,'Exactly six discontinued cosmetics are retired and three new Sharpverse cosmetics added');
+const items=allItems.filter(line=>!seasonal.includes(line)&&!maths.includes(line)&&!chem2.includes(line)&&!reserved.includes(line)&&!net.includes(line)&&!bwm.includes(line));
+assert.equal(items.length,76,'Existing live drops exclude the six reservations and four migrated Test 2 cosmetics');
 let global=0,chem=0,dsai=0,sharp=0;
 for(const item of items){
  if(item.includes("drop:'global'")){
@@ -106,7 +108,7 @@ for(const item of items){
    assert.doesNotMatch(item,/,level:\d+/,'Verse item MUST NOT have global level lock');
  }
 }
-assert.equal(global,34);assert.equal(chem,17);assert.equal(dsai,19);assert.equal(sharp,16);
+assert.equal(global,34);assert.equal(chem,7);assert.equal(dsai,19);assert.equal(sharp,16);
 
 // Every global profile level has at most two newly unlockable cosmetics.
 const globalByLevel=new Map();
