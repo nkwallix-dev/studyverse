@@ -350,6 +350,9 @@
           </div>
           @if (previewEffect(item, after); as effect) {
             <div class="shop-live-fx" aria-hidden="true">
+              @if (effect.id === 'chem_oil_film_fx') {
+                <div class="sv-oil-film"></div>
+              } @else {
               <span
                 *ngFor="let particle of previewParticleSlots; let i = index"
                 [style.--particle-index]="i"
@@ -360,6 +363,7 @@
                   class="token-icon"
                 /><ng-template #effectText>{{ previewParticle(effect,i) }}</ng-template></span
               >
+              }
             </div>
           }
         </div>
