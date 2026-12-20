@@ -1019,7 +1019,7 @@ window.CHEM2_CONTENT = {
         "Hex-"
       ],
       "answer": 0,
-      "explanation": "Oct-/Okt-",
+      "explanation": "Meth-, Eth-, Prop-, But-, Pent-, Hex-, Hept-, Oct- stehen für 1 bis 8 C-Atome. Octan besitzt daher acht C-Atome.",
       "source": "Teststoff/Lernzettel1",
       "scope": "core"
     },
@@ -1036,7 +1036,7 @@ window.CHEM2_CONTENT = {
         "3"
       ],
       "answer": 0,
-      "explanation": "5, Hauptkette 4 + Seitenkette 1",
+      "explanation": "Die längste Kette hat vier C-Atome; die CH₃-Gruppe in Klammern ist eine zusätzliche Seitenkette. Insgesamt sind es fünf.",
       "source": "Teststoff/Erdöl-PPT16",
       "scope": "core"
     },
@@ -1053,7 +1053,7 @@ window.CHEM2_CONTENT = {
         "eine Doppelbindung"
       ],
       "answer": 0,
-      "explanation": "Ein C mit impliziten H entsprechend seinen Bindungen",
+      "explanation": "Jede unbeschriftete Ecke und jedes Linienende steht für ein C-Atom. Fehlende Bindungen bis zur Vierwertigkeit werden durch H ergänzt.",
       "source": "Teststoff/Lernzettel1",
       "scope": "core"
     },
@@ -1070,7 +1070,7 @@ window.CHEM2_CONTENT = {
         "HCOOH"
       ],
       "answer": 0,
-      "explanation": "CH3CH2CHO; das Aldehyd-C zählt mit",
+      "explanation": "CH₃ und CH₂ liefern je ein C; auch das C der endständigen CHO-Gruppe zählt mit.",
       "source": "Teststoff/Funktionelle Gruppen-AB2",
       "scope": "core"
     },
@@ -1087,7 +1087,7 @@ window.CHEM2_CONTENT = {
         "Wasser unpolar"
       ],
       "answer": 0,
-      "explanation": "Heptan unpolar, Wasser polar",
+      "explanation": "Wasser bildet Wasserstoffbrücken, Heptan ist unpolar und kann diese nicht ersetzen. Ähnliches löst sich in Ähnlichem.",
       "source": "Bromwasser-HÜ",
       "scope": "core"
     },
@@ -1104,7 +1104,7 @@ window.CHEM2_CONTENT = {
         "immer unpolar"
       ],
       "answer": 0,
-      "explanation": "Wasserliebende Wechselwirkung/Tendenz zur Mischbarkeit",
+      "explanation": "Hydrophile Gruppen können günstig mit polarem Wasser wechselwirken, etwa durch Wasserstoffbrücken oder Dipolkräfte.",
       "source": "Bromwasser-HÜ/Mitschrift",
       "scope": "core"
     },
@@ -1121,7 +1121,7 @@ window.CHEM2_CONTENT = {
         "lipophob + wasserlöslich"
       ],
       "answer": 0,
-      "explanation": "hydrophob + lipophil",
+      "explanation": "Unpolare Kohlenwasserstoffe wechselwirken günstig mit unpolaren Fetten, aber schlecht mit polarem Wasser. Daher lipophil und hydrophob.",
       "source": "Bromwasser-HÜ/Mitschrift",
       "scope": "core"
     },
@@ -1138,7 +1138,7 @@ window.CHEM2_CONTENT = {
         "C5H6"
       ],
       "answer": 0,
-      "explanation": "C6H6",
+      "explanation": "Der Benzolring besteht aus sechs C-Atomen, die jeweils ein H tragen. Drei formale Doppelbindungen ergeben C₆H₆ statt C₆H₁₂ wie bei Cyclohexan.",
       "source": "Teststoff/Aromaten-AB3",
       "scope": "core"
     },
@@ -1155,7 +1155,7 @@ window.CHEM2_CONTENT = {
         "6 O-Orbitale"
       ],
       "answer": 0,
-      "explanation": "6 nicht hybridisierte p-Orbitale",
+      "explanation": "Jedes sp²-hybridisierte C besitzt ein verbleibendes p-Orbital senkrecht zur Ringebene. Diese sechs Orbitale überlappen seitlich.",
       "source": "Teststoff/Mitschrift/Aromaten-AB5, Bild",
       "scope": "core"
     },
@@ -1172,7 +1172,7 @@ window.CHEM2_CONTENT = {
         "keine"
       ],
       "answer": 0,
-      "explanation": "6 π-Elektronen",
+      "explanation": "Jedes der sechs Ring-C liefert ein Elektron zum gemeinsamen π-System. Die σ-Bindungen bilden dagegen das Grundgerüst.",
       "source": "Teststoff/Mitschrift/Lernzettel2",
       "scope": "core"
     },
@@ -1189,7 +1189,7 @@ window.CHEM2_CONTENT = {
         "nur an einem C"
       ],
       "answer": 0,
-      "explanation": "oberhalb UND unterhalb der Ringebene",
+      "explanation": "Die p-Orbitale ragen auf beiden Seiten aus der Ringebene heraus. Ihre Überlappung erzeugt dort die gemeinsame π-Elektronendichte.",
       "source": "Teststoff/Mitschrift/Bild",
       "scope": "core"
     },
@@ -1206,7 +1206,7 @@ window.CHEM2_CONTENT = {
         "0,5"
       ],
       "answer": 0,
-      "explanation": "etwa 1,5, gleichwertig",
+      "explanation": "Durch Delokalisierung sind alle sechs C–C-Bindungen gleichwertig und liegen zwischen Einfach- und Doppelbindung.",
       "source": "Teststoff/Aromaten-AB4",
       "scope": "core"
     },
@@ -1223,7 +1223,7 @@ window.CHEM2_CONTENT = {
         "verschiedene Isomere in Mischung"
       ],
       "answer": 0,
-      "explanation": "zwei Darstellungen einer delokalisierten Struktur",
+      "explanation": "Die beiden Zeichnungen unterscheiden nur die formale Position der Doppelbindungen. Das reale Molekül ist ein Resonanzhybrid, kein Wechsel zwischen zwei Molekülen.",
       "source": "Teststoff/Aromaten-AB4",
       "scope": "core"
     },
@@ -1240,7 +1240,7 @@ window.CHEM2_CONTENT = {
         "Symbol für einen radikalen Zerfall"
       ],
       "answer": 0,
-      "explanation": "Symbol für delokalisierte π-Elektronen",
+      "explanation": "Der Kreis steht für sechs über den Ring verteilte π-Elektronen. Er zeigt, dass keine drei festen Doppelbindungen vorliegen.",
       "source": "Aromaten-AB6/Teststoff",
       "scope": "core"
     },
@@ -1257,7 +1257,7 @@ window.CHEM2_CONTENT = {
         "radikalisches Cracken als typische Ringreaktion"
       ],
       "answer": 0,
-      "explanation": "elektrophile Substitution statt Addition",
+      "explanation": "Bei Substitution wird ein H ersetzt und das aromatische π-System bleibt erhalten. Addition würde die aromatische Stabilisierung aufheben.",
       "source": "Teststoff/Aromaten-AB9/Lernzettel2",
       "scope": "core"
     },
@@ -1274,7 +1274,7 @@ window.CHEM2_CONTENT = {
         "C6H5OH"
       ],
       "answer": 0,
-      "explanation": "C6H5Br + HBr, aromatischer Ring erhalten",
+      "explanation": "Ein Ring-H wird durch Br ersetzt; das entfernte H bildet mit dem zweiten Br HBr. Der aromatische Ring bleibt erhalten.",
       "source": "Teststoff/Lernzettel2",
       "scope": "core"
     },
@@ -1291,7 +1291,7 @@ window.CHEM2_CONTENT = {
         "CO2 entsteht"
       ],
       "answer": 0,
-      "explanation": "Cyclohexan entsteht, Aromatizität geht verloren",
+      "explanation": "Drei H₂ werden addiert: C₆H₆ + 3 H₂ → C₆H₁₂. Das delokalisierte π-System verschwindet.",
       "source": "Aromaten-AB10",
       "scope": "core"
     },
@@ -1308,7 +1308,7 @@ window.CHEM2_CONTENT = {
         "Methanol"
       ],
       "answer": 0,
-      "explanation": "Toluol",
+      "explanation": "Toluol ist Benzol mit einer CH₃-Seitengruppe, also C₆H₅–CH₃.",
       "source": "Lernzettel2/Erdöl-PPT16",
       "scope": "core"
     },
@@ -1325,7 +1325,7 @@ window.CHEM2_CONTENT = {
         "keiner"
       ],
       "answer": 0,
-      "explanation": "Benzyl, C6H5–CH2–",
+      "explanation": "Phenyl bindet direkt über ein Ring-C (C₆H₅–); Benzyl besitzt dazwischen eine CH₂-Gruppe.",
       "source": "Aromaten-AB8",
       "scope": "core"
     },
@@ -1342,7 +1342,7 @@ window.CHEM2_CONTENT = {
         "9"
       ],
       "answer": 0,
-      "explanation": "8 (6+1+1)",
+      "explanation": "Sechs C liegen im Ring, eines in der Aldehydgruppe CHO und eines in der Methoxygruppe OCH₃.",
       "source": "Teststoff/Funktionelle Gruppen-AB4",
       "scope": "core"
     },
@@ -1359,7 +1359,7 @@ window.CHEM2_CONTENT = {
         "Sauerstoff im Ring"
       ],
       "answer": 0,
-      "explanation": "starke Ringspannung, ungünstige Bindungswinkel",
+      "explanation": "Cyclopropan erzwingt Winkel von etwa 60° statt der bevorzugten rund 109,5° bei sp³-C. Cyclohexan kann diese Spannung durch seine Sesselform weitgehend vermeiden.",
       "source": "Aromaten-AB2",
       "scope": "core"
     },
@@ -1376,7 +1376,7 @@ window.CHEM2_CONTENT = {
         "Bitumen"
       ],
       "answer": 0,
-      "explanation": "Flüssiggas, niedrigster Siedebereich",
+      "explanation": "Die leichtesten Kohlenwasserstoffe besitzen die niedrigsten Siedepunkte und steigen bis in den kühlen oberen Turmbereich.",
       "source": "Teststoff/Erdöl-PPT7",
       "scope": "core"
     },
@@ -1393,7 +1393,7 @@ window.CHEM2_CONTENT = {
         "Koks"
       ],
       "answer": 0,
-      "explanation": "Kerosin aus mittlerer Fraktion",
+      "explanation": "Kerosin siedet zwischen leichteren Benzin- und schwereren Dieselfraktionen und wird als Flugturbinentreibstoff eingesetzt.",
       "source": "Teststoff/Erdöl-PPT7/Lernzettel",
       "scope": "core"
     },
@@ -1410,7 +1410,7 @@ window.CHEM2_CONTENT = {
         "Kerosin"
       ],
       "answer": 0,
-      "explanation": "schwere untere/Vakuumaufarbeitung",
+      "explanation": "Bitumen enthält besonders schwere, wenig flüchtige Bestandteile. Es bleibt bei der Destillation als schwerer Rückstand zurück.",
       "source": "Teststoff/Erdöl-PPT7–8/Lernzettel",
       "scope": "core"
     },
@@ -1427,7 +1427,7 @@ window.CHEM2_CONTENT = {
         "Protonen aus Wasser"
       ],
       "answer": 0,
-      "explanation": "Radikale mit ungepaartem Elektron",
+      "explanation": "Bei hoher Temperatur können C–C-Bindungen homolytisch brechen. Jedes Fragment erhält ein Bindungselektron und wird zum Radikal.",
       "source": "Teststoff/Lernzettel3",
       "scope": "core"
     },
@@ -1444,7 +1444,7 @@ window.CHEM2_CONTENT = {
         "Wasserstoffbrücken stärken"
       ],
       "answer": 0,
-      "explanation": "langkettige KW in kürzere KW spalten, Benzin/Alkene gewinnen",
+      "explanation": "Lange Ketten werden in kürzere Alkane und Alkene zerlegt. Dadurch gewinnt man mehr wertvolle Benzinbestandteile und chemische Rohstoffe.",
       "source": "Teststoff/Erdöl-PPT10–11",
       "scope": "core"
     },
@@ -1461,7 +1461,7 @@ window.CHEM2_CONTENT = {
         "nur C6"
       ],
       "answer": 0,
-      "explanation": "C10–C22",
+      "explanation": "Diesel enthält im Unterrichtsmodell überwiegend längere Ketten (C₁₀–C₂₂) als Benzin und hat daher höhere Siedebereiche.",
       "source": "Erdöl-PPT20/Mitschrift",
       "scope": "core"
     },
@@ -1478,7 +1478,7 @@ window.CHEM2_CONTENT = {
         "nur C16"
       ],
       "answer": 0,
-      "explanation": "C5–C10",
+      "explanation": "Benzin enthält im Unterrichtsmodell vor allem C₅–C₁₀-Alkane. Kürzere Ketten sind flüchtiger als die typischen Dieselbestandteile.",
       "source": "Erdöl-PPT15/Mitschrift",
       "scope": "core"
     },
@@ -1495,7 +1495,7 @@ window.CHEM2_CONTENT = {
         "C5H12 vs C6H14"
       ],
       "answer": 0,
-      "explanation": "beide C6H14, Strukturisomere",
+      "explanation": "Beide sind gesättigte offenkettige Alkane mit sechs C: CₙH₂ₙ₊₂ ergibt C₆H₁₄. Nur die Verzweigung unterscheidet sich.",
       "source": "Erdöl-PPT16/Mitschrift",
       "scope": "core"
     },
@@ -1512,7 +1512,7 @@ window.CHEM2_CONTENT = {
         "C6H14 → C6H12 + 3 H2"
       ],
       "answer": 0,
-      "explanation": "C6H14 → C6H12 + H2",
+      "explanation": "Beim Ringschluss entsteht eine zusätzliche C–C-Bindung. Zwei H werden als H₂ abgespalten: C₆H₁₄ → C₆H₁₂ + H₂.",
       "source": "Erdöl-PPT17",
       "scope": "core"
     },
@@ -1529,7 +1529,7 @@ window.CHEM2_CONTENT = {
         "ROZ zählt C-Atome"
       ],
       "answer": 0,
-      "explanation": "hohe ROZ heißt klopffest, hohe CZ heißt zündwillig",
+      "explanation": "Benzin soll nicht unkontrolliert selbst zünden (hohe ROZ); Diesel soll nach Einspritzung rasch selbst zünden (hohe CZ).",
       "source": "Teststoff/Erdöl-PPT14/19",
       "scope": "core"
     },
@@ -1546,7 +1546,7 @@ window.CHEM2_CONTENT = {
         "CH3COOH"
       ],
       "answer": 0,
-      "explanation": "CH3CH2OH",
+      "explanation": "CH₃CH₂OH besitzt eine Hydroxygruppe –OH an einem gesättigten C und heißt Ethanol.",
       "source": "Teststoff/Funktionelle Gruppen-AB1",
       "scope": "core"
     },
@@ -1563,7 +1563,7 @@ window.CHEM2_CONTENT = {
         "HCOOH"
       ],
       "answer": 0,
-      "explanation": "CH3–O–CH3",
+      "explanation": "Beim Ether verbindet ein einfach gebundenes O zwei Kohlenstoffreste: R–O–R′. CH₃–O–CH₃ ist Dimethylether.",
       "source": "Teststoff/Funktionelle Gruppen-AB1",
       "scope": "core"
     },
@@ -1580,7 +1580,7 @@ window.CHEM2_CONTENT = {
         "–CO–"
       ],
       "answer": 0,
-      "explanation": "–OH am C, nicht als Teil von –COOH",
+      "explanation": "Ein Alkohol besitzt eine Hydroxygruppe an einem gesättigten C. Das OH einer Carboxylgruppe gehört dagegen zur Säurefunktion.",
       "source": "Teststoff/Funktionelle Gruppen-AB1",
       "scope": "core"
     },
@@ -1597,7 +1597,7 @@ window.CHEM2_CONTENT = {
         "CH3CH2OH"
       ],
       "answer": 0,
-      "explanation": "CH3CH2CHO (endständiges C=O mit H)",
+      "explanation": "Die endständige CHO-Gruppe bedeutet –C(=O)H. CH₃CH₂CHO besitzt drei C und heißt Propanal.",
       "source": "Teststoff/Funktionelle Gruppen-AB/Mitschrift",
       "scope": "core"
     },
@@ -1614,7 +1614,7 @@ window.CHEM2_CONTENT = {
         "CH3OCH3"
       ],
       "answer": 0,
-      "explanation": "CH3COCH2CH3 (inneres C=O)",
+      "explanation": "Das Carbonyl-C liegt zwischen zwei Kohlenstoffresten: CH₃–C(=O)–CH₂CH₃. Das ist ein Keton, kein Aldehyd oder Alkohol.",
       "source": "Teststoff/Funktionelle Gruppen-AB2",
       "scope": "core"
     },
@@ -1631,7 +1631,7 @@ window.CHEM2_CONTENT = {
         "Propanon"
       ],
       "answer": 0,
-      "explanation": "Butan-2-on",
+      "explanation": "Vier C ergeben Butan-. Die Carbonylgruppe C=O sitzt an C2 und ist innenständig: Endung -2-on. Butan-2-ol hätte stattdessen eine OH-Gruppe an C2.",
       "source": "Funktionelle Gruppen-AB2a",
       "scope": "core"
     },
@@ -1648,7 +1648,7 @@ window.CHEM2_CONTENT = {
         "Keton immer endständig"
       ],
       "answer": 0,
-      "explanation": "Aldehyd besitzt –CHO (H am C der C=O-Bindung); Keton zwei C-Reste",
+      "explanation": "Beim Aldehyd trägt das Carbonyl-C mindestens ein H (–CHO); beim Keton ist es an zwei C-Reste gebunden (–CO–).",
       "source": "Mitschrift/Teststoff",
       "scope": "core"
     },
@@ -1665,7 +1665,7 @@ window.CHEM2_CONTENT = {
         "CH3COCH3"
       ],
       "answer": 0,
-      "explanation": "HCOOH",
+      "explanation": "HCOOH enthält –C(=O)OH, die Carboxylgruppe. Es ist Methansäure (Ameisensäure), die einfachste Carbonsäure.",
       "source": "Funktionelle Gruppen-AB2/Teststoff/Mitschrift",
       "scope": "core"
     },
@@ -1682,7 +1682,7 @@ window.CHEM2_CONTENT = {
         "CH3CH2OH"
       ],
       "answer": 0,
-      "explanation": "CH3COOCH3",
+      "explanation": "Ethansäure liefert CH₃–C(=O)–O–, der Methylrest am einfach gebundenen O liefert CH₃. Zusammen CH₃COOCH₃.",
       "source": "Funktionelle Gruppen-AB2b",
       "scope": "core"
     },
@@ -1699,7 +1699,7 @@ window.CHEM2_CONTENT = {
         "CH₃CH₂CH₂OH"
       ],
       "answer": 0,
-      "explanation": "Propylrest = 3 C am einfach gebundenen Sauerstoff; Ethansäurerest CH₃CO–.",
+      "explanation": "Ethansäure liefert zwei C im Säurerest CH₃COO–, Propyl drei C hinter dem O. Daher CH₃COOCH₂CH₂CH₃.",
       "source": "Teststoff Bild4 (Name im Prüfungsmodus als Zuordnung vorgeben)",
       "scope": "core"
     },
@@ -1716,7 +1716,7 @@ window.CHEM2_CONTENT = {
         "(CH3)3COH"
       ],
       "answer": 0,
-      "explanation": "CH3CH(OH)CH2CH3",
+      "explanation": "Butan bedeutet vier C in der Hauptkette; 2-ol bedeutet OH an C2. CH₃CH₂CH₂CH₂OH wäre Butan-1-ol, CH₃COCH₂CH₃ ein Keton.",
       "source": "Funktionelle Gruppen-AB2b",
       "scope": "core"
     },
@@ -1733,7 +1733,7 @@ window.CHEM2_CONTENT = {
         "zwei getrennte OH ohne Säure"
       ],
       "answer": 0,
-      "explanation": "Hydroxygruppe außerhalb der Säure + –COOH",
+      "explanation": "Milchsäure ist CH₃–CH(OH)–COOH. Sie enthält eine eigenständige alkoholische OH-Gruppe und eine Carboxylgruppe.",
       "source": "Funktionelle Gruppen-AB4a",
       "scope": "core"
     },
@@ -1750,7 +1750,7 @@ window.CHEM2_CONTENT = {
         "nur CH3"
       ],
       "answer": 0,
-      "explanation": "CHO, Methoxy/Ether, phenolisches OH",
+      "explanation": "Vanillin trägt am aromatischen Ring –CHO (Aldehyd), –OCH₃ (Methoxy/Ether) und –OH (Phenol). Das OH sitzt direkt am Ring.",
       "source": "Teststoff/Funktionelle Gruppen-AB4b",
       "scope": "core"
     },
@@ -1767,7 +1767,7 @@ window.CHEM2_CONTENT = {
         "Ionenbindung"
       ],
       "answer": 0,
-      "explanation": "VdW (London)",
+      "explanation": "Pentan ist unpolar und besitzt weder permanente Dipole noch O–H-Gruppen. Kurzzeitige Ladungsverschiebungen verursachen London-Kräfte.",
       "source": "Funktionelle Gruppen-AB3/Lernzettel4",
       "scope": "core"
     },
@@ -1784,7 +1784,7 @@ window.CHEM2_CONTENT = {
         "nur große Molekülmasse"
       ],
       "answer": 0,
-      "explanation": "H direkt an O/N/F und geeigneten Akzeptor",
+      "explanation": "Ein H-Brücken-Donor besitzt H direkt an O, N oder F; ein Akzeptor stellt ein freies Elektronenpaar bereit. C–H allein reicht normalerweise nicht.",
       "source": "Teststoff/Lernzettel4",
       "scope": "core"
     },
@@ -1801,7 +1801,7 @@ window.CHEM2_CONTENT = {
         "Butanal ist ein Salz"
       ],
       "answer": 0,
-      "explanation": "Alkohol bildet zusätzlich H-Brücken untereinander",
+      "explanation": "Butan-1-ol besitzt O–H und kann untereinander H-Brücken bilden. Butanal besitzt zwar einen Carbonyl-Dipol, aber keinen entsprechenden H-Brücken-Donor.",
       "source": "Funktionelle Gruppen-AB3",
       "scope": "core"
     },
@@ -1818,7 +1818,7 @@ window.CHEM2_CONTENT = {
         "immer kleiner"
       ],
       "answer": 0,
-      "explanation": "Dimere mit zwei H-Brücken",
+      "explanation": "Zwei Carboxylgruppen können sich über zwei Wasserstoffbrücken zu einem Dimer verbinden. Zum Verdampfen müssen diese starken Wechselwirkungen überwunden werden.",
       "source": "Funktionelle Gruppen-AB3/Lernzettel4",
       "scope": "core"
     },
@@ -1835,7 +1835,7 @@ window.CHEM2_CONTENT = {
         "Butanal nach Propansäure"
       ],
       "answer": 0,
-      "explanation": "Pentan < Butanal < Butan-1-ol < Propansäure",
+      "explanation": "Bei ähnlicher Masse steigen die Wechselwirkungen von London-Kräften (Pentan) über Dipolkräfte (Butanal) und H-Brücken (Alkohol) zu Säuredimeren (Propansäure).",
       "source": "Funktionelle Gruppen-AB3/Mitschrift",
       "scope": "core"
     },
@@ -1852,7 +1852,7 @@ window.CHEM2_CONTENT = {
         "Ether"
       ],
       "answer": 0,
-      "explanation": "Aldehyde (typisch), Ag-Silberspiegel",
+      "explanation": "Aldehyde werden bei der Tollens-Probe oxidiert. Silberionen werden zu metallischem Silber reduziert und bilden den Silberspiegel. Gewöhnliche Ketone reagieren nicht positiv.",
       "source": "Teststoff/Lernzettel/Mitschrift",
       "scope": "core"
     },
@@ -1869,7 +1869,7 @@ window.CHEM2_CONTENT = {
         "Aldehyd wird reduziert"
       ],
       "answer": 0,
-      "explanation": "Reduktion zu elementarem Silber",
+      "explanation": "Ag⁺ nimmt ein Elektron auf und wird zu Ag. Elektronenaufnahme ist Reduktion; der Aldehyd wird gleichzeitig oxidiert.",
       "source": "Lernzettel4/Teststoff",
       "scope": "core"
     },
@@ -1886,7 +1886,7 @@ window.CHEM2_CONTENT = {
         "Rektifikation"
       ],
       "answer": 0,
-      "explanation": "Addition an die Doppelbindung",
+      "explanation": "Hex-1-en besitzt eine C=C-Doppelbindung. Brom addiert sich daran, die π-Bindung wird aufgelöst und zwei C–Br-Bindungen entstehen.",
       "source": "Bromwasser-HÜ",
       "scope": "core"
     },
@@ -1903,7 +1903,7 @@ window.CHEM2_CONTENT = {
         "keine chemische Reaktion ist je möglich"
       ],
       "answer": 0,
-      "explanation": "radikalische Substitution",
+      "explanation": "Heptan besitzt keine C=C-Doppelbindung. Licht kann Br₂ in Radikale spalten, die ein H am Alkan durch Br ersetzen.",
       "source": "Bromwasser-HÜ",
       "scope": "core"
     },
@@ -1920,7 +1920,7 @@ window.CHEM2_CONTENT = {
         "beide Stoffe sind vollständig mischbar"
       ],
       "answer": 0,
-      "explanation": "organische, unpolare Phase (Tendenz)",
+      "explanation": "Br₂ ist unpolar und löst sich daher bevorzugt in der unpolaren Kohlenwasserstoffphase. Eine Farbverschiebung allein beweist noch keine Reaktion.",
       "source": "Bromwasser-HÜ",
       "scope": "core"
     },
@@ -1937,7 +1937,7 @@ window.CHEM2_CONTENT = {
         "Essigsäureethylester"
       ],
       "answer": 0,
-      "explanation": "2 Ethanol + 2 CO2 pro Glucose",
+      "explanation": "Bei alkoholischer Gärung wird Glucose zu 2 C₂H₅OH und 2 CO₂ umgesetzt. Damit bleiben alle sechs C-Atome erhalten.",
       "source": "Funktionelle Gruppen-AB5",
       "scope": "bonus"
     },
@@ -1954,7 +1954,7 @@ window.CHEM2_CONTENT = {
         "nur Ethanol"
       ],
       "answer": 0,
-      "explanation": "Ethansäureethylester + Wasser",
+      "explanation": "Die Carboxylgruppe der Ethansäure reagiert mit der OH-Gruppe des Ethanols. Es entsteht CH₃COOCH₂CH₃ und Wasser; die neue Gruppe ist –COO–.",
       "source": "Funktionelle Gruppen-AB5",
       "scope": "bonus"
     }
