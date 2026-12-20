@@ -17,3 +17,46 @@
  body.ux-verse .app:has(>.verse-chem-sidebar)>.sidebar{flex:0 0 auto;height:auto;min-height:0}
  body.ux-verse .app:has(>.verse-chem-sidebar)>.main{height:auto;width:100%}
 }
+
+/* Keep cosmetics on a stationary frame, never on the scrolling content. */
+body.ux-verse #pages .lesson-list-frame{padding:8px;min-width:0;min-height:0;position:relative;overflow:hidden;align-self:start}
+body.ux-verse #pages .lesson-list-frame>.lesson-list{position:relative;display:grid;align-content:start;min-width:0;min-height:0;max-height:min(67dvh,680px);height:auto;padding:4px 6px;overflow:auto;overscroll-behavior:contain;scrollbar-gutter:stable;gap:3px}
+body.ux-verse #pages .lesson-list button{min-width:0;white-space:normal;overflow-wrap:anywhere;padding:7px 9px}
+@media(min-width:851px){
+ body.ux-verse #pages{font-size:clamp(12px,1.65dvh,15px);line-height:1.4}
+ body.ux-verse #pages .page-heading{margin-bottom:8px}
+ body.ux-verse #pages .page-heading>.eyebrow{display:none}
+ body.ux-verse #pages .page-heading h1{font-size:clamp(22px,3.5dvh,32px);margin:3px 0}
+ body.ux-verse #pages .page-heading p{font-size:inherit;max-width:none}
+ body.ux-verse #pages :is(.panel,.question-card,.lesson-card,.hero){padding:clamp(9px,1.7dvh,16px)}
+ body.ux-verse #pages :is(.space,.btnrow,.feedback,.note,.source,.answers,.graphic-reference){margin-top:7px;margin-bottom:7px}
+ body.ux-verse #pages h2{font-size:clamp(17px,2.6dvh,25px);margin-bottom:7px}
+ body.ux-verse #pages p{margin-bottom:6px}
+ body.ux-verse #pages .btn{padding:6px 10px}
+ body.ux-verse #pages select{padding:5px 8px}
+ body.ux-verse #pages .answers{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+ body.ux-verse #pages .answers button{padding:9px 10px;min-width:0}
+ body.ux-verse #pages .mode-grid{gap:7px}
+ body.ux-verse #pages .mode-card{min-height:56px;padding:8px}
+ body.ux-verse #pages .hero-molecule{max-width:clamp(90px,18dvh,180px)}
+ body.ux-verse #pages .chem-stats{margin-bottom:8px}
+ body.ux-verse #pages .stat{padding:7px}
+ body.ux-verse #pages .stat b{font-size:20px}
+ body.ux-verse #pages .mol-canvas{min-height:clamp(160px,30dvh,280px)}
+ body.ux-verse #pages .molecule-svg{min-height:140px;max-height:32dvh}
+ body.ux-verse #pages .tool-group{margin:3px 0}
+ body.ux-verse #pages .lab-button{min-height:30px;padding:4px 8px}
+ body.ux-verse #pages .formula-live{padding:5px;margin-bottom:5px}
+ body.ux-verse #pages .mission-picker{margin-top:5px}
+ body.ux-verse #pages .lab-card>.control-line{margin-bottom:6px}
+ body.ux-verse #pages :is(.tower-svg,.tower-outlets){height:clamp(230px,40dvh,360px)}
+ body.ux-verse #pages .chart-stage{width:min(100%,42dvh,500px)}
+ body.ux-verse #pages .source-image{max-height:32dvh}
+ body.ux-verse #pages .lesson-card p{margin:7px 0}
+ body.ux-verse #pages .lesson-list-frame>.lesson-list{max-height:calc(100dvh - 190px)}
+ body.ux-verse #pages .lesson-group{padding:7px 8px 3px}
+ body.ux-verse #pages .atlas-grid{gap:8px}
+ body.ux-verse #pages .stem-grid{margin:6px 0}
+ body.ux-verse #pages .lab-answers .lab-button{min-height:32px}
+}
+@media(max-width:850px){body.ux-verse #pages .lesson-list-frame>.lesson-list{max-height:185px;grid-template-columns:repeat(2,minmax(0,1fr))}}
