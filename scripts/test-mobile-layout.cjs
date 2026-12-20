@@ -1392,7 +1392,7 @@ async function main(){
   await maxPage.addInitScript(()=>{
    localStorage.setItem('studyverse_import_prompt_seen_v1','1');
    localStorage.setItem('studyverse_profile_v1',JSON.stringify({xp:0,tokens:6000,nickname:'MaxTester',
-    inventory:['dsai_bot','dsai_panda','sharp_sheep','kenny_skin_pink','chem_link'],
+    inventory:['dsai_bot','dsai_panda','sharp_sheep','kenny_skin_pink','chem_link'],kennyWonItems:{chem_link:true},
     equipped:{theme:'base',atm:'none',frame:'none',avatar:'🦖',font:'standard',banner:'default',title:'',fx:'none'},
     claimedLevels:{},activity:[],shopDropMigrationV1:true,rewardSeen:{},rewardQueue:[],
     dinoSeasons:{'kenny-2026':{feeds:32,overfeeds:0,overTokenWins:2000,skin:'blue',settled:false,settlement:0}}}));
