@@ -195,10 +195,28 @@ function boss(){
 }
 function sources(){return head('Quellen','Unterrichtsmaterial','Alle Aufgaben stammen aus dem bereitgestellten Teststoff oder sind daraus abgeleitete Übungsvarianten.')+'<section class="panel"><h2>Maßgeblicher Teststoff</h2><ul><li>2.Teststoff 4CHIF.docx + Unterrichtsmitschrift</li><li>6. Erdölaufbereitung.pptx, Folien 1–20 (Originaldiagramme: Rektifikation und ROZ)</li><li>Aromatische_Verbindungen_Benzen Schüler.docx</li><li>Arbeitsblatt_Funktionelle_Gruppen_schüler.pdf, Aufgaben 1–5</li><li>HÜ Löslichkeit_bromierung.docx</li><li>2. Teststoff_Chemie_4CHIF_KI.docx (ergänzende Lernhilfe)</li></ul><h3>Hinweise zum Umfang</h3><p>Thermisches Cracken ist Pflicht. Katalytisches Cracken und Hydrocracking sowie das linke σ-sp²-Panel sind Zusatzwissen. Die Begriffe Carbonyl/Carboxyl werden nicht separat geprüft; die funktionellen Strukturen bleiben Pflicht. Estername vorgegeben. Diagramm- und Tabellenwerte unterscheiden sich teilweise.</p><p>Die Versuche sind qualitative Lernmodelle, kein Laborprotokoll. Exakte Zuschauerbeobachtungen des Bromwasser-Videos sind nicht überprüft.</p>'+ '<a href="https://www.youtube.com/watch?v=irYs5UUiL4o" target="_blank" rel="noopener">Bromwasser-Video aus der Hausübung ↗</a></section>';}
 const renderers={home,academy,atlas,quiz,oral:oralPage,boss,sources,...Object.fromEntries([...labPages].map(p=>[p,()=>labPage(p)]))};
+// Fit interactive pages to the actual available viewport, including feedback.
+function fitChemPage(){
+ const content=root.querySelector('.chem-fit-content');if(!content)return;
+ content.style.zoom='1';root.classList.remove('chem-fitted');
+ if(!matchMedia('(min-width:851px)').matches||!root.clientHeight||['atlas','sources','academy'].includes(page))return;
+ const available=root.clientHeight-parseFloat(getComputedStyle(root).paddingTop||0)-parseFloat(getComputedStyle(root).paddingBottom||0)-4;
+ let scale=1;
+ for(let i=0;i<5&&content.getBoundingClientRect().height>available;i++){
+  scale*=available/content.getBoundingClientRect().height;content.style.zoom=String(scale);
+ }
+ if(content.getBoundingClientRect().height<=available+1&&scale>=0.65)root.classList.add('chem-fitted');
+ else content.style.zoom='1';
+}
+let fitFrame=0;
+function scheduleChemFit(){cancelAnimationFrame(fitFrame);fitFrame=requestAnimationFrame(fitChemPage);}
+window.addEventListener('resize',scheduleChemFit);
+root.addEventListener('load',scheduleChemFit,true);
+root.addEventListener('toggle',scheduleChemFit,true);
 function render({reset=false,preserveDetail=false}={}){
  const lessonScroll=root.querySelector('.lesson-list')?.scrollTop,scroll=root.scrollTop,open=[...root.querySelectorAll('details.graphic-reference')].map(d=>d.open);
- root.dataset.view=page;root.innerHTML=renderers[page]();const list=root.querySelector('.lesson-list');if(list&&lessonScroll!=null)list.scrollTop=lessonScroll;document.querySelectorAll('#sidebar button[data-page]').forEach(b=>{b.classList.toggle('active',b.dataset.page===page);if(b.dataset.page===page)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');});
- if(!reset){root.scrollTop=scroll;if(preserveDetail)root.querySelectorAll('details.graphic-reference').forEach((d,i)=>d.open=!!open[i]);}else root.scrollTop=0;top();
+ root.dataset.view=page;root.innerHTML='<div class="chem-fit-content">'+renderers[page]()+'</div>';fitChemPage();const list=root.querySelector('.lesson-list');if(list&&lessonScroll!=null)list.scrollTop=lessonScroll;document.querySelectorAll('#sidebar button[data-page]').forEach(b=>{b.classList.toggle('active',b.dataset.page===page);if(b.dataset.page===page)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');});
+ if(!reset){root.scrollTop=scroll;if(preserveDetail)root.querySelectorAll('details.graphic-reference').forEach((d,i)=>d.open=!!open[i]);}else root.scrollTop=0;top();scheduleChemFit();
 }
 function go(p){if(!renderers[p])p='home';page=p;history.replaceState(null,'','#'+p);if(page==='quiz'&&!current)startQuiz('open');render({reset:true});}
 function curSession(){if(page==='boss')return bossRun&&!bossRun.done?bossRun.s:null;return labPages.has(page)?getLab(page).s:null;}
