@@ -1386,6 +1386,8 @@ export class App implements OnInit,OnDestroy {
      default:return Number(a.done)-Number(b.done)||b.percent-a.percent;
    }
  }
+ trackAchievementGroup(_index:number,group:{trainer:{id:string}}){return group.trainer.id;}
+ trackAchievement(_index:number,achievement:{id:string}){return achievement.id;}
  get visibleAchievementGroups(){return this.achievementGroups.map(g=>({...g,items:g.items.filter(a=>this.visibleAchievement(a.done)).sort((a,b)=>this.sortAchievements(a,b))})).filter(g=>g.items.length);}
  get visibleCompanionAchievements(){return this.companionAchievementCards.filter(a=>this.visibleAchievement(a.done)).sort((a,b)=>this.sortAchievements(a,b));}
  get recentProfileAchievements(){
