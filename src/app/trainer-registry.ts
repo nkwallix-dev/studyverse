@@ -4,9 +4,16 @@ export function fossilQuizProgress(save:unknown):number{
  const solved=object(object(save)['solved']);
  return FOSSIL_QUIZ_IDS.filter(id=>solved[id]===true).length;
 }
+// Stable IDs from the Test 2 lesson, quiz and mission catalog; only real solved tasks count.
+export const CHEM2_ACHIEVEMENT_IDS = {
+  chemLesson: "erdoel-01 erdoel-02 erdoel-03 erdoel-04 erdoel-05 erdoel-06 erdoel-07 erdoel-08 erdoel-09 erdoel-10 erdoel-11 erdoel-12 basis-01 basis-02 arom-01 arom-02 arom-03 fg-01 fg-02 fg-03 fg-04 prop-01 prop-02".split(' '),
+  chemQuiz: "q-erdoel-01 q-erdoel-02 q-erdoel-03 q-erdoel-04 q-erdoel-05 q-erdoel-06 q-erdoel-07 q-erdoel-08 q-erdoel-09 q-erdoel-10 q-erdoel-11 q-erdoel-12 q-erdoel-13 q-erdoel-14 q-erdoel-15 q-erdoel-16 q-erdoel-17 q-erdoel-18 q-erdoel-19 q-erdoel-20 q-erdoel-21 q-erdoel-22 q-erdoel-23 q-erdoel-24 q-erdoel-25 q-erdoel-26 q-erdoel-27 q-erdoel-28 q-erdoel-29 q-erdoel-30 q-erdoel-31 q-erdoel-32 q-erdoel-33 q-erdoel-34 q-erdoel-35 q-erdoel-36 q-erdoel-37 q-basis-01 q-basis-02 q-basis-03 q-basis-04 q-basis-05 q-basis-06 q-basis-07 q-arom-01 q-arom-02 q-arom-03 q-arom-04 q-arom-05 q-arom-06 q-arom-07 q-arom-08 q-arom-09 q-arom-10 q-arom-11 q-arom-12 q-arom-13 q-arom-14 q-oil-01 q-oil-02 q-oil-03 q-oil-04 q-oil-05 q-oil-06 q-oil-07 q-oil-08 q-oil-09 q-oil-10 q-fg-01 q-fg-02 q-fg-03 q-fg-04 q-fg-05 q-fg-06 q-fg-07 q-fg-08 q-fg-09 q-fg-10 q-fg-11 q-fg-12 q-fg-13 q-prop-01 q-prop-02 q-prop-03 q-prop-04 q-prop-05 q-prop-06 q-prop-07 q-prop-08 q-prop-09 q-prop-10 q-prop-11 q-prop-12".split(' '),
+  chemWorkshop: "m-fg-01 m-fg-02 m-fg-03 m-fg-04 m-fg-05 m-fg-06 m-fg-07 m-fg-08 m-fg-09 m-fg-10 m-fg-11 m-fg-12 m-fg-13 m-fg-14 m-arom-05 name-01 name-02 name-03 name-04 name-05 name-06 name-07 name-08 name-09 name-10 det-01 det-02 det-03 det-04 det-05 det-06 det-07".split(' '),
+  chemLab: "m-arom-01 m-arom-02 m-arom-03 m-arom-04 m-iso-01 m-iso-02 m-iso-03 m-iso-04 m-iso-05 m-iso-06 m-iso-07 tower-01 tower-02 tower-03 tower-04 tower-05 oil-origin-01 oil-origin-02 oil-search-01 oil-motor-01 oil-motor-02 rx-crack-01 rx-crack-02 rx-crack-03 rx-sulfur-01 rx-combustion-01 roz-01 roz-02 roz-03 roz-03b roz-04 roz-05 roz-06 roz-07 roz-08 roz-09 roz-10 roz-11 reform-01 reform-02 reform-03 reform-04 reform-05 orb-01 orb-02 orb-03 rx-arom-01 rx-arom-02 arom-name-01 prop-force-01 prop-force-02 prop-boil-01 prop-boil-02 prop-sol-01 prop-sol-02 prop-brom-01 prop-toll-01 prop-toll-02 prop-synth-01 prop-synth-02".split(' ')
+};
 export interface AchievementDef {
   id: string; icon: string; title: string; description: string;
-  metric: 'academy'|'book'|'descriptor'|'quiz'|'draw'|'reaction'|'flash'|'learn'|'combo'|'boss'|'purchase'|'sorter'|'pipeline'|'forecast';
+  metric: 'academy'|'book'|'descriptor'|'quiz'|'draw'|'reaction'|'flash'|'learn'|'combo'|'boss'|'purchase'|'sorter'|'pipeline'|'forecast'|'chemLesson'|'chemQuiz'|'chemWorkshop'|'chemLab';
   target: number; reward: number;
 }
 export interface TrainerDef {
@@ -65,7 +72,20 @@ export const TRAINERS: TrainerDef[] = [
     id:'nawi-test-02',subjectId:'nawi',lessonTotal:23,title:'ChemVerse 2. Test',
     subtitle:'Organische Chemie · Erdöl, Aromaten, funktionelle Gruppen, Stoffeigenschaften und Prüfungssimulation',
     path:'nawi/test-02/index.html',saveKey:'chemverse_test02_v1',examDate:'2026-12-21',
-    achievements:[]
+    achievements:[
+      {"id":"lesson1","icon":"📘","title":"Kohlenstoff-Kickoff","description":"Erste Lernlektion abgeschlossen","metric":"chemLesson","target":1,"reward":100},
+      {"id":"lesson12","icon":"🧪","title":"Organischer Durchblick","description":"12 Lernlektionen abgeschlossen","metric":"chemLesson","target":12,"reward":200},
+      {"id":"lesson23","icon":"🎓","title":"Chemie-Kompendium","description":"Alle 23 Lernlektionen abgeschlossen","metric":"chemLesson","target":23,"reward":400},
+      {"id":"quiz10","icon":"⚡","title":"Zündfunke","description":"10 verschiedene Quizfragen richtig beantwortet","metric":"chemQuiz","target":10,"reward":100},
+      {"id":"quiz40","icon":"🛢️","title":"Raffinierter Kopf","description":"40 verschiedene Quizfragen richtig beantwortet","metric":"chemQuiz","target":40,"reward":200},
+      {"id":"quiz80","icon":"🧠","title":"Reaktionsmaschine","description":"80 verschiedene Quizfragen richtig beantwortet","metric":"chemQuiz","target":80,"reward":400},
+      {"id":"workshop5","icon":"🧬","title":"Bindungsbegabt","description":"5 Missionen in der Molekülwerkstatt gelöst","metric":"chemWorkshop","target":5,"reward":200},
+      {"id":"workshop20","icon":"⬡","title":"Molekülarchitekt","description":"20 Missionen in der Molekülwerkstatt gelöst","metric":"chemWorkshop","target":20,"reward":350},
+      {"id":"lab10","icon":"⚗️","title":"Laborlehrling","description":"10 Missionen in den übrigen Laboren gelöst","metric":"chemLab","target":10,"reward":200},
+      {"id":"lab35","icon":"🔬","title":"Laborlegende","description":"35 Missionen in den übrigen Laboren gelöst","metric":"chemLab","target":35,"reward":450},
+      {"id":"boss80","icon":"♜","title":"Reaktionsbereit","description":"Mindestens 80 % im Bosskampf","metric":"boss","target":80,"reward":400},
+      {"id":"boss100","icon":"♛","title":"Organische Elite","description":"100 % im Bosskampf","metric":"boss","target":100,"reward":800}
+    ]
   },
   {
     id:'dsai-test-01',subjectId:'dsai',lessonTotal:16,title:'DsaiVerse 1. Test',
@@ -120,6 +140,8 @@ export function mathsProgress(save:unknown,metric:'academy'|'book'|'descriptor'|
 export function achievementValue(a:AchievementDef,save:unknown):number{
  const s=object(save),solved=object(s['solved']);
  switch(a.metric){
+  case 'chemLesson':return CHEM2_ACHIEVEMENT_IDS.chemLesson.filter(id=>object(s['courseDone'])[id]===true).length;
+  case 'chemQuiz':case 'chemWorkshop':case 'chemLab':return CHEM2_ACHIEVEMENT_IDS[a.metric].filter(id=>solved[id]===true).length;
   case 'academy':return mathsProgress(s,'academy');
   case 'book':return mathsProgress(s,'book');
   case 'descriptor':return mathsProgress(s,'descriptor');

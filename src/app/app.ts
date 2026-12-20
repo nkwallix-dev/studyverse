@@ -853,6 +853,7 @@ export class App implements OnInit,OnDestroy {
   this.intro=false;this.importOpen=false;
    this.syncTrainer();
    this.checkRewardUnlocks();
+   this.grantAchievementTokens();
    this.backfillNotices();
  }
  private queueCloudSave(){

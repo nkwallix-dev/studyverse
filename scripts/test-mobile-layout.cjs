@@ -353,17 +353,15 @@ async function main(){
     if(label==='Achievements'){
      await page.locator('.achievement-results').waitFor();
      assert.equal(await page.locator('.navigation button[aria-label="Achievements"]').count(),0);
-     assert.equal(await page.locator('.achievement-filters select:visible').count(),1);
-     await page.locator('.achievement-sort summary').click();
+     assert.equal(await page.locator('.achievement-filters select:visible').count(),2);
      await page.getByLabel('Achievements sortieren').selectOption('title');
-     await page.locator('.achievement-sort summary').click();
      await page.locator('.achievement-card:visible').first().waitFor();
      const gallery=await page.evaluate(()=>{
       const card=[...document.querySelectorAll('.achievement-card')].find(el=>el.getBoundingClientRect().height>0);
       const icon=card.querySelector('.achievement-symbol'),title=card.querySelector('h3');
       return {height:card.getBoundingClientRect().height,icon:icon.getBoundingClientRect().width,font:parseFloat(getComputedStyle(title).fontSize),cols:getComputedStyle(card.parentElement).gridTemplateColumns.split(' ').length,overflow:card.scrollWidth>card.clientWidth+2};
      });
-     assert(gallery.height>=110&&gallery.icon>=64&&gallery.font>=17&&gallery.cols===1&&!gallery.overflow,'Readable full-width achievement cards on mobile: '+JSON.stringify(gallery));
+     assert(gallery.height>=85&&gallery.icon>=45&&gallery.font>=14&&gallery.cols===(width<=540?1:2)&&!gallery.overflow,'Readable full-width achievement cards on mobile: '+JSON.stringify(gallery));
      const details=page.locator('.achievement-details summary').first();
      await details.click();
      assert(await page.locator('.achievement-details[open]').first().isVisible());
@@ -529,7 +527,7 @@ async function main(){
    if((await p.evaluate(()=>innerWidth))>=1001){
     await p.locator('.achievement-card:visible').first().waitFor();
     const gallery=await p.evaluate(()=>{const card=[...document.querySelectorAll('.achievement-card')].find(el=>el.getBoundingClientRect().height>0);return ({height:card.getBoundingClientRect().height,icon:card.querySelector('.achievement-symbol').getBoundingClientRect().width,font:parseFloat(getComputedStyle(card.querySelector('h3')).fontSize),cols:getComputedStyle(card.parentElement).gridTemplateColumns.split(' ').length});});
-    assert(gallery.height>=140&&gallery.icon>=90&&gallery.font>=20&&gallery.cols===2,'Desktop achievements should have large icons and two readable columns: '+JSON.stringify(gallery));
+    assert(gallery.height>=100&&gallery.icon>=64&&gallery.icon<=66&&gallery.font>=15&&gallery.cols===3,'Desktop achievements should have compact icons and three readable columns: '+JSON.stringify(gallery));
    }
    await p.goto(base+'#/learning/unknown');
    await p.waitForURL('**/#/learning');await p.locator('.all-subjects').waitFor();

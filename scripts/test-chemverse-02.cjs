@@ -13,6 +13,32 @@ for(const q of questions){assert.equal(q.choices.length,4,q.id);assert(q.choices
 const mod={exports:{}};
 vm.runInNewContext(ts.transpileModule(read('src/app/trainer-registry.ts'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText,{exports:mod.exports,module:mod});
 const {FOSSIL_QUIZ_IDS,fossilQuizProgress}=mod.exports;
+const {TRAINERS,achievementValue,CHEM2_ACHIEVEMENT_IDS}=mod.exports;
+const chem=TRAINERS.find(t=>t.id==='nawi-test-02');
+assert.equal(chem.achievements.length,12);
+assert.equal(new Set(chem.achievements.map(a=>a.id)).size,12);
+const expected={chemLesson:lessons.map(l=>l.id),chemQuiz:questions.map(q=>q.id),chemWorkshop:tasks.filter(t=>t.lab==='workshop').map(t=>t.id),chemLab:tasks.filter(t=>t.lab!=='workshop').map(t=>t.id)};
+for(const [metric,ids] of Object.entries(expected)){
+ assert.deepEqual(Array.from(CHEM2_ACHIEVEMENT_IDS[metric]),Array.from(ids));
+ for(const badge of chem.achievements.filter(a=>a.metric===metric)){
+  assert(badge.target<=ids.length);
+  const field=metric==='chemLesson'?'courseDone':'solved';
+  const state={[field]:Object.fromEntries(ids.slice(0,badge.target-1).map(id=>[id,true]))};
+  state[field]['invented-id']=true; state[field][ids[badge.target-1]]=false;
+  assert.equal(achievementValue(badge,state),badge.target-1);
+  state[field][ids[badge.target-1]]=true;
+  assert.equal(achievementValue(badge,state),badge.target);
+ }
+}
+const complete={courseDone:Object.fromEntries(lessons.map(l=>[l.id,true])),solved:Object.fromEntries([...questions,...tasks].map(t=>[t.id,true])),bestBoss:100};
+const grantSource=read('src/app/app.ts').match(/private grantAchievementTokens\(\):number\{([\s\S]*?)\n \}/)[1];
+const grantCode=ts.transpileModule('function grant(){'+grantSource+'}',{compilerOptions:{target:ts.ScriptTarget.ES2022}}).outputText;
+const grant=new Function('TRAINERS','achievementValue',grantCode+';return grant;')([chem],achievementValue);
+const host={profile:{tokens:0,activity:[]},snapshot:()=>complete,save(){}};
+const total=chem.achievements.reduce((n,a)=>n+a.reward,0);
+assert.equal(grant.call(host),total);assert.equal(grant.call(host),0);assert.equal(host.profile.tokens,total);
+assert(!chem.achievements.some(a=>a.id==='fischer-underestimated'));
+
 assert.deepEqual(Array.from(FOSSIL_QUIZ_IDS),Array.from(fossilIds));assert.equal(fossilIds.length,37);
 assert(fossilIds.every(id=>questions.some(q=>q.id===id&&q.category==='erdoelaufbereitung')));
 const solved=Object.fromEntries(fossilIds.map(id=>[id,true]));
