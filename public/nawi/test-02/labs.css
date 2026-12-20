@@ -3,3 +3,17 @@
 @media(max-width:1100px){.mode-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.molecule-editor{grid-template-columns:minmax(0,1fr) minmax(210px,.8fr)}.column-diagram{grid-template-columns:110px minmax(0,1fr)}}
 @media(max-width:850px){.sidebar .nav .nav-label{display:none}.lesson-list{max-height:185px;grid-template-columns:repeat(2,minmax(0,1fr));overflow-y:auto}.lesson-group{grid-column:1/-1}.molecule-editor{grid-template-columns:1fr}.mol-canvas{min-height:235px}.molecule-svg{max-height:300px}.mol-controls .direction-grid{grid-template-columns:repeat(8,minmax(0,1fr))}.tower-lab{grid-template-columns:1fr}.tower-lab .column-diagram{max-width:530px;width:100%;justify-self:center}.nav{scrollbar-width:thin}}
 @media(max-width:600px){.chem-hero{grid-template-columns:minmax(0,1fr);gap:4px}.hero-molecule{display:none}.chem-stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.chem-stats .stat{font-size:11px}.mode-grid{grid-template-columns:minmax(0,1fr);gap:8px}.mode-card{min-height:66px;padding:10px}.compact-goal{grid-template-columns:minmax(0,1fr) auto}.goal-icon{display:none}.match-label{grid-template-columns:1fr;gap:5px;padding:9px}.order-board{grid-template-columns:1fr;gap:8px}.tower-lab .column-diagram{grid-template-columns:100px minmax(0,1fr);padding:5px}.tower-svg,.tower-outlets{height:365px}.tower-row .lab-button{font-size:11px}.detect-layout{grid-template-columns:1fr}.detect-image{width:min(100%,245px)}.control-line{align-items:flex-start}.control-line label{flex-wrap:wrap}.control-line select{max-width:100%;width:100%}.boss-intro{grid-template-columns:1fr}.boss-symbol{display:none}.atlas-reactions{grid-template-columns:1fr}.source-image{max-height:350px}.stem-grid{grid-template-columns:repeat(5,1fr)}.quest-controls{padding:11px}.mission-picker{grid-template-columns:1fr}.mol-controls .direction-grid{grid-template-columns:repeat(4,minmax(0,1fr))}.lab-button{min-height:40px}.page-heading{margin-bottom:12px}.lab-card{padding:13px}.plot-point{width:19px;height:19px}.plot-point:nth-of-type(7),.plot-point:nth-of-type(8){width:15px;height:15px}.figure-grid{grid-template-columns:1fr}}
+/* Match the desktop shell at tablet/mobile widths: scroll the learning panel,
+   not the document. The shared horizontal navigation remains reachable. */
+@media (max-width:1000px){
+ body.ux-verse:has(.verse-chem-sidebar){height:100dvh;min-height:0;overflow:hidden}
+ body.ux-verse .app:has(>.verse-chem-sidebar){display:flex;height:100dvh;min-height:0;overflow:hidden}
+ body.ux-verse .app:has(>.verse-chem-sidebar)>.main{display:flex;flex-direction:column;flex:1 1 0;min-height:0;min-width:0;height:100%;margin:0;padding:0;overflow:hidden}
+ body.ux-verse .app:has(>.verse-chem-sidebar)>.main>.topbar{flex:0 0 auto;padding-inline:clamp(12px,3vw,22px);position:relative}
+ body.ux-verse .app:has(>.verse-chem-sidebar)>.main>#pages{flex:1 1 0;min-height:0;overflow:auto;overscroll-behavior:contain;padding:0 clamp(12px,3vw,22px) 18px}
+}
+@media(max-width:850px){
+ body.ux-verse .app:has(>.verse-chem-sidebar){flex-direction:column}
+ body.ux-verse .app:has(>.verse-chem-sidebar)>.sidebar{flex:0 0 auto;height:auto;min-height:0}
+ body.ux-verse .app:has(>.verse-chem-sidebar)>.main{height:auto;width:100%}
+}

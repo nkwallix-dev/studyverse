@@ -227,7 +227,7 @@ async function main(){
    await context.close();
   }
   // New Chemverse: test the actual final-question, shared daily and free-title flow.
-  for(const width of [390,1365]){
+  for(const width of [390,768,1365]){
    const context=await browser.newContext({viewport:{width,height:850}});
    const p=await context.newPage();
    const errors=[];p.on('pageerror',e=>errors.push(String(e)));
@@ -256,11 +256,13 @@ async function main(){
    await p.locator('[data-action="complete"]').click();
    assert.equal(await p.evaluate(()=>JSON.parse(localStorage.getItem('chemverse_test02_v1')).xp),20);
    await check(p,'Chemverse 2 academy '+width);
+   assert(await p.evaluate(()=>document.documentElement.scrollHeight<=innerHeight+1),'Chemverse: only the learning panel should scroll');
    await p.locator('[data-page="graph"]').click();
    await p.locator('details.graphic-reference summary').click();
    await p.locator('.graph-img').evaluate(img=>img.decode());
    await p.locator('#graph-point').selectOption('12');
    await check(p,'Chemverse 2 original ROZ diagram '+width);
+   assert(await p.evaluate(()=>document.documentElement.scrollHeight<=innerHeight+1),'Chemverse graph: only the learning panel should scroll');
    await p.locator('[data-page="oral"]').click();
    await p.locator('#oral-count').selectOption('1');
    await p.locator('[data-action="oral-start"]').click();
