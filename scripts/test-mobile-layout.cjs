@@ -243,7 +243,7 @@ async function main(){
    if(width>=1001){
     const geometry=await p.evaluate(()=>{
      const box=s=>document.querySelector(s).getBoundingClientRect();
-     const main=box('.app>.main'),bar=box('.main>.topbar'),scroll=box('#pages'),hero=box('#pages>.hero');
+     const main=box('.app>.main'),bar=box('.main>.topbar'),scroll=box('#pages'),hero=box('#pages .chem-fit-content>.hero');
      return {barLeft:bar.left-main.left,barRight:main.right-bar.right,scrollLeft:scroll.left-main.left,scrollRight:main.right-scroll.right,gutterLeft:hero.left-scroll.left,gutterRight:scroll.right-hero.right,overflow:document.documentElement.scrollWidth-innerWidth};
     });
     assert(Math.abs(geometry.barLeft)<=1&&Math.abs(geometry.barRight)<=1&&Math.abs(geometry.scrollLeft)<=1&&Math.abs(geometry.scrollRight)<=1&&geometry.gutterLeft>=16&&geometry.gutterRight>=16&&geometry.overflow<=1,'Chemverse desktop topbar spans workspace and frames have protected scroll gutters: '+JSON.stringify(geometry));
