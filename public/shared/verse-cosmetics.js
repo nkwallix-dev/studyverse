@@ -127,6 +127,8 @@ function decorateHeroes(banner){
 }
 /* The equipped effect is played once for a correct answer, never on page load. */
 function playCorrectAnswerFx(){
+ const now=Date.now();if(now-lastBurstAt<280)return;
+ lastBurstAt=now;
  const fx=document.body.dataset.fx||'none',symbol=EFFECTS[fx];
  if(fx==='chem_oil_film'){
   const host=ensureLayer('verse-fx');
@@ -135,7 +137,7 @@ function playCorrectAnswerFx(){
   const film=document.createElement('span');film.className='sv-oil-film';film.setAttribute('aria-hidden','true');host.append(film);
   if(fxTimeout!==null)clearTimeout(fxTimeout);
   const cleanup=()=>{film.remove();host.classList.remove('is-burst');fxTimeout=null;};
-  fxTimeout=setTimeout(cleanup,window.matchMedia('(prefers-reduced-motion: reduce)').matches?500:1850);
+  fxTimeout=setTimeout(cleanup,window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches?500:1850);
   return;
  }
  if(!symbol)return;
@@ -168,8 +170,7 @@ function feedbackConfirmsCorrect(){
 function triggerIfCorrect(always){
  queueMicrotask(()=>{
   if(!always&&!feedbackConfirmsCorrect())return;
-  const now=Date.now();if(now-lastBurstAt<280)return;
-  lastBurstAt=now;playCorrectAnswerFx();
+  playCorrectAnswerFx();
  });
 }
 function candidateAnswerClick(event){

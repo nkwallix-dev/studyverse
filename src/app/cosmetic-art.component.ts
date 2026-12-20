@@ -40,14 +40,15 @@ import { FitCosmeticTextDirective } from './fit-cosmetic-text.directive';
           [attr.data-fx]="item.equip || item.id"
         >
           <div class="shop-live-fx" aria-hidden="true">
-            <span *ngFor="let n of particles" [style.--particle-index]="n"
+            <div *ngIf="item.equip === 'chem_oil_film'; else particlePreview" class="sv-oil-film"></div>
+            <ng-template #particlePreview><span *ngFor="let n of particles" [style.--particle-index]="n"
               ><app-cosmetic-icon
                 *ngIf="item.id === 'effect_coinrain'; else effectEmoji"
                 id="tasty_token"
                 fallback="🪙"
                 class="token-icon"
               /><ng-template #effectEmoji>{{ effectParticle(n) }}</ng-template></span
-            >
+            ></ng-template>
           </div>
         </div>
       </ng-container></ng-template

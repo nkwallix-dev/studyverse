@@ -9,3 +9,5 @@
 @keyframes sv-oil-dissolve { 0%{opacity:0} 18%{opacity:.67} 55%{opacity:.47} 100%{opacity:0} }
 .shop-live-fx .sv-oil-film,.shop-live-fx .sv-oil-film::before,.shop-live-fx .sv-oil-film::after { animation-iteration-count:infinite; animation-duration:2.6s; }
 @media(prefers-reduced-motion:reduce){.sv-oil-film,.shop-live-fx .sv-oil-film{animation:none;opacity:.15}.sv-oil-film::before,.shop-live-fx .sv-oil-film::before{animation:none;transform:scale(1)}.sv-oil-film::after{display:none}}
+
+.shop-live-stage[data-fx="chem_oil_film"] .shop-live-fx { isolation:isolate; border-radius:inherit; }
