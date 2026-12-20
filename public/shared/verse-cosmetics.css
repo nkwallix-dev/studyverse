@@ -1,4 +1,5 @@
 @import url('./cosmetic-fonts.css');
+@import url('./oil-film.css');
 /* Shared cosmetic renderer for Chemverse, Dsaiverse and Sharpverse.
    All values come from the SAME Studyverse account equipment in localStorage.
    Decorative overlays cannot block clicks or modify progress. */
