@@ -5,3 +5,30 @@
   font-display: swap;
   src: url('../fonts/unbounded-latin.woff2') format('woff2');
 }
+
+/* Refinery — local, licensed fonts. Move this stylesheet together with fonts/. */
+@font-face {
+  font-family: SV Refinery;
+  src: url('../fonts/BarlowCondensed_400Regular.ttf') format('truetype');
+  font-style: normal; font-weight: 400; font-display: swap;
+}
+@font-face {
+  font-family: SV Refinery;
+  src: url('../fonts/BarlowCondensed_700Bold.ttf') format('truetype');
+  font-style: normal; font-weight: 600 900; font-display: swap;
+}
+@font-face {
+  font-family: SV Refinery Display;
+  src: url('../fonts/BebasNeue_400Regular.ttf') format('truetype');
+  font-style: normal; font-weight: 400; font-display: swap;
+}
+body[data-font="refinery"], .universe.universe[data-font="refinery"], .cosmetic-text[data-font="refinery"], [data-font="refinery"] {
+  font-family: "SV Refinery", "Arial Narrow", sans-serif !important;
+  letter-spacing: .025em;
+}
+[data-font="refinery"] :is(button,input,select,textarea) { font-family: inherit; }
+[data-font="refinery"] :is(h1,h2,.hero h1,.page-title,.section-heading h2,.shop-live-hero-copy strong,.refinery-display) {
+  font-family: "SV Refinery Display","SV Refinery",sans-serif;
+  font-weight: 400;
+  letter-spacing: .055em;
+}
