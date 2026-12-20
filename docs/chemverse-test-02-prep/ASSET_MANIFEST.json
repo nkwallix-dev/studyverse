@@ -1,0 +1,203 @@
+{
+  "date": "2026-12-20",
+  "scope": "Nur vorbereitete Lehrmaterial-Grafiken; keine eingebundenen Runtime-Assets. Dateien wurden unverändert extrahiert. Doppelte DOCX-Bilder 7–10 sind bytegleich mit 3–6.",
+  "publicRepo": "Vom Nutzer für dieses Repo bereitgestelltes Unterrichtsmaterial; keine vollständigen Lehrer-Dokumente veröffentlichen. Vor späterem öffentlichem Deployment Nutzungsrecht für Fremdgrafiken prüfen; bei Unklarheit eigenes sachliches Diagramm zeichnen, Prüfungsreferenz intern behalten.",
+  "assets": [
+    {
+      "path": "assets/erdoel-entstehung.png",
+      "source": "6. Erdölaufbereitung.pptx",
+      "position": "Folie 3, eingebettetes Bild 2",
+      "sourceMember": "6. Erdölaufbereitung__image2.png",
+      "dimensions": [
+        442,
+        420
+      ],
+      "frames": 1,
+      "sha256": "40e039d4b106d56694b0b165c987447c06d96fd544b3dce7566ac83002c8e291",
+      "usage": "4 Schritte: Faulschlamm, Sediment, Speichergestein, Deckschicht, Erdgas/Erdöl/Wasser",
+      "rendering": "Bei transparentem Original weiße bzw. sehr helle Bildfläche; kein Dark-Mode-Invertieren."
+    },
+    {
+      "path": "assets/rektifikation-original.png",
+      "source": "6. Erdölaufbereitung.pptx",
+      "position": "Folie 7, eingebettetes Bild 3",
+      "sourceMember": "6. Erdölaufbereitung__image3.png",
+      "dimensions": [
+        2000,
+        2571
+      ],
+      "frames": 1,
+      "sha256": "96ddd02c7c4ea4034d3baef989e88c6a8105e7bfc86d76f00cd7d9489f92a402",
+      "usage": "Temperaturniveaus 20/150/200/300/370/400 °C, Fraktionen, Röhrenofen; Prüfungspriorität 1",
+      "rendering": "Bei transparentem Original weiße bzw. sehr helle Bildfläche; kein Dark-Mode-Invertieren."
+    },
+    {
+      "path": "assets/cracken-original.gif",
+      "source": "6. Erdölaufbereitung.pptx",
+      "position": "Folie 10, eingebettetes Bild 4",
+      "sourceMember": "6. Erdölaufbereitung__image4.gif",
+      "dimensions": [
+        440,
+        476
+      ],
+      "frames": 28,
+      "sha256": "336f61b508d05c5cc96de24390a843b08b9614954e1df4a76bcd0c673933f81f",
+      "usage": "Animation der Molekülspaltung; optional neben fachlich exakt bilanziertem thermischem Cracken",
+      "rendering": "Bei transparentem Original weiße bzw. sehr helle Bildfläche; kein Dark-Mode-Invertieren."
+    },
+    {
+      "path": "assets/otto-vier-takte.png",
+      "source": "6. Erdölaufbereitung.pptx",
+      "position": "Folie 13, eingebettetes Bild 5",
+      "sourceMember": "6. Erdölaufbereitung__image5.png",
+      "dimensions": [
+        252,
+        500
+      ],
+      "frames": 1,
+      "sha256": "8866943ca6159c7f0792e4f1800ce66b70e0c27e7ea241dfcfc5427c383160d6",
+      "usage": "Vier Takte, Otto-Abbildung; Diesel im Spiel gesondert darstellen",
+      "rendering": "Bei transparentem Original weiße bzw. sehr helle Bildfläche; kein Dark-Mode-Invertieren."
+    },
+    {
+      "path": "assets/cetanzahl-methylnaphthalin.png",
+      "source": "6. Erdölaufbereitung.pptx",
+      "position": "Folie 19, eingebettetes Bild 7",
+      "sourceMember": "6. Erdölaufbereitung__image7.png",
+      "dimensions": [
+        218,
+        198
+      ],
+      "frames": 1,
+      "sha256": "34de6074e68a51f5a9bafd8bc39537caefc3e265e0cb74f490663049d8dc9acd",
+      "usage": "Struktur 1-Methylnaphthalin (historische CZ-Referenz der Folie)",
+      "rendering": "Bei transparentem Original weiße bzw. sehr helle Bildfläche; kein Dark-Mode-Invertieren."
+    },
+    {
+      "path": "assets/benzol-orbitale-original.png",
+      "source": "2.Teststoff 4CHIF.docx",
+      "position": "Abschnitt Aromatische Verbindungen, Bild 1",
+      "sourceMember": "2.Teststoff 4CHIF__image1.png",
+      "dimensions": [
+        835,
+        322
+      ],
+      "frames": 1,
+      "sha256": "859be15c29dfe8605f6ecadb47a4bb7eda905a298805f7752b6f27641b018589",
+      "usage": "Drei Panels; laut Mitschrift nur Panel 2 (sechs p-Orbitale) und 3 (delokalisierte π-Wolke) prüfungsrelevant",
+      "rendering": "Bei transparentem Original weiße bzw. sehr helle Bildfläche; kein Dark-Mode-Invertieren."
+    },
+    {
+      "path": "assets/vanillin-teststoff.png",
+      "source": "2.Teststoff 4CHIF.docx",
+      "position": "Abschnitt Funktionelle Gruppen, Bild 2",
+      "sourceMember": "2.Teststoff 4CHIF__image2.png",
+      "dimensions": [
+        150,
+        164
+      ],
+      "frames": 1,
+      "sha256": "46befefe391a2e731725f53e1dc33ee22f0b6a00ae73f1322875d68670215f58",
+      "usage": "Vanillin, positionsbezogene Markierung: 1 CHO, 3 OCH3, 4 OH",
+      "rendering": "Bei transparentem Original weiße bzw. sehr helle Bildfläche; kein Dark-Mode-Invertieren."
+    },
+    {
+      "path": "assets/ethansaeure.png",
+      "source": "2.Teststoff 4CHIF.docx",
+      "position": "Abschnitt Lesen/Schreiben, Bild 3",
+      "sourceMember": "2.Teststoff 4CHIF__image3.png",
+      "dimensions": [
+        250,
+        173
+      ],
+      "frames": 1,
+      "sha256": "43d3ee56fb4612f7efd365f408c30b20e58c3a0b7824b8d49906c13a472a88aa",
+      "usage": "Ethansäure CH3COOH",
+      "rendering": "Bei transparentem Original weiße bzw. sehr helle Bildfläche; kein Dark-Mode-Invertieren."
+    },
+    {
+      "path": "assets/ethansaeurepropylester.png",
+      "source": "2.Teststoff 4CHIF.docx",
+      "position": "Abschnitt Lesen/Schreiben, Bild 4",
+      "sourceMember": "2.Teststoff 4CHIF__image4.png",
+      "dimensions": [
+        250,
+        90
+      ],
+      "frames": 1,
+      "sha256": "b8fa12004b5c1a72de237cdbd45f680bdd3c0e442327b8f43805e1db25dd9490",
+      "usage": "Ethansäurepropylester CH3COOCH2CH2CH3, nicht Ethylester",
+      "rendering": "Bei transparentem Original weiße bzw. sehr helle Bildfläche; kein Dark-Mode-Invertieren."
+    },
+    {
+      "path": "assets/propanal.png",
+      "source": "2.Teststoff 4CHIF.docx",
+      "position": "Abschnitt Lesen/Schreiben, Bild 5",
+      "sourceMember": "2.Teststoff 4CHIF__image5.png",
+      "dimensions": [
+        250,
+        139
+      ],
+      "frames": 1,
+      "sha256": "aefb7128b3f57b77a82ff4e9760682d609cbeb24501f257e317ed975c61b70c9",
+      "usage": "Propanal CH3CH2CHO",
+      "rendering": "Bei transparentem Original weiße bzw. sehr helle Bildfläche; kein Dark-Mode-Invertieren."
+    },
+    {
+      "path": "assets/keton-schema.png",
+      "source": "2.Teststoff 4CHIF.docx",
+      "position": "Abschnitt Lesen/Schreiben, Bild 6",
+      "sourceMember": "2.Teststoff 4CHIF__image6.png",
+      "dimensions": [
+        182,
+        142
+      ],
+      "frames": 1,
+      "sha256": "7a21d77845faac1c33c633d1b475b90346c59ceabe2bb8fb57c23ca6ae6744d0",
+      "usage": "R1–C(=O)–R2 ohne konkrete Reste; keine eindeutige Gesamt-C-Zahl",
+      "rendering": "Bei transparentem Original weiße bzw. sehr helle Bildfläche; kein Dark-Mode-Invertieren."
+    },
+    {
+      "path": "assets/vanillin-arbeitsblatt.png",
+      "source": "Arbeitsblatt_Funktionelle_Gruppen_schüler.pdf",
+      "position": "Seite 2, Nr. 4b, eingebettetes Bild (xref 35)",
+      "sourceMember": "worksheet-p2-xref35.png",
+      "dimensions": [
+        229,
+        247
+      ],
+      "frames": 1,
+      "sha256": "b0b282264440eda1cee846ddd19b4351634457effd8f7d46e92b121cfc2dc7c6",
+      "usage": "Zweite originale Darstellung des Vanillins",
+      "rendering": "Bei transparentem Original weiße bzw. sehr helle Bildfläche; kein Dark-Mode-Invertieren."
+    },
+    {
+      "path": "assets/milchsaeure-arbeitsblatt.png",
+      "source": "Arbeitsblatt_Funktionelle_Gruppen_schüler.pdf",
+      "position": "Seite 2, Nr. 4a, eingebettetes Bild (xref 36)",
+      "sourceMember": "worksheet-p2-xref36.png",
+      "dimensions": [
+        238,
+        162
+      ],
+      "frames": 1,
+      "sha256": "276f2bf6f28316a4d68fccd2b63d4c5fb13c8166d9340919efdf2480ebdec925",
+      "usage": "Milchsäure CH3CH(OH)COOH; getrennte Hydroxy- und Säuregruppe",
+      "rendering": "Bei transparentem Original weiße bzw. sehr helle Bildfläche; kein Dark-Mode-Invertieren."
+    },
+    {
+      "path": "public/nawi/test-02/roz-original.png",
+      "status": "bereits im Repo; nicht erneut kopieren",
+      "source": "6. Erdölaufbereitung.pptx",
+      "position": "Folie 16, eingebettetes Bild 6",
+      "dimensions": [
+        660,
+        660
+      ],
+      "sha256": "6f8adf1823f6e305b51bf3eac55d93dde07920c104491ae21f3dd52ccfe8e74b",
+      "sourceSha256": "77e7ef1608d189e5d118e6ed911c1b800fbe742f55a2dfdd5d9d05ad55c323e6",
+      "verification": "RGBA-Pixel der beiden Dateien vollständig identisch; nur PNG-Kodierung weicht ab",
+      "usage": "Original für Diagrammanalyse und Übung, nicht als glatte Funktionskurve neu erfinden."
+    }
+  ]
+}
