@@ -1121,6 +1121,7 @@ export class App implements OnInit,OnDestroy {
  }
  isUnlocked(item:ShopItem):boolean{
    if(this.owns(item))return true;
+   if(SHOP_DROPS.some(d=>d.id===item.drop&&d.status==='upcoming'))return false;
    // Only universal cosmetics are gated by the player profile level.
    if(item.drop==='global')return this.level>=(item.level||1);
    if(!item.requirement)return false;
@@ -1668,7 +1669,7 @@ export class App implements OnInit,OnDestroy {
    if(this.profile.kennySharpRefundedIds?.[item.id])return false;
    if(this.profile.kennyWonItems?.[item.id])return true;
    if(this.profile.activity.some(entry=>entry.label==='🦖 Kenny gefüttert · '+item.name))return true;
-   return item.drop!=='global'&&!!item.requirement&&
+   return item.drop!=='global'&&!item.drop.startsWith('nawi-test-0')&&!!item.requirement&&
      this.metricProgress(item.drop,item.requirement.metric)<item.requirement.value;
  }
  active(item:ShopItem){
