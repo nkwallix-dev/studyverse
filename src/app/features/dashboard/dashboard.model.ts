@@ -43,7 +43,7 @@ export function dashboardEvent(season:SeasonDefinition|null,cards:readonly Compa
  return {id:season.id,title:season.title,number:seasonNumber(season),artwork:season.artwork,countdown:seasonCountdown(season,now),progress:card?'Level '+card.level+' / '+card.maxLevel:null};
 }
 export function currentNews(entries:readonly DashboardNews[],today:string):DashboardNews[]{
- const allowed=new Set(['/learning','/shop','/locker','/companions','/season','/profile']);
+ const allowed=new Set(['/learning','/learning/nawi','/shop','/locker','/companions','/season','/profile']);
  return entries.filter(n=>/^\d{4}-\d{2}-\d{2}$/.test(n.published)&&n.published<=today&&(!n.expires||today<n.expires)&&allowed.has(n.route)).sort((a,b)=>b.published.localeCompare(a.published)||b.id.localeCompare(a.id)).slice(0,1);
 }
 export interface DashboardViewModel {state:DashboardState;nickname:string;resume:ResumeEntry[];missions:DashboardMission[];event:DashboardEvent|null;news:DashboardNews[];}
