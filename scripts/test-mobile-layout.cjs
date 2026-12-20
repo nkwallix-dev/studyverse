@@ -287,7 +287,11 @@ async function main(){
    await p.locator('.notification-finish').click();
    const profile=await p.evaluate(()=>JSON.parse(localStorage.getItem('studyverse_profile_v1')));
    assert(profile.inventory.includes('chem_fossil_title'));
-   assert.equal(profile.tokens,1010);
+   // Two earned Test 2 achievements: first lesson and ten correct quiz answers
+   // (the fixture already solved 36 questions). Both are claimed on return.
+   assert.equal(profile.tokens,1010+100+100);
+   assert.equal(profile.achievementTokenClaims['nawi-test-02:lesson1'],true);
+   assert.equal(profile.achievementTokenClaims['nawi-test-02:quiz10'],true);
    assert.equal(profile.xp,35);
    assert.deepEqual(errors,[]);
    await context.close();
