@@ -54,6 +54,8 @@ export const SHOP_ITEMS:ShopItem[]=([
 {"id":"web_signal_fx","kind":"extra","icon":"⚡","name":"Signal Burst","desc":"Codezeichen und elektrische Impulse bei einer richtigen Lösung.","group":"fx","requirement":{"metric":"draw","value":18},"drop":"wmc-pa-01","equip":"web_signal_fx"},
 {"id":"web_title_pilhar","kind":"title","icon":"♛","name":"Professor Pilhar","desc":"100 % im WebVerse-PA-Bosskampf.","group":"title","requirement":{"metric":"boss","value":100},"drop":"wmc-pa-01"},
 {id:'chem_fossil_title',kind:'title',icon:'🛢️',name:'Fossiler Chemiker',desc:'Beantworte alle Quizfragen der Erdölaufbereitung mindestens einmal richtig. Gratis.',group:'title',drop:'nawi-test-02',requirement:{metric:'fossilQuiz',value:37}},
+{id:'chem_refinery_font',kind:'font',icon:'Aa',name:'Refinery',desc:'Industrielle, kompakte Typografie.',group:'font',equip:'refinery',drop:'nawi-test-02',requirement:{metric:'fossilQuiz',value:5}},
+{id:'chem_oil_film_fx',kind:'extra',icon:'◉',name:'Ölfilm',desc:'Irisierender Flüssigkeitsfilm bei richtigen Antworten.',group:'fx',equip:'chem_oil_film',drop:'nawi-test-02',requirement:{metric:'fossilQuiz',value:30}},
 {id:'christmas_candy',kind:'theme',icon:'🍬',name:'Zuckerstange',desc:'Weihnachtsgeschenk 2026.',group:'theme',drop:'christmas-2026',bg:'linear-gradient(135deg,#a71930,#fff4ed)'},
 {id:'christmas_snowflakes',kind:'atm',icon:'❄️',name:'Weihnachtliche Flocken',desc:'Filigrane, langsam fallende Schneekristalle in Weiß und Eisblau. Weihnachtsgeschenk 2026.',group:'atm',drop:'christmas-2026'},
 {id:'christmas_gluhwein_title',kind:'title',icon:'☕',name:'Glühwein Enjoyer',desc:'Weihnachtsgeschenk 2026.',group:'title',drop:'christmas-2026'},
