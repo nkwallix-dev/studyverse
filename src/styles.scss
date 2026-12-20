@@ -1,6 +1,7 @@
 @use './cosmetic-previews';
 @use './app/layout/shell';
 @import url('../public/shared/cosmetic-fonts.css');
+@import url('../public/shared/oil-film.css');
 html,body{margin:0;min-height:100%;background:#080d1c}body{font-family:Inter,"Segoe UI",system-ui,sans-serif}*{box-sizing:border-box}::selection{background:#ae93ff;color:#0b0920}
 /* STUDYVERSE drops: global shop styles, shared by every Angular screen. */
 .universe[data-theme="chem_reactor"]{--bg:#041910;--sidebar:#062116;--card:#103126;--card2:#09271b;--border:#326b4a;--text:#effff1;--muted:#a8cfb9;--accent:#77f8a6;--accent2:#e1ff93;--glow:#1cc07a}
