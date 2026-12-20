@@ -706,7 +706,16 @@
       <button type="button" class="btn primary full" (click)="acknowledgeChristmasGift()">🎄 Geschenke annehmen</button>
     </section>
   </div>
-  @if (celebration.length && view!=='platformer' && cloudReady && !cloudHydrating && !showChristmasGift && !moderationNotice && !noticePreview) {
+  @if (showFischerHint && !showChristmasGift && !moderationNotice && !noticePreview) {
+    <div class="veil reward-unlock-veil" role="dialog" aria-modal="true" aria-labelledby="fischer-hint-title">
+      <section class="modal" data-sv-role="panel">
+        <h2 id="fischer-hint-title">Ein kleines Geheimnis</h2>
+        <p>{{ fischerHint }}</p>
+        <button type="button" class="btn" (click)="acknowledgeFischerHint()">Verstanden</button>
+      </section>
+    </div>
+  }
+  @if (celebration.length && !showFischerHint && view!=='platformer' && cloudReady && !cloudHydrating && !showChristmasGift && !moderationNotice && !noticePreview) {
     @defer (when celebration.length > 0) {
       <div class="veil reward-unlock-veil"><app-notifications [events]="celebration" [catalog]="items" [celebration]="true" (closeRequested)="celebration=[]"/></div>
     }

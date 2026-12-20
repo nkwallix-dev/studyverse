@@ -1,3 +1,4 @@
+import { advanceFischer, FISCHER_ACHIEVEMENT, FISCHER_HINT, sharedFischerProgress, itemInChemDrop } from './fischer-rewards';
 import { notices, NoticeEvent, NoticeInput } from './notifications';
 import { NotificationsComponent } from './features/notifications/notifications.component';
 import { CompanionEquipmentComponent } from './features/dinoverse/equipment/companion-equipment.component';
@@ -52,6 +53,7 @@ interface Profile {
   chemverseSave?:Record<string,unknown>; claimedLevels:Record<string,boolean>;
   activity:Activity[]; customSubjects?:{id:string;name:string;emoji:string}[];
   trainerSaves?:Record<string,Record<string,unknown>>; shopDropMigrationV1?:boolean; achievementTokenClaims?:Record<string,boolean>;
+ fischerEasterEggUnlocked?:boolean; fischerEasterEggCompleted?:boolean; fischerEasterEggHintSeen?:boolean;
  christmas2026Granted?:boolean; christmas2026PopupSeen?:boolean;
  notifications?:NoticeEvent[]; notificationOwner?:string|null; noticeBackfillV1?:boolean;
  rewardSeen?:Record<string,boolean>; rewardQueue?:string[]; rewardBatchTotal?:number; rewardBatchPosition?:number;
@@ -848,9 +850,9 @@ export class App implements OnInit,OnDestroy {
      throw e;
    }
    this.profile=this.load();this.nicknameEdit=this.profile.nickname;
-  this.checkRewardUnlocks();
   this.intro=false;this.importOpen=false;
    this.syncTrainer();
+   this.checkRewardUnlocks();
    this.backfillNotices();
  }
  private queueCloudSave(){
@@ -1095,16 +1097,20 @@ export class App implements OnInit,OnDestroy {
    if(item.drop==='global')return Math.min(100,Math.floor(100*this.level/(item.level||1)));
    if(!item.requirement)return 0;
    // Verse item progress depends entirely on study achievements; global items use player level.
-   return Math.min(100,Math.floor(100*this.metricProgress(item.drop,item.requirement.metric)/item.requirement.value));
+   return Math.min(100,Math.floor(100*this.itemMetricProgress(item)/item.requirement.value));
  }
  readonly groupLabel=cosmeticGroupLabel;
  readonly itemNameSuffix=cosmeticNameSuffix;
  readonly itemDisplayName=cosmeticDisplayName;
 
- get filteredItems(){return this.shopLoading?[]:this.shopUnowned.filter(i=>(this.shopMode==='discover'||this.isUnlocked(i))&&(this.shopGroup==='Alle'||i.group===this.shopGroup)&&(this.shopDrop==='Alle'||i.drop===this.shopDrop)).sort((a,b)=>this.shopSort==='price'?a.cost-b.cost||a.name.localeCompare(b.name,'de'):this.shopSort==='name'?a.name.localeCompare(b.name,'de'):Number(this.isUnlocked(b))-Number(this.isUnlocked(a))||this.sortRequirement(a)-this.sortRequirement(b)||a.name.localeCompare(b.name,'de'));}
+ get filteredItems(){return this.shopLoading?[]:this.shopUnowned.filter(i=>(this.shopMode==='discover'||this.isUnlocked(i))&&(this.shopGroup==='Alle'||i.group===this.shopGroup)&&(this.shopDrop==='Alle'||itemInChemDrop(i,this.shopDrop))).sort((a,b)=>this.shopSort==='price'?a.cost-b.cost||a.name.localeCompare(b.name,'de'):this.shopSort==='name'?a.name.localeCompare(b.name,'de'):Number(this.isUnlocked(b))-Number(this.isUnlocked(a))||this.sortRequirement(a)-this.sortRequirement(b)||a.name.localeCompare(b.name,'de'));}
  private sortRequirement(item:ShopItem){return item.drop==='global'?(item.level||1)*10:(item.requirement?.value||0);}
  get shopCategories(){return ['Alle',...new Set(SHOP_ITEMS.filter(i=>i.cost>0&&i.group!=='dinoSkin'&&this.drops.some(d=>d.id===i.drop)).map(i=>i.group))];}
  chooseDrop(id:string){if(id!=='Alle'&&!this.drops.some(d=>d.id===id))return;this.shopDrop=id;this.closePreview();}
+ private itemMetricProgress(item:ShopItem):number{
+   if(item.id==='title_chaos')return sharedFischerProgress(TRAINERS.filter(t=>t.subjectId==='nawi').map(t=>this.snapshot(t)));
+   return item.requirement?this.metricProgress(item.drop,item.requirement.metric):0;
+ }
  metricProgress(drop:string,metric:ShopRequirement['metric']):number{
    const trainer=TRAINERS.find(t=>t.id===drop);if(!trainer)return 0;
    const save=this.snapshot(trainer),solved=isObj(save['solved'])?save['solved']:{};
@@ -1125,14 +1131,14 @@ export class App implements OnInit,OnDestroy {
    // Only universal cosmetics are gated by the player profile level.
    if(item.drop==='global')return this.level>=(item.level||1);
    if(!item.requirement)return false;
-   return this.metricProgress(item.drop,item.requirement.metric)>=item.requirement.value;
+   return this.itemMetricProgress(item)>=item.requirement.value;
  }
  requirementLabel(item:ShopItem):string{
    if(item.drop==='global')return 'Ab Profil-Level '+(item.level||1);
    const r=item.requirement;if(!r)return 'Drop noch nicht verfügbar';
-   const value=this.metricProgress(item.drop,r.metric);
+   const value=this.itemMetricProgress(item);
    const captions={academy:'Lernlektionen',book:'vollständig gelöste Buchbeispiele',descriptor:'richtig gelöste Deskriptor-Aufgaben',quiz:'Quizfragen',draw:'Code- oder Zeichenaufgaben',reaction:'Reaktionsaufgaben',sorter:'Data-Sorter-Aufgaben',pipeline:'Prozess-Puzzles',forecast:'Festival-Prognosen',fossilQuiz:'Erdöl-Quizfragen',boss:'Boss-Ergebnis'};
-   const proof=r.metric==='boss'?'Boss: '+value+'% / '+r.value+'%':value+'/'+r.value+' '+captions[r.metric];
+   const proof=item.id==='title_chaos'?'ChemVerse-Boss (beliebiger Test): '+value+'% / 100%':r.metric==='boss'?'Boss: '+value+'% / '+r.value+'%':value+'/'+r.value+' '+captions[r.metric];
    return proof;
  }
  openKennyVerse(mode:'overview'|'missions'|'quiz'|'boss'|'expeditions'|'labor'='overview'){
@@ -1178,6 +1184,7 @@ export class App implements OnInit,OnDestroy {
    if(!command)return;
    this.profile.equipped[command.slot]=command.value;
    this.rememberEquipment(command.slot);
+   this.checkFischerEasterEgg();
    this.save();
  }
  previewDropLabel(id:string):string {
@@ -1373,6 +1380,7 @@ export class App implements OnInit,OnDestroy {
        const value=achievementValue(a,snapshot);
        return {...a,value,done:value>=a.target,percent:Math.min(100,Math.round(value/a.target*100))};
      });
+     if(trainer.id==='nawi-test-02'&&this.profile.fischerEasterEggCompleted===true)items.push({...FISCHER_ACHIEVEMENT,value:1,done:true,percent:100});
      return {trainer,items};
    });
  }
@@ -1437,6 +1445,21 @@ export class App implements OnInit,OnDestroy {
    this.profile.inventory=[...new Set([...this.profile.inventory,'christmas_candy','christmas_snowflakes','christmas_icicles','christmas_fireplace','christmas_gluhwein_title'])];
    this.profile.christmas2026Granted=true;
  }
+ readonly fischerHint=FISCHER_HINT;
+ get showFischerHint(){return this.cloudReady&&!this.cloudHydrating&&this.profile.fischerEasterEggUnlocked===true&&this.profile.fischerEasterEggHintSeen!==true;}
+ acknowledgeFischerHint(){this.profile.fischerEasterEggHintSeen=true;this.save();}
+ private checkFischerEasterEgg(){
+   const trainer=TRAINERS.find(t=>t.id==='nawi-test-02');
+   const result=advanceFischer(this.profile,trainer?this.snapshot(trainer):{});
+   if(result.unlocked)this.recordNotice({id:'fischer:hint',group:'fischer:hint',title:'Ein kleines Geheimnis',detail:FISCHER_HINT,importance:'special',target:'locker',icon:'?'});
+   if(result.completed){
+     const group=this.noticeGroup||'fischer:completed';
+     this.recordNotice({id:'fischer:achievement',group,title:'Achievement freigeschaltet',detail:FISCHER_ACHIEVEMENT.title+' · +'+result.paid+' TT',importance:'special',target:'profile',icon:'♛'});
+     this.recordNotice({id:'fischer:title',group,title:'Prestigetitel erhalten',detail:'Der Unterschätzte',importance:'special',target:'locker',item:'chem_title_underestimated',icon:'♛'});
+     if(!this.noticeGroup)this.showNoticeGroup(group);
+   }
+   if(result.unlocked||result.completed)this.save();
+ }
  private checkRewardUnlocks(){
    const giftWasGranted=this.profile.christmas2026Granted===true;
    this.grantChristmasGifts();
@@ -1449,6 +1472,7 @@ export class App implements OnInit,OnDestroy {
      seen[item.id]=true;
      if(item.cost===0)this.profile.inventory=[...new Set([...this.profile.inventory,item.id])];
    }
+   this.checkFischerEasterEgg();
    this.profile.rewardSeen=seen;this.profile.rewardQueue=[];this.profile.rewardBatchTotal=0;this.profile.rewardBatchPosition=0;
    this.save();this.changeDetector.markForCheck();
  }
@@ -1670,7 +1694,7 @@ export class App implements OnInit,OnDestroy {
    if(this.profile.kennyWonItems?.[item.id])return true;
    if(this.profile.activity.some(entry=>entry.label==='🦖 Kenny gefüttert · '+item.name))return true;
    return item.drop!=='global'&&!item.drop.startsWith('nawi-test-0')&&!!item.requirement&&
-     this.metricProgress(item.drop,item.requirement.metric)<item.requirement.value;
+     this.itemMetricProgress(item)<item.requirement.value;
  }
  active(item:ShopItem){
    if(item.group==='dinoSkin')return this.kennySkin===item.equip;

@@ -7,7 +7,7 @@ function createCodec() {
     'state/wallet':['xp','tokens','claimedLevels','achievementTokenClaims'],
     'state/inventory':['inventory','shopDropMigrationV1','christmas2026Granted','kennyWonItems','kennySharpRefundedIds'],
     'state/loadout':['equipped'],
-    'state/rewards':['rewardSeen','rewardQueue','rewardBatchTotal','rewardBatchPosition','christmas2026PopupSeen'],
+    'state/rewards':['rewardSeen','rewardQueue','rewardBatchTotal','rewardBatchPosition','christmas2026PopupSeen','fischerEasterEggUnlocked','fischerEasterEggCompleted','fischerEasterEggHintSeen'],
     'state/activity':['activity'],
     'state/notices':['notifications','notificationOwner','noticeBackfillV1'],
     'companions/kenny-2026':['companions','companionOwnerUid','kennyTutorialSeen'],

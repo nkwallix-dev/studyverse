@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-20-chemverse-cosmetics",
+    "published": "2026-12-20",
+    "expires": "2027-01-20",
+    "title": "ChemVerse: neue Cosmetics",
+    "body": "Die ChemVerse-Belohnungen sind neu verteilt. Bereits besessene Gegenstände bleiben erhalten.",
+    "route": "/shop",
+    "changes": [
+      "Refinery und Ölfilm als neue Lernziel-Belohnungen.",
+      "Professor Fischer kann in mehreren ChemVerse-Bosskämpfen freigeschaltet werden.",
+      "Im zweiten Test wartet ein kleines Geheimnis."
+    ]
+  },
+  {
     "id": "2026-12-20-chemverse-test-02",
     "published": "2026-12-20",
     "expires": "2027-01-20",
