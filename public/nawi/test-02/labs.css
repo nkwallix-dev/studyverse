@@ -60,3 +60,8 @@ body.ux-verse #pages .lesson-list button{min-width:0;white-space:normal;overflow
  body.ux-verse #pages .lab-answers .lab-button{min-height:32px}
 }
 @media(max-width:850px){body.ux-verse #pages .lesson-list-frame>.lesson-list{max-height:185px;grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* Interactive desktop views fit as a unit; never clip long reference pages. */
+body.ux-verse .app:has(>.verse-chem-sidebar)>.main>#pages.chem-fitted{overflow:hidden!important;scrollbar-gutter:auto!important}
+.chem-fit-content{display:flow-root;min-width:0;width:100%}
+@media(min-width:851px){body.ux-verse #pages .chem-fit-content>.page-heading{margin-top:0;margin-bottom:8px}body.ux-verse #pages .chem-fit-content>.page-heading h1{font-size:clamp(22px,3.5dvh,32px)!important}body.ux-verse #pages .chem-fit-content .answers{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important}}
