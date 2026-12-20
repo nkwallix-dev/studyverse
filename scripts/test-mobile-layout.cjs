@@ -251,12 +251,13 @@ async function main(){
    assert.equal(await p.locator('.topbar .pill').count(),0);
    assert.deepEqual(await p.locator('#verseEndgame button').allTextContents(),['👹Bosskampf','📚Quellen']);
    await p.locator('[data-page="boss"]').click();
-   assert(await p.getByText('🔒 Coming soon',{exact:true}).isVisible());
+   assert(await p.locator('[data-action="boss-start"]').isVisible());
    await p.locator('[data-page="academy"]').click();
    await p.locator('[data-action="complete"]').click();
    assert.equal(await p.evaluate(()=>JSON.parse(localStorage.getItem('chemverse_test02_v1')).xp),20);
    await check(p,'Chemverse 2 academy '+width);
    await p.locator('[data-page="graph"]').click();
+   await p.locator('details.graphic-reference summary').click();
    await p.locator('.graph-img').evaluate(img=>img.decode());
    await p.locator('#graph-point').selectOption('12');
    await check(p,'Chemverse 2 original ROZ diagram '+width);
@@ -267,6 +268,7 @@ async function main(){
    await p.locator('[data-action="oral-mark:2"]').click();
    assert(await p.getByText('Runde abgeschlossen',{exact:true}).isVisible());
    await p.locator('[data-page="quiz"]').click();
+   await p.locator('#quiz-filter').selectOption('fossil');
    await p.locator('[data-action="start:open"]').click();
    await p.locator('[data-action="answer:1"]').click();
    assert.equal(await p.evaluate(()=>JSON.parse(localStorage.getItem('chemverse_test02_v1')).solved['q-erdoel-37']),undefined);

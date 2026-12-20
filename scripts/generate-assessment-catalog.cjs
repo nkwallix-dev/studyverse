@@ -29,8 +29,8 @@ add('maths-sa-01',ids(w.MATHS_DATA.lessons),[tasks('bookCompleted',ids(w.MATHS_B
 run('public/dsai/test-01/data.js');run('public/dsai/test-01/questions.js');
 const dsai=w.DSAI_CONTENT,qs=w.DSAI_QUESTIONS;
 add('dsai-test-01',ids(dsai.lessons),[tasks('solved',[...ids(qs),...qs.filter(q=>q.code).map(q=>'d'+q.id),...ids(dsai.sort),...dsai.pipelines.map(x=>'p'+x.id),...range('f',12)])]);
-run('public/nawi/test-02/content.js');
-add('nawi-test-02',ids(w.CHEM2_CONTENT.lessons),[tasks('solved',ids(w.CHEM2_CONTENT.questions.filter(q=>q.category==='erdoelaufbereitung')))],false);
+run('public/nawi/test-02/content.js');run('public/nawi/test-02/missions.js');
+add('nawi-test-02',ids(w.CHEM2_CONTENT.lessons),[tasks('solved',[...ids(w.CHEM2_CONTENT.questions.filter(q=>q.scope==='core')),...ids(w.CHEM2_MISSIONS.tasks.filter(t=>t.scope==='core'))])]);
 const chem=read('public/nawi/test-01/index.html');
 const segment=(start,end)=>{const a=chem.indexOf(start),b=chem.indexOf(end,a);if(a<0||b<0)throw Error('Missing ChemVerse content: '+start);return chem.slice(a,b);};
 const chemData=vm.runInNewContext(segment('const QUIZ=[];','const FLASH=[')

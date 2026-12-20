@@ -62,9 +62,9 @@ export const TRAINERS: TrainerDef[] = [
     ]
   },
   {
-    id:'nawi-test-02',subjectId:'nawi',lessonTotal:12,title:'ChemVerse 2. Test',
-    subtitle:'Chemie · Fossile Rohstoffe · Lernakademie, Quiz, Oktanzahl-Labor und Stundenwiederholung',
-    path:'nawi/test-02/index.html',saveKey:'chemverse_test02_v1',
+    id:'nawi-test-02',subjectId:'nawi',lessonTotal:23,title:'ChemVerse 2. Test',
+    subtitle:'Organische Chemie · Erdöl, Aromaten, funktionelle Gruppen, Stoffeigenschaften und Prüfungssimulation',
+    path:'nawi/test-02/index.html',saveKey:'chemverse_test02_v1',examDate:'2026-12-21',
     achievements:[]
   },
   {

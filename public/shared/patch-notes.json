@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-20-chemverse-test-02",
+    "published": "2026-12-20",
+    "expires": "2027-01-20",
+    "title": "ChemVerse: 2. Test",
+    "body": "Die vollständige Prüfungsvorbereitung ist verfügbar.",
+    "route": "/learning/nawi",
+    "changes": [
+      "23 Lektionen, 93 Quizfragen und 92 Labormissionen zu Erdöl, Aromaten und funktionellen Gruppen.",
+      "Interaktiver Molekül-Baukasten, Originaldiagramme, Rektifikationsturm und virtuelle Stoffversuche.",
+      "16-teilige Prüfungssimulation mit Auswertung und bestehendem Tagesboss-System."
+    ]
+  },
+  {
     "id": "2026-12-14-bwmverse",
     "published": "2026-12-14",
     "expires": "2027-01-14",

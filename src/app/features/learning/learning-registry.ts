@@ -22,7 +22,7 @@ export type LearningPackageKind='test'|'practical'|'schoolwork'|'smue';
 export interface LearningPackageMetadata {kind:LearningPackageKind;topic:string;}
 const PACKAGE_METADATA:Readonly<Record<string,LearningPackageMetadata>>={
  'nawi-test-01':{kind:'test',topic:'Kohlenwasserstoffe, Formeln und Reaktionen'},
- 'nawi-test-02':{kind:'test',topic:'Fossile Rohstoffe'},
+ 'nawi-test-02':{kind:'test',topic:'Erdöl, Aromaten und funktionelle Gruppen'},
  'dsai-test-01':{kind:'test',topic:'Data Science & AI'},
  'pos-pa-01':{kind:'practical',topic:'C# und Threading'},
  'maths-sa-01':{kind:'schoolwork',topic:'Differential- und Integralrechnung'},
@@ -46,7 +46,7 @@ export interface LearningChapter {id:string;worldId:string;trainerId:string;titl
 export interface LearningAssessment {id:string;worldId:string;trainerId:string;chapterIds:readonly string[];kind:LearningPackageKind;date?:string;}
 const MODES:Readonly<Record<string,readonly string[]>>={
  'nawi-test-01':['Lernakademie','Nachschlageatlas','Karteikarten','Quiz','Molekül-Werkstatt','Namen-Duell','Reaktionslabor','Isomerie-Garage','Bosskampf','Quellen'],
- 'nawi-test-02':['Lernakademie','Quiz','Oktanzahl-Labor','Stundenwiederholung','Bosskampf','Quellen'],
+ 'nawi-test-02':['Lernakademie','Nachschlageatlas','Quiz','Formelwerkstatt','Aromaten-Labor','Raffinerie','Oktanzahl-Labor','Stofflabor','Stundenwiederholung','Bosskampf','Quellen'],
  'dsai-test-01':['Lernakademie','Nachschlageatlas','Quiz','Code-Detective','Data-Sorter','Pipeline-Puzzle','Festival-Forecast','Bosskampf','Quellen'],
  'pos-pa-01':['Lernlektionen','Code- und Transferfragen','Schreibaufgaben','Threading-Labor','Bosskampf','Quellen'],
  'maths-sa-01':['Lernakademie','Buchbeispiele','4. Deskriptor','Cheat Sheet','Bosskampf','Quellen'],

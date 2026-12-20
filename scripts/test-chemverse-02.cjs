@@ -1,22 +1,56 @@
 'use strict';
-const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm'),ts=require('typescript');
+const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),ts=require('typescript');
 const read=p=>fs.readFileSync(p,'utf8');
-const sandbox={window:{}};vm.runInNewContext(read('public/nawi/test-02/content.js'),sandbox);
-const {questions,lessons,oral}=sandbox.window.CHEM2_CONTENT;
-assert.equal(lessons.length,12);assert.equal(questions.length,37);assert(oral.length>=10);
-assert.equal(new Set(questions.map(q=>q.id)).size,questions.length);
-for(const q of questions){assert.equal(q.category,'erdoelaufbereitung');assert.equal(q.choices.length,4);assert(q.choices[q.answer]&&q.explanation);assert(lessons[q.lesson-1]);}
+const root='public/nawi/test-02',sandbox={window:{}};vm.createContext(sandbox);
+for(const p of ['content.js','missions.js','molecule.js','mission-view.js'])vm.runInContext(read(root+'/'+p),sandbox,{filename:p});
+vm.runInContext(read('public/shared/exam-question-policy.js'),sandbox);
+const {questions,lessons,oral,fossilIds,displayOrder}=sandbox.window.CHEM2_CONTENT;
+const {tasks,bossSlots}=sandbox.window.CHEM2_MISSIONS,G=sandbox.window.CHEM2_MOLECULE,L=sandbox.window.CHEM2_LAB;
+assert.equal(lessons.length,23);assert.equal(questions.length,93);assert.equal(tasks.length,92);assert(oral.length>=25);
+assert.equal(new Set([...questions,...tasks].map(q=>q.id)).size,questions.length+tasks.length);
+assert.equal(new Set(displayOrder).size,lessons.length);assert(displayOrder.every(id=>lessons.some(l=>l.id===id)));
+for(const q of questions){assert.equal(q.choices.length,4,q.id);assert(q.choices[q.answer]&&q.explanation,q.id);assert(lessons[q.lesson-1],q.id);assert(['core','bonus'].includes(q.scope));}
 const mod={exports:{}};
 vm.runInNewContext(ts.transpileModule(read('src/app/trainer-registry.ts'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText,{exports:mod.exports,module:mod});
 const {FOSSIL_QUIZ_IDS,fossilQuizProgress}=mod.exports;
-assert.deepEqual(Array.from(FOSSIL_QUIZ_IDS),Array.from(questions,q=>q.id));
-const solved=Object.fromEntries(questions.map(q=>[q.id,true]));
-assert.equal(fossilQuizProgress({solved}),questions.length);
-assert.equal(fossilQuizProgress({solved:{...solved,[questions[0].id]:false,'q-other-powerpoint-01':true}}),questions.length-1);
+assert.deepEqual(Array.from(FOSSIL_QUIZ_IDS),Array.from(fossilIds));assert.equal(fossilIds.length,37);
+assert(fossilIds.every(id=>questions.some(q=>q.id===id&&q.category==='erdoelaufbereitung')));
+const solved=Object.fromEntries(fossilIds.map(id=>[id,true]));
+assert.equal(fossilQuizProgress({solved}),37);
+assert.equal(fossilQuizProgress({solved:{...solved,[fossilIds[0]]:false,'q-other-powerpoint-01':true}}),36);
 assert.equal(fossilQuizProgress({solved:{'q-other-powerpoint-01':true}}),0);
-new Function(read('public/nawi/test-02/trainer.js'));
+const all=new Map([...questions,...tasks].map(t=>[t.id,t]));
+assert.equal(bossSlots.length,16);assert.equal(new Set(bossSlots.flat()).size,bossSlots.flat().length);
+for(const slot of bossSlots){assert(slot.every(id=>all.has(id)&&all.get(id).scope==='core'));assert(slot.some(id=>tasks.some(t=>t.id===id)||sandbox.window.STUDYVERSE_IS_EXAM_QUESTION(all.get(id))),String(slot));}
+assert(bossSlots.some(slot=>slot.every(id=>all.get(id).image?.includes('roz-original')||all.get(id).type==='chartpoints')));
+assert(bossSlots.some(slot=>slot.every(id=>all.get(id).type==='molecule')));
+assert(bossSlots.some(slot=>slot.every(id=>all.get(id).type==='tower')));
+assert(bossSlots.some(slot=>slot.every(id=>all.get(id).type==='detect')));
+for(const m of tasks){
+ const s=L.session(m);assert(!L.evaluate(s),m.id+' accepts default');
+ switch(m.type){
+  case 'pick':case 'reaction':case 'chartpoints':s.selected=Array.from(m.correct);break;
+  case 'sort':case 'boil':s.order=m.items.map((_,i)=>i);if(m.reasons)m.reasons.forEach((v,i)=>s.reason[i]=v);break;
+  case 'match':case 'experiment':m.pairs.forEach((v,i)=>s.answers[i]=v[1]);break;
+  case 'tower':m.answers.forEach((v,i)=>s.answers[i]=v);break;
+  case 'numbers':m.fields.forEach((v,i)=>s.numbers[i]=String(v.value));break;
+  case 'name':s.text=m.name;s.klass=m.klass;break;
+  case 'detect':s.count=m.count;m.regions.forEach((v,i)=>s.answers[i]=v.answer);break;
+  case 'molecule':s.g=G.parse(m.smiles);assert.equal(G.formula(s.g),m.formula,m.id);assert(G.valid(s.g),m.id);break;
+  default:throw Error('Missing test for '+m.type);
+ }
+ assert(L.ready(s)&&L.evaluate(s),m.id+' rejects correct solution');
+ assert(L.render(s,{boss:true}).length>100,m.id+' render');
+ if(m.image){const img=m.image.startsWith('../')?m.image.slice(3):'assets/'+m.image;assert(fs.existsSync(path.join(root,img)),img);}
+}
+assert(G.equivalent(G.parse('C1=CC=CC=C1'),G.parse('C1C=CC=CC=1')));
+assert(G.equivalent(G.parse('C1(C=O)=CC(OC)=C(O)C=C1'),G.parse('C1(C=O)C=C(OC)C(O)=CC=1')));
+assert(!G.equivalent(G.parse('CC(=O)OC'),G.parse('CCC(=O)O')));
+assert(!G.equivalent(G.parse('CCCO'),G.parse('CC(O)C')));
+assert(!G.equivalent(G.parse('CCCCCC'),G.parse('CC(C)CCC')));
+new Function(read(root+'/trainer.js'));
 assert(read('public/shared/cloud-progress.js').includes("'nawi-test-02':'chemverse_test02_v1'"));
 assert(read('public/shared/daily-rewards.js').includes("['chem2','chemverse_test02_v1']"));
 assert(read('src/app/shop-items.ts').includes("item.id==='chem_fossil_title'"));
 assert(/\{id:'chem_fossil_title',kind:'title',[^\n]*name:'Fossiler Chemiker'/.test(read('src/app/shop-items.ts')),'Central catalog retains fossil title and saved ID');
-console.log('PASS Chemverse 2: 12 lessons, '+questions.length+' unique questions, category-isolated free title, separate save and shared daily economy.');
+console.log('PASS Chemverse 2: 23 lessons, 93 quiz questions, 92 practice missions, 16 boss slots, graph equivalence, legacy fossil title and shared daily economy.');
