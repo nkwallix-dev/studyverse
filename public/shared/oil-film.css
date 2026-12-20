@@ -1,0 +1,11 @@
+/* ChemVerse oil film: isolated, non-interactive, transient. */
+.sv-oil-host { position:relative; isolation:isolate; overflow:hidden; }
+.sv-oil-film { position:absolute; inset:0; z-index:3; overflow:hidden; border-radius:inherit; pointer-events:none; isolation:isolate; opacity:0; animation:sv-oil-dissolve 1.65s ease-out both; }
+.sv-oil-film::before,.sv-oil-film::after { content:""; position:absolute; pointer-events:none; }
+.sv-oil-film::before { width:125%; height:190%; left:-12%; top:-45%; border-radius:47% 53% 62% 38% / 52% 38% 62% 48%; background:repeating-radial-gradient(ellipse at 38% 48%, #080c1800 0 8px,#4f80c585 12px,#b85dcd9e 17px,#dfbc6e99 24px,#0d323a66 30px,#3fb7a69c 39px,#080c1800 48px),conic-gradient(from 25deg at 48% 47%,#141625,#375b80,#b67dae,#ead295,#548a8a,#1d273b,#b46ba4,#141625); mask-image:radial-gradient(ellipse closest-side,#000 4%,#000b 45%,transparent 98%); transform-origin:50% 50%; animation:sv-oil-spread 1.65s cubic-bezier(.15,.55,.3,1) both; mix-blend-mode:screen; }
+.sv-oil-film::after { inset:6%; border-radius:50%; background:repeating-radial-gradient(ellipse at 48% 50%,transparent 0 26px,#a4d8cf80 28px,#efb8ff70 31px,transparent 37px); mask-image:radial-gradient(ellipse,transparent 0 40%,#000 62%,transparent 82%); animation:sv-oil-ripples 1.65s ease-out both; mix-blend-mode:screen; }
+@keyframes sv-oil-spread { from{transform:scale(.13) rotate(-17deg)} 60%{transform:scale(1.05) rotate(5deg)} to{transform:scale(1.28) rotate(14deg)} }
+@keyframes sv-oil-ripples { from{transform:scale(.1,.35);opacity:.8} to{transform:scale(1.7,1.3);opacity:0} }
+@keyframes sv-oil-dissolve { 0%{opacity:0} 18%{opacity:.67} 55%{opacity:.47} 100%{opacity:0} }
+.shop-live-fx .sv-oil-film,.shop-live-fx .sv-oil-film::before,.shop-live-fx .sv-oil-film::after { animation-iteration-count:infinite; animation-duration:2.6s; }
+@media(prefers-reduced-motion:reduce){.sv-oil-film,.shop-live-fx .sv-oil-film{animation:none;opacity:.15}.sv-oil-film::before,.shop-live-fx .sv-oil-film::before{animation:none;transform:scale(1)}.sv-oil-film::after{display:none}}
