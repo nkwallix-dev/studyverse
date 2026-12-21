@@ -4,7 +4,7 @@ export type Subject=LearningWorld;
 export const WORLD_NAMES:Readonly<Record<string,string>>={nawi:'ChemVerse',dsai:'DsaiVerse',pos:'SharpVerse',mat:'MathsVerse',wmc:'WebVerse',nscs:'NetVerse',bwm:'BWMVerse'};
 export function worldName(world:LearningWorld):string{return WORLD_NAMES[world.id]||world.name;}
 export const SUBJECTS:Subject[]=[
-  {id:'wmc',short:'WMC',name:'Website Design & Mobile Computing',icon:'🌐',group:'Informatik',color:'#ffad66',desc:'WebVerse · Angular, Signals, Signal Forms, HTTP und Routing.'},
+  {id:'wmc',short:'WMC',name:'Website Design & Mobile Computing',icon:'🌐',group:'Informatik',color:'#ffad66',desc:'WebVerse · Angular-Theorie, Forms, HTTP, Routing, Testing und Code Smells.'},
   {id:'bwm',short:'BWM',name:'Betriebswirtschaft',icon:'📊',group:'Wirtschaft',color:'#ffd18d',desc:'BWMVerse · Rechnungsabgrenzung, Vorauszahlungen und Rückstände.'},
   {id:'ggp',short:'GGP',name:'Geschichte',icon:'🏛️',group:'Gesellschaft',color:'#ffbca9',desc:'Geschichte, Politik und Gesellschaft.'},
   {id:'pos',short:'POS',name:'C# Programmieren',icon:'💻',group:'Informatik',color:'#9dc3ff',desc:'C#, WPF, Algorithmen und Softwareentwicklung.'},
@@ -26,7 +26,7 @@ const PACKAGE_METADATA:Readonly<Record<string,LearningPackageMetadata>>={
  'dsai-test-01':{kind:'test',topic:'Data Science & AI'},
  'pos-pa-01':{kind:'practical',topic:'C# und Threading'},
  'maths-sa-01':{kind:'schoolwork',topic:'Differential- und Integralrechnung'},
- 'wmc-pa-01':{kind:'practical',topic:'Angular'},
+ 'wmc-pa-01':{kind:'test',topic:'Angular-Theorie aus fünf Themenblöcken'},
  'bwm-test-02':{kind:'test',topic:'Rechnungsabgrenzung'},
  'nscs-smue-02':{kind:'smue',topic:'E-Mail und VPN'}
 };
@@ -50,7 +50,7 @@ const MODES:Readonly<Record<string,readonly string[]>>={
  'dsai-test-01':['Lernakademie','Nachschlageatlas','Quiz','Code-Detective','Data-Sorter','Pipeline-Puzzle','Festival-Forecast','Bosskampf','Quellen'],
  'pos-pa-01':['Lernlektionen','Code- und Transferfragen','Schreibaufgaben','Threading-Labor','Bosskampf','Quellen'],
  'maths-sa-01':['Lernakademie','Buchbeispiele','4. Deskriptor','Cheat Sheet','Bosskampf','Quellen'],
- 'wmc-pa-01':['Lernakademie','Code-Werkstatt','Signal-Labor','Cheat Sheet','Bosskampf','Quellen'],
+ 'wmc-pa-01':['Theorie-Lernlektionen','QuizArena – Fix positiv','QuizArena – Positiv und mehr','Bosskampf','Quellen'],
  'bwm-test-02':['Lernakademie','Offene Fragen','Buchbeispiele','Cheat Sheet','Bosskampf','Quellen'],
  'nscs-smue-02':['Lernakademie','Lehrerfragen','Quiz','Baukasten','Cheat Sheet','Bosskampf','Quellen']
 };

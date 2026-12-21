@@ -6,10 +6,10 @@ const count=(value:unknown)=>Object.values(object(value)).filter(v=>v===true).le
 export function trainerProgress(trainer:TrainerDef,snapshot:unknown):TrainerProgress{
  const s=object(snapshot);
  const lessons=Math.max(count(s['courseDone']),Object.entries(object(s['learned'])).filter(([id,v])=>id!=='orb'&&v===true).length);
- const tasks=trainer.id==='maths-sa-01'?count(s['bookCompleted'])+count(s['descriptorCompleted']):count(s['solved']);
+ const tasks=trainer.id==='wmc-pa-01'?Object.entries(object(s['solved'])).filter(([id,v])=>/^q[fp]\d{2}$/.test(id)&&v===true).length:trainer.id==='maths-sa-01'?count(s['bookCompleted'])+count(s['descriptorCompleted']):count(s['solved']);
  const best=s['bestBoss'],boss=typeof best==='number'&&Number.isFinite(best)&&best>0&&best<=100?Math.floor(best):null;
  const started=lessons>0||tasks>0||boss!==null||(typeof s['xp']==='number'&&Number.isFinite(s['xp'])&&s['xp']>0);
- const summary=[lessons?lessons+' Lernlektionen abgeschlossen':'',tasks?tasks+' Aufgaben gelöst':'',boss!==null?'Boss: '+boss+' %':''].filter(Boolean).join(' · ');
+ const summary=[lessons?lessons+' Lernlektionen abgeschlossen':'',tasks?tasks+(trainer.id==='wmc-pa-01'?' Quizfragen richtig':' Aufgaben gelöst'):'',boss!==null?'Boss: '+boss+' %':''].filter(Boolean).join(' · ');
  return {lessons,tasks,boss,started,summary:summary||(started?'Lernstand vorhanden':'Noch nicht begonnen')};
 }
 

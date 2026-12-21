@@ -1,5 +1,5 @@
 /** Each trainer contributes a drop; the global catalog contains only general STUDYVERSE cosmetics. */
-export type ShopMetric = 'academy' | 'book' | 'descriptor' | 'quiz' | 'draw' | 'reaction' | 'boss' | 'sorter' | 'pipeline' | 'forecast' | 'fossilQuiz' | 'chemLesson' | 'chemQuiz' | 'chemWorkshop' | 'chemLab';
+export type ShopMetric = 'academy' | 'book' | 'descriptor' | 'quiz' | 'draw' | 'reaction' | 'boss' | 'sorter' | 'pipeline' | 'forecast' | 'fossilQuiz' | 'chemLesson' | 'chemQuiz' | 'chemWorkshop' | 'chemLab' | 'webFix' | 'webPlus';
 export interface ShopRequirement { metric: ShopMetric; value: number }
 export interface ShopDrop {id:string;icon:string;title:string;subtitle:string;description:string;status:'live'|'upcoming'}
 export interface ShopItem {
@@ -11,7 +11,7 @@ type UnpricedItem=Omit<ShopItem,'cost'>;
 /** Shared price rules; adding a new Verse item needs no hand-picked TT amount. */
 export function itemPrice(item:UnpricedItem):number {
   if(item.drop==='christmas-2026')return 0;
-  if(item.id==='chem_fossil_title'||item.id==='net_professor'||item.id==='chem_title_underestimated')return 0;
+  if(item.id==='chem_fossil_title'||item.id==='net_professor'||item.id==='chem_title_underestimated'||item.id==='web_title_pilhar')return 0;
   if(item.id==='cosmic')return 1000;
   if(item.drop==='global'){
     const base:Record<string,number>={theme:400,atm:200,frame:200,avatar:200,title:300,font:200,banner:300,fx:200};
@@ -27,7 +27,7 @@ export function itemPrice(item:UnpricedItem):number {
 export const SHOP_DROPS:ShopDrop[]=[
   {id:'bwm-test-02',icon:'📊',title:'BWMVerse · 2. Test',subtitle:'BWM · Rechnungsabgrenzung',description:'Cosmetics für kleine Bilanzprofis.',status:'live'},
   {id:'nscs-smue-02',icon:'⌘',title:'NetVerse · 2. SMÜ',subtitle:'NSCS · E-Mail & VPN',description:'Cosmetics für Netzwerkprofis.',status:'live'},
-  {id:'wmc-pa-01',icon:'🌐',title:'WebVerse · 1. PA',subtitle:'WMC · Angular',description:'Cosmetics für Signals, Code und die praktische Arbeit.',status:'live'},
+  {id:'wmc-pa-01',icon:'🌐',title:'WebVerse · Angular Theorie',subtitle:'WMC · 2 Quiz-Arenen',description:'Belohnungen für Theorie-Lektionen, Quiz und Bosskampf.',status:'live'},
   {id:'global',icon:'🌐',title:'STUDYVERSE Essentials',subtitle:'Profil-Level',description:'Globale Cosmetics, freigeschaltet durch dein Profil-Level.',status:'live'},
   {id:'nawi-test-01',icon:'🧪',title:'ChemVerse 1. Test',subtitle:'Lernfortschritt',description:'ChemVerse-Cosmetics durch Lernziele freischalten.',status:'live'},
   {id:'nawi-test-02',icon:'🛢️',title:'ChemVerse 2. Test',subtitle:'Organische Chemie',description:'Belohnungen aus Quiz, Lernakademie, Werkstatt und Laboren.',status:'live'},
@@ -45,14 +45,14 @@ export const SHOP_ITEMS:ShopItem[]=([
 {id:'net_theme',kind:'theme',icon:'⌘',name:'Cyber Grid',desc:'Petrol, Stahlblau und Cyan für leuchtende Datenlinien.',group:'theme',bg:'linear-gradient(135deg,#10262D,#20464F 65%,#55DFE5)',drop:'nscs-smue-02',requirement:{metric:'academy',value:5}},
 {id:'net_packet_frame',kind:'frame',icon:'▦',name:'Datenpaket-Rahmen',desc:'Cyanfarbene technische Ecken und Datenlinien.',group:'frame',equip:'net_packet_frame',drop:'nscs-smue-02',requirement:{metric:'draw',value:3}},
 {id:'net_title_protocol',kind:'title',icon:'⌘',name:'Protokollprofi',desc:'Titel für alle, die 20 NetVerse-Quizfragen gemeistert haben.',group:'title',drop:'nscs-smue-02',requirement:{metric:'quiz',value:20}},
-{"id":"web_avatar_bug","kind":"avatar","icon":"🐞","name":"Debug-Bug","desc":"Ein kleiner orangefarbener Marienkäfer mit Code-Augen und Kopfhörern.","group":"avatar","requirement":{"metric":"draw","value":1},"drop":"wmc-pa-01"},
+{"id":"web_avatar_bug","kind":"avatar","icon":"🐞","name":"Debug-Bug","desc":"Ein kleiner orangefarbener Marienkäfer mit Code-Augen und Kopfhörern.","group":"avatar","requirement":{"metric":"webFix","value":1},"drop":"wmc-pa-01"},
 {"id":"web_theme","kind":"theme","icon":"⌘","name":"Amber Terminal","desc":"Dunkler Editor mit warmem Amber, korallroten und türkisen Syntax-Akzenten.","group":"theme","bg":"linear-gradient(130deg,#171822,#503123 70%,#df884d)","requirement":{"metric":"academy","value":3},"drop":"wmc-pa-01"},
-{"id":"web_diff","kind":"atm","icon":"±","name":"Git Diff","desc":"Dezente grüne und rote Diff-Zeilen mit Plus- und Minuszeichen.","group":"atm","requirement":{"metric":"draw","value":6},"drop":"wmc-pa-01","equip":"web_diff"},
-{"id":"web_brackets","kind":"frame","icon":"[ ]","name":"Code Brackets","desc":"Amberfarbene Editor-Klammern an den Ecken deiner Karten.","group":"frame","requirement":{"metric":"draw","value":12},"drop":"wmc-pa-01","equip":"web_brackets"},
+{"id":"web_diff","kind":"atm","icon":"±","name":"Git Diff","desc":"Grüne und rote Diff-Zeilen nach sechs richtigen Grundfragen.","group":"atm","requirement":{"metric":"webFix","value":6},"drop":"wmc-pa-01","equip":"web_diff"},
+{"id":"web_brackets","kind":"frame","icon":"[ ]","name":"Code Brackets","desc":"Editor-Klammern nach zwölf richtigen Fragen in Positiv und mehr.","group":"frame","requirement":{"metric":"webPlus","value":12},"drop":"wmc-pa-01","equip":"web_brackets"},
 {"id":"web_mono","kind":"font","icon":"⌨","name":"Developer Mono","desc":"Monospace wie im Code-Editor.","group":"font","requirement":{"metric":"academy","value":2},"drop":"wmc-pa-01","equip":"web_mono"},
-{"id":"web_pipeline","kind":"banner","icon":"↗","name":"Deploy successful","desc":"Eine leuchtende Pipeline von Code über Build bis Deploy.","group":"banner","requirement":{"metric":"draw","value":25},"drop":"wmc-pa-01","equip":"web_pipeline"},
-{"id":"web_signal_fx","kind":"extra","icon":"⚡","name":"Signal Burst","desc":"Codezeichen und elektrische Impulse bei einer richtigen Lösung.","group":"fx","requirement":{"metric":"draw","value":18},"drop":"wmc-pa-01","equip":"web_signal_fx"},
-{"id":"web_title_pilhar","kind":"title","icon":"♛","name":"Professor Pilhar","desc":"100 % im WebVerse-PA-Bosskampf.","group":"title","requirement":{"metric":"boss","value":100},"drop":"wmc-pa-01"},
+{"id":"web_pipeline","kind":"banner","icon":"↗","name":"Deploy successful","desc":"Leuchtende Pipeline für 25 richtige Detailfragen in Positiv und mehr.","group":"banner","requirement":{"metric":"webPlus","value":25},"drop":"wmc-pa-01","equip":"web_pipeline"},
+{"id":"web_signal_fx","kind":"extra","icon":"⚡","name":"Signal Burst","desc":"Elektrische Signal-Impulse für 18 richtige Fragen in Positiv und mehr.","group":"fx","requirement":{"metric":"webPlus","value":18},"drop":"wmc-pa-01","equip":"web_signal_fx"},
+{"id":"web_title_pilhar","kind":"title","icon":"♛","name":"Professor Pilhar","desc":"Prestige-Titel für 100 % im Theorie-Bosskampf. Dauerhaft und kostenlos.","group":"title","requirement":{"metric":"boss","value":100},"drop":"wmc-pa-01"},
 {id:'chem_fossil_title',kind:'title',icon:'🛢️',name:'Fossiler Chemiker',desc:'Beantworte alle Quizfragen der Erdölaufbereitung mindestens einmal richtig. Gratis.',group:'title',drop:'nawi-test-02',requirement:{metric:'fossilQuiz',value:37}},
 {id:'chem_refinery_font',kind:'font',icon:'Aa',name:'Refinery',desc:'Industrielle, kompakte Typografie.',group:'font',equip:'refinery',drop:'nawi-test-02',requirement:{metric:'chemQuiz',value:10}},
 {id:'chem_oil_film_fx',kind:'extra',icon:'◉',name:'Ölfilm',desc:'Irisierender Flüssigkeitsfilm bei richtigen Antworten.',group:'fx',equip:'chem_oil_film',drop:'nawi-test-02',requirement:{metric:'chemLab',value:25}},

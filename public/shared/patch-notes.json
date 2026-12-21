@@ -1,5 +1,20 @@
 [
   {
+    "id": "2026-12-21-webverse-angular-theorie",
+    "published": "2026-12-21",
+    "expires": "2027-01-21",
+    "title": "WebVerse: Angular-Theorie-Rework",
+    "body": "WebVerse ist jetzt eine reine Theorie-Lernwelt für die Angular-Arbeit.",
+    "route": "/learning/wmc",
+    "changes": [
+      "Statt praktischer Angular-Aufgaben jetzt Theorie aus fünf Themenblöcken: Komponenten/Signals, Forms, HTTP, Routing/Auth und Software Testing.",
+      "Zwei Arenen mit je 40 Fragen: QuizArena – Fix positiv und QuizArena – Positiv und mehr.",
+      "Bosskampf mit 10 zufälligen Fragen aus jeder Arena und neuer Mischung pro Versuch.",
+      "Bestehende Items, Achievements und Fortschritte bleiben erhalten; Freischaltbedingungen auf Theorie umgestellt.",
+      "Prestige-Titel Professor Pilhar für 100 % im Bosskampf."
+    ]
+  },
+  {
     "id": "2026-12-20-chemverse-cosmetics",
     "published": "2026-12-20",
     "expires": "2027-01-20",

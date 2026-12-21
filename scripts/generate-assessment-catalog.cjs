@@ -23,7 +23,7 @@ add('pos-pa-01',ids(sharp.lessons),[tasks('solved',sharp.challenges.filter(x=>['
 run('public/nscs/smue-02/data.js');
 add('nscs-smue-02',ids(w.NETVERSE.lessons),[tasks('solved',[...ids(w.NETVERSE.questions),...range('d',w.NETVERSE.diagrams.length)])]);
 run('public/wmc/pa-01/data.js');
-add('wmc-pa-01',ids(w.WEBVERSE.lessons),[tasks('done',ids(w.WEBVERSE.tasks),'array')]);
+add('wmc-pa-01',w.WEBVERSE.lessons.map(l=>l.id),[tasks('solved',w.WEBVERSE.arenas.flatMap(a=>a.questions.map(q=>q.id)))]);
 run('public/maths/sa-01/data.js');run('public/maths/sa-01/book-bank.js');run('public/maths/sa-01/book-groups.js');run('public/maths/sa-01/sa1-scope-bank.js');
 add('maths-sa-01',ids(w.MATHS_DATA.lessons),[tasks('bookCompleted',ids(w.MATHS_BOOK_GROUPS)),tasks('descriptorCompleted',ids(w.MATHS_POOL_BANK))]);
 run('public/dsai/test-01/data.js');run('public/dsai/test-01/questions.js');

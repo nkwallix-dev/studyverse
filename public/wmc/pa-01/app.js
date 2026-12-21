@@ -1,69 +1,178 @@
-(function browserApp(){
+(function browserApp() {
 "use strict";
-const D=window.WEBVERSE, main=document.querySelector("#main"), sidebar=document.querySelector(".sidebar");
-const groups=D.lessons.map(l=>l[0]), labels={home:"Übersicht",academy:"Lernakademie",workshop:"Code-Werkstatt",lab:"Signal-Labor",cheat:"Cheat Sheet",boss:"PA-Bosskampf",sources:"Quellen"};
-const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const KEY="webverse_pa01_v1";
-let save={done:[],drafts:{},seen:[],xp:0,coins:0,solved:{},courseDone:{},earned:{},purchased:{},bestBoss:0};try{const p=JSON.parse(localStorage.getItem(KEY)||"null");if(p&&typeof p==="object")Object.assign(save,p);if(!Array.isArray(save.done))save.done=[];if(!Array.isArray(save.seen))save.seen=[];for(const k of ["drafts","solved","courseDone","earned","purchased"])if(!save[k]||typeof save[k]!=="object"||Array.isArray(save[k]))save[k]={};for(const k of ["xp","coins","bestBoss"])save[k]=Number.isFinite(save[k])?Math.max(0,Math.floor(save[k])):0}catch{}
-const persist=()=>{try{localStorage.setItem(KEY,JSON.stringify(save));window.studyverseCloudTouch?.()}catch{}};
-function reward(id,xp,coins){if(save.earned[id])return false;save.earned[id]=true;save.xp+=xp;save.coins+=coins;persist();return true}
-
-let page="home", group=groups[0], current=D.tasks[0].id, feedback="", solved=false, showHint=false, lab="Signals", boss=null;
-const bossIds=["s1","s4","s3","s10","f1","f3","f6","f8","f11","h2","h5","r2","r6","r8","r10","r11"];
-const ids=()=>new Set(save.done), count=()=>D.tasks.filter(t=>ids().has(t.id)).length, task=id=>D.tasks.find(t=>t.id===id);
-const normalize=s=>String(s).trim().replace(/;\s*$/,"").replace(/"([^"\\]*)"/g,"'$1'").replace(/\s+/g," ").replace(/\s*([(),;:{}<>[\]=+?!|])\s*/g,"$1");
-const correct=(t,v)=>normalize(t.answer)===normalize(v);
-const code=(s)=>'<pre class="codeblock">'+esc(s)+'</pre>';
-const tabs=(list,value,action)=>'<div class="tabs">'+list.map(x=>'<button class="'+(value===x?"active":"")+'" data-action="'+action+'" data-value="'+esc(x)+'">'+esc(x)+'</button>').join("")+'</div>';
-const title=(a,b)=>'<div class="page-title"><div class="eyebrow">WMC / ANGULAR</div><h1>'+esc(a)+'</h1><p class="muted">'+esc(b)+'</p></div>';
-const track=(n,total)=>'<div class="track" role="progressbar" aria-valuenow="'+n+'" aria-valuemax="'+total+'"><i style="width:'+Math.round(n/Math.max(1,total)*100)+'%"></i></div>';
-const btn=(a,t,v="",cl="")=>'<button class="'+cl+'" data-action="'+a+'" data-value="'+esc(v)+'">'+esc(t)+'</button>';
-const jump=(p)=>{page=p in labels?p:"home";feedback="";showHint=false;solved=false;sidebar.classList.remove("open");document.querySelector("#menu").setAttribute("aria-expanded","false");render();};
-function home(){return '<section class="hero"><div class="eyebrow">ANGULAR · PA-VORBEREITUNG</div><h1>Dein Code. <span class="accent">Deine Logik.</span></h1><p>Die Oberfläche ist fertig. Du ergänzt die fehlenden Bausteine — wie in der PA. Lerne Signals, Signal Forms, HTTP und Routing anhand der drei Übungen.</p>'+btn("nav","Code-Werkstatt starten ↗","workshop","primary")+'</section><div class="grid">'+[["academy","Lernakademie","Vier kompakte Stoffgebiete mit Codebeispielen."],["workshop","Code-Werkstatt",D.tasks.length+" echte Code-Lücken und Debugging-Muster aus den Übungen."],["lab","Signal-Labor","Interaktive Modelle für Signals, Formularregeln und Shop-Requests."],["cheat","Cheat Sheet","Syntax und Quellen schnell nachschlagen."],["boss","PA-Bosskampf","Gemischte Mini-PA ohne Auswahlhilfen."],["sources","Quellen","Unterrichtsbezug und Abgrenzung."]].map(([p,t,d])=>'<button class="card mode" data-action="nav" data-value="'+p+'"><b>'+t+'</b><span>'+esc(d)+'</span><small>Öffnen ↗</small></button>').join("")+'</div><section class="card"><div class="row spread"><b>Dein Werkstatt-Fortschritt</b><span>'+count()+' / '+D.tasks.length+'</span></div>'+track(count(),D.tasks.length)+'<small>'+save.xp+' Verse-XP · '+save.coins+' TT · '+Object.keys(save.courseDone).length+'/4 Lektionen · Bestwert '+save.bestBoss+' %</small></section>'}
-function academy(){const l=D.lessons.find(x=>x[0]===group);return title("Lernakademie","Die Logik hinter den Lücken verstehen.")+tabs(groups,group,"group")+'<section class="card"><div class="eyebrow">'+esc(l[0])+'</div><h2>'+esc(l[1])+'</h2><p>'+esc(l[2])+'</p><small>'+esc(l[3])+'</small><div class="row">'+btn("lessonDone",save.courseDone[group]?"✓ Abgeschlossen":"Lektion abschließen · +35 XP / 50 TT",group,"primary")+'</div></section><div class="grid">'+D.tasks.filter(t=>t.group===group).map(t=>'<section class="card"><h2>'+esc(t.prompt)+'</h2>'+code(t.before+t.answer+t.after)+'<p>'+esc(t.why)+'</p><small>'+esc(t.source)+'</small></section>').join("")+'</div>'}
-function shuffleOptions(t){return [t.answer,...t.wrong].map((v,i)=>({v,key:(t.id.charCodeAt(0)*13+Number(t.id.slice(1))*19+i*37)%101})).sort((a,b)=>a.key-b.key).map(o=>o.v)}
-function workshop(isBoss=false){const list=isBoss?bossIds.map(task):D.tasks.filter(t=>t.group===group);const t=isBoss?list[boss.index]:task(current)||list[0];if(!t)return "";const draft=isBoss?(boss.drafts[t.id]||""):(save.drafts[t.id]||"");const completed=isBoss?Object.keys(boss.drafts).filter(k=>boss.drafts[k].trim()).length:list.filter(x=>ids().has(x.id)).length;
-return (isBoss?"":title("Code-Werkstatt","Fülle die Lücke. Schreibe selbst oder nutze die Codebausteine."))+(!isBoss?tabs(groups,group,"group"):"")+'<div class="work"><section class="card"><div class="row spread"><span class="pill">'+esc(t.group)+'</span><small>'+esc(t.source)+'</small></div><h2 class="section-title">'+esc(t.prompt)+'</h2><div class="editor"><div class="file">'+esc(t.file)+'</div><pre class="code">'+esc(t.before)+'</pre><textarea id="answer" aria-label="Fehlender Code" spellcheck="false" placeholder="Hier fehlt die Logik …">'+esc(draft)+'</textarea><pre class="code">'+esc(t.after)+'</pre></div>'+(!isBoss?'<div class="row">'+btn("check","Prüfen","","primary")+btn("hint","Hinweis")+btn("solution","Lösung")+btn("next","Weiter ↗")+'</div><details><summary>Codebausteine (optional)</summary><div class="choices">'+shuffleOptions(t).map(v=>btn("choice",v,v)).join("")+'</div></details>'+(feedback?'<div role="status" class="feedback '+(solved?"ok":"bad")+'">'+esc(feedback)+'</div>':'')+(showHint?'<div class="feedback">'+esc(t.why)+'</div>':''):'<div class="row">'+btn("bossPrev","← Zurück")+btn("bossNext","Weiter →","","primary")+btn("bossFinish","Abgeben")+'</div>')+'</section><aside class="card"><div class="row spread"><b>'+(isBoss?"PA-Fortschritt":"Bausteine")+'</b><small>'+completed+' / '+list.length+'</small></div>'+track(completed,list.length)+'<div class="list">'+list.map((x,i)=>'<button data-action="'+(isBoss?"bossJump":"select")+'" data-value="'+(isBoss?i:x.id)+'" class="'+(x.id===t.id?"active ":"")+((isBoss?!!boss.drafts[x.id]?.trim():ids().has(x.id))?"done":"")+'">'+(i+1)+'. '+esc(x.prompt)+'</button>').join("")+'</div><p class="muted">'+(isBoss?"Keine Hinweise bis zur Abgabe.":"Die Prüfung vergleicht normalisierte Musterlösungen, kein echter Angular-Compiler. Gleichwertige abweichende Lösungen können abgelehnt werden.")+'</p></aside></div>'}
-let labState={count:0,price:12.5,quantity:2,name:"",email:"",guests:"1",privacy:false,items:[""],touched:false,registered:[],role:null,article:1,log:[],catalog:[{id:1,name:"HTL Hoodie",price:39.9},{id:2,name:"Trinkflasche",price:12.5},{id:3,name:"Notizbuch A5",price:6.9},{id:4,name:"Rucksack",price:49},{id:5,name:"USB-Stick 64 GB",price:9.9}],nextId:6};
-function labErrors(){const s=labState,errors=[];if(s.name.trim().length<2)errors.push("Name: mindestens 2 Zeichen");if(s.name.toLowerCase()==="admin")errors.push("Name admin ist verboten");if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s.email))errors.push("E-Mail ungültig");if(!Number.isFinite(Number(s.guests))||Number(s.guests)<1||Number(s.guests)>5)errors.push("Gäste: 1 bis 5");if(!s.privacy)errors.push("Datenschutz bestätigen");if(s.items.length>5||s.items.some(i=>!i.trim()||i.length>30))errors.push("Mitbringliste: max. 5 Einträge, jeweils 1–30 Zeichen");return errors}
-function log(s){labState.log.unshift(s);labState.log=labState.log.slice(0,8)}
-function labView(){const s=labState;let content="";if(lab==="Signals"){content='<div class="grid"><section class="card"><h2>Writable Signal</h2>'+code("count = signal(0);\\ncount.update(v => v + 1);".replace(/\\n/g,"\n"))+'<h1 class="accent">'+s.count+'</h1><div class="row">'+btn("labCount","−","-1")+btn("labCount","+","1")+btn("labReset","set(0)")+'</div></section><section class="card"><h2>computed()</h2>'+code("double = computed(() => count() * 2);")+'<h1 class="accent">'+s.count*2+'</h1><p>Dieser abgeleitete Wert folgt dem Signal.</p></section></div><section class="card"><h2>effect() · Log</h2>'+code("effect(() => console.log(count()));")+'<p>'+esc(s.log.join(" · ")||"Ändere das Signal.")+'</p></section>'}else if(lab==="Signal Forms"){content='<div class="work"><section class="card"><h2>Schulfest · vorgegebene GUI</h2><div class="lab-input"><label>Name <input data-lab="name" value="'+esc(s.name)+'"></label><label>E-Mail <input data-lab="email" type="email" value="'+esc(s.email)+'"></label><label>Gäste <input data-lab="guests" type="number" value="'+esc(s.guests)+'"></label><label><input data-lab="privacy" type="checkbox" '+(s.privacy?"checked":"")+'> Datenschutz akzeptiert</label></div><b>Mitbringliste</b>'+s.items.map((v,i)=>'<div class="row lab-input lab-item"><input aria-label="Mitbring-Eintrag '+(i+1)+'" data-item="'+i+'" value="'+esc(v)+'">'+btn("labRemove","Entfernen",i)+'</div>').join("")+'<div class="row">'+btn("labAdd","Eintrag hinzufügen")+btn("labSubmit","submit()","","primary")+'</div><div id="labErrors" aria-live="polite"></div></section><section class="card"><h2>Modell & Feldstatus</h2><pre class="codeblock" id="modelPreview"></pre><p id="registered">'+s.registered.length+' gültige Anmeldungen gespeichert</p>'+code("form(model, path => {\\n  required(path.name);\\n  minLength(path.name, 2);\\n  applyEach(path.items, item => required(item.name));\\n});".replace(/\\n/g,"\n"))+'</section></div>'}else{content='<div class="work"><section class="card"><h2>HTL Shop · Request-Simulator</h2><div class="row">'+btn("labLogin","Gast","guest")+btn("labLogin","Kunde","user")+btn("labLogin","Admin","admin")+'</div><p>Rolle: <b class="accent">'+esc(s.role||"Gast")+'</b></p><div class="row">'+btn("labRequest","GET /articles","list")+btn("labRequest","GET /articles/99","missing")+btn("labRequest","POST /articles","post")+btn("labRequest","DELETE /articles/1","delete")+btn("labRequest","/admin öffnen","guard")+'</div><h2 class="section-title">Artikel</h2>'+s.catalog.map(a=>'<p>'+esc(a.name)+' · '+a.price.toFixed(2)+' €</p>').join("")+'</section><section class="card"><h2>Network / Router</h2>'+s.log.map(v=>'<div class="feedback">'+esc(v)+'</div>').join("")+'<small>Lokales Modell des gelieferten shop-server.js. Keine Netzwerkverbindung; Rollenwechsel simuliert Login.</small></section></div>'}
-return title("Signal-Labor","Interaktive JavaScript-Modelle der Angular-Konzepte – keine echte Angular-Laufzeit.")+tabs(["Signals","Signal Forms","HTTP & Routing"],lab,"lab")+content}
-function refreshLab(){const preview=document.querySelector("#modelPreview"), errors=document.querySelector("#labErrors");if(!preview||!errors)return;const s=labState,e=labErrors();preview.textContent=JSON.stringify({name:s.name,email:s.email,guests:Number(s.guests),privacyAccepted:s.privacy,items:s.items.map(name=>({name}))},null,2);errors.textContent=(e.length?"invalid() = true":"valid() = true")+(s.touched&&e.length?"\n"+e.join("\n"):"");errors.className="feedback "+(e.length?"bad":"ok")}
-function cheat(){return title("Cheat Sheet","Syntax zum Nachschlagen – wie die Folien während der PA.")+tabs(groups,group,"group")+'<div class="grid">'+D.tasks.filter(t=>t.group===group).map(t=>'<section class="card"><b>'+esc(t.prompt)+'</b>'+code(t.before+t.answer+t.after)+'<small>'+esc(t.source)+'</small></section>').join("")+'</div>'}
-function bossView(){if(!boss)return title("PA-Bosskampf","Gemischte Logik-Lücken. Quellen sind wie bei der echten PA erlaubt. Kein Pflicht-Timer, da die Dauer nicht sicher ist.")+'<section class="card"><h2>Mini-PA · Angular</h2><p>'+bossIds.length+' Bausteine aus allen drei Übungen. Freitext, keine Auswahl, keine Sofortlösung. Nach Abgabe siehst du die Musterlösungen.</p>'+btn("bossStart","PA starten","","primary")+'</section>';if(boss.finished){const passed=bossIds.filter(id=>correct(task(id),boss.drafts[id]||"")).length;return title("PA-Auswertung",passed+" von "+bossIds.length+" Lücken entsprechen der Musterlösung.")+'<section class="card"><h1>'+Math.round(100*passed/bossIds.length)+' %</h1>'+track(passed,bossIds.length)+btn("bossStart","Neue PA","","primary")+'<p class="muted">Keine offizielle Note. Gleichwertige alternative Syntax kann der Mustervergleich nicht erkennen.</p></section>'+bossIds.map(id=>{const t=task(id);return '<details class="card"><summary>'+ (correct(t,boss.drafts[id]||"")?"✓ ":"✗ ")+esc(t.prompt)+'</summary><p>Deine Eingabe:</p>'+code(boss.drafts[id]||"(leer)")+'<p>Musterlösung:</p>'+code(t.before+t.answer+t.after)+'<p>'+esc(t.why)+'</p></details>'}).join("")}return title("PA-Bosskampf","Aufgabe "+(boss.index+1)+" / "+bossIds.length+" · Deine Eingaben bleiben beim Tabwechsel erhalten.")+workshop(true)}
-function sources(){return title("Quellen","Unterrichtsunterlagen · WMC4 · Manfred Pilhar")+ '<section class="card"><h2>Aufgabenstellungen</h2><ul class="source-list"><li>Übung 1 – Taskmanager (S. 1–5); persönliches Feedback: strict, providedIn root, selectedTaskId, Entkopplung, effect-Begründung, Stunden > 0.</li><li>Übung 2 – Schulfest (S. 1–5): Signal Forms.</li><li>Übung 3 – Shop (S. 1–5) und shop-server.js: HTTP, Routing, Login und Guards.</li></ul><h2>Theorie</h2><ul class="source-list"><li>Theorie 01: Angular Komponentenkommunikation und Signals</li><li>Theorie 02: Angular Forms – ausschließlich Signal Forms, Folien 15–21</li><li>Theorie 03: Angular HTTP und Backend-Anbindung</li><li>Theorie 04: Angular Routing und Authentifizierung</li></ul><p>Software Testing, GUI-Gestaltung sowie Reactive und Template-driven Forms sind nicht Bestandteil dieses Lernbereichs. Originalunterlagen bleiben im Unterrichtsordner; Codebeispiele und Labs sind eigene didaktische Adaptionen der Anforderungen.</p><p><a class="back" href="https://angular.dev/guide/forms/signals/overview" target="_blank" rel="noopener noreferrer">Angular-Dokumentation · Signal Forms ↗</a></p></section>'}
-let renderedView="";
+const D = window.WEBVERSE, main = document.querySelector("#main"), sidebar = document.querySelector(".sidebar");
+const KEY = "webverse_pa01_v1"; // The original save key is deliberately retained.
+const labels = {home:"Übersicht",academy:"Theorie-Lernlektionen",quiz:"Quiz-Arenen",boss:"Bosskampf",sources:"Quellen"};
+const esc = value => String(value ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const button = (action,text,value="",cls="") => '<button data-action="'+action+'" data-value="'+esc(value)+'" class="'+cls+'">'+esc(text)+'</button>';
+const percentage = (n,total) => Math.round(n / Math.max(1,total) * 100);
+const progress = (n,total) => '<div class="track" role="progressbar" aria-valuenow="'+n+'" aria-valuemax="'+total+'"><i style="width:'+percentage(n,total)+'%"></i></div>';
+const title = (heading,subtitle) => '<div class="page-title"><div class="eyebrow">WMC · ANGULAR · THEORIE</div><h1>'+esc(heading)+'</h1><p class="muted">'+esc(subtitle)+'</p></div>';
+let save = {done:[],drafts:{},seen:[],xp:0,coins:0,solved:{},courseDone:{},earned:{},purchased:{},bestBoss:0};
+try {const stored = JSON.parse(localStorage.getItem(KEY) || "null"); if(stored && typeof stored==="object") Object.assign(save,stored);} catch {}
+for(const key of ["solved","courseDone","earned","purchased","drafts"]) if(!save[key] || typeof save[key]!=="object" || Array.isArray(save[key])) save[key] = {};
+if(!Array.isArray(save.done)) save.done=[];
+for(const key of ["xp","coins","bestBoss"]) save[key] = Number.isFinite(save[key]) ? Math.max(0,save[key]) : 0;
+const questionList = D.arenas.flatMap(a=>a.questions);
+const questionMap = new Map(questionList.map(q=>[q.id,q]));
+const correctCount = arena => arena.questions.filter(q=>save.solved[q.id]===true).length;
+const completedLessons = () => D.lessons.filter(l=>save.courseDone[l.id]===true).length;
+const bossBest = () => Math.min(100,save.bestBoss);
+const overall = () => {
+ const components=[completedLessons()/D.lessons.length,...D.arenas.map(a=>correctCount(a)/a.questions.length),bossBest()/100];
+ return components.every(x=>x===1) ? 100 : Math.min(99,Math.round(components.reduce((a,b)=>a+b,0)/components.length*100));
+};
+function persist(){try{localStorage.setItem(KEY,JSON.stringify(save));window.studyverseCloudTouch?.()}catch{}}
+function reward(id,xp,coins){
+ if(save.earned[id])return false;
+ save.earned[id]=true;save.xp+=xp;save.coins+=coins;persist();return true;
+}
+let page="home",lessonId=D.lessons[0].id,arenaId="core",index={core:0,plus:0},answers={},boss=null;
+const scrollPositions={};
+let renderedPage="home";
+function navigate(p){
+ if(!Object.hasOwn(labels,p))p="home";
+ page=p;sidebar.classList.remove("open");
+ const menu=document.querySelector("#menu");if(menu)menu.setAttribute("aria-expanded","false");
+ render();
+}
+function renderHome(){
+ return '<section class="hero"><div class="eyebrow">ANGULAR-THEORIE · FÜNF THEMENBLÖCKE</div><h1>Fix positiv. <span class="accent">Und mehr.</span></h1><p>Komponenten & Signals · Forms · HTTP & Backend · Routing & Auth · Software Testing & Code Smells. Nur Theorie, kein Code-Abtippen.</p></section>'+
+ '<div class="stats">'+[
+ ["Theorielektionen",completedLessons(),D.lessons.length],
+ ["QuizArena – Fix positiv",correctCount(D.arenas[0]),40],
+ ["QuizArena – Positiv und mehr",correctCount(D.arenas[1]),40],
+ ["Bosskampf · Bestwert",bossBest(),100]
+ ].map(([label,n,total])=>'<section class="card"><small>'+esc(label)+'</small><h2>'+n+' / '+total+'</h2>'+progress(n,total)+'</section>').join("")+'</div>'+
+ '<section class="card home-bottom"><div><b>Gesamtfortschritt: '+overall()+' %</b>'+progress(overall(),100)+'<small>Vier Bereiche mit gleichem Gewicht: Lektionen, beide Arenen und Bosskampf. Bereits erreichte PA-Belohnungen bleiben erhalten.</small></div><div class="row">'+button("nav","Lernlektionen","academy","primary")+button("nav","Quiz-Arenen","quiz")+button("nav","Bosskampf","boss")+'</div></section>';
+}
+function renderAcademy(){
+ const lesson=D.lessons.find(l=>l.id===lessonId)||D.lessons[0];
+ return title("Theorie-Lernlektionen",completedLessons()+" / "+D.lessons.length+" abgeschlossen · aus allen fünf PowerPoints")+
+ '<div class="study-layout"><aside class="card lesson-list"><div class="row spread"><b>Themen</b><small>'+completedLessons()+'/'+D.lessons.length+'</small></div><div class="list scroll-list">'+D.lessons.map((l,i)=>button("lesson",String(save.courseDone[l.id]?"✓ ":"")+(i+1)+". "+l.title,l.id,l.id===lessonId?"active":"")).join("")+'</div></aside>'+
+ '<article class="card lesson-detail"><div class="row spread"><span class="pill">'+esc(lesson.source)+'</span><span class="pill">'+(save.courseDone[lesson.id]?"✓ Gelernt":"Noch offen")+'</span></div><h2>'+esc(lesson.title)+'</h2><ul class="lesson-facts">'+lesson.facts.map(f=>'<li>'+esc(f)+'</li>').join("")+'</ul><div class="feedback explanation"><b>Prüfungsfalle:</b> '+esc(lesson.trap)+'</div><div class="row lesson-buttons">'+button("lessonDone",save.courseDone[lesson.id]?"✓ Abgeschlossen":"Als gelernt markieren",lesson.id,"primary")+button("lessonNext","Nächste Lektion →")+'</div></article></div>';
+}
+const activeArena = () => D.arenas.find(a=>a.id===arenaId);
+function shuffledOptions(q){
+ // Stable permutation for each question rather than leaving the right answer always at index 0.
+ const seed=q.id.split("").reduce((n,c)=>n*31+c.charCodeAt(0),7)>>>0;
+ return q.options.map((text,i)=>({text,key:((seed^((i+11)*2654435761))>>>0)})).sort((a,b)=>a.key-b.key).map(v=>v.text);
+}
+function optionsView(q,chosen,showResult,disabled=false){
+ return '<div class="quiz-options">'+shuffledOptions(q).map((text,i)=>{
+  const checked=chosen===text,correct=showResult&&text===q.answer,wrong=showResult&&checked&&!correct;
+  return '<button class="quiz-option '+(checked?"selected ":"")+(correct?"correct ":"")+(wrong?"incorrect":"")+'" data-action="'+(disabled?"noop":"answer")+'" data-value="'+esc(text)+'" '+(disabled?"disabled":"")+'><span class="option-key">'+String.fromCharCode(65+i)+'</span><span>'+esc(text)+'</span>'+(correct?'<strong>✓</strong>':"")+'</button>';
+ }).join("")+'</div>';
+}
+function renderQuiz(){
+ const arena=activeArena(),q=arena.questions[index[arenaId]],selected=answers[q.id],checked=selected!==undefined;
+ const isCorrect=checked&&selected===q.answer;
+ return title(arena.title,correctCount(arena)+" / 40 verschiedene Fragen mindestens einmal richtig · "+(index[arenaId]+1)+" / 40")+
+ '<div class="arena-select">'+D.arenas.map(a=>button("arena",a.title,a.id,a.id===arenaId?"active":"")).join("")+'</div>'+
+ '<div class="quiz-layout"><section class="card question-panel"><div class="row spread"><span class="pill">Frage '+(index[arenaId]+1)+' von 40</span><small>'+esc(q.id)+'</small></div><h2>'+esc(q.q)+'</h2>'+optionsView(q,selected,checked)+
+ (checked?'<div role="status" class="feedback '+(isCorrect?"ok":"bad")+'"><b>'+(isCorrect?"✓ Richtig!":"Noch nicht ganz: "+esc(q.answer))+'</b><p>'+esc(q.why)+'</p></div>':"<p class=\"muted\">Wähle die beste Antwort. Danach siehst du die fachliche Erklärung.</p>")+
+ '<div class="row quiz-actions">'+button("quizPrev","← Zurück")+button("quizNext","Nächste Frage →","","primary")+'</div></section>'+
+ '<aside class="card question-index"><div class="row spread"><b>Alle 40 Fragen</b><small>'+correctCount(arena)+'/40 richtig</small></div>'+progress(correctCount(arena),40)+'<div class="question-grid scroll-list">'+arena.questions.map((item,i)=>button("quizJump",String(i+1),String(i),(i===index[arenaId]?"active ":"")+(save.solved[item.id]===true?"done":""))).join("")+'</div><small>Grün = mindestens einmal richtig. Falsch beantwortete Fragen können wiederholt werden.</small></aside></div>';
+}
+const sample = (items,n) => [...items].map(v=>({v,sort:Math.random()})).sort((a,b)=>a.sort-b.sort).slice(0,n).map(x=>x.v);
+const mix = list => [...list].map(v=>({v,sort:Math.random()})).sort((a,b)=>a.sort-b.sort).map(x=>x.v);
+function startBoss(){
+ boss={questions:mix([...sample(D.arenas[0].questions,10),...sample(D.arenas[1].questions,10)]).map(q=>q.id),answers:{},index:0,finished:false,score:0};
+ render();
+}
+function finishBoss(){
+ if(!boss||boss.finished)return;
+ boss.score=boss.questions.filter(id=>boss.answers[id]===questionMap.get(id).answer).length;
+ boss.finished=true;
+ const percent=boss.score*5;
+ if(percent>save.bestBoss)save.bestBoss=percent;
+ if(percent>=80)reward("boss80",150,180);
+ if(percent===100)reward("boss100",200,300);
+ persist();
+ render();
+}
+function renderBoss(){
+ if(!boss)return title("Theorie-Bosskampf","20 zufällige Multiple-Choice-Fragen · 10 aus jeder Quiz-Arena")+
+ '<section class="card boss-intro"><h2>Deine finale Theorieprüfung</h2><p>Pro Versuch 10 Fragen aus <b>Fix positiv</b> und 10 aus <b>Positiv und mehr</b>, gemischt und ohne Duplikate. Die Auswahl wird bei jedem Start erneuert.</p><p><b>Bisheriger Bestwert:</b> '+bossBest()+' %</p><p>Ab 80 % erhältst du die erste Boss-Stufe. Mit 100 % wird der Prestige-Titel <b>Professor Pilhar</b> dauerhaft freigeschaltet.</p>'+button("bossStart","Neuen Versuch starten","","primary")+'</section>';
+ if(boss.finished){
+  return title("Bosskampf-Auswertung",boss.score+" / 20 richtig · "+(boss.score*5)+" % · Bestwert "+bossBest()+" %")+
+   '<div class="boss-result card"><h2>'+(boss.score===20?"🏆 Professor Pilhar freigeschaltet!":boss.score>=16?"✓ 80-%-Stufe geschafft!":"Weiterlernen lohnt sich.")+'</h2>'+progress(boss.score,20)+'<div class="row">'+button("bossStart","Neue 20 Fragen","","primary")+button("nav","Zur Lernakademie","academy")+'</div></div>'+
+   '<div class="review-list scroll-list">'+boss.questions.map((id,i)=>{const q=questionMap.get(id),ok=boss.answers[id]===q.answer;return '<details class="card"><summary>'+(ok?"✓":"✗")+' '+(i+1)+'. '+esc(q.q)+'</summary><p>Deine Antwort: '+esc(boss.answers[id]||"Keine")+'</p><p><b>Richtig: '+esc(q.answer)+'</b></p><p>'+esc(q.why)+'</p></details>'}).join("")+'</div>';
+ }
+ const q=questionMap.get(boss.questions[boss.index]),chosen=boss.answers[q.id],answered=Object.keys(boss.answers).length;
+ return title("Theorie-Bosskampf","Frage "+(boss.index+1)+" / 20 · "+answered+" Antworten erfasst · keine Lösungen vor Abgabe")+
+ '<div class="quiz-layout"><section class="card question-panel"><div class="row spread"><span class="pill">Prüfungssimulation</span><small>Bestwert '+bossBest()+' %</small></div><h2>'+esc(q.q)+'</h2>'+optionsView(q,chosen,false)+
+ '<div class="row quiz-actions">'+button("bossPrev","← Zurück")+button("bossNext","Weiter →","","primary")+button("bossFinish","Abgeben ("+answered+"/20)")+'</div></section>'+
+ '<aside class="card question-index"><div class="row spread"><b>Fragen-Navigation</b><small>'+answered+'/20 beantwortet</small></div>'+progress(answered,20)+'<div class="question-grid scroll-list">'+boss.questions.map((id,i)=>button("bossJump",String(i+1),String(i),(i===boss.index?"active ":"")+(boss.answers[id]?"done":""))).join("")+'</div><p class="muted">80 % = mindestens 16 richtige Antworten; 100 % = 20 von 20.</p></aside></div>';
+}
+function renderSources(){
+ return title("Quellen","Ausschließlich die fünf Unterrichts-PowerPoints · WMC4 · Manfred Pilhar")+
+ '<section class="card"><h2>Verbindliche Stoffgrundlage</h2><ol class="source-list">'+[
+ "Theorie 01: Komponentenkommunikation und Angular Signals (21 Seiten)",
+ "Theorie 02: Angular Forms – Template-driven, Reactive und Signal Forms (23 Folien)",
+ "Theorie 03: HTTP und Backend-Anbindung (23 Folien)",
+ "Theorie 04: Routing und Authentifizierung (33 Folien)",
+ "Theorie 05: Software Testing und Code Smells (35 Folien)"
+ ].map(x=>'<li>'+esc(x)+'</li>').join("")+'</ol><p>Diese Lernwelt ist eine reine Theorie-Wiederholung: keine praktischen Code-Lücken, keine alten Labs und keine Aufgaben aus früheren praktischen Arbeiten.</p></section>';
+}
 function render(){
- const viewKey=page+":"+((page==="academy"||page==="workshop"||page==="cheat")?group:page==="lab"?lab:page==="boss"?(boss?.finished?"result":boss?"running":"start"):"");
- const selectors=[".page-body",".academy-examples",".cheat-examples",".work > section",".work > aside .list",".lab-work > section",".lab-work > section:nth-child(2)"];
- const scroll=renderedView===viewKey?selectors.map(sel=>main.querySelector(sel)?.scrollTop||0):[];
  document.querySelector("#crumb").textContent=labels[page];
  document.querySelectorAll("[data-nav]").forEach(b=>{b.classList.toggle("active",b.dataset.nav===page);if(b.dataset.nav===page)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")});
+ if(renderedPage==="academy"||renderedPage==="quiz"||renderedPage==="boss"){
+  for(const el of main.querySelectorAll(".scroll-list")) if(el.dataset.scrollKey)scrollPositions[el.dataset.scrollKey]=el.scrollTop;
+ }
+ renderedPage=page;
  main.dataset.page=page;
- main.innerHTML=({home,academy,workshop:()=>workshop(false),lab:labView,cheat,boss:bossView,sources}[page])();
- // Keep the title and centered topic tabs outside every scrollable content area.
+ main.innerHTML=({home:renderHome,academy:renderAcademy,quiz:renderQuiz,boss:renderBoss,sources:renderSources})[page]();
  const head=document.createElement("div");head.className="page-head";
- for(const selector of [":scope > .page-title",":scope > .tabs"]){const el=main.querySelector(selector);if(el)head.append(el)}
+ for(const selector of [":scope > .page-title",":scope > .arena-select"]){const el=main.querySelector(selector);if(el)head.append(el)}
  const body=document.createElement("div");body.className="page-body";
  while(main.firstChild)body.append(main.firstChild);
  if(head.childElementCount)main.append(head);
  main.append(body);
- if(page==="academy"){body.querySelector(":scope > .card")?.classList.add("academy-intro");body.querySelector(":scope > .grid")?.classList.add("academy-examples")}
- if(page==="cheat")body.querySelector(":scope > .grid")?.classList.add("cheat-examples");
- if(page==="lab"){
-  body.querySelector(":scope > .work")?.classList.add("lab-work");
-  if(lab==="Signal Forms")body.querySelector(":scope > .work")?.classList.add("forms-work");
-  refreshLab();
- }
- if(page==="workshop"||page==="boss")body.querySelector(":scope > .work")?.classList.add("editor-work");
- selectors.forEach((sel,i)=>{const el=main.querySelector(sel);if(el&&scroll.length)el.scrollTop=scroll[i]});
- renderedView=viewKey;
+ main.querySelectorAll(".scroll-list").forEach((el,i)=>{el.dataset.scrollKey=page+":"+i;if(Object.hasOwn(scrollPositions,el.dataset.scrollKey))el.scrollTop=scrollPositions[el.dataset.scrollKey]});
 }
-function setDraft(v){if(page==="boss"&&boss&&!boss.finished)boss.drafts[bossIds[boss.index]]=v;else if(page==="workshop"){save.drafts[current]=v;persist()}}
-main.addEventListener("input",e=>{const el=e.target;if(el.id==="answer")setDraft(el.value);if(el.dataset.lab){labState[el.dataset.lab]=el.type==="checkbox"?el.checked:el.value;refreshLab()}if(el.dataset.item!==undefined){labState.items[Number(el.dataset.item)]=el.value;refreshLab()}});
-document.querySelector("#menu").addEventListener("click",()=>{const open=sidebar.classList.toggle("open");document.querySelector("#menu").setAttribute("aria-expanded",String(open))});
-document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;if(b.dataset.nav){jump(b.dataset.nav);return}const a=b.dataset.action,v=b.dataset.value;if(!a)return;switch(a){case"nav":jump(v);return;case"lessonDone":if(groups.includes(v)&&!save.courseDone[v]){save.courseDone[v]=true;reward("lesson:"+v,35,50);persist()}break;case"group":group=v;current=D.tasks.find(t=>t.group===group).id;feedback="";showHint=false;solved=false;break;case"select":current=v;feedback="";showHint=false;solved=false;break;case"choice":document.querySelector("#answer").value=v;setDraft(v);return;case"check":{const t=task(current),input=document.querySelector("#answer").value;solved=correct(t,input);feedback=solved?"✓ Baustein repariert! "+t.why:"Noch nicht passend. Prüfe Typen, Klammern und die Aufgabenstellung.";if(solved&&!ids().has(t.id)){save.done.push(t.id);save.solved["d"+t.id]=true;reward("code:"+t.id,24,20);feedback+=" · +24 XP / 20 TT";persist();document.dispatchEvent(new Event("studyverse-correct-answer"))}break}case"hint":showHint=!showHint;break;case"solution":feedback="Musterlösung:\n"+task(current).answer+"\n"+task(current).why;solved=false;break;case"next":{const ls=D.tasks.filter(t=>t.group===group);const next=ls.findIndex(t=>t.id===current)+1;if(next<ls.length)current=ls[next].id;else{group=groups[(groups.indexOf(group)+1)%groups.length];current=D.tasks.find(t=>t.group===group).id}feedback="";showHint=false;solved=false;break}case"bossStart":boss={index:0,drafts:{},finished:false};break;case"bossPrev":boss.index=Math.max(0,boss.index-1);break;case"bossNext":boss.index=Math.min(bossIds.length-1,boss.index+1);break;case"bossJump":boss.index=Number(v);break;case"bossFinish":{boss.finished=true;const score=Math.round(100*bossIds.filter(id=>correct(task(id),boss.drafts[id]||"")).length/bossIds.length);save.bestBoss=Math.max(save.bestBoss,score);if(score>=80)reward("boss80",150,180);persist();break}case"lab":lab=v;labState.log=[];break;case"labCount":labState.count+=Number(v);log("effect(): "+labState.count);break;case"labReset":labState.count=0;log("effect(): 0");break;case"labAdd":labState.items.push("");break;case"labRemove":labState.items.splice(Number(v),1);break;case"labSubmit":labState.touched=true;if(!labErrors().length){labState.registered.push({name:labState.name,guests:Number(labState.guests)});labState.name="";labState.email="";labState.guests="1";labState.privacy=false;labState.items=[""];labState.touched=false}break;case"labLogin":labState.role=v==="guest"?null:v;log(labState.role?"POST /login → 200 (Token + "+labState.role+")":"Logout → Token entfernt");break;case"labRequest":{const s=labState;if(v==="list")log("GET /articles → 200 · "+s.catalog.length+" Artikel");else if(v==="missing")log("GET /articles/99 → 404 Not Found");else if(v==="guard")log("/admin → "+(!s.role?"/login":s.role==="admin"?"/admin erlaubt":"/articles"));else{const method=v==="post"?"POST /articles":"DELETE /articles/1";if(!s.role)log(method+" → 401 (kein Token)");else if(s.role!=="admin")log(method+" → 403 (keine Adminrechte)");else if(v==="post"){s.catalog.push({id:s.nextId++,name:"Neuer Artikel",price:10});log(method+" → 201 · reload()")}else{const i=s.catalog.findIndex(x=>x.id===1);if(i<0)log(method+" → 404");else{s.catalog.splice(i,1);log(method+" → 200 · reload()")}}}break}default:return}render()});
+document.querySelector("#menu")?.addEventListener("click",()=>{const open=sidebar.classList.toggle("open");document.querySelector("#menu").setAttribute("aria-expanded",String(open))});
+document.addEventListener("click",event=>{
+ const element=event.target.closest("button");if(!element)return;
+ if(element.dataset.nav){navigate(element.dataset.nav);return}
+ const a=element.dataset.action,v=element.dataset.value;
+ if(!a)return;
+ switch(a){
+  case "nav":navigate(v);return;
+  case "lesson":lessonId=v;break;
+  case "lessonDone":
+   if(D.lessons.some(l=>l.id===v)&&save.courseDone[v]!==true){save.courseDone[v]=true;reward("lesson:"+v,35,50);persist();}
+   break;
+  case "lessonNext":lessonId=D.lessons[(D.lessons.findIndex(l=>l.id===lessonId)+1)%D.lessons.length].id;break;
+  case "arena":arenaId=v;break;
+  case "answer":{
+   if(page==="boss"&&boss&&!boss.finished){const id=boss.questions[boss.index];boss.answers[id]=v;}
+   else if(page==="quiz"){
+    const q=activeArena().questions[index[arenaId]];
+    if(answers[q.id]===q.answer)return;
+    answers[q.id]=v;
+    if(v===q.answer&&save.solved[q.id]!==true){
+     save.solved[q.id]=true;
+     reward("quiz:"+q.id,18,12);persist();
+     document.dispatchEvent(new Event("studyverse-correct-answer"));
+    }
+   }
+   break;
+  }
+  case "quizPrev":index[arenaId]=Math.max(0,index[arenaId]-1);break;
+  case "quizNext":index[arenaId]=Math.min(39,index[arenaId]+1);break;
+  case "quizJump":index[arenaId]=Number(v);break;
+  case "bossStart":startBoss();return;
+  case "bossPrev":boss.index=Math.max(0,boss.index-1);break;
+  case "bossNext":boss.index=Math.min(19,boss.index+1);break;
+  case "bossJump":boss.index=Number(v);break;
+  case "bossFinish":finishBoss();return;
+  case "noop":return;
+  default:return;
+ }
+ render();
+});
 persist();
-jump(location.hash==="#boss"?"boss":location.hash==="#quiz"?"workshop":"home");
+navigate(location.hash==="#boss"?"boss":location.hash==="#quiz"?"quiz":"home");
 })();
