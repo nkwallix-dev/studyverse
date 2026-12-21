@@ -1116,7 +1116,7 @@ export class App implements OnInit,OnDestroy {
    const save=this.snapshot(trainer),solved=isObj(save['solved'])?save['solved']:{};
    if(metric==='chemLesson'||metric==='chemQuiz'||metric==='chemWorkshop'||metric==='chemLab')return drop==='nawi-test-02'?chemProgress(save,metric):0;
    if(metric==='fossilQuiz')return drop==='nawi-test-02'?fossilQuizProgress(save):0;
-   if(drop==='wmc-pa-01'&&(metric==='webFix'||metric==='webPlus')){const prefix=metric==='webFix'?'qf':'qp';return Object.keys(solved).filter(id=>new RegExp('^'+prefix+'\\d{2}
+   if(drop==='wmc-pa-01'&&(metric==='webFix'||metric==='webPlus')){const prefix=metric==='webFix'?'qf':'qp';return Object.keys(solved).filter(id=>id.startsWith(prefix)&&id.length===4&&Number(id.slice(2))>=1&&Number(id.slice(2))<=40&&solved[id]===true).length;}
    if(drop==='maths-sa-01'){
     // MathsVerse awards now use whole book exercises, original descriptors and lessons.
     if(metric==='academy'||metric==='book'||metric==='descriptor'||metric==='boss')return mathsProgress(save,metric);

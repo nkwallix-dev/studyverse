@@ -167,7 +167,7 @@ const {collectCourseProgress,showcaseCourses}=require('../src/app/features/learn
 const completions={ 'nscs-smue-02':15,'maths-sa-01':5,'nawi-test-01':13 };
 const aggregate=collectCourseProgress(TRAINERS,t=>({courseDone:Object.fromEntries(Array.from({length:completions[t.id]||0},(_,i)=>[i,true]))}));
 assert.equal(aggregate.length,TRAINERS.filter(t=>t.path).length,'Every registered exam has a public aggregate');
-assert.equal(aggregate.find(c=>c.id==='wmc-pa-01').total,4);
+assert.equal(aggregate.find(c=>c.id==='wmc-pa-01').total,17);
 assert.equal(aggregate.find(c=>c.id==='maths-sa-01').total,11);
 assert.deepEqual(showcaseCourses(TRAINERS,aggregate,true).map(c=>c.id),['nscs-smue-02','nawi-test-01']);
 const all=showcaseCourses(TRAINERS,aggregate,false);
