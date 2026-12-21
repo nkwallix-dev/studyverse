@@ -28,11 +28,12 @@ function reward(id,xp,coins){
  save.earned[id]=true;save.xp+=xp;save.coins+=coins;persist();return true;
 }
 let page="home",lessonId=D.lessons[0].id,arenaId="core",index={core:0,plus:0},answers={},boss=null;
+let optionKey="",optionOrder=[];
 const scrollPositions={};
 let renderedPage="home";
 function navigate(p){
  if(!Object.hasOwn(labels,p))p="home";
- page=p;sidebar.classList.remove("open");
+ optionKey="";page=p;sidebar.classList.remove("open");
  const menu=document.querySelector("#menu");if(menu)menu.setAttribute("aria-expanded","false");
  render();
 }
@@ -54,9 +55,16 @@ function renderAcademy(){
 }
 const activeArena = () => D.arenas.find(a=>a.id===arenaId);
 function shuffledOptions(q){
- // Stable permutation for each question rather than leaving the right answer always at index 0.
- const seed=q.id.split("").reduce((n,c)=>n*31+c.charCodeAt(0),7)>>>0;
- return q.options.map((text,i)=>({text,key:((seed^((i+11)*2654435761))>>>0)})).sort((a,b)=>a.key-b.key).map(v=>v.text);
+ const key=page+":"+arenaId+":"+q.id;
+ if(key!==optionKey){
+  optionKey=key;
+  optionOrder=[...q.options];
+  for(let i=optionOrder.length-1;i>0;i--){
+   const j=Math.floor(Math.random()*(i+1));
+   [optionOrder[i],optionOrder[j]]=[optionOrder[j],optionOrder[i]];
+  }
+ }
+ return optionOrder;
 }
 function optionsView(q,chosen,showResult,disabled=false){
  return '<div class="quiz-options">'+shuffledOptions(q).map((text,i)=>{
@@ -77,6 +85,7 @@ function renderQuiz(){
 const sample = (items,n) => [...items].map(v=>({v,sort:Math.random()})).sort((a,b)=>a.sort-b.sort).slice(0,n).map(x=>x.v);
 const mix = list => [...list].map(v=>({v,sort:Math.random()})).sort((a,b)=>a.sort-b.sort).map(x=>x.v);
 function startBoss(){
+ optionKey="";
  boss={questions:mix([...sample(D.arenas[0].questions,10),...sample(D.arenas[1].questions,10)]).map(q=>q.id),answers:{},index:0,finished:false,score:0};
  render();
 }
@@ -145,7 +154,7 @@ document.addEventListener("click",event=>{
    if(D.lessons.some(l=>l.id===v)&&save.courseDone[v]!==true){save.courseDone[v]=true;reward("lesson:"+v,35,50);persist();}
    break;
   case "lessonNext":lessonId=D.lessons[(D.lessons.findIndex(l=>l.id===lessonId)+1)%D.lessons.length].id;break;
-  case "arena":arenaId=v;break;
+  case "arena":arenaId=v;optionKey="";break;
   case "answer":{
    if(page==="boss"&&boss&&!boss.finished){const id=boss.questions[boss.index];boss.answers[id]=v;}
    else if(page==="quiz"){
@@ -162,11 +171,11 @@ document.addEventListener("click",event=>{
   }
   case "quizPrev":index[arenaId]=Math.max(0,index[arenaId]-1);break;
   case "quizNext":index[arenaId]=Math.min(39,index[arenaId]+1);break;
-  case "quizJump":index[arenaId]=Number(v);break;
+  case "quizJump":index[arenaId]=Number(v);optionKey="";break;
   case "bossStart":startBoss();return;
   case "bossPrev":boss.index=Math.max(0,boss.index-1);break;
   case "bossNext":boss.index=Math.min(19,boss.index+1);break;
-  case "bossJump":boss.index=Number(v);break;
+  case "bossJump":boss.index=Number(v);optionKey="";break;
   case "bossFinish":finishBoss();return;
   case "noop":return;
   default:return;
