@@ -17,7 +17,12 @@ const trainerKeys={
  'nawi-test-01':'chemverse_niklas_v1','nawi-test-02':'chemverse_test02_v1',
  'dsai-test-01':'dsai_studyverse_v1',
  'pos-pa-01':'sharpverse_pa01_v1',
- 'maths-hw-02':'mathsverse_hw02_v1'
+ 'maths-hw-02':'mathsverse_hw02_v1',
+ 'maths-sa-01':'mathsverse_sa01_v1',
+ 'nscs-smue-02':'netverse_smue02_v1',
+ 'bwm-test-02':'bwmverse_test02_v1',
+ 'nawi-test-02':'chemverse_test02_v1',
+ 'wmc-pa-01':'webverse_pa01_v1'
 };
 function profileFromDoc(doc){
  try{
