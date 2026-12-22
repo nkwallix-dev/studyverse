@@ -14,7 +14,7 @@ import { Subscription } from 'rxjs';
 import { View, PageRoute, resolvePage, VIEW_PATH, normalizeLegacyHash } from './layout/page-routes';
 import { DashboardPageComponent } from './features/dashboard/dashboard-page.component';
 import { dashboardModel, DashboardState, resumeEntries, dailyStatus, localDay, dashboardMissions, dashboardEvent, currentNews } from './features/dashboard/dashboard.model';
-import { DASHBOARD_NEWS, publishedPatches } from './features/dashboard/dashboard-news';
+import { DASHBOARD_NEWS, publishedPatches, PatchNote } from './features/dashboard/dashboard-news';
 import { CompanionHubComponent } from './features/companions/companion-hub.component';
 import { COMPANIONS, CompanionSection, companionById, availableCompanions, ownedSkinChoices } from './features/companions/companion-registry';
 import { readCompanion, readCompanionEquipment } from './features/companions/companion-access';
