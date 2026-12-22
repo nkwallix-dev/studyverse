@@ -49,7 +49,7 @@ body.studyverse-cosmetics[data-theme="graphite"]{
 .locker-stage.universe[data-theme="graphite"]:is([data-banner="none"],[data-banner="default"]) .locker-banner img{filter:grayscale(1)}
 .universe.ux-shell[data-theme="graphite"][data-font="standard"] .dashboard-hero h1{font-weight:700;letter-spacing:-.03em}
 
-/* Locked worlds: the shared veil is navy. */
+/* Locked worlds: keep the shared veil neutral. */
 @media(min-width:701px){.universe.universe[data-theme="graphite"] .subject-lock-overlay{background:#0b0b0cb8}}
 .locker-stage.universe[data-theme="graphite"] .locker-cover::after{background:linear-gradient(180deg,#0b0b0c33,#0b0b0cb8)}
 
@@ -61,7 +61,8 @@ body.studyverse-cosmetics[data-theme="graphite"]{
 /* :not(#_) only lifts specificity above the shared !important rules in verse-cosmetics.css. */
 body.studyverse-cosmetics:not(#_)[data-theme="graphite"] .workspace{background:var(--bg)!important}
 body.studyverse-cosmetics.studyverse-cosmetics[data-theme="graphite"]:is([data-banner="none"],[data-banner="default"]) .hero{background:var(--card)!important;border-color:var(--border);color:var(--text)}
-body.studyverse-cosmetics.studyverse-cosmetics[data-theme="graphite"]:is([data-banner="none"],[data-banner="default"]) .hero:is(::before,::after){opacity:.25;filter:grayscale(1)}
+body.studyverse-cosmetics.studyverse-cosmetics[data-theme="graphite"]:is([data-banner="none"],[data-banner="default"]) .hero::before,
+body.studyverse-cosmetics.studyverse-cosmetics[data-theme="graphite"]:is([data-banner="none"],[data-banner="default"]) .hero::after{opacity:.25;filter:grayscale(1)}
 body.studyverse-cosmetics:not(#_)[data-theme="graphite"] :is(.sidebar,.topbar){background:var(--bg)!important;border-color:var(--border)}
 body.studyverse-cosmetics.studyverse-cosmetics[data-theme="graphite"] .sidebar :is(button,a):is(.active,.selected,[aria-selected="true"]){background:var(--card2);border-color:transparent;box-shadow:none;color:var(--text)}
 body.studyverse-cosmetics.studyverse-cosmetics[data-theme="graphite"] :is(.studyverse-back,.profile-link){background:transparent;border-color:var(--border)}
