@@ -13,6 +13,7 @@ export function itemPrice(item:UnpricedItem):number {
   if(item.drop==='christmas-2026')return 0;
   if(item.id==='chem_fossil_title'||item.id==='net_professor'||item.id==='chem_title_underestimated'||item.id==='web_title_pilhar')return 0;
   if(item.id==='cosmic')return 1000;
+  if(item.drop==='community')return 500;
   if(item.drop==='global'){
     const base:Record<string,number>={theme:400,atm:200,frame:200,avatar:200,title:300,font:200,banner:300,fx:200};
     const level=item.level||1;
@@ -29,6 +30,7 @@ export const SHOP_DROPS:ShopDrop[]=[
   {id:'nscs-smue-02',icon:'⌘',title:'NetVerse · 2. SMÜ',subtitle:'NSCS · E-Mail & VPN',description:'Cosmetics für Netzwerkprofis.',status:'live'},
   {id:'wmc-pa-01',icon:'🌐',title:'WebVerse · Angular Theorie',subtitle:'WMC · 2 Quiz-Arenen',description:'Belohnungen für Theorie-Lektionen, Quiz und Bosskampf.',status:'live'},
   {id:'global',icon:'🌐',title:'STUDYVERSE Essentials',subtitle:'Profil-Level',description:'Globale Cosmetics, freigeschaltet durch dein Profil-Level.',status:'live'},
+  {id:'community',icon:'🤝',title:'Community',subtitle:'Themes aus der Community',description:'Cosmetics aus der STUDYVERSE-Community.',status:'live'},
   {id:'nawi-test-01',icon:'🧪',title:'ChemVerse 1. Test',subtitle:'Lernfortschritt',description:'ChemVerse-Cosmetics durch Lernziele freischalten.',status:'live'},
   {id:'nawi-test-02',icon:'🛢️',title:'ChemVerse 2. Test',subtitle:'Organische Chemie',description:'Belohnungen aus Quiz, Lernakademie, Werkstatt und Laboren.',status:'live'},
   {id:'nawi-test-03',icon:'🧪',title:'ChemVerse 3. Test',subtitle:'Archiv',description:'Für einen zukünftigen Test reserviert.',status:'upcoming'},
@@ -66,9 +68,9 @@ export const SHOP_ITEMS:ShopItem[]=([
 {id:'cosmic',kind:'theme',icon:'🌌',name:'Galaxy',desc:'Legendäres galaktisches Theme. Ein teures Prestige-Upgrade für dein gesamtes STUDYVERSE.',group:'theme',bg:'linear-gradient(135deg,#140D29,#382052 65%,#C18BFF)',drop:'global',level:20},
 {id:'arcade',kind:'theme',icon:'🕹️',name:'1987 Arcade',desc:'Cyberpink und Spielfeldraster aus dem Automaten.',group:'theme',bg:'linear-gradient(125deg,#4d125f,#ff32c1,#00dabe)',drop:'global',level:19},
 {id:'lava',kind:'theme',icon:'🌋',name:'Reaktor-Kern',desc:'Vulkanischer Reaktor voller Glut und Flammen. Jetzt als globales Level-13-Theme.',group:'theme',bg:'linear-gradient(135deg,#210D09,#502116 65%,#FF7730)',drop:'global',level:13},
-{id:'graphite',kind:'theme',icon:'◻️',name:'Graphit',desc:'Ruhiges Schwarz, klare Flächen und Weiß als einziger Akzent.',group:'theme',bg:'linear-gradient(135deg,#0B0B0C,#161618 65%,#2C2C30)',drop:'global',level:1},
+{id:'graphite',kind:'theme',icon:'◻️',name:'Graphit',desc:'Ruhiges Schwarz, klare Flächen und Weiß als einziger Akzent.',group:'theme',bg:'linear-gradient(135deg,#0B0B0C,#161618 65%,#2C2C30)',drop:'community'},
 {id:'frost',kind:'theme',icon:'❄️',name:'Absolute Null',desc:'Tiefes Eisblau mit frostigen, fast weißen Akzenten.',group:'theme',bg:'linear-gradient(135deg,#080F20,#172B43 65%,#A5E8FF)',drop:'global',level:12},
-{id:'sakura',kind:'theme',icon:'🌸',name:'Kawaii',desc:'Helles Pastellrosa, Erdbeermilch und Cremeweiß.',group:'theme',bg:'linear-gradient(135deg,#FCE7F1,#FFF3F8 65%,#C84282)',drop:'global',level:7},
+{id:'sakura',kind:'theme',icon:'🌸',name:'Kawaii',desc:'Helles Pastellrosa, Erdbeermilch und Cremeweiß.',group:'theme',bg:'linear-gradient(135deg,#FCE7F1,#FFF3F8 65%,#C84282)',drop:'community'},
 {id:'matrix',kind:'theme',icon:'💾',name:'Matrix.EXE',desc:'Tiefschwarz, Giftgrün, laufende Code-Atmosphäre.',group:'theme',bg:'linear-gradient(135deg,#031508,#103A1C 65%,#46FF68)',drop:'global',level:16},
 {id:'sunset',kind:'theme',icon:'🌅',name:'Vaporwave Sunset',desc:'Sonnenuntergang mit Neon-Himmel und Retro-Energie.',group:'theme',bg:'linear-gradient(125deg,#47115e,#e56d77,#ffbd64)',drop:'global',level:18},
 {id:'paper',kind:'theme',icon:'📜',name:'Professor Papier',desc:'Komplett anderes Design: helles Papier, Tinte und Notizbuch.',group:'theme',bg:'linear-gradient(135deg,#EFE0C1,#FAEED6 65%,#934F32)',drop:'nawi-test-04',requirement:{metric:'academy',value:5}},
