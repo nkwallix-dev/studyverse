@@ -13,17 +13,17 @@ const PROJECT='studyverse-logins';
 const BASE='https://firestore.googleapis.com/v1/projects/'+PROJECT+'/databases/(default)/documents';
 const levelFor=xp=>1+Math.floor(Math.sqrt(xp/110));
 const validUid=uid=>/^[A-Za-z0-9_-]{6,160}$/.test(uid);
-const trainerKeys={
- 'nawi-test-01':'chemverse_niklas_v1','nawi-test-02':'chemverse_test02_v1',
- 'dsai-test-01':'dsai_studyverse_v1',
- 'pos-pa-01':'sharpverse_pa01_v1',
- 'maths-hw-02':'mathsverse_hw02_v1',
- 'maths-sa-01':'mathsverse_sa01_v1',
- 'nscs-smue-02':'netverse_smue02_v1',
- 'bwm-test-02':'bwmverse_test02_v1',
- 'nawi-test-02':'chemverse_test02_v1',
- 'wmc-pa-01':'webverse_pa01_v1'
-};
+// Read the canonical world registry: new tests update public levels automatically.
+// The archived Maths homework is intentionally retained as an extra legacy bridge.
+const {readFileSync}=require('node:fs');
+const {join:joinPath}=require('node:path');
+const registry=readFileSync(joinPath(__dirname,'../src/app/trainer-registry.ts'),'utf8');
+const trainerEntries=[...registry.matchAll(
+ /\bid:\s*'([a-z0-9-]+)'\s*,\s*subjectId:\s*'[a-z0-9-]+'[\s\S]*?\bsaveKey:\s*'([a-z0-9_]+)'/g
+)].map(([,id,key])=>[id,key]);
+if(trainerEntries.length<8||new Set(trainerEntries.map(([id])=>id)).size!==trainerEntries.length)
+ throw Error('Trainer registry incomplete; refusing partial leaderboard publication');
+const trainerKeys=Object.fromEntries([...trainerEntries,['maths-hw-02','mathsverse_hw02_v1']]);
 function profileFromDoc(doc){
  try{
   const raw=doc?.fields?.profile?.stringValue;

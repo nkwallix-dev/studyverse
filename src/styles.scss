@@ -3332,3 +3332,35 @@ html:has(.universe.subject-detail-mode),body:has(.universe.subject-detail-mode){
  }
  .universe.ux-shell:is([data-banner="default"],[data-banner="none"]) .dashboard-hero .hero-actions{justify-content:center}
 }
+
+
+/* Kenny/companion contrast: rendered cards use the active theme's card palette.
+   Keep the prehistoric stage and unrendered dark gameplay panels unchanged. */
+.universe.companions-mode .companion-choice[data-sv-design],
+.universe.companions-mode .companion-detail-body[data-sv-design],
+.universe.kenny-mode :is(.kenny-controls,.kenny-season-summary)[data-sv-design]{
+ color:var(--sv-text,var(--text));
+}
+.universe.companions-mode .companion-choice[data-sv-design] small,
+.universe.companions-mode .companion-detail-body[data-sv-design] .companion-identity p,
+.universe.kenny-mode :is(.kenny-controls,.kenny-season-summary)[data-sv-design] :is(p,.kenny-hint,.kenny-last-feed,.kenny-wallet small){
+ color:var(--sv-muted,var(--muted));
+}
+.universe.companions-mode .companion-detail-body[data-sv-design] :is(.companion-identity h2 span,.companion-status,.companion-season-shortcut),
+.universe.kenny-mode .kenny-controls[data-sv-design] :is(.kenny-progress-top strong,.kenny-wallet strong,.kenny-hint b){
+ color:var(--sv-accent,var(--accent));
+}
+.universe.companions-mode .companion-detail-body[data-sv-design] .companion-actions button,
+.universe.kenny-mode .kenny-controls[data-sv-design] .kenny-style-btn{
+ color:var(--sv-text,var(--text));
+ background:var(--card2);
+ border-color:var(--border);
+}
+.universe.companions-mode .companion-detail-body[data-sv-design] .companion-actions button:is(:hover,:focus-visible){
+ background:color-mix(in srgb,var(--accent) 15%,var(--card2));
+}
+.universe.kenny-mode .kenny-controls[data-sv-design] .kenny-progress-track{
+ background:color-mix(in srgb,var(--border) 60%,var(--card2));
+}
+.universe.kenny-mode .kenny-controls[data-sv-design] .kenny-error{color:#bd3449}
+.universe.kenny-mode .kenny-controls[data-sv-design][data-sv-design]:not([data-sv-design="sakura"]):not([data-sv-design="paper"]) .kenny-error{color:#ffb8c2}

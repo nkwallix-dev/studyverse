@@ -2,15 +2,13 @@ name: Sync Studyverse public display levels
 
 on:
   schedule:
-    # One incremental run every five minutes; no duplicate full-account scans.
+    # Incremental rank updates (GitHub may delay scheduled jobs).
     - cron: '3-59/5 * * * *'
+    # Daily reconciliation also catches missed timestamps and delayed runs.
+    - cron: '17 4 * * *'
   push:
+    # Update public rankings after every Studyverse release, not just rank-code changes.
     branches: [main]
-    paths:
-      - '.github/workflows/sync-public-levels.yml'
-      - 'scripts/sync-public-levels.cjs'
-      - 'src/app/features/learning/assessment-catalog.mjs'
-      - 'src/app/features/learning/assessment-progress.mjs'
   workflow_dispatch:
 
 concurrency:
@@ -43,10 +41,11 @@ jobs:
         env:
           GCLOUD_ACCESS_TOKEN: ${{ steps.auth.outputs.access_token }}
           GH_TOKEN: ${{ github.token }}
+          SYNC_SCHEDULE: ${{ github.event.schedule }}
         run: |
-          if [ "$GITHUB_EVENT_NAME" = "workflow_dispatch" ] || [ "$GITHUB_EVENT_NAME" = "push" ]; then
-            # Repair old lesson-only showcases once when the sync/catalog changes.
-            # Ordinary scheduled runs remain incremental.
+          if [ "$GITHUB_EVENT_NAME" = "workflow_dispatch" ] || [ "$GITHUB_EVENT_NAME" = "push" ] || [ "$SYNC_SCHEDULE" = '17 4 * * *' ]; then
+            # Every release/daily reconciliation refreshes current public levels.
+            # Frequent scheduled runs stay incremental. Neither changes private XP/TT.
             node scripts/sync-public-levels.cjs
           else
             since="$(gh run list --workflow sync-public-levels.yml --status success --limit 1 --json createdAt --jq '.[0].createdAt // empty')"
