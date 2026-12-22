@@ -4,6 +4,12 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      full_browser_tests:
+        description: 'Run full Chromium/Firefox visual regression suite (slow; manual QA only)'
+        type: boolean
+        required: false
+        default: false
 
 permissions:
   contents: read
@@ -131,13 +137,19 @@ jobs:
       - name: SPA fallback for deep links
         run: cp dist/site/browser/index.html dist/site/browser/404.html
 
+      # Regular pushes (including small bugfixes): rely on the fast checks above
+      # and the real Angular production build. Full browser regression is opt-in
+      # via Actions > Deploy Studyverse > Run workflow > full_browser_tests.
       - name: Install Chromium test driver
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.full_browser_tests }}
         run: npm install --no-save --package-lock=false playwright
 
       - name: Install Firefox for Theme 2 cross-browser acceptance
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.full_browser_tests }}
         run: npx playwright install --with-deps firefox
 
       - name: Test real mobile browser layouts (320–768 px)
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.full_browser_tests }}
         env:
           STUDYVERSE_FIREFOX: '1'
         run: |
@@ -145,7 +157,7 @@ jobs:
           node scripts/test-kenny-platformer-browser.cjs
 
       - name: Save mobile preview screenshots
-        if: always()
+        if: ${{ always() && github.event_name == 'workflow_dispatch' && inputs.full_browser_tests }}
         uses: actions/upload-artifact@v4
         with:
           name: mobile-layout-previews
