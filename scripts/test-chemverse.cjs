@@ -92,7 +92,7 @@ const bwm=allItems.filter(line=>line.includes("drop:'bwm-test-02'"));
 assert.deepEqual(bwm.map(line=>line.match(/group:'([^']+)'/)[1]).sort(),['avatar','banner','title']);
 assert(bwm.every(line=>line.includes(',requirement:')&&!/,level:\d+/.test(line)),'BWMVerse must use learning-only gates');
 const items=allItems.filter(line=>!seasonal.includes(line)&&!maths.includes(line)&&!chem2.includes(line)&&!reserved.includes(line)&&!net.includes(line)&&!bwm.includes(line));
-assert.equal(items.length,76,'Existing live drops exclude the six reservations and four migrated Test 2 cosmetics');
+assert.equal(items.length,77,'Existing live drops exclude the six reservations and four migrated Test 2 cosmetics');
 let global=0,chem=0,dsai=0,sharp=0;
 for(const item of items){
  if(item.includes("drop:'global'")){
@@ -108,7 +108,7 @@ for(const item of items){
    assert.doesNotMatch(item,/,level:\d+/,'Verse item MUST NOT have global level lock');
  }
 }
-assert.equal(global,34);assert.equal(chem,7);assert.equal(dsai,19);assert.equal(sharp,16);
+assert.equal(global,35);assert.equal(chem,7);assert.equal(dsai,19);assert.equal(sharp,16);
 
 // Every global profile level has at most two newly unlockable cosmetics.
 const globalByLevel=new Map();

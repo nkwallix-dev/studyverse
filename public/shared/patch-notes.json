@@ -1,5 +1,17 @@
 [
   {
+    "id": "2026-12-22-graphite-theme",
+    "published": "2026-12-22",
+    "expires": "2027-01-22",
+    "title": "Graphit: ein ruhiges Theme",
+    "body": "Ein schlichtes dunkles Theme ohne Muster und Leuchteffekte.",
+    "route": "/shop",
+    "changes": [
+      "Neutrale Flächen mit Weiß als einzigem Akzent.",
+      "Ab Level 1 im Item-Shop erhältlich."
+    ]
+  },
+  {
     "id": "2026-12-21-webverse-angular-theorie",
     "published": "2026-12-21",
     "expires": "2027-01-21",

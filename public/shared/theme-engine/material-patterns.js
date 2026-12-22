@@ -14,6 +14,7 @@ export function drawPattern({kind,node,line,detail,defs,state,w,h,accent,palette
  };
  const u=Math.min(24,w*.15,h*.23),r=w-12,b=h-12;
  switch(kind){
+ case 'plain':break;
  case 'glass':
   glow(w*.78,0,w*.7,h*.6,secondary,.24);
   pattern(30,p=>stroke('M0 0H30M0 0V30',accent,.65,.07,p));

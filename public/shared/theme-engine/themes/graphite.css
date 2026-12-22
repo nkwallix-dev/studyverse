@@ -1,0 +1,83 @@
+/* Graphit: flat surfaces, one neutral accent, no glow or texture.
+   Layout, equipped cosmetics and semantic answer colours stay untouched. */
+.universe.universe[data-theme="graphite"],
+body.studyverse-cosmetics[data-theme="graphite"]{
+ --theme-hero:var(--card);--theme-button-fill:var(--accent);--theme-button-ink:#0b0b0c;color-scheme:dark;
+}
+.universe.ux-shell[data-theme="graphite"]{background:var(--bg)}
+.universe.ux-shell[data-theme="graphite"]>.ambient{display:none}
+
+/* Shell */
+.universe.ux-shell[data-theme="graphite"]>.sidebar,
+.universe.ux-shell[data-theme="graphite"]>.workspace>.topbar{background:var(--bg);border-color:var(--border)}
+.universe.ux-shell[data-theme="graphite"] .brand-icon{background:var(--accent);color:#0b0b0c;border-radius:12px;box-shadow:none}
+.universe.ux-shell[data-theme="graphite"] .navigation button{font-weight:600}
+.universe.ux-shell[data-theme="graphite"] .navigation button:hover{background:var(--card)}
+.universe.ux-shell[data-theme="graphite"] .navigation button[data-sv-chrome].active{background:var(--card2);box-shadow:none}
+.universe.ux-shell[data-theme="graphite"] :is(.top-pill,.top-profile-link,.top-friends-link){background:transparent;font-weight:600}
+.universe.ux-shell[data-theme="graphite"] :is(.top-profile-link,.top-friends-link):hover{background:var(--card);border-color:var(--border);transform:none}
+
+/* Default hero only. Each preview stage decides by its own theme and banner, so
+   nothing here may match from the app root into a nested .universe. */
+:is(
+ .universe.ux-shell[data-theme="graphite"]:is([data-banner="none"],[data-banner="default"]) .dashboard-hero,
+ .shop-live-stage.universe[data-theme="graphite"]:is([data-banner="none"],[data-banner="default"])>.shop-live-hero,
+ .friend-showcase.universe[data-theme="graphite"]:is([data-banner="none"],[data-banner="default"])>.friend-showcase-cover
+).hero{background:var(--card)!important;border-color:var(--border);color:var(--text)}
+.universe.ux-shell[data-theme="graphite"]:is([data-banner="none"],[data-banner="default"]) .dashboard-hero h1 span{background:none;color:var(--muted)}
+/* The supplied logo, reduced to its light. The scenery layer blends, because the
+   scene's own mask would isolate a blend mode set on the image itself. */
+:is(
+ .universe.ux-shell[data-theme="graphite"]:is([data-banner="none"],[data-banner="default"]) .dashboard-hero,
+ .shop-live-stage.universe[data-theme="graphite"]:is([data-banner="none"],[data-banner="default"])>.shop-live-hero,
+ .friend-showcase.universe[data-theme="graphite"]:is([data-banner="none"],[data-banner="default"])>.friend-showcase-cover
+)>.banner-scenery{mix-blend-mode:screen}
+:is(
+ .universe.ux-shell[data-theme="graphite"]:is([data-banner="none"],[data-banner="default"]) .dashboard-hero,
+ .shop-live-stage.universe[data-theme="graphite"]:is([data-banner="none"],[data-banner="default"])>.shop-live-hero,
+ .friend-showcase.universe[data-theme="graphite"]:is([data-banner="none"],[data-banner="default"])>.friend-showcase-cover
+) .scene-studyverse-default{background:none!important}
+:is(
+ .universe.ux-shell[data-theme="graphite"]:is([data-banner="none"],[data-banner="default"]) .dashboard-hero,
+ .shop-live-stage.universe[data-theme="graphite"]:is([data-banner="none"],[data-banner="default"])>.shop-live-hero,
+ .friend-showcase.universe[data-theme="graphite"]:is([data-banner="none"],[data-banner="default"])>.friend-showcase-cover
+) .scene-studyverse-default img{
+ filter:grayscale(1) contrast(1.35) brightness(.85);
+ mask-image:radial-gradient(ellipse 36% 78% at 50% 50%,#000 70%,transparent 100%);
+}
+.universe.ux-shell[data-theme="graphite"]:is([data-banner="none"],[data-banner="default"]) .own-profile-banner img,
+.locker-stage.universe[data-theme="graphite"]:is([data-banner="none"],[data-banner="default"]) .locker-banner img{filter:grayscale(1)}
+.universe.ux-shell[data-theme="graphite"][data-font="standard"] .dashboard-hero h1{font-weight:700;letter-spacing:-.03em}
+
+/* Locked worlds: the shared veil is navy. */
+@media(min-width:701px){.universe.universe[data-theme="graphite"] .subject-lock-overlay{background:#0b0b0cb8}}
+.locker-stage.universe[data-theme="graphite"] .locker-cover::after{background:linear-gradient(180deg,#0b0b0c33,#0b0b0cb8)}
+
+/* Companion page chrome; stage artwork and skins stay as they are. */
+.universe.universe[data-theme="graphite"] .companion-detail{background:var(--card);border-color:var(--border)}
+.universe.universe[data-theme="graphite"] .companion-enter{background:var(--accent);color:#0b0b0c}
+
+/* Standalone trainers: same calm chrome. Answer states and subject logos are not touched. */
+/* :not(#_) only lifts specificity above the shared !important rules in verse-cosmetics.css. */
+body.studyverse-cosmetics:not(#_)[data-theme="graphite"] .workspace{background:var(--bg)!important}
+body.studyverse-cosmetics.studyverse-cosmetics[data-theme="graphite"]:is([data-banner="none"],[data-banner="default"]) .hero{background:var(--card)!important;border-color:var(--border);color:var(--text)}
+body.studyverse-cosmetics.studyverse-cosmetics[data-theme="graphite"]:is([data-banner="none"],[data-banner="default"]) .hero:is(::before,::after){opacity:.25;filter:grayscale(1)}
+body.studyverse-cosmetics:not(#_)[data-theme="graphite"] :is(.sidebar,.topbar){background:var(--bg)!important;border-color:var(--border)}
+body.studyverse-cosmetics.studyverse-cosmetics[data-theme="graphite"] .sidebar :is(button,a):is(.active,.selected,[aria-selected="true"]){background:var(--card2);border-color:transparent;box-shadow:none;color:var(--text)}
+body.studyverse-cosmetics.studyverse-cosmetics[data-theme="graphite"] :is(.studyverse-back,.profile-link){background:transparent;border-color:var(--border)}
+body.studyverse-cosmetics.studyverse-cosmetics[data-theme="graphite"] :is(.studyverse-back,.profile-link):hover{background:var(--card)}
+body.studyverse-cosmetics.studyverse-cosmetics[data-theme="graphite"] main button:is(.secondary,:not([class]),[class=""]):not(.lesson-list button){background:var(--card2);border-color:var(--border)}
+body.studyverse-cosmetics.studyverse-cosmetics[data-theme="graphite"] main button:is(.secondary,:not([class]),[class=""]):not(.lesson-list button):not(:disabled):hover{background:var(--border);border-color:var(--muted)}
+body.studyverse-cosmetics.studyverse-cosmetics[data-theme="graphite"] .lesson-step b{color:#0b0b0c}
+body.studyverse-cosmetics.studyverse-cosmetics[data-theme="graphite"] .stat .bar{background:var(--card2)}
+
+/* A full-white scrollbar would be the brightest thing on the page. */
+[data-sv-chrome="graphite"][data-sv-chrome]{--sv-scroll:#6e6e76;--sv-scroll-track:transparent}
+
+/* Press feedback replaces decoration. */
+[data-sv-chrome="graphite"]:is(button,a){transition:background-color .15s ease-out,transform .1s ease-out}
+[data-sv-chrome="graphite"]:is(.btn,.locker-action):not(:disabled):active{transform:scale(.98)}
+@media(prefers-reduced-motion:reduce){
+ [data-sv-chrome="graphite"]:is(button,a){transition:none}
+ [data-sv-chrome="graphite"]:is(.btn,.locker-action):not(:disabled):active{transform:none}
+}

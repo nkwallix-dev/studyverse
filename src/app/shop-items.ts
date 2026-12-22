@@ -66,6 +66,7 @@ export const SHOP_ITEMS:ShopItem[]=([
 {id:'cosmic',kind:'theme',icon:'🌌',name:'Galaxy',desc:'Legendäres galaktisches Theme. Ein teures Prestige-Upgrade für dein gesamtes STUDYVERSE.',group:'theme',bg:'linear-gradient(135deg,#140D29,#382052 65%,#C18BFF)',drop:'global',level:20},
 {id:'arcade',kind:'theme',icon:'🕹️',name:'1987 Arcade',desc:'Cyberpink und Spielfeldraster aus dem Automaten.',group:'theme',bg:'linear-gradient(125deg,#4d125f,#ff32c1,#00dabe)',drop:'global',level:19},
 {id:'lava',kind:'theme',icon:'🌋',name:'Reaktor-Kern',desc:'Vulkanischer Reaktor voller Glut und Flammen. Jetzt als globales Level-13-Theme.',group:'theme',bg:'linear-gradient(135deg,#210D09,#502116 65%,#FF7730)',drop:'global',level:13},
+{id:'graphite',kind:'theme',icon:'◻️',name:'Graphit',desc:'Ruhiges Schwarz, klare Flächen und Weiß als einziger Akzent.',group:'theme',bg:'linear-gradient(135deg,#0B0B0C,#161618 65%,#2C2C30)',drop:'global',level:1},
 {id:'frost',kind:'theme',icon:'❄️',name:'Absolute Null',desc:'Tiefes Eisblau mit frostigen, fast weißen Akzenten.',group:'theme',bg:'linear-gradient(135deg,#080F20,#172B43 65%,#A5E8FF)',drop:'global',level:12},
 {id:'sakura',kind:'theme',icon:'🌸',name:'Kawaii',desc:'Helles Pastellrosa, Erdbeermilch und Cremeweiß.',group:'theme',bg:'linear-gradient(135deg,#FCE7F1,#FFF3F8 65%,#C84282)',drop:'global',level:7},
 {id:'matrix',kind:'theme',icon:'💾',name:'Matrix.EXE',desc:'Tiefschwarz, Giftgrün, laufende Code-Atmosphäre.',group:'theme',bg:'linear-gradient(135deg,#031508,#103A1C 65%,#46FF68)',drop:'global',level:16},

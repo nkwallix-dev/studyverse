@@ -294,6 +294,9 @@ body[data-fx="web_signal_fx"] .verse-fx{color:#ffce80}
 body[data-theme="net_theme"] .sidebar{background:#0b2035}
 body[data-frame="net_packet_frame"] :is(.card,.panel,.stat,.mode-card,.lesson-card,.hero):not([data-sv-auto]){border:1px solid #54d9f5!important;box-shadow:inset 3px 0 #16a5d688,inset -3px 0 #16a5d688}
 
+body[data-theme="graphite"]{--bg:#0b0b0c;--card:#161618;--card2:#1f1f22;--border:#2c2c30;--ink:#f5f5f7;--muted:#a1a1a8;--accent:#f5f5f7;--mint:#c7c7cc}
+body[data-theme="graphite"] .sidebar{background:#0b0b0c}
+
 /* Approved global palettes. --sidebar remains the verse-specific layout width. */
 body.studyverse-cosmetics[data-theme="hologram"]{--bg:#152421;--card:#2D4540;--card2:#243B35;--border:#527D72;--text:#E9FFF7;--muted:#B5D9CC;--accent:#8CF8D2;--accent2:#D1FFF3;--glow:#73BEA8;--bg2:#20332E;--side:#20332E;--sidebar-bg:#20332E;--panel:#2D4540;--panel2:#243B35;--surface:#2D4540;--surface2:#243B35;--surface3:#527D72;--ink:#E9FFF7;--aqua:#D1FFF3;--mint:#D1FFF3;--violet:#8CF8D2;--pink:#8CF8D2;--white:#E9FFF7;--theme-hero:radial-gradient(ellipse at 82% 24%,#73BEA845,transparent 58%),linear-gradient(120deg,#20332E,#2D4540 60%,#152421);--theme-button-ink:#10142A;--theme-button-fill:linear-gradient(110deg,#8CF8D2,#D1FFF3);color-scheme:dark}
 body.studyverse-cosmetics[data-theme="frost"]{--bg:#080F20;--card:#172B43;--card2:#101D32;--border:#3A5D7E;--text:#EDF8FF;--muted:#A5C4DA;--accent:#A5E8FF;--accent2:#E5F7FF;--glow:#6E9CB1;--bg2:#101D30;--side:#101D30;--sidebar-bg:#101D30;--panel:#172B43;--panel2:#101D32;--surface:#172B43;--surface2:#101D32;--surface3:#294461;--ink:#EDF8FF;--aqua:#E5F7FF;--mint:#E5F7FF;--violet:#A5E8FF;--pink:#A5E8FF;--white:#EDF8FF;--theme-hero:radial-gradient(ellipse at 82% 24%,#A5E8FF45,transparent 58%),linear-gradient(120deg,#101D30,#172B43 60%,#080F20);--theme-button-ink:#10142A;--theme-button-fill:linear-gradient(110deg,#A5E8FF,#E5F7FF);color-scheme:dark}
