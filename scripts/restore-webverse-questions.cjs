@@ -1,5 +1,5 @@
-/* One-off operator-only recovery of VERIFIED WebVerse quiz completion.
- * No public UI, no automatic execution, no XP/TT credits or item grants.
+/* One-off operator-only recovery of VERIFIED complete WebVerse (17 lessons, 80 questions, 100% boss, Professor Pilhar).
+ * No public UI, no automatic execution, no XP/TT credits. Verified title entitlement is restored.
  *
  * Dry run:
  *   FIREBASE_PROJECT_ID=... FIRESTORE_ADMIN_ACCESS_TOKEN=... node scripts/restore-webverse-questions.cjs --uid VERIFIED_FIREBASE_UID
@@ -30,25 +30,48 @@ async function main(){
   if(!state.snapshot)throw Error('The verified account does not exist in Firestore');
   const next=store.clone(state.snapshot),id='wmc-pa-01';
   const previous=next.trainers[id]||next.profile.trainerSaves?.[id]||{};
-  const updated={...previous,solved:{...(previous.solved||{})}};
+  const updated={...previous,
+    solved:{...(previous.solved||{})},
+    courseDone:{...(previous.courseDone||{})},
+    earned:{...(previous.earned||{})},
+    purchased:{...(previous.purchased||{})}};
   const before=ids.filter(key=>updated.solved[key]===true).length;
-  for(const key of ids)updated.solved[key]=true;
+  const lessonsBefore=def.lessons.filter(key=>updated.courseDone[key]===true).length;
+  const bossBefore=Number(updated.bestBoss)||0;
+  for(const key of ids){
+    updated.solved[key]=true;
+    updated.earned['quiz:'+key]=true;
+  }
+  for(const key of def.lessons){
+    updated.courseDone[key]=true;
+    updated.earned['lesson:'+key]=true;
+  }
+  updated.bestBoss=100;
+  updated.earned.boss80=true;
+  updated.earned.boss100=true;
+  // Professor Pilhar is a permanent earned title, not a paid shop purchase.
+  updated.purchased.web_title_pilhar=true;
   next.trainers[id]=updated;
   next.profile.trainerSaves={...(next.profile.trainerSaves||{}),[id]:updated};
-  // Mark the quiz-only one-time achievement rewards as already settled:
-  // recovery cannot create previously unverified TT entitlements.
+  next.profile.inventory=[...new Set([...(next.profile.inventory||[]),'web_title_pilhar'])];
+  // A verified, previously completed account must never receive the same
+  // achievement TT/XP a second time during recovery or later page visits.
   const claims={...(next.profile.achievementTokenClaims||{})};
-  for(const badge of ['hello','code10','code25','code46','plus1','plus10','plus40'])
-    claims[id+':'+badge]=true;
+  for(const badge of ['hello','code10','code25','code46','plus1','plus10','plus40',
+    'learn4','learn8','boss80','boss100'])claims[id+':'+badge]=true;
   next.profile.achievementTokenClaims=claims;
   const changed=JSON.stringify(next)!==JSON.stringify(state.snapshot);
   console.log(JSON.stringify({uid,quizBefore:before,quizAfter:ids.length,
+    lessonsBefore,lessonsAfter:def.lessons.length,bossBefore,bossAfter:100,
+    professorPilharUnlocked:next.profile.inventory.includes('web_title_pilhar'),
     xpUnchanged:next.profile.xp===state.snapshot.profile.xp,
     tokensUnchanged:next.profile.tokens===state.snapshot.profile.tokens,
+    trainerXpUnchanged:updated.xp===previous.xp,
+    trainerCoinsUnchanged:updated.coins===previous.coins,
     writeRequested:apply,changed},null,2));
   if(!apply||!changed)return;
   const result=await store.write(ctx,state,next);
   if(!result.ok)throw Error('Firestore recovery write failed ('+result.status+'); do not retry blindly');
-  console.log('Verified UID quiz completion saved with Firestore revision protection.');
+  console.log('Verified UID full WebVerse completion saved with Firestore revision protection.');
 }
 main().catch(e=>{console.error(e.message);process.exitCode=1;});
