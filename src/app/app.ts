@@ -489,7 +489,7 @@ export class App implements OnInit,OnDestroy {
    for(const a of this.companionAchievementCards)if(a.done)add((COMPANION_ITEMS.some(i=>i.id===a.id)?'companion:':'fusion:')+a.id,'Begleiter-Achievement',a.title,'skill','🦖');
    for(const i of this.items){
      if(this.profile.inventory.includes(i.id))add('item:'+i.id,'Gegenstand erhalten',i.name,i.group==='dinoSkin'?'designer':'locker',i.icon,i.id);
-     else if(this.shopUnowned.some(x=>x.id===i.id)&&this.isUnlocked(i)&&(i.drop!=='global'||(i.level||1)>1))add('unlock:'+i.id,'Item zum Kauf freigeschaltet',i.name,'shop',i.icon,i.id);
+     else if(this.shopUnowned.some(x=>x.id===i.id)&&this.isUnlocked(i)&&i.drop!=='community'&&(i.drop!=='global'||(i.level||1)>1))add('unlock:'+i.id,'Item zum Kauf freigeschaltet',i.name,'shop',i.icon,i.id);
    }
    if(this.profile.christmas2026Granted)add('christmas:2026','Weihnachtsgeschenke erhalten','Saison-Cosmetics','locker','🎄');
    const state=this.kennyState;
@@ -1106,6 +1106,14 @@ export class App implements OnInit,OnDestroy {
  }
  openDashboardSeason(id:string){if(this.currentSeason?.id===id)this.navigate('/season/'+id);}
  openDashboardNews(id:string){if(!this.patchNotes.some(p=>p.id===id))return;this.notificationTab='patches';this.selectedPatch=id;this.notificationsOpen=true;if(!this.accountDataPending)this.markNotice('patch:'+id);}
+  openPatchRoute(patch:PatchNote){
+    this.markNotice('patch:'+patch.id);this.notificationsOpen=false;
+    const [path,query='']=patch.route.split('?');this.navigate(path||'/');
+    if(path==='/shop'){
+      const drop=new URLSearchParams(query).get('drop');
+      if(drop&&this.drops.some(d=>d.id===drop)){this.shopDrop=drop;this.shopMode='buyable';this.closePreview();}
+    }
+  }
 
  get filteredSubjects(){return filterLearningWorlds(this.orderedSubjects,this.group,this.search);}
  get drops(){return SHOP_DROPS.filter(d=>d.status==='live');}
@@ -1161,12 +1169,14 @@ export class App implements OnInit,OnDestroy {
  isUnlocked(item:ShopItem):boolean{
    if(this.owns(item))return true;
    if(SHOP_DROPS.some(d=>d.id===item.drop&&d.status==='upcoming'))return false;
+    if(item.drop==='community')return true;
    // Only universal cosmetics are gated by the player profile level.
    if(item.drop==='global')return this.level>=(item.level||1);
    if(!item.requirement)return false;
    return this.itemMetricProgress(item)>=item.requirement.value;
  }
  requirementLabel(item:ShopItem):string{
+    if(item.drop==='community')return 'Furrythemes';
    if(item.drop==='global')return 'Ab Profil-Level '+(item.level||1);
    const r=item.requirement;if(!r)return 'Drop noch nicht verfügbar';
    const value=this.itemMetricProgress(item);
@@ -1201,10 +1211,10 @@ export class App implements OnInit,OnDestroy {
    return this.ownedCatalogItems.slice().sort((a,b)=>a.name.localeCompare(b.name,'de')).map((item) => ({
      item,
      equipped: this.active(item),
-     collection: ({nawi:'ChemVerse',dsai:'DsaiVerse',pos:'SharpVerse',maths:'MathsVerse',wmc:'WebVerse',global:'Studyverse',kenny:'Dino-Verse',christmas:'Weihnachten 2026'} as Record<string,string>)[item.drop.split('-')[0]]||this.dropLabel(item.drop),
+     collection: ({nawi:'ChemVerse',dsai:'DsaiVerse',pos:'SharpVerse',maths:'MathsVerse',wmc:'WebVerse',global:'Studyverse',community:'Community',kenny:'Dino-Verse',christmas:'Weihnachten 2026'} as Record<string,string>)[item.drop.split('-')[0]]||this.dropLabel(item.drop),
      category: this.groupLabel(item.group),
      nameSuffix: this.itemNameSuffix(item),
-     sourceLabel: this.isKennyReward(item) ? 'Durch Kenny freigeschaltet' : '',
+     sourceLabel: item.drop==='community' ? 'Furrythemes' : this.isKennyReward(item) ? 'Durch Kenny freigeschaltet' : '',
    }));
  }
 
@@ -1229,6 +1239,7 @@ export class App implements OnInit,OnDestroy {
      'pos-pa-01':'SHARPVERSE DROP',
      'maths-sa-01':'MATHSVERSE DROP',
      'wmc-pa-01':'WEBVERSE DROP',
+      'community':'COMMUNITY',
      'christmas-2026':'WEIHNACHTSGESCHENK 2026'
    };
    return labels[id]||(this.dropLabel(id)+' DROP').toLocaleUpperCase('de');
@@ -1237,6 +1248,7 @@ export class App implements OnInit,OnDestroy {
    const names:Record<string,string>={
      'nawi-test-01':'1. NAWI Test','nawi-test-02':'2. NAWI Test','dsai-test-01':'1. DSAI Test',
      'pos-pa-01':'1. POS PA',
+      'community':'Community',
      'christmas-2026':'Weihnachten 2026',
      [KENNY_SEASON.id]:`Kenny – Season ${KENNY_SEASON.season}`
    };
