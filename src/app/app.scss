@@ -518,3 +518,9 @@ footer{padding:20px clamp(24px,3.1vw,52px);border-top:1px solid var(--border);di
 .season-empty,.route-play-entry{padding:16px;border:1px solid var(--border);border-radius:14px;background:var(--card)}.route-play-entry button{margin:4px}.test-row[hidden]{display:none}
 
 
+
+/* Account-bound alpha gift; keep the dark reward reveal readable under light themes. */
+.exclusive-subject-gift{color:#f8edff;text-align:center}
+.exclusive-subject-gift p{color:#e2d4ed;font-size:13px;line-height:1.55}
+.exclusive-subject-gift h3{color:#ffe0a6}
+.exclusive-subject-gift .reward-unlock-actions{margin-top:22px}

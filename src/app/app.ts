@@ -187,6 +187,7 @@ export class App implements OnInit,OnDestroy {
  private friendSync:Promise<void>=Promise.resolve();
  private friendProfileStamp='';
  exclusiveCheaterTitle=false;
+ exclusiveSubjectCreatorTitle=false;
  // An admin-issued notice is tied to Firebase UID, not an editable nickname.
  moderationNotice:AccountNotice|null=null;
  noticePreview=false;noticeSaving=false;noticeError='';
@@ -717,10 +718,12 @@ export class App implements OnInit,OnDestroy {
    const uid=this.cloud.session?.uid;
    if(!uid)return;
    try{
-     const granted=await this.cloud.hasExclusiveCheaterTitle();
+     const granted=await this.cloud.exclusiveTitleEntitlements();
      if(this.cloud.session?.uid!==uid)return;
-     this.exclusiveCheaterTitle=granted;
-     if(!granted&&this.profile.equipped['title']==='exclusive_title_cheater'){
+     this.exclusiveCheaterTitle=granted.cheater;
+     this.exclusiveSubjectCreatorTitle=granted.subjectCreator;
+     if((!granted.cheater&&this.profile.equipped['title']==='exclusive_title_cheater')||
+        (!granted.subjectCreator&&this.profile.equipped['title']==='exclusive_title_subject_creator')){
        this.profile.equipped['title']='';
        this.save();
      }
@@ -1070,7 +1073,7 @@ export class App implements OnInit,OnDestroy {
      this.alert('Cloud-Speicherung fehlgeschlagen. Exportiere zur Sicherheit ein Backup und versuche es erneut, bevor du dich abmeldest.');
      return;
    }
-   this.notificationsOpen=false;this.celebration=[];this.cloud.signOut();this.cloudMaySave=false;this.publicPlayers=[];this.selectedPlayer=null;this.friendsError='';this.friendProfileStamp='';this.exclusiveCheaterTitle=false;this.moderationNotice=null;this.noticePreview=false;this.noticeError='';this.noticeCheckId++;this.clearDeviceProgress();
+   this.notificationsOpen=false;this.celebration=[];this.cloud.signOut();this.cloudMaySave=false;this.publicPlayers=[];this.selectedPlayer=null;this.friendsError='';this.friendProfileStamp='';this.exclusiveCheaterTitle=false;this.exclusiveSubjectCreatorTitle=false;this.moderationNotice=null;this.noticePreview=false;this.noticeError='';this.noticeCheckId++;this.clearDeviceProgress();
    this.profile=initial();this.nicknameEdit=this.profile.nickname;
    this.cloudMode='login';this.cloudStatus='Abgemeldet';this.cloudMessage='';
    this.navigate('/',true);this.intro=false;write(INTRO,'1');
@@ -1081,9 +1084,7 @@ export class App implements OnInit,OnDestroy {
  get levelBegin(){return (this.level-1)**2*110;}
  get levelEnd(){return this.level**2*110;}
  get levelProgress(){return Math.min(100,Math.round(100*(this.profile.xp-this.levelBegin)/(this.levelEnd-this.levelBegin)));}
- get subjectsAll():Subject[]{
-   return [...SUBJECTS,...(this.profile.customSubjects||[]).map(s=>({id:s.id,name:s.name,short:s.name.slice(0,4).toUpperCase(),icon:s.emoji,group:'Andere',color:'#c6a7ff',desc:'Deine eigene Lernwelt.'}))];
- }
+ get subjectsAll():Subject[]{return SUBJECTS;}
  get selected(){return this.currentPage.world;}
  get selectedSubject(){return this.subjectsAll.find(s=>s.id===this.selected);}
  get learningCounts(){return Object.fromEntries(this.subjectsAll.map(s=>[s.id,this.getTrainerForSubject(s.id).length]));}
@@ -1510,6 +1511,21 @@ export class App implements OnInit,OnDestroy {
    return ['christmas_candy','christmas_snowflakes','christmas_icicles','christmas_fireplace','christmas_gluhwein_title']
      .map(id=>this.items.find(item=>item.id===id)).filter((item):item is ShopItem=>!!item);
  }
+ get showExclusiveSubjectGift():boolean{
+   return this.exclusiveSubjectCreatorTitle&&this.cloudMaySave&&this.cloudReady&&!this.cloudHydrating
+     &&this.profile['exclusiveSubjectGiftSeenV1']!==true;
+ }
+ acknowledgeExclusiveSubjectGift(equip=false):void{
+   if(!this.showExclusiveSubjectGift)return;
+   this.profile['exclusiveSubjectGiftSeenV1']=true;
+   if(equip){
+     this.profile.equipped['title']='exclusive_title_subject_creator';
+     this.rememberEquipment('title');
+   }
+   this.save();
+   if(equip)void this.publishFriendCard();
+   this.changeDetector.markForCheck();
+ }
  get showChristmasGift():boolean{
    return this.cloudReady&&!!this.cloud.session&&this.cloudMaySave&&!this.cloudBusy&&!this.cloudHydrating
      &&!this.moderationNotice&&!this.noticePreview&&this.profile.christmas2026Granted===true&&!this.profile.christmas2026PopupSeen
@@ -1524,6 +1540,7 @@ export class App implements OnInit,OnDestroy {
  }
  get title(){return [...this.items,...LEGACY_OWNED_ITEMS].find(i=>
    i.id===this.profile.equipped['title']&&(i.id!=='exclusive_title_cheater'||this.exclusiveCheaterTitle)
+   &&(i.id!=='exclusive_title_subject_creator'||this.exclusiveSubjectCreatorTitle)
  )?.name || 'Weltenentdecker';}
  get currentTheme(){return this.profile.equipped['theme'] || 'base';}
  // Keep the equipped design on the real homepage; only the modal showcases a candidate item.
@@ -1713,6 +1730,7 @@ export class App implements OnInit,OnDestroy {
  }
  owns(item:ShopItem){
    if(item.id==='exclusive_title_cheater')return this.exclusiveCheaterTitle;
+   if(item.id==='exclusive_title_subject_creator')return this.exclusiveSubjectCreatorTitle;
    if(this.profile.inventory.includes(item.id))return true;
    return KENNY_SKIN_AVATARS.some(avatar=>avatar.id===item.id&&
      this.profile.inventory.includes('kenny_skin_'+avatar.id.slice('kenny_avatar_'.length)));
@@ -1748,15 +1766,7 @@ export class App implements OnInit,OnDestroy {
     this.profile.rewardQueue=(this.profile.rewardQueue||[]).filter(id=>id!==item.id);
    this.previewed=null;this.save();
  }
- addSubject(){
-   const name=prompt('Wie heißt das neue Fach?')?.trim();
-   if(!name||name.length>40)return;
-   if(this.subjectsAll.some(s=>s.name.toLowerCase()===name.toLowerCase())){this.alert('Dieses Fach gibt es schon.');return;}
-   const custom=this.profile.customSubjects||[];
-   const id='custom-'+Date.now();
-   this.profile.customSubjects=[...custom,{id,name,emoji:'📚'}];
-   this.save();this.choose(id);
- }
+ // New worlds are registered by the project maintainer, never added via player profiles.
  saveNickname(){
    const name=this.nicknameEdit.trim();
    if(!isAllowedNickname(name)){this.alert('Bitte wähle einen unbedenklichen Anzeigenamen (2–24 Zeichen, ohne Sonderzeichen oder beleidigende Begriffe).');return;}

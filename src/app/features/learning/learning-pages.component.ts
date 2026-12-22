@@ -12,7 +12,7 @@ export class LearningWorldsPage{
  @Input() categories:readonly string[]=[];
  @Input() search=''; @Input() group='Alle';
  @Output() readonly searchChange=new EventEmitter<string>(); @Output() readonly groupChange=new EventEmitter<string>();
- @Output() readonly customRequested=new EventEmitter<void>(); @Output() readonly worldRequested=new EventEmitter<string>();
+ @Output() readonly worldRequested=new EventEmitter<string>();
  readonly worldName=worldName;
  subjectHasTrainer(id:string){return (this.counts[id]||0)>0;}
  subjectCountLabel(id:string){const count=this.counts[id]||0;return count===1?'1 Lernangebot':count>1?count+' Lernangebote':'Noch nicht verfügbar';}

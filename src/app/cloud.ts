@@ -80,6 +80,11 @@ type PublicTitleFields={
   exclusiveItems?:{arrayValue?:{values?:Array<{stringValue?:string}>}};
 };
 const isCheaterTitle=(value:string)=>value.trim().toLowerCase()==='cheater';
+const SUBJECT_CREATOR_TITLE='Macht sich seine eigenen Fächer';
+const isSubjectCreatorTitle=(value:string)=>value.trim().toLocaleLowerCase('de')===SUBJECT_CREATOR_TITLE.toLocaleLowerCase('de');
+export function hasExclusiveSubjectCreatorTitle(fields:PublicTitleFields|undefined):boolean{
+  return fields?.exclusiveItems?.arrayValue?.values?.some(v=>v.stringValue==='exclusive_title_subject_creator')===true;
+}
 /** Legacy admin title and the new admin-only entitlement both grant the item. */
 export function hasExclusiveCheaterTitle(fields:PublicTitleFields|undefined):boolean{
   return isCheaterTitle(fields?.title?.stringValue||'')||
@@ -91,8 +96,12 @@ export function visiblePublicTitle(fields:PublicTitleFields|undefined):string{
   const moderator=fields?.moderatorTitle?.stringValue||'';
   const legacy=fields?.title?.stringValue||'';
   if(moderator&&!isCheaterTitle(moderator))return moderator;
-  if(selected)return isCheaterTitle(selected)&&!hasExclusiveCheaterTitle(fields)?'Weltenentdecker':selected;
-  return legacy&&!isCheaterTitle(legacy)?legacy:'Weltenentdecker';
+  if(selected){
+    if(isCheaterTitle(selected)&&!hasExclusiveCheaterTitle(fields))return 'Weltenentdecker';
+    if(isSubjectCreatorTitle(selected)&&!hasExclusiveSubjectCreatorTitle(fields))return 'Weltenentdecker';
+    return selected;
+  }
+  return legacy&&!isCheaterTitle(legacy)&&!isSubjectCreatorTitle(legacy)?legacy:'Weltenentdecker';
 }
 /** Moderator-controlled notice. No client can write or choose who gets one. */
 export interface AccountNotice {id:string;kind:'fairplay-warning'}
@@ -444,14 +453,17 @@ export class StudyverseCloud{
       throw Error(error.error?.message||'Freundesprofil konnte nicht gespeichert werden ('+response.status+').');
     }
   }
-  async hasExclusiveCheaterTitle():Promise<boolean>{
+  async exclusiveTitleEntitlements():Promise<{cheater:boolean;subjectCreator:boolean}>{
     if(!this.session)throw Error('Bitte zuerst anmelden.');
     const response=await fetchCloud(this.friendDirectoryEndpoint()+'/'+encodeURIComponent(this.session.uid),
       {headers:{Authorization:'Bearer '+await this.token()}});
-    if(response.status===404)return false;
+    if(response.status===404)return {cheater:false,subjectCreator:false};
     const body=await response.json() as {fields?:PublicTitleFields;error?:{message?:string}};
     if(!response.ok)throw Error(body.error?.message||'Exklusive Titel konnten nicht geladen werden.');
-    return hasExclusiveCheaterTitle(body.fields);
+    return {cheater:hasExclusiveCheaterTitle(body.fields),subjectCreator:hasExclusiveSubjectCreatorTitle(body.fields)};
+  }
+  async hasExclusiveCheaterTitle():Promise<boolean>{
+    return (await this.exclusiveTitleEntitlements()).cheater;
   }
   async listPublicProfiles():Promise<PublicPlayer[]>{
     if(!this.session)throw Error('Bitte zuerst anmelden.');

@@ -81,7 +81,7 @@
             <app-learning-world-detail *ngIf="selectedSubject as world;else worldDirectory" [world]="world" [cards]="learningDetailCards"
               (worldsRequested)="go('subjects')" (trainerRequested)="openTrainer($event)" />
             <ng-template #worldDirectory>
-              <app-learning-worlds [filteredSubjects]="filteredSubjects" [counts]="learningCounts" [categories]="categories" [(search)]="search" [(group)]="group" (worldRequested)="choose($event)" (customRequested)="addSubject()" />
+              <app-learning-worlds [filteredSubjects]="filteredSubjects" [counts]="learningCounts" [categories]="categories" [(search)]="search" [(group)]="group" (worldRequested)="choose($event)" />
             </ng-template>
           } @placeholder { <p role="status">Lernwelten werden geladen …</p> }
         </ng-container>
@@ -719,6 +719,21 @@
     @defer (when celebration.length > 0) {
       <div class="veil reward-unlock-veil"><app-notifications [events]="celebration" [catalog]="items" [celebration]="true" (closeRequested)="celebration=[]"/></div>
     }
+  }
+  @if (showExclusiveSubjectGift && !showChristmasGift && !moderationNotice && !noticePreview && !showFischerHint && !celebration.length && view!=='platformer') {
+    <div class="veil reward-unlock-veil" role="dialog" aria-modal="true" aria-labelledby="exclusive-subject-title">
+      <section class="modal reward-unlock-modal exclusive-subject-gift">
+        <div class="eyebrow">📚 EXKLUSIVE ALPHA-BELOHNUNG</div>
+        <div class="reward-unlock-art" aria-hidden="true">📚</div>
+        <h2 id="exclusive-subject-title">Ein Titel nur für dich.</h2>
+        <h3>Macht sich seine eigenen Fächer</h3>
+        <p>Ein Andenken an die erste Studyverse-Alpha. Dieses Sammlerstück gehört dauerhaft deinem Konto.</p>
+        <div class="reward-unlock-actions">
+          <button type="button" class="btn secondary" (click)="acknowledgeExclusiveSubjectGift()">Im Spind lassen</button>
+          <button type="button" class="btn primary" (click)="acknowledgeExclusiveSubjectGift(true)">Titel ausrüsten</button>
+        </div>
+      </section>
+    </div>
   }
   <!-- Account-specific, moderator-issued notice. Never a client-driven ban. -->
   <div class="veil moderation-veil" *ngIf="cloud.session && cloudMaySave && (moderationNotice || noticePreview)"

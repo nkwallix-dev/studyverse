@@ -1,5 +1,5 @@
 <h1 class="page-title">Deine <span>Lernwelten.</span></h1>
-<div class="filterbar"><input [ngModel]="search" (ngModelChange)="searchChange.emit($event)" placeholder="🔎  Fach suchen ..."><button class="btn secondary" (click)="customRequested.emit()">+ Eigenes Fach</button></div>
+<div class="filterbar"><input [ngModel]="search" (ngModelChange)="searchChange.emit($event)" placeholder="🔎  Fach suchen ..."></div>
             <div class="chips subject-category-chips"><button *ngFor="let g of categories" (click)="groupChange.emit(g)" [class.selected]="group===g">{{g}}</button></div>
             <select
               class="mobile-category-filter"

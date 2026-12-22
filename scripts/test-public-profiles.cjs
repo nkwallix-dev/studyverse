@@ -146,7 +146,7 @@ sandbox.require = name => {
  return require('../src/app/features/dinoverse/equipment/companion-equipment.model.ts');
 };
 vm.runInNewContext(out,sandbox);
-const {StudyverseCloud,isAllowedNickname,hasExclusiveCheaterTitle,visiblePublicTitle,parsePublicShowcase,encodePublicAvatar,decodePublicAvatar}=moduleStub.exports;
+const {StudyverseCloud,isAllowedNickname,hasExclusiveCheaterTitle,hasExclusiveSubjectCreatorTitle,visiblePublicTitle,parsePublicShowcase,encodePublicAvatar,decodePublicAvatar}=moduleStub.exports;
 assert.equal(encodePublicAvatar('kenny_avatar_reindeer'),'kenny_reindeer');
 assert.equal(decodePublicAvatar('kenny_reindeer'),'kenny_avatar_reindeer');
 assert.equal(decodePublicAvatar('kenny_avatar_reindeer'),'kenny_avatar_reindeer');
@@ -186,6 +186,9 @@ assert.equal(visiblePublicTitle({title:{stringValue:'Cheater'},selectedTitle:{st
 assert.equal(visiblePublicTitle({selectedTitle:{stringValue:'Cheater'}}),'Weltenentdecker',
  'Client-supplied title alone cannot forge the exclusive title in the public directory');
 assert.equal(hasExclusiveCheaterTitle({exclusiveItems:{arrayValue:{values:[{stringValue:'exclusive_title_cheater'}]}}}),true);
+assert.equal(hasExclusiveSubjectCreatorTitle({exclusiveItems:{arrayValue:{values:[{stringValue:'exclusive_title_subject_creator'}]}}}),true);
+assert.equal(visiblePublicTitle({selectedTitle:{stringValue:'Macht sich seine eigenen Fächer'}}),'Weltenentdecker');
+assert.equal(visiblePublicTitle({selectedTitle:{stringValue:'Macht sich seine eigenen Fächer'},exclusiveItems:{arrayValue:{values:[{stringValue:'exclusive_title_subject_creator'}]}}}),'Macht sich seine eigenen Fächer');
 assert(angular.includes("if(item.id==='exclusive_title_cheater')return this.exclusiveCheaterTitle;")&&
  angular.includes("i.id!=='exclusive_title_cheater'||this.exclusiveCheaterTitle"),
  'Exclusive item ownership and equipped display must require the admin entitlement');
