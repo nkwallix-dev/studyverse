@@ -113,11 +113,11 @@ function navigate(p){
 function renderHome(){
  return '<section class="hero"><div class="eyebrow">ANGULAR-THEORIE · FÜNF THEMENBLÖCKE</div><h1>Fix positiv. <span class="accent">Und mehr.</span></h1><p>Komponenten & Signals · Forms · HTTP & Backend · Routing & Auth · Software Testing & Code Smells. Nur Theorie, kein Code-Abtippen.</p></section>'+
  '<div class="stats">'+[
- ["Theorielektionen",completedLessons(),D.lessons.length],
- ["QuizArena – Fix positiv",correctCount(D.arenas[0]),40],
- ["QuizArena – Positiv und mehr",correctCount(D.arenas[1]),40],
- ["Bosskampf · Bestwert",bossBest(),100]
- ].map(([label,n,total])=>'<section class="card"><small>'+esc(label)+'</small><h2>'+n+' / '+total+'</h2>'+progress(n,total)+'</section>').join("")+'</div>'+
+ ["Theorielektionen",completedLessons(),D.lessons.length,"academy"],
+ ["QuizArena – Fix positiv",correctCount(D.arenas[0]),40,"quiz:core"],
+ ["QuizArena – Positiv und mehr",correctCount(D.arenas[1]),40,"quiz:plus"],
+ ["Bosskampf · Bestwert",bossBest(),100,"boss"]
+ ].map(([label,n,total,destination])=>'<button type="button" class="card stat-link" data-action="statNav" data-value="'+esc(destination)+'" aria-label="'+esc(label)+' öffnen"><small>'+esc(label)+'</small><h2>'+n+' / '+total+'</h2>'+progress(n,total)+'</button>').join("")+'</div>'+
  '<section class="card home-bottom"><div><b>Gesamtfortschritt: '+overall()+' %</b>'+progress(overall(),100)+'<small>Vier Bereiche mit gleichem Gewicht: Lektionen, beide Arenen und Bosskampf. Bereits erreichte PA-Belohnungen bleiben erhalten.</small></div><div class="row">'+button("nav","Lernlektionen","academy","primary")+button("nav","Quiz-Arenen","quiz")+button("nav","Bosskampf","boss")+'</div></section>';
 }
 function renderAcademy(){
@@ -222,6 +222,10 @@ document.addEventListener("click",event=>{
  if(!a)return;
  switch(a){
   case "nav":navigate(v);return;
+  case "statNav":
+   if(v==="quiz:core"||v==="quiz:plus"){arenaId=v.slice(5);navigate("quiz");}
+   else navigate(v);
+   return;
   case "lesson":lessonId=v;break;
   case "lessonDone":
    if(D.lessons.some(l=>l.id===v)&&save.courseDone[v]!==true){save.courseDone[v]=true;reward("lesson:"+v,35,50);persist();}
