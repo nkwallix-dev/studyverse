@@ -134,6 +134,20 @@ service cloud.firestore {
         && request.resource.data.updatedAt is timestamp;
     }
 
+    // Admin-approved one-time alpha gift. Firebase verifies the login email;
+    // editable nickname or localStorage values never authorize this mutation.
+    function claimAlphaSubjectTitle(userId) {
+      let oldItems = resource.data.get('exclusiveItems', []);
+      return request.auth != null
+        && request.auth.uid == userId
+        && request.auth.token.email == 'duschendieb07@accounts.studyverse.example.com'
+        && oldItems is list && oldItems.size() < 50
+        && !oldItems.hasAny(['exclusive_title_subject_creator'])
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['exclusiveItems'])
+        && request.resource.data.exclusiveItems is list
+        && request.resource.data.exclusiveItems == oldItems.concat(['exclusive_title_subject_creator']);
+    }
+
     match /publicProfiles/{userId} {
       // Signed-in classmates can view friend cards, never legacy ranks.
       allow get, list: if request.auth != null;
@@ -143,11 +157,13 @@ service cloud.firestore {
         && request.resource.data.keys().hasOnly(['nickname', 'avatar', 'selectedTitle', 'showcase', 'updatedAt'])
         && validFriendProfile();
       // Updates cannot modify legacy level/title or any other admin fields.
-      allow update: if request.auth != null
-        && request.auth.uid == userId
-        && request.resource.data.diff(resource.data).affectedKeys()
-            .hasOnly(['nickname', 'avatar', 'selectedTitle', 'showcase', 'updatedAt'])
-        && validFriendProfile();
+      allow update: if (
+          request.auth != null
+          && request.auth.uid == userId
+          && request.resource.data.diff(resource.data).affectedKeys()
+              .hasOnly(['nickname', 'avatar', 'selectedTitle', 'showcase', 'updatedAt'])
+          && validFriendProfile()
+        ) || claimAlphaSubjectTitle(userId);
       allow delete: if false;
     }
 

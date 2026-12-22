@@ -71,6 +71,25 @@ async function run(){
     await assertFails(deleteDoc(child('state/manifest')));
     await assertFails(setDoc(doc(db,'verifiedProfiles/owner'),{level:99}));
     await assertFails(setDoc(doc(db,'accountNotices/owner'),{id:'warning'}));
+    // Admin-approved exclusive gift: only the verified Firebase login can claim,
+    // once, and may not alter existing moderator entitlements.
+    await env.withSecurityRulesDisabled(async context=>{
+      const admin=context.firestore();
+      for(const uid of ['alpha-recipient','alpha-imposter'])
+        await setDoc(doc(admin,'publicProfiles/'+uid),{
+          nickname:'Recipient',avatar:'🧪',selectedTitle:'Weltenentdecker',showcase:'{}',
+          updatedAt:Timestamp.now(),exclusiveItems:['exclusive_title_cheater']
+        });
+    });
+    const gifted=env.authenticatedContext('alpha-recipient',{email:'duschendieb07@accounts.studyverse.example.com'}).firestore();
+    const impostor=env.authenticatedContext('alpha-imposter',{email:'someoneelse@accounts.studyverse.example.com'}).firestore();
+    const giftDoc=doc(gifted,'publicProfiles/alpha-recipient');
+    await assertFails(updateDoc(doc(impostor,'publicProfiles/alpha-imposter'),{
+      exclusiveItems:['exclusive_title_cheater','exclusive_title_subject_creator']
+    }));
+    await assertSucceeds(updateDoc(giftDoc,{exclusiveItems:['exclusive_title_cheater','exclusive_title_subject_creator']}));
+    await assertFails(updateDoc(giftDoc,{exclusiveItems:['exclusive_title_subject_creator']}));
+    await assertFails(updateDoc(giftDoc,{exclusiveItems:['exclusive_title_cheater','exclusive_title_subject_creator','another_title']}));
     await env.withSecurityRulesDisabled(async context=>{
       await updateDoc(doc(context.firestore(),'schemaMigrations/v2'),{enabled:false});
     });

@@ -455,11 +455,27 @@ export class StudyverseCloud{
   }
   async exclusiveTitleEntitlements():Promise<{cheater:boolean;subjectCreator:boolean}>{
     if(!this.session)throw Error('Bitte zuerst anmelden.');
-    const response=await fetchCloud(this.friendDirectoryEndpoint()+'/'+encodeURIComponent(this.session.uid),
-      {headers:{Authorization:'Bearer '+await this.token()}});
+    const url=this.friendDirectoryEndpoint()+'/'+encodeURIComponent(this.session.uid);
+    const token=await this.token();
+    const response=await fetchCloud(url,{headers:{Authorization:'Bearer '+token}});
     if(response.status===404)return {cheater:false,subjectCreator:false};
-    const body=await response.json() as {fields?:PublicTitleFields;error?:{message?:string}};
+    const body=await response.json() as {updateTime?:string;fields?:PublicTitleFields;error?:{message?:string}};
     if(!response.ok)throw Error(body.error?.message||'Exklusive Titel konnten nicht geladen werden.');
+    // One account-specific gift, authorized by signed Firebase email in rules.
+    // The local username is only an optimization: never an authorization check.
+    if(this.session.username==='duschendieb07'&&!hasExclusiveSubjectCreatorTitle(body.fields)&&body.updateTime){
+      const ids=(body.fields?.exclusiveItems?.arrayValue?.values||[]).map(v=>v.stringValue).filter((v):v is string=>typeof v==='string');
+      if(!ids.includes('exclusive_title_subject_creator')){
+        try{
+          const grant=await fetchCloud(url+'?updateMask.fieldPaths=exclusiveItems&currentDocument.updateTime='+encodeURIComponent(body.updateTime),{
+            method:'PATCH',headers:{Authorization:'Bearer '+await this.token(),'Content-Type':'application/json'},
+            body:JSON.stringify({fields:{exclusiveItems:{arrayValue:{values:[...ids,'exclusive_title_subject_creator'].map(stringValue=>({stringValue}))}}}})
+          });
+          if(grant.ok)body.fields={...body.fields,exclusiveItems:{arrayValue:{values:[...ids,'exclusive_title_subject_creator'].map(stringValue=>({stringValue}))}}};
+          else console.warn('Einmalige Alpha-Belohnung noch nicht verfügbar ('+grant.status+').');
+        }catch(error){console.warn('Alpha-Belohnung: Cloud nicht erreichbar.',error instanceof Error?error.name:'Fehler');}
+      }
+    }
     return {cheater:hasExclusiveCheaterTitle(body.fields),subjectCreator:hasExclusiveSubjectCreatorTitle(body.fields)};
   }
   async hasExclusiveCheaterTitle():Promise<boolean>{
