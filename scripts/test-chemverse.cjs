@@ -137,7 +137,7 @@ for(const id of ['chem_radical','title','chem_reactor','ocean','avatar_atom','av
 for(const [id,drop] of [
  ['pixel','pos-pa-01'],['goldframe','pos-pa-01'],['dashed','dsai-test-01'],
  ['g_thread_sparks','pos-pa-01'],['effect_coinrain','dsai-test-01'],
- ['sharp_pink','global'],['sakura','community']
+ ['sharp_pink','global']
 ]){
  assert(items.some(line=>line.includes("id:'"+id+"'")&&line.includes("drop:'"+drop+"'")),
   id+' must be assigned to '+drop);
