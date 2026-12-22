@@ -3077,6 +3077,7 @@ html:has(.universe.subject-detail-mode),body:has(.universe.subject-detail-mode){
  .universe.subject-detail-mode>.workspace>main.learning-worlds-view>.learning-page>.subject-heading p{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;font-size:11px!important;line-height:14px!important}
 }
 
+.universe[data-theme="graphite"]{--bg:#0b0b0c;--sidebar:#0b0b0c;--card:#161618;--card2:#1f1f22;--border:#2c2c30;--text:#f5f5f7;--muted:#a1a1a8;--accent:#f5f5f7;--accent2:#c7c7cc;--glow:#3a3a3f}
 .universe[data-theme="web_theme"]{--bg:#141722;--sidebar:#201b22;--card:#292332;--card2:#201e2b;--border:#72503c;--text:#fff1df;--muted:#d0b8a5;--accent:#ffad66;--accent2:#8ce5cb;--glow:#d98246}
 .universe[data-theme="web_theme"]:is([data-banner="none"],[data-banner="default"]) .hero{background:linear-gradient(115deg,#231e2b,#754323)!important}
 .universe[data-atm="web_diff"]{background-image:url("../public/cosmetics/backgrounds/web_diff.svg");background-size:380px 260px}

@@ -18,7 +18,8 @@ import t15 from './themes/arcade-1987.js';
 import t16 from './themes/vaporwave-sunset.js';
 import t17 from './themes/amber-terminal.js';
 import t18 from './themes/christmas-candy.js';
- const designs=Object.freeze({sharp_cutline:razor,hologram:t0,frost:t1,blueprint:t2,net_theme:t3,maths_chalk:t4,cosmic:t5,sakura:t6,pizza:t7,matrix:t8,dsai_neural:t9,paper:t10,lava:t11,dsai_terminal:t12,neon:t13,sharp_theme:t14,arcade:t15,sunset:t16,web_theme:t17,christmas_candy:t18});
+import t19 from './themes/graphite.js';
+ const designs=Object.freeze({sharp_cutline:razor,hologram:t0,frost:t1,blueprint:t2,net_theme:t3,maths_chalk:t4,cosmic:t5,sakura:t6,pizza:t7,matrix:t8,dsai_neural:t9,paper:t10,lava:t11,dsai_terminal:t12,neon:t13,sharp_theme:t14,arcade:t15,sunset:t16,web_theme:t17,christmas_candy:t18,graphite:t19});
  const freezeEntries=entries=>Object.freeze(Object.fromEntries(Object.entries(entries).map(([id,value])=>[id,Object.freeze(value)])));
  const legacyTheme=Object.freeze({
   geometry:'rounded',radius:12,cut:14,material:'palette',focus:'native',

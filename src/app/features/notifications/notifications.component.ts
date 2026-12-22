@@ -19,6 +19,7 @@ export class NotificationsComponent implements OnChanges {
  @Output() markRequested=new EventEmitter<string|null>();
  @Output() retryRequested=new EventEmitter<void>();
  @Output() navigateRequested=new EventEmitter<NoticeEvent>();
+ @Output() patchNavigateRequested=new EventEmitter<PatchNote>();
  limit=20;
  date(event:NoticeEvent){return notices.formatDate?.(event)||'';}
  detail(event:NoticeEvent){return notices.detail?.(event)||event.detail;}

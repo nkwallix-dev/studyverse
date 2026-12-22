@@ -1,5 +1,17 @@
 [
   {
+    "id": "2026-12-22-graphite-theme",
+    "published": "2026-12-22",
+    "expires": "2027-01-22",
+    "title": "Neues Graphit Theme von Martin",
+    "body": "Martin bringt mit Graphit ein neues Community-Theme in den Item-Shop.",
+    "route": "/shop?drop=community",
+    "changes": [
+      "Graphit ist dauerhaft für alle verfügbar.",
+      "Im Item-Shop unter Community für 500 TT."
+    ]
+  },
+  {
     "id": "2026-12-21-webverse-angular-theorie",
     "published": "2026-12-21",
     "expires": "2027-01-21",

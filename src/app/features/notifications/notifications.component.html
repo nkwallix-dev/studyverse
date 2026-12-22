@@ -20,6 +20,7 @@
   <article *ngFor="let patch of orderedPatches;trackBy:trackPatch" class="patch-note" data-sv-role="card" [class.patch-selected]="selectedPatch===patch.id" [attr.data-patch]="patch.id">
    <div class="patch-note-header"><time [attr.datetime]="patch.published">{{patch.published | date:'dd.MM.yyyy':'UTC'}}</time><button *ngIf="patchUnread(patch.id)" type="button" aria-label="Update als gelesen markieren" (click)="markRequested.emit('patch:'+patch.id)">✓</button></div>
    <h3>{{patch.title}}</h3><p>{{patch.body}}</p><ul><li *ngFor="let change of patch.changes">{{change}}</li></ul>
+   <button *ngIf="patch.route" type="button" class="notification-more" (click)="patchNavigateRequested.emit(patch)">Mehr erfahren</button>
    <small *ngIf="patchUnread(patch.id)" class="notification-new">Neu</small>
   </article>
  </div></ng-template>

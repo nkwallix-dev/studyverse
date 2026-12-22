@@ -23,6 +23,7 @@ export const COSMETIC_IMAGES: Readonly<Record<string,string>> = {
   "net_theme": "cosmetics/themes/net_cyber_grid.svg",
   "default": "cosmetics/avatars/default_avatar.png",
   "web_avatar_bug": "cosmetics/avatars/web_debug_bug.svg",
+  "graphite": "cosmetics/themes/graphite.svg",
   "web_theme": "cosmetics/themes/web_amber_terminal.svg",
   "maths_avatar_pi": "cosmetics/avatars/maths_pi_fox.svg",
   "maths_owl": "cosmetics/avatars/maths_euler_owl.svg",

@@ -42,7 +42,7 @@
     <header class="topbar" studyverseTopbar [routeTitle]="routeTitle" [season]="currentSeason" [level]="level" [levelProgress]="levelProgress" [tokens]="profile.tokens" [currentAvatar]="currentAvatar" [notificationsOpen]="notificationsOpen" [unreadNotifications]="unreadNotifications" (toggleNotifications)="toggleNotifications()"></header>
     @if (notificationsOpen) {
       @defer (when notificationsOpen) {
-        <div class="notification-anchor"><app-notifications [events]="inboxEvents" [patches]="patchNotes" [tab]="notificationTab" [selectedPatch]="selectedPatch" (tabRequested)="selectNotificationTab($event)" [catalog]="items" [loading]="!cloudReady||cloudHydrating" [error]="notificationError" (closeRequested)="notificationsOpen=false" (markRequested)="markNotice($event)" (retryRequested)="syncNoticeHistory()" (navigateRequested)="openNotice($event)"/></div>
+        <div class="notification-anchor"><app-notifications [events]="inboxEvents" [patches]="patchNotes" [tab]="notificationTab" [selectedPatch]="selectedPatch" (tabRequested)="selectNotificationTab($event)" [catalog]="items" [loading]="!cloudReady||cloudHydrating" [error]="notificationError" (closeRequested)="notificationsOpen=false" (markRequested)="markNotice($event)" (retryRequested)="syncNoticeHistory()" (navigateRequested)="openNotice($event)" (patchNavigateRequested)="openPatchRoute($event)"/></div>
       }
     }
     <main
@@ -140,7 +140,7 @@
               <details class="store-filters"><summary>☷ Filter<span *ngIf="shopFilterCount"> ({{shopFilterCount}})</span></summary>
                 <div class="store-filter-panel">
                   <label>Kategorie<select aria-label="Shop-Artikel nach Kategorie filtern" [(ngModel)]="shopGroup" (ngModelChange)="closePreview()"><option *ngFor="let g of shopCategories" [value]="g">{{g==='Alle'?'Alle Kategorien':groupLabel(g)}}</option></select></label>
-                  <label>Lernwelt<select id="shop-drop-select" aria-label="Kollektion auswählen" [ngModel]="shopDrop" (ngModelChange)="chooseDrop($event)"><option value="Alle">Alle Lernwelten</option><option *ngFor="let drop of drops" [value]="drop.id">{{drop.title}}</option></select></label>
+                  <label>Kollektion<select id="shop-drop-select" aria-label="Kollektion auswählen" [ngModel]="shopDrop" (ngModelChange)="chooseDrop($event)"><option value="Alle">Alle Kollektionen</option><option *ngFor="let drop of drops" [value]="drop.id">{{drop.title}}</option></select></label>
                   <label>Sortierung<select [(ngModel)]="shopSort" aria-label="Shop sortieren"><option value="default">Standard</option><option value="price">Preis aufsteigend</option><option value="name">Name A–Z</option></select></label>
                   <button type="button" class="btn secondary" (click)="resetShopFilters()">Filter zurücksetzen</button>
                 </div>

@@ -1,5 +1,6 @@
 // One chrome rule per design, derived from the registry; no layout or equipment changes.
 const progressPatterns={
+ plain:'linear-gradient(transparent,transparent)',
  scale:'repeating-linear-gradient(90deg,transparent 0 9px,#102b244d 9px 10px)',
  crystal:'repeating-linear-gradient(135deg,#ffffff33 0 5px,transparent 5px 12px,#ffffff55 12px 13px)',
  ruler:'repeating-linear-gradient(90deg,transparent 0 11px,#173b6299 11px 12px)',
