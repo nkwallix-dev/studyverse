@@ -148,7 +148,7 @@ assert(items.some(line=>line.includes("id:'g_cloud_banner'")&&line.includes("lev
  'Cloudy Sky must be available at level 5');
 assert(items.some(line=>line.includes("id:'sharp_pink'")&&line.includes("level:1")),
  'Pink Paradise must be purchasable immediately at account level 1');
-assert(items.some(line=>line.includes("id:'sakura'")&&line.includes("name:'Kawaii'")),
+assert(allItems.some(line=>line.includes("id:'sakura'")&&line.includes("name:'Kawaii'")),
  'Kawaii theme must have the shorter requested name');
 for(const id of ['sharp_cutline','sharp_rain','sharp_wool']){
  assert(items.some(line=>line.includes("id:'"+id+"'")&&line.includes("drop:'pos-pa-01'")),
