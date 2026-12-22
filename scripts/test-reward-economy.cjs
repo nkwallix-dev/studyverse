@@ -16,6 +16,9 @@ const free=new Set(['net_professor','chem_fossil_title','chem_title_underestimat
 for(const i of items){
  assert(Number.isInteger(i.cost)&&i.cost>=0,i.id);
  if(i.drop==='global')assert(i.cost>0&&i.level>=1,i.id);
+ else if(i.drop==='community'){
+  assert.equal(i.group,'theme',i.id);assert.equal(i.cost,500,i.id);assert.equal(i.level,undefined,i.id);assert.equal(i.requirement,undefined,i.id);
+ }
  else if(i.drop!=='christmas-2026'&&i.id!=='chem_title_underestimated'){
   assert(i.requirement?.metric&&i.requirement.value>0,i.id);
   assert.equal(i.cost===0,free.has(i.id),i.id);
