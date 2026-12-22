@@ -13,16 +13,29 @@ async function request(url,method='GET',body){
  const res=await fetch(url,{method,headers:{Authorization:'Bearer '+token,...(body?{'Content-Type':'application/json'}:{})},
    ...(body?{body:JSON.stringify(body)}:{}),signal:AbortSignal.timeout(20000)});
  if(!res.ok){
-   // Do not leak OAuth token, emails, UIDs or private Firestore documents to logs.
-   throw Error('Admin '+method+' failed, HTTP '+res.status+' ('+new URL(url).hostname+')');
+   // Only log structural error codes, never Firebase UIDs, emails or document payloads.
+   const data=await res.json().catch(()=>({}));
+   const status=String(data?.error?.status||'').match(/^[A-Z_]{3,70}$/)?.[0]||'UNSPECIFIED';
+   const message=String(data?.error?.message||'');
+   const code=message.match(/^[A-Z][A-Z0-9_]{2,69}$/)?.[0]||'REDACTED';
+   throw Error('Admin '+method+' failed, HTTP '+res.status+' ('+new URL(url).hostname+'), status='+status+', code='+code);
  }
  return res.json();
 }
 async function run(){
  if(!token||token.length<30)throw Error('Missing short-lived GitHub OIDC admin token');
  // Email is the actual Firebase Auth login identifier, NOT the profile nickname.
- const auth=await request('https://identitytoolkit.googleapis.com/v1/projects/'+PROJECT+'/accounts:lookup',
-   'POST',{email:[LOGIN_EMAIL]});
+ let auth;
+ try{
+   auth=await request('https://identitytoolkit.googleapis.com/v1/projects/'+PROJECT+'/accounts:lookup',
+     'POST',{email:[LOGIN_EMAIL]});
+ }catch(error){
+   // Identity Toolkit has two admin lookup REST routes. Older Firebase Auth
+   // projects may only accept the legacy route with explicit targetProjectId.
+   if(!/HTTP 400 \(identitytoolkit.googleapis.com\)/.test(String(error)))throw error;
+   auth=await request('https://identitytoolkit.googleapis.com/v1/accounts:lookup',
+     'POST',{email:[LOGIN_EMAIL],targetProjectId:PROJECT});
+ }
  if(!Array.isArray(auth.users)||auth.users.length!==1||
     auth.users[0].email?.toLowerCase()!==LOGIN_EMAIL||auth.users[0].disabled===true||
     !/^[A-Za-z0-9_-]{6,160}$/.test(auth.users[0].localId||''))
