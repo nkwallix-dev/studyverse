@@ -71,6 +71,9 @@ async function run(){
     await assertFails(deleteDoc(child('state/manifest')));
     await assertFails(setDoc(doc(db,'verifiedProfiles/owner'),{level:99}));
     await assertFails(setDoc(doc(db,'accountNotices/owner'),{id:'warning'}));
+    // Only the production rule set has the narrowly scoped admin-approved gift.
+    // The v2 candidate intentionally remains an unchanged storage-only baseline.
+    if(rulesPath==='firestore.rules'){
     // Admin-approved exclusive gift: only the verified Firebase login can claim,
     // once, and may not alter existing moderator entitlements.
     await env.withSecurityRulesDisabled(async context=>{
@@ -90,6 +93,7 @@ async function run(){
     await assertSucceeds(updateDoc(giftDoc,{exclusiveItems:['exclusive_title_cheater','exclusive_title_subject_creator']}));
     await assertFails(updateDoc(giftDoc,{exclusiveItems:['exclusive_title_subject_creator']}));
     await assertFails(updateDoc(giftDoc,{exclusiveItems:['exclusive_title_cheater','exclusive_title_subject_creator','another_title']}));
+    }
     await env.withSecurityRulesDisabled(async context=>{
       await updateDoc(doc(context.firestore(),'schemaMigrations/v2'),{enabled:false});
     });
