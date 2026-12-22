@@ -201,25 +201,66 @@ body.studyverse-cosmetics[data-theme="sakura"] .quiz-option.incorrect{background
 .stats .stat-link:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
 @media(prefers-reduced-motion:reduce){.stats .stat-link{transition:none}.stats .stat-link:hover{transform:none}}
 
-/* Kawaii/Sakura WebVerse: a consistent dark backdrop and readable bright red-pink text. */
+/* Kawaii/Sakura WebVerse: match the LIGHT pink Studyverse theme throughout. */
 body.studyverse-cosmetics[data-theme="sakura"]{
- --bg:#100a0e!important;--bg2:#1b1118!important;--side:#1b1118!important;--sidebar-bg:#1b1118!important;
- --card:#24141e!important;--card2:#1b1118!important;--panel:#24141e!important;--panel2:#1b1118!important;
- --surface:#24141e!important;--surface2:#1b1118!important;--surface3:#8b455f!important;
- --border:#a55b75!important;--ink:#ffb3c5!important;--text:#ffb3c5!important;--muted:#efa1b4!important;
- --accent:#ff819e!important;--mint:#b3f3d9!important;color-scheme:dark;
+ --bg:#FCE7F1!important;--bg2:#F4C9DE!important;--side:#F4C9DE!important;--sidebar-bg:#F4C9DE!important;
+ --card:#FFF3F8!important;--card2:#FEEDF5!important;--panel:#FFF3F8!important;--panel2:#FEEDF5!important;
+ --surface:#FFF3F8!important;--surface2:#FEEDF5!important;--surface3:#F2CEDF!important;
+ --border:#E5A9C6!important;--ink:#73354F!important;--text:#73354F!important;--muted:#7C405D!important;
+ --accent:#C84282!important;--mint:#236D51!important;color-scheme:light;background:var(--bg);color:var(--ink);
 }
-body.studyverse-cosmetics[data-theme="sakura"] :is(.sidebar,.topbar){background:#1b1118!important;color:var(--ink)}
-body.studyverse-cosmetics[data-theme="sakura"] .workspace{background:#100a0e!important;color:var(--ink)}
-body.studyverse-cosmetics[data-theme="sakura"] .hero{background:linear-gradient(115deg,#361627,#160c16)!important;color:var(--ink)}
-body.studyverse-cosmetics[data-theme="sakura"] .hero p{color:var(--muted)!important}
-body.studyverse-cosmetics[data-theme="sakura"] #main :is(.card,.stat-link,.quiz-option,.lesson-buttons){background:#24141e!important;color:var(--ink)!important}
-body.studyverse-cosmetics[data-theme="sakura"] #main :is(.card,.stat-link) :is(h1,h2,h3,p,small,b,strong,li){color:inherit}
-body.studyverse-cosmetics[data-theme="sakura"] #main :is(.quiz-option,.lesson-list button,.question-grid button,.arena-select button){background:#291821!important;color:var(--ink)!important;border-color:var(--border)}
-body.studyverse-cosmetics[data-theme="sakura"] #main :is(.quiz-option,.lesson-list button,.question-grid button,.arena-select button):is(.active,.selected){background:#482337!important;border-color:var(--accent);color:#ffd4df!important}
-body.studyverse-cosmetics[data-theme="sakura"] #main .option-key{background:#512438;color:#ffd2df}
-body.studyverse-cosmetics[data-theme="sakura"] #main .quiz-option.correct{background:#173b32!important;color:#c5ffe8!important;border-color:#76dfb8}
-body.studyverse-cosmetics[data-theme="sakura"] #main .quiz-option.incorrect{background:#57212c!important;color:#ffd4dd!important;border-color:#ff869d}
-body.studyverse-cosmetics[data-theme="sakura"] #main .feedback{background:#301822;color:var(--ink)}
-body.studyverse-cosmetics[data-theme="sakura"] #main :is(.feedback.ok,.feedback.bad){color:var(--ink)}
-body.studyverse-cosmetics[data-theme="sakura"] #main .primary{color:#230913!important;background:#ff92aa!important;border-color:#ff92aa}
+body.studyverse-cosmetics[data-theme="sakura"] .sidebar{
+ background:linear-gradient(175deg,#F7D6E6,#F4C9DE)!important;color:var(--ink);border-color:var(--border)!important;
+}
+body.studyverse-cosmetics[data-theme="sakura"] .workspace{
+ background:radial-gradient(ellipse at 70% 0%,#F2C2D9,transparent 65%),var(--bg)!important;color:var(--ink);
+}
+body.studyverse-cosmetics[data-theme="sakura"] .topbar{
+ background:#FFF3F8!important;color:var(--ink);border-color:var(--border)!important;
+}
+body.studyverse-cosmetics[data-theme="sakura"] .profile-link{
+ background:#FFF8FB!important;color:var(--ink);border-color:var(--border);
+}
+body.studyverse-cosmetics[data-theme="sakura"] :is(button,input,select,textarea){
+ color:var(--ink);background:#FFF8FB;border-color:var(--border);
+}
+body.studyverse-cosmetics[data-theme="sakura"] .sidebar nav button{background:transparent;color:var(--ink)}
+body.studyverse-cosmetics[data-theme="sakura"] .sidebar nav button.active{
+ background:#F8D6E6!important;color:#90295A!important;border-color:#C84282!important;
+}
+body.studyverse-cosmetics[data-theme="sakura"]:is([data-banner="none"],[data-banner="default"]) .hero{
+ background:radial-gradient(circle at 85% 20%,#F3BCD8,transparent 50%),linear-gradient(115deg,#FFF3F8,#F7D5E6)!important;
+ color:var(--ink);
+}
+body.studyverse-cosmetics[data-theme="sakura"] .hero :is(h1,p,.eyebrow){color:var(--ink)!important}
+body.studyverse-cosmetics[data-theme="sakura"] .hero .accent{color:#A72D69!important}
+body.studyverse-cosmetics[data-theme="sakura"] #main :is(.card,.stat-link){
+ color:var(--ink)!important;
+}
+body.studyverse-cosmetics[data-theme="sakura"] #main :is(.stats,.home-bottom) :is(small,h2,b){
+ color:#73354F!important;
+}
+body.studyverse-cosmetics[data-theme="sakura"] #main :is(.quiz-option,.lesson-list button,.question-grid button,.arena-select button){
+ background:#FFF8FB!important;color:#73354F!important;border-color:#E5A9C6;
+}
+body.studyverse-cosmetics[data-theme="sakura"] #main :is(.quiz-option,.lesson-list button,.question-grid button,.arena-select button):is(.active,.selected){
+ background:#F7D8E9!important;color:#73354F!important;border-color:#C84282;
+}
+body.studyverse-cosmetics[data-theme="sakura"] #main .option-key{background:#F8E1EE;color:#8F285C}
+body.studyverse-cosmetics[data-theme="sakura"] #main .quiz-option.correct{
+ background:#DEF4E8!important;color:#265842!important;border-color:#3B9870;
+}
+body.studyverse-cosmetics[data-theme="sakura"] #main .quiz-option.incorrect{
+ background:#FFE0E4!important;color:#792F40!important;border-color:#C65C70;
+}
+body.studyverse-cosmetics[data-theme="sakura"] #main .feedback{
+ background:#FFF0F6;color:#73354F;border-color:#E5A9C6;
+}
+body.studyverse-cosmetics[data-theme="sakura"] #main .feedback.ok{background:#E5F5EA;color:#265842}
+body.studyverse-cosmetics[data-theme="sakura"] #main .feedback.bad{background:#FFE6EA;color:#792F40}
+body.studyverse-cosmetics[data-theme="sakura"] #main .primary{
+ background:#F48DB7!important;color:#54243A!important;border-color:#E870A5;
+}
+body.studyverse-cosmetics[data-theme="sakura"] #main .question-grid button.done{color:#236D51!important}
+body.studyverse-cosmetics[data-theme="sakura"] #main .track{background:#F3CCDE}
+body.studyverse-cosmetics[data-theme="sakura"] footer{background:#FFF3F8;color:var(--muted);border-color:var(--border)}
