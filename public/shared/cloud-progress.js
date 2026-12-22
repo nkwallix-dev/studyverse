@@ -84,7 +84,7 @@
       if(reply.status===409||reply.status===412)continue;
       if(!reply.ok)throw Error('Cloud upload failed: '+reply.status);
       baselineOwner=authenticated.session.uid;baseline=api.clone(data);
-      document.dispatchEvent(new CustomEvent('studyverse-cloud-sync',{detail:{status:'saved'}}));
+      if(typeof CustomEvent==='function'&&typeof document?.dispatchEvent==='function')document.dispatchEvent(new CustomEvent('studyverse-cloud-sync',{detail:{status:'saved'}}));
       return;
     }
     throw Error('Concurrent cloud update');
@@ -163,7 +163,7 @@
     if(!localStorage.getItem(SESSION))return;
     chain=chain.catch(()=>{}).then(upload).catch(e=>{
       console.warn('Studyverse cloud:',e);
-      document.dispatchEvent(new CustomEvent('studyverse-cloud-sync',{detail:{status:'error'}}));
+      if(typeof CustomEvent==='function'&&typeof document?.dispatchEvent==='function')document.dispatchEvent(new CustomEvent('studyverse-cloud-sync',{detail:{status:'error'}}));
     });
   }
   window.studyverseCloudTouch=function(){
