@@ -321,3 +321,17 @@ body.studyverse-cosmetics:is([data-theme="sakura"],[data-theme="paper"]) :is(.bt
 
 body.studyverse-cosmetics[data-banner="bwm_balance"] .hero{background:#102e2a url("../cosmetics/banners/bwm_balance.svg") right center/cover no-repeat!important;color:#fff7e2}
 body.studyverse-cosmetics[data-banner="bwm_balance"] .hero .verse-banner span{display:none!important}
+
+/* Accessible learning controls for the existing LIGHT Sakura/Paper palettes.
+   Scope only choice surfaces: do not recolor themes, heroes, art or frames. */
+body.studyverse-cosmetics:is([data-theme="sakura"],[data-theme="paper"])
+  :is(.quiz-option,.choice,.answer-choice,.question-grid button,.option-btn)
+  :not(.correct):not(.incorrect):not(.right):not(.wrong){
+  background:var(--card2);color:var(--ink);border-color:var(--border);
+}
+body.studyverse-cosmetics:is([data-theme="sakura"],[data-theme="paper"])
+  :is(.quiz-option,.choice,.answer-choice,.question-grid button,.option-btn)
+  :is(:hover,:focus-visible,.selected,.active):not(.correct):not(.incorrect):not(.right):not(.wrong){
+  background:color-mix(in srgb,var(--accent) 15%,var(--card2));
+  color:var(--ink);border-color:var(--accent);
+}

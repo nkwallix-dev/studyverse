@@ -62,7 +62,7 @@ interface Profile {
   [key:string]:unknown;
 }
 const KEY='studyverse_profile_v1', INTRO='studyverse_import_prompt_seen_v1', EQUIP_PENDING='studyverse_equipment_pending_v1';
-const CHEM='chemverse_niklas_v1', BRIDGE='studyverse_trainer_launch_v2', RESTORE='studyverse_before_restore_v1', LOCAL_ARCHIVE='studyverse_before_first_cloud_login_v1';
+const CHEM='chemverse_niklas_v1', BRIDGE='studyverse_trainer_launch_v2', RESTORE='studyverse_before_restore_v1', LOCAL_ARCHIVE='studyverse_before_first_cloud_login_v1', TRAINER_OWNER='studyverse_trainer_owner_v1';
 const defaultEquip=defaultPlayerEquipment;
 const initial=():Profile=>({xp:0,tokens:0,nickname:'Explorer',inventory:[],equipped:defaultEquip(),claimedLevels:{},activity:[],customSubjects:[],shopDropMigrationV1:true,rewardSeen:{},rewardQueue:[],rewardBatchTotal:0,rewardBatchPosition:0,dinoSeasons:{},kennyWonItems:{}});
 const safe=(n:unknown):number=>typeof n==='number'&&Number.isFinite(n)?Math.max(0,Math.floor(n)):0;
@@ -818,6 +818,34 @@ export class App implements OnInit,OnDestroy {
    const pending=this.cloud.session?.uid?this.pendingEquipment(this.cloud.session.uid):{};
    if(Object.keys(pending).length)snapshot.profile['equipped']={...snapshot.profile['equipped'] as Record<string,string>,...pending};
    const previous=this.currentBackupSnapshot();
+   // Only a browser already associated with this Firebase UID may contribute
+   // locally pending trainer receipts. Preserve the authoritative cloud wallet.
+   const uid=this.cloud.session?.uid||'';
+   const cachedOwner=parse(read(TRAINER_OWNER));
+   const owned=!!uid&&(!isObj(cachedOwner)||cachedOwner['uid']===uid)&&
+     (isObj(cachedOwner)&&cachedOwner['uid']===uid||
+      this.profile.notificationOwner===uid||this.profile['companionOwnerUid']===uid);
+   const merge=(globalThis as unknown as {STUDYVERSE_FIRESTORE_DATA?:{
+     mergeTrainerLearning?:(remote:unknown,local:unknown)=>Record<string,unknown>|null
+   }}).STUDYVERSE_FIRESTORE_DATA?.mergeTrainerLearning;
+   if(owned&&merge){
+     const mirror:Record<string,unknown>=isObj(snapshot.profile['trainerSaves'])?
+       {...(snapshot.profile['trainerSaves'] as Record<string,unknown>)}:{};
+     const pending=parse(read(BRIDGE));
+     for(const trainer of TRAINERS){
+       const local=this.snapshot(trainer);
+       const remote=snapshot.trainers[trainer.id]||mirror[trainer.id];
+       if(!isObj(local))continue;
+       const combined=merge(remote,local);
+       if(!combined)continue;
+       // The current launched Verse owns pending TT until its bridge returns.
+       if(isObj(pending)&&pending['id']===trainer.id&&pending['saveKey']===trainer.saveKey&&
+          typeof local['coins']==='number')combined['coins']=local['coins'];
+       snapshot.trainers[trainer.id]=combined;
+       mirror[trainer.id]=combined;
+     }
+     snapshot.profile['trainerSaves']=mirror;
+   }
    // A Verse writes its completed lessons locally before returning here.
    // Never overwrite that still-pending bridge with an older Cloud snapshot.
    const pendingBridge=parse(read(BRIDGE));
@@ -844,6 +872,7 @@ export class App implements OnInit,OnDestroy {
      else if(isObj(snapshot.bridge))write(BRIDGE,JSON.stringify(snapshot.bridge));
      else localStorage.removeItem(BRIDGE);
      write(INTRO,'1');
+     if(uid)write(TRAINER_OWNER,JSON.stringify({uid}));
    }catch(e){
      this.writeBackupSnapshot(previous);
      throw e;
@@ -895,7 +924,7 @@ export class App implements OnInit,OnDestroy {
        this.cloudHydrating=true;
        const remote=await this.cloud.load();
        if(remote)this.useCloudSnapshot(remote);
-       else{this.syncTrainer();this.checkRewardUnlocks();}
+       else throw Error('Kein Cloud-Spielstand gefunden. Lokale Daten bleiben unverändert.');
        if(this.profile.nickname==='Explorer'&&this.cloud.session?.username){
          this.profile.nickname=this.cloud.session.username;
          this.nicknameEdit=this.profile.nickname;
@@ -995,6 +1024,7 @@ export class App implements OnInit,OnDestroy {
        await this.cloud.save(this.cloudSnapshot());
      }
      this.cloudMaySave=true;this.cloudStatus='✓ Online gespeichert';this.cloudPin='';this.cloudUsername='';
+     if(this.cloud.session?.uid)write(TRAINER_OWNER,JSON.stringify({uid:this.cloud.session.uid}));
      this.settleKennyIfExpired();
      // Publishing happens after hydration finishes; otherwise registration
      // inadvertently suppresses creation of the player's friends card.
@@ -1031,7 +1061,7 @@ export class App implements OnInit,OnDestroy {
  }
  private clearDeviceProgress(){
    for(const trainer of TRAINERS)localStorage.removeItem(trainer.saveKey);
-   for(const key of [KEY,CHEM,BRIDGE,CLOUD_DAILY_KEY,RESTORE])localStorage.removeItem(key);
+   for(const key of [KEY,CHEM,BRIDGE,CLOUD_DAILY_KEY,RESTORE,TRAINER_OWNER])localStorage.removeItem(key);
  }
  async logOutCloud(){
    if(!this.cloud.session)return;

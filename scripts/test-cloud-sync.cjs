@@ -88,4 +88,29 @@ async function exercise(expired){
     assert.equal(JSON.parse(values.get('studyverse_cloud_session_v1')).idToken,'refreshed-access');
   }
 }
-(async()=>{await exercise(false);await exercise(true);console.log('PASS: cloud trainers, daily, bridge, owner-scoped upload and token refresh');})().catch(e=>{console.error(e);process.exitCode=1});
+
+function exerciseMultiDeviceLearning(){
+  const store=require('../public/shared/firestore-data.js');
+  const phone={xp:720,coins:800,bestBoss:65,
+    solved:{qf01:true,qf02:true},courseDone:{Signals:true},earned:{'quiz:qf01':true}};
+  const laptop={xp:360,coins:100,bestBoss:90,
+    solved:{qp01:true,qf01:true},courseDone:{Forms:true},earned:{'quiz:qp01':true}};
+  const result=store.mergeTrainerLearning(phone,laptop);
+  assert(result.solved.qf01&&result.solved.qf02&&result.solved.qp01);
+  assert(result.courseDone.Signals&&result.courseDone.Forms);
+  assert(result.earned['quiz:qf01']&&result.earned['quiz:qp01']);
+  assert.equal(result.bestBoss,90);
+  assert.equal(result.xp,720,'Never add XP awarded separately on two devices');
+  assert.equal(result.coins,800,'Do not add or replace the authoritative TT balance');
+  const base={trainers:{'wmc-pa-01':{solved:{qf01:false},xp:0,bestBoss:0}}};
+  const local={trainers:{'wmc-pa-01':{solved:{qf01:true},xp:100,bestBoss:70}}};
+  const remote={trainers:{'wmc-pa-01':{solved:{qf01:true},xp:200,bestBoss:85}}};
+  const concurrent=store.mergeChanges(base,local,remote);
+  assert.equal(concurrent.trainers['wmc-pa-01'].solved.qf01,true);
+  assert.equal(concurrent.trainers['wmc-pa-01'].xp,200);
+  assert.equal(concurrent.trainers['wmc-pa-01'].bestBoss,85);
+  assert.throws(()=>store.mergeChanges({profile:{tokens:10}},{profile:{tokens:25}},{profile:{tokens:7}}),
+    /Concurrent cloud change/,'Concurrent currency writes must not be added or silently lost');
+}
+
+(async()=>{await exercise(false);await exercise(true);exerciseMultiDeviceLearning();console.log('PASS: cloud trainers, daily, bridge, owner-scoped upload and token refresh');})().catch(e=>{console.error(e);process.exitCode=1});

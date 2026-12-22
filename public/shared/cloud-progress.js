@@ -16,9 +16,65 @@
   const fetchConfig=()=>fetch(configUrl,{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null);
   let configPromise=fetchConfig();
   async function cloudConfig(){let config=await configPromise;if(!config?.apiKey||!config.projectId){configPromise=fetchConfig();config=await configPromise;}return config;}
+  // Determine the current registered trainer from its actual folder, without
+  // a separate per-world sync implementation. WebVerse has an inline hydrator.
+  const path=typeof location==='object'?location.pathname:'';
+  const siteRoot=new URL('../',script&&script.src?script.src:document.baseURI).pathname;
+  const relative=path.startsWith(siteRoot)?path.slice(siteRoot.length).replace(/\/index\.html$/,'').replace(/\/$/,''):'';
+  const activeTrainer=Object.keys(TRAINERS).find(id=>id.replace(/^([^-]+)-/,'$1/')===relative)||null;
+  const autoHydrate=activeTrainer&&activeTrainer!=='wmc-pa-01';
+  const OWNER='studyverse_trainer_owner_v1';
+  let trainerReady=!autoHydrate||!localStorage.getItem(SESSION),pendingSave=false,bootstrapRunning=false;
   let timer=null,chain=Promise.resolve();
   function parse(key){try{return JSON.parse(localStorage.getItem(key)||'null')}catch{return null}}
   function obj(x){return x!==null&&typeof x==='object'&&!Array.isArray(x)}
+  let lastCloudStatus=trainerReady?'loaded':'loading',lastCloudError='';
+  function renderCloudStatus(){
+    if(!autoHydrate||typeof document.querySelector!=='function')return;
+    if(document.querySelector('.webverse-cloud-status'))return;
+    const host=document.querySelector('footer,.topbar .top-actions,.topbar');
+    if(!host)return;
+    let label=document.querySelector('[data-sv-cloud-status]');
+    if(!label){
+      label=document.createElement('span');
+      label.dataset.svCloudStatus='1';
+      label.style.cssText='font-size:11px;line-height:1.3;margin-inline:8px;white-space:nowrap;color:inherit;opacity:.85';
+      host.append(label);
+    }
+    const names={loading:'☁ Synchronisierung läuft',saving:'☁ Synchronisierung läuft',
+      loaded:'☁ Cloud geladen',saved:'☁ Online gespeichert',
+      'load-error':'⚠ Cloud-Laden fehlgeschlagen','error':'⚠ Synchronisierung fehlgeschlagen',
+      offline:'⚠ Offline – lokal gespeichert'};
+    label.textContent=names[lastCloudStatus]||'☁ Cloud';
+    label.title=lastCloudError.slice(0,180);
+  }
+  function notice(status,error){
+    lastCloudStatus=status;lastCloudError=error?String(error):'';
+    renderCloudStatus();
+    if(typeof CustomEvent==='function'&&typeof document?.dispatchEvent==='function')
+      document.dispatchEvent(new CustomEvent('studyverse-cloud-sync',{detail:{status,error:lastCloudError}}));
+  }
+  function ownerIsCurrent(uid){
+    const owner=parse(OWNER),profile=parse(PROFILE);
+    if(owner?.uid&&owner.uid!==uid)return false;
+    return owner?.uid===uid||profile?.notificationOwner===uid||profile?.companionOwnerUid===uid;
+  }
+  const knowledgeKeys=['solved','courseDone','learned','earned','bookCompleted',
+    'descriptorCompleted','labDone','writingDone','missionDone','workshopDone','completedQuestions','completedLessons'];
+  function academicProgress(save){
+    if(!obj(save))return false;
+    if((Number(save.xp)||0)>0||(Number(save.bestBoss)||0)>0)return true;
+    return knowledgeKeys.some(k=>obj(save[k])&&Object.values(save[k]).some(Boolean));
+  }
+  function gainedKnowledge(before,after){
+    if(!obj(after))return false;
+    if((Number(after.xp)||0)>(Number(before?.xp)||0)||
+       (Number(after.bestBoss)||0)>(Number(before?.bestBoss)||0))return true;
+    if(knowledgeKeys.some(k=>obj(after[k])&&Object.entries(after[k]).some(([id,value])=>
+       !!value&&!before?.[k]?.[id])))return true;
+    return ['done','seen'].some(k=>Array.isArray(after[k])&&
+       after[k].some(id=>!Array.isArray(before?.[k])||!before[k].includes(id)));
+  }
   async function authToken(config){
     let session=parse(SESSION);
     if(!session?.refreshToken||!session?.uid)return null;
@@ -84,7 +140,7 @@
       if(reply.status===409||reply.status===412)continue;
       if(!reply.ok)throw Error('Cloud upload failed: '+reply.status);
       baselineOwner=authenticated.session.uid;baseline=api.clone(data);
-      if(typeof CustomEvent==='function'&&typeof document?.dispatchEvent==='function')document.dispatchEvent(new CustomEvent('studyverse-cloud-sync',{detail:{status:'saved'}}));
+      notice('saved');
       return;
     }
     throw Error('Concurrent cloud update');
@@ -161,15 +217,81 @@
   function flush(){
     if(timer!==null){clearTimeout(timer);timer=null;}
     if(!localStorage.getItem(SESSION))return;
+    if(!trainerReady){pendingSave=true;return;}
     chain=chain.catch(()=>{}).then(upload).catch(e=>{
       console.warn('Studyverse cloud:',e);
-      if(typeof CustomEvent==='function'&&typeof document?.dispatchEvent==='function')document.dispatchEvent(new CustomEvent('studyverse-cloud-sync',{detail:{status:'error'}}));
+      notice('error',e);
     });
   }
   window.studyverseCloudTouch=function(){
     if(!localStorage.getItem(SESSION))return;
+    if(!trainerReady){pendingSave=true;return;}
+    if(typeof navigator==='object'&&navigator.onLine===false){pendingSave=true;notice('offline');return;}
+    notice('saving');
     if(timer!==null)clearTimeout(timer);
     timer=setTimeout(flush,1100);
   };
+  async function hydrateStandalone(){
+    if(!autoHydrate||bootstrapRunning||trainerReady||!localStorage.getItem(SESSION))return;
+    bootstrapRunning=true;
+    notice('loading');
+    try{
+      const uid=parse(SESSION)?.uid;
+      if(!uid)throw Error('Keine gültige Konto-ID');
+      const key=TRAINERS[activeTrainer],before=parse(key);
+      // Cross-account caches remain local until explicitly imported; they may
+      // never be silently written to another authenticated Firestore account.
+      if(academicProgress(before)&&!ownerIsCurrent(uid))
+        throw Error('Lokaler Lernstand ist keinem bestätigten Cloudkonto zugeordnet');
+      const remote=await window.studyverseCloudReadTrainer(activeTrainer);
+      if(parse(SESSION)?.uid!==uid)throw Error('Konto gewechselt');
+      const api=store();
+      const latest=parse(key);
+      const merged=api.mergeTrainerLearning(remote,latest);
+      const pending=parse(BRIDGE);
+      if(obj(merged)&&obj(latest)&&obj(pending)&&pending.id===activeTrainer&&
+         pending.saveKey===key&&typeof latest.coins==='number')
+        merged.coins=latest.coins;
+      const old=JSON.stringify(latest),next=JSON.stringify(merged);
+      if(obj(merged)){
+        localStorage.setItem(key,next);
+        const profile=parse(PROFILE);
+        if(obj(profile)){
+          profile.trainerSaves={...(obj(profile.trainerSaves)?profile.trainerSaves:{}),[activeTrainer]:merged};
+          localStorage.setItem(PROFILE,JSON.stringify(profile));
+        }
+        // Already-earned XP from another device must not pass through the
+        // returning-trainer bridge as newly earned XP.
+        if(obj(pending)&&pending.id===activeTrainer&&pending.saveKey===key&&typeof remote?.xp==='number'){
+          pending.xp=Math.max(Number(pending.xp)||0,remote.xp);
+          localStorage.setItem(BRIDGE,JSON.stringify(pending));
+        }
+      }
+      localStorage.setItem(OWNER,JSON.stringify({uid}));
+      trainerReady=true;
+      const uploadNeeded=gainedKnowledge(remote,merged);
+      const reloadNeeded=gainedKnowledge(latest,merged);
+      notice('loaded');
+      if(uploadNeeded||pendingSave){pendingSave=false;window.studyverseCloudTouch();}
+      // Never reload merely because coins, theme or drafts differ.
+      if(obj(remote)&&reloadNeeded&&old!==next&&typeof location==='object'&&typeof location.reload==='function')
+        location.reload();
+    }catch(error){
+      console.warn('Studyverse trainer hydration:',error);
+      notice('load-error',error);
+      // Fail closed: never upload an unhydrated/stale local snapshot.
+      trainerReady=false;
+    }finally{bootstrapRunning=false;}
+  }
+  if(autoHydrate&&localStorage.getItem(SESSION)){
+    // Scripts that follow this shared module initialize normally; their
+    // pending saves are buffered until the authenticated cloud read completes.
+    void hydrateStandalone();
+    if(typeof window.addEventListener==='function'){
+      window.addEventListener('online',()=>{if(!trainerReady)void hydrateStandalone();else if(pendingSave){pendingSave=false;window.studyverseCloudTouch();}});
+      window.addEventListener('offline',()=>notice('offline'));
+    }
+  }
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&timer!==null)flush()});
+  document.addEventListener('DOMContentLoaded',renderCloudStatus);
 })();

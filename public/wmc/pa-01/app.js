@@ -19,7 +19,7 @@ const correctCount = arena => arena.questions.filter(q=>save.solved[q.id]===true
 const completedLessons = () => D.lessons.filter(l=>save.courseDone[l.id]===true).length;
 const bossBest = () => Math.min(100,save.bestBoss);
 const overall = () => {
- const components=[completedLessons()/D.lessons.length,...D.arenas.map(a=>correctCount(a)/a.questions.length),bossBest()/100];
+ const components=[completedLessons()/D.lessons.length,questionList.filter(q=>save.solved[q.id]===true).length/questionList.length,bossBest()/100];
  return components.every(x=>x===1) ? 100 : Math.min(99,Math.round(components.reduce((a,b)=>a+b,0)/components.length*100));
 };
 let cloudReady=false;
@@ -28,14 +28,21 @@ cloudLabel.className='webverse-cloud-status';
 cloudLabel.textContent=localStorage.getItem('studyverse_cloud_session_v1')?'☁ Cloud-Abgleich …':'Nur lokal · nicht angemeldet';
 document.querySelector('footer')?.append(cloudLabel);
 document.addEventListener('studyverse-cloud-sync',event=>{
- cloudLabel.textContent=event.detail?.status==='saved'?'☁ Online gespeichert':'⚠ Cloud-Speichern fehlgeschlagen';
+ const status=event.detail?.status;
+ if(status==='saved')cloudLabel.textContent='☁ Online gespeichert';
+ else if(status==='saving')cloudLabel.textContent='☁ Synchronisierung läuft';
+ else if(status==='error'){
+  cloudLabel.textContent='⚠ Synchronisierung fehlgeschlagen';
+  cloudLabel.title=String(event.detail?.error||'').slice(0,200);
+ }
 });
 function persist(){
  try{
   localStorage.setItem(KEY,JSON.stringify(save));
   if(localStorage.getItem('studyverse_cloud_session_v1')){
-   cloudLabel.textContent=cloudReady?'☁ Synchronisierung läuft':'⚠ Cloud-Laden ausständig · lokal gespeichert';
-   if(cloudReady)window.studyverseCloudTouch?.();
+   cloudLabel.textContent=navigator.onLine===false?'⚠ Offline – lokal gespeichert':
+     cloudReady?'☁ Synchronisierung läuft':'⚠ Cloud-Laden ausständig · lokal gespeichert';
+   if(cloudReady&&navigator.onLine!==false)window.studyverseCloudTouch?.();
   }
  }catch{}
 }
@@ -69,7 +76,16 @@ async function hydrateCloudProgress(){
  try{
   if(typeof window.studyverseCloudReadTrainer!=='function')throw Error('Cloud-Modul fehlt');
   const remote=await window.studyverseCloudReadTrainer('wmc-pa-01');
+  const session=JSON.parse(localStorage.getItem('studyverse_cloud_session_v1')||'null');
+  const owner=JSON.parse(localStorage.getItem('studyverse_trainer_owner_v1')||'null');
+  const profile=JSON.parse(localStorage.getItem('studyverse_profile_v1')||'null');
+  if(!session?.uid||owner?.uid&&owner.uid!==session.uid||
+     (save.xp>0||completedLessons()>0||questionList.some(q=>save.solved[q.id]===true))&&
+     owner?.uid!==session.uid&&profile?.notificationOwner!==session.uid&&
+     profile?.companionOwnerUid!==session.uid)
+    throw Error('Lokaler Spielstand ist keinem bestätigten Cloudkonto zugeordnet');
   const changed=mergeCloudProgress(remote);
+  localStorage.setItem('studyverse_trainer_owner_v1',JSON.stringify({uid:session.uid}));
   cloudReady=true;
   // Cloud progress existed before this visit: adjust the trainer bridge so
   // Studyverse awards XP only for questions answered after hydration.
@@ -100,6 +116,7 @@ async function hydrateCloudProgress(){
   console.warn('WebVerse progress could not be loaded:',error);
   cloudReady=false;
   cloudLabel.textContent='⚠ Cloud-Laden fehlgeschlagen · lokal gespeichert';
+  cloudLabel.title=String(error).slice(0,200);
  }
 }
 function reward(id,xp,coins){
@@ -267,4 +284,6 @@ document.addEventListener("click",event=>{
 });
 navigate(location.hash==="#boss"?"boss":location.hash==="#quiz"?"quiz":"home");
 void hydrateCloudProgress();
+window.addEventListener('offline',()=>{cloudLabel.textContent='⚠ Offline – lokal gespeichert';});
+window.addEventListener('online',()=>{if(!cloudReady)void hydrateCloudProgress();else window.studyverseCloudTouch?.();});
 })();

@@ -244,7 +244,61 @@ function createStore(codec) {
   const clone=v=>JSON.parse(JSON.stringify(v));
   const missing=Symbol('missing');
   const same=(a,b)=>a===missing||b===missing?a===b:equal(a,b);
+  // Only permanent learning receipts are merged monotonically. Currency,
+  // active loadouts, drafts and purchase balances are deliberately excluded.
+  const learningReceipts=new Set([
+    'solved','courseDone','learned','earned','purchased','bookCompleted',
+    'descriptorCompleted','writingDone','labDone','missionDone',
+    'workshopDone','completedQuestions','completedLessons'
+  ]);
+  const learningScores=new Set(['xp','bestBoss','maxCombo']);
+  function mergeTrainerLearning(remote,local){
+    if(!object(remote))return object(local)?clone(local):null;
+    if(!object(local))return clone(remote);
+    const merged=clone(remote);
+    for(const [key,value] of Object.entries(local)){
+      if(!owns(merged,key))merged[key]=clone(value);
+    }
+    for(const key of learningReceipts){
+      if(!object(local[key]))continue;
+      const values=object(remote[key])?clone(remote[key]):{};
+      for(const [id,value] of Object.entries(local[key])){
+        const earned=value===true||value===1||
+          (key==='earned'&&typeof value==='string'&&/^\d{4}-\d\d-\d\d$/.test(value));
+        if(earned&&(values[id]===undefined||values[id]===false||values[id]===0))values[id]=value;
+      }
+      merged[key]=values;
+    }
+    for(const key of learningScores){
+      const localScore=local[key],remoteScore=remote[key];
+      if(typeof localScore==='number'&&Number.isFinite(localScore)&&localScore>=0){
+        if(typeof remoteScore!=='number'||!Number.isFinite(remoteScore)||remoteScore<0)
+          merged[key]=localScore;
+        else merged[key]=Math.max(localScore,remoteScore);
+      }
+    }
+    for(const key of ['done','seen']){
+      if(Array.isArray(local[key])&&local[key].every(x=>typeof x==='string')){
+        const old=Array.isArray(remote[key])?remote[key].filter(x=>typeof x==='string'):[];
+        merged[key]=[...new Set([...old,...local[key]])];
+      }
+    }
+    return merged;
+  }
   function mergeChanges(base,local,remote,path='snapshot'){
+    // Two devices may complete the SAME question independently, or one stale
+    // device may submit an old false/zero. Never regress an earned receipt.
+    const trainerPath=/^snapshot\.(?:trainers|profile\.trainerSaves)\.[^.]+\./.test(path);
+    if(trainerPath){
+      const match=path.match(/\.([^.]+)\.([^.]+)$/);
+      if(match&&learningReceipts.has(match[1])&&
+         (local===true||remote===true||local===1||remote===1))
+        return local===true||remote===true?true:1;
+      const score=path.match(/\.([^.]+)$/)?.[1];
+      if(learningScores.has(score)&&typeof local==='number'&&typeof remote==='number'&&
+         Number.isFinite(local)&&Number.isFinite(remote)&&local>=0&&remote>=0)
+        return Math.max(local,remote);
+    }
     if(same(base,local))return remote;
     if(same(base,remote))return local;
     if(object(base)&&object(local)&&object(remote)){
@@ -511,7 +565,7 @@ function createStore(codec) {
     return rememberWrite(ctx,state.root,next,response);
   }
   function clear(endpoint){if(endpoint){versions.delete(endpoint);caches.delete(endpoint);}else{versions.clear();caches.clear();}}
-  return {read,write,readNotice,writeNotice,migrateIfAllowed,mergeChanges,clone,clear,codec,planner};
+  return {read,write,readNotice,writeNotice,migrateIfAllowed,mergeChanges,mergeTrainerLearning,clone,clear,codec,planner};
 }
 const api=createStore(createCodec());
 if(typeof module==='object'&&module.exports)module.exports=api;
