@@ -3,12 +3,12 @@
     "id": "2026-12-22-graphite-theme",
     "published": "2026-12-22",
     "expires": "2027-01-22",
-    "title": "Graphit: ein ruhiges Theme",
-    "body": "Ein schlichtes dunkles Theme ohne Muster und Leuchteffekte.",
-    "route": "/shop",
+    "title": "Neues Graphit Theme von Martin",
+    "body": "Martin bringt mit Graphit ein neues Community-Theme in den Item-Shop.",
+    "route": "/shop?drop=community",
     "changes": [
-      "Neutrale Flächen mit Weiß als einzigem Akzent.",
-      "Ab Level 1 im Item-Shop erhältlich."
+      "Graphit ist dauerhaft für alle verfügbar.",
+      "Im Item-Shop unter Community für 500 TT."
     ]
   },
   {
