@@ -22,7 +22,80 @@ const overall = () => {
  const components=[completedLessons()/D.lessons.length,...D.arenas.map(a=>correctCount(a)/a.questions.length),bossBest()/100];
  return components.every(x=>x===1) ? 100 : Math.min(99,Math.round(components.reduce((a,b)=>a+b,0)/components.length*100));
 };
-function persist(){try{localStorage.setItem(KEY,JSON.stringify(save));window.studyverseCloudTouch?.()}catch{}}
+const cloudLabel=document.createElement('span');
+cloudLabel.className='webverse-cloud-status';
+cloudLabel.textContent=localStorage.getItem('studyverse_cloud_session_v1')?'☁ Cloud-Abgleich …':'Nur lokal · nicht angemeldet';
+document.querySelector('footer')?.append(cloudLabel);
+document.addEventListener('studyverse-cloud-sync',event=>{
+ cloudLabel.textContent=event.detail?.status==='saved'?'☁ Online gespeichert':'⚠ Cloud-Speichern fehlgeschlagen';
+});
+function persist(){
+ try{
+  localStorage.setItem(KEY,JSON.stringify(save));
+  if(localStorage.getItem('studyverse_cloud_session_v1'))cloudLabel.textContent='☁ Speichert …';
+  window.studyverseCloudTouch?.();
+ }catch{}
+}
+function mergeCloudProgress(remote){
+ if(!remote||typeof remote!=='object'||Array.isArray(remote))return false;
+ const previous=JSON.stringify(save);
+ for(const key of ['done','seen']){
+  if(Array.isArray(remote[key]))save[key]=[...new Set([...(Array.isArray(save[key])?save[key]:[]),...remote[key]])];
+ }
+ for(const key of ['solved','courseDone','earned','purchased']){
+  const values=remote[key];
+  if(values&&typeof values==='object'&&!Array.isArray(values)){
+   for(const [id,value] of Object.entries(values))if(value===true)save[key][id]=true;
+  }
+ }
+ for(const key of ['xp','bestBoss']){
+  if(typeof remote[key]==='number'&&Number.isFinite(remote[key]))save[key]=Math.max(save[key],remote[key]);
+ }
+ return JSON.stringify(save)!==previous;
+}
+function needsCloudUpload(remote){
+ if(!remote||typeof remote!=='object')return save.xp>0||save.bestBoss>0||Object.keys(save.solved).length>0||Object.keys(save.courseDone).length>0;
+ if(save.xp>Number(remote.xp||0)||save.bestBoss>Number(remote.bestBoss||0))return true;
+ for(const key of ['solved','courseDone','earned','purchased']){
+  for(const [id,value] of Object.entries(save[key]))if(value===true&&remote[key]?.[id]!==true)return true;
+ }
+ return false;
+}
+async function hydrateCloudProgress(){
+ if(!localStorage.getItem('studyverse_cloud_session_v1'))return;
+ try{
+  const remote=await window.studyverseCloudReadTrainer?.('wmc-pa-01');
+  const changed=mergeCloudProgress(remote);
+  // Cloud progress existed before this visit: adjust the trainer bridge so
+  // Studyverse awards XP only for questions answered after hydration.
+  const bridgeKey='studyverse_trainer_launch_v2';
+  try{
+   const bridge=JSON.parse(localStorage.getItem(bridgeKey)||'null');
+   if(bridge?.id==='wmc-pa-01'&&typeof remote?.xp==='number'){
+    bridge.xp=Math.max(Number(bridge.xp)||0,remote.xp);
+    localStorage.setItem(bridgeKey,JSON.stringify(bridge));
+   }
+  }catch{}
+  // Keep the profile mirror consistent with the world save, including on
+  // legacy Firestore accounts where the trainer and profile were separate.
+  try{
+   const p=JSON.parse(localStorage.getItem('studyverse_profile_v1')||'null');
+   if(p&&typeof p==='object'){
+    p.trainerSaves={...(p.trainerSaves||{}),'wmc-pa-01':save};
+    localStorage.setItem('studyverse_profile_v1',JSON.stringify(p));
+   }
+  }catch{}
+  if(needsCloudUpload(remote))persist();
+  else{
+   localStorage.setItem(KEY,JSON.stringify(save));
+   cloudLabel.textContent='☁ Cloud geladen';
+  }
+  if(changed)render();
+ }catch(error){
+  console.warn('WebVerse progress could not be loaded:',error);
+  cloudLabel.textContent='⚠ Cloud-Laden fehlgeschlagen';
+ }
+}
 function reward(id,xp,coins){
  if(save.earned[id])return false;
  save.earned[id]=true;save.xp+=xp;save.coins+=coins;persist();return true;
@@ -182,6 +255,6 @@ document.addEventListener("click",event=>{
  }
  render();
 });
-persist();
 navigate(location.hash==="#boss"?"boss":location.hash==="#quiz"?"quiz":"home");
+void hydrateCloudProgress();
 })();

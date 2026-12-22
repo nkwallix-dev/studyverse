@@ -186,3 +186,11 @@ footer{padding:7px 25px;min-height:29px;flex:0 0 auto}
  .lesson-detail{padding:13px}
  .hero p{font-size:13px}
 }
+
+/* Kawaii/Sakura: readable multiple-choice options on the light theme. */
+body.studyverse-cosmetics[data-theme="sakura"] .quiz-option{background:#fffafc;color:#73354f;border-color:#dfa5c3}
+body.studyverse-cosmetics[data-theme="sakura"] .quiz-option .option-key{background:#f8e1ee;color:#8f285c}
+body.studyverse-cosmetics[data-theme="sakura"] .quiz-option.selected{background:#f7d8e9;border-color:#c84282;color:#73354f}
+body.studyverse-cosmetics[data-theme="sakura"] .quiz-option.correct{background:#def4e8;border-color:#3b9870;color:#265842}
+body.studyverse-cosmetics[data-theme="sakura"] .quiz-option.incorrect{background:#ffe0e4;border-color:#c65c70;color:#792f40}
+.webverse-cloud-status{margin-left:auto;white-space:nowrap;font-size:10px}

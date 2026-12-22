@@ -65,7 +65,9 @@
     for(let attempt=0;attempt<4;attempt++){
       const state=await api.read(ctx),remote=state.snapshot;
       let outgoing=data;
-      if(state.parts){
+      // Legacy accounts also need a three-way merge. Never replace another
+      // device's newer trainer progress with an unchanged local snapshot.
+      if(remote){
         if(!baseline||baselineOwner!==authenticated.session.uid)throw Error('Konto nicht abgeglichen');
         const base=api.clone(baseline),local=api.clone(data);
         for(const key of ['notifications','notificationOwner']){
@@ -82,10 +84,38 @@
       if(reply.status===409||reply.status===412)continue;
       if(!reply.ok)throw Error('Cloud upload failed: '+reply.status);
       baselineOwner=authenticated.session.uid;baseline=api.clone(data);
+      document.dispatchEvent(new CustomEvent('studyverse-cloud-sync',{detail:{status:'saved'}}));
       return;
     }
     throw Error('Concurrent cloud update');
   }
+  // Standalone learning worlds can restore the authenticated account's own
+  // trainer state before showing progress. Only this UID's Firestore document.
+  window.studyverseCloudReadTrainer=async function(id){
+    if(!Object.hasOwn(TRAINERS,id))return null;
+    const config=await cloudConfig();
+    if(!config?.apiKey||!config.projectId)throw Error('Cloud-Konfiguration fehlt');
+    const authenticated=await authToken(config);
+    if(!authenticated)return null;
+    if(baselineOwner!==authenticated.session.uid)throw Error('Konto gewechselt. Bitte neu laden.');
+    const endpoint='https://firestore.googleapis.com/v1/projects/'+encodeURIComponent(config.projectId)
+      +'/databases/(default)/documents/users/'+encodeURIComponent(authenticated.session.uid);
+    const api=store(),state=await api.read(context(endpoint,authenticated));
+    if(parse(SESSION)?.uid!==authenticated.session.uid)throw Error('Konto gewechselt');
+    const top=state.snapshot?.trainers?.[id],mirror=state.snapshot?.profile?.trainerSaves?.[id];
+    // Align the merge baseline to the account's actual trainer values.
+    // Previously saved local progress can then be added without overwriting
+    // other devices, including accounts still using legacy Firestore storage.
+    if(baseline){
+      if(!obj(baseline.trainers))baseline.trainers={};
+      if(obj(top))baseline.trainers[id]=api.clone(top);
+      else delete baseline.trainers[id];
+      if(!obj(baseline.profile.trainerSaves))baseline.profile.trainerSaves={};
+      if(obj(mirror))baseline.profile.trainerSaves[id]=api.clone(mirror);
+      else delete baseline.profile.trainerSaves[id];
+    }
+    return obj(top)?api.clone(top):obj(mirror)?api.clone(mirror):null;
+  };
   window.studyverseCloudNoticeSync=function(write=false){
     const owner=parse(SESSION)?.uid;
     if(!owner)return Promise.resolve([]);
@@ -131,7 +161,10 @@
   function flush(){
     if(timer!==null){clearTimeout(timer);timer=null;}
     if(!localStorage.getItem(SESSION))return;
-    chain=chain.catch(()=>{}).then(upload).catch(e=>console.warn('Studyverse cloud:',e));
+    chain=chain.catch(()=>{}).then(upload).catch(e=>{
+      console.warn('Studyverse cloud:',e);
+      document.dispatchEvent(new CustomEvent('studyverse-cloud-sync',{detail:{status:'error'}}));
+    });
   }
   window.studyverseCloudTouch=function(){
     if(!localStorage.getItem(SESSION))return;
