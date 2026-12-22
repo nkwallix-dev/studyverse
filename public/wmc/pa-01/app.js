@@ -22,6 +22,7 @@ const overall = () => {
  const components=[completedLessons()/D.lessons.length,...D.arenas.map(a=>correctCount(a)/a.questions.length),bossBest()/100];
  return components.every(x=>x===1) ? 100 : Math.min(99,Math.round(components.reduce((a,b)=>a+b,0)/components.length*100));
 };
+let cloudReady=false;
 const cloudLabel=document.createElement('span');
 cloudLabel.className='webverse-cloud-status';
 cloudLabel.textContent=localStorage.getItem('studyverse_cloud_session_v1')?'☁ Cloud-Abgleich …':'Nur lokal · nicht angemeldet';
@@ -32,8 +33,10 @@ document.addEventListener('studyverse-cloud-sync',event=>{
 function persist(){
  try{
   localStorage.setItem(KEY,JSON.stringify(save));
-  if(localStorage.getItem('studyverse_cloud_session_v1'))cloudLabel.textContent='☁ Speichert …';
-  window.studyverseCloudTouch?.();
+  if(localStorage.getItem('studyverse_cloud_session_v1')){
+   cloudLabel.textContent=cloudReady?'☁ Synchronisierung läuft':'⚠ Cloud-Laden ausständig · lokal gespeichert';
+   if(cloudReady)window.studyverseCloudTouch?.();
+  }
  }catch{}
 }
 function mergeCloudProgress(remote){
@@ -64,8 +67,10 @@ function needsCloudUpload(remote){
 async function hydrateCloudProgress(){
  if(!localStorage.getItem('studyverse_cloud_session_v1'))return;
  try{
-  const remote=await window.studyverseCloudReadTrainer?.('wmc-pa-01');
+  if(typeof window.studyverseCloudReadTrainer!=='function')throw Error('Cloud-Modul fehlt');
+  const remote=await window.studyverseCloudReadTrainer('wmc-pa-01');
   const changed=mergeCloudProgress(remote);
+  cloudReady=true;
   // Cloud progress existed before this visit: adjust the trainer bridge so
   // Studyverse awards XP only for questions answered after hydration.
   const bridgeKey='studyverse_trainer_launch_v2';
@@ -93,7 +98,8 @@ async function hydrateCloudProgress(){
   if(changed)render();
  }catch(error){
   console.warn('WebVerse progress could not be loaded:',error);
-  cloudLabel.textContent='⚠ Cloud-Laden fehlgeschlagen';
+  cloudReady=false;
+  cloudLabel.textContent='⚠ Cloud-Laden fehlgeschlagen · lokal gespeichert';
  }
 }
 function reward(id,xp,coins){

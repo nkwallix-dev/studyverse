@@ -256,6 +256,16 @@ function createStore(codec) {
       }
       return Object.fromEntries(entries);
     }
+    // Learning ledgers are monotone: progress earned on two devices must not
+    // conflict or regress. Never apply this to global currency or equipment.
+    const trainerField=/^snapshot\.(?:trainers|profile\.trainerSaves)\.[^.]+\./.test(path);
+    if(trainerField){
+      if(typeof local==='boolean'&&typeof remote==='boolean')return local||remote;
+      if(typeof local==='number'&&typeof remote==='number'&&Number.isFinite(local)&&Number.isFinite(remote)
+        &&/\.(?:xp|bestBoss)$/.test(path))return Math.max(local,remote);
+      if(Array.isArray(local)&&Array.isArray(remote)&&local.every(x=>typeof x==='string')&&remote.every(x=>typeof x==='string')
+        &&/\.(?:done|seen)$/.test(path))return [...new Set([...remote,...local])];
+    }
     if(same(local,remote)&&typeof local!=='number'&&!object(local))return local;
     throw Error('Concurrent cloud change: '+path+'; reload before saving');
   }

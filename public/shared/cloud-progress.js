@@ -96,7 +96,7 @@
     const config=await cloudConfig();
     if(!config?.apiKey||!config.projectId)throw Error('Cloud-Konfiguration fehlt');
     const authenticated=await authToken(config);
-    if(!authenticated)return null;
+    if(!authenticated)throw Error('Nicht angemeldet');
     if(baselineOwner!==authenticated.session.uid)throw Error('Konto gewechselt. Bitte neu laden.');
     const endpoint='https://firestore.googleapis.com/v1/projects/'+encodeURIComponent(config.projectId)
       +'/databases/(default)/documents/users/'+encodeURIComponent(authenticated.session.uid);
